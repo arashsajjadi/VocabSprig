@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.data.content
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
@@ -181,6 +182,8 @@ object ContentInstaller {
     private const val JOURNAL = "content_installation"
     private const val ACTIVE = "active_file"
 
+    // The journal is written synchronously, before the previous database file is deleted.
+    @SuppressLint("ApplySharedPref", "UseKtx")
     fun open(context: Context, assetPath: String = ContentDatabase.ASSET_PATH, version: String): ContentDatabase {
         val journal = context.getSharedPreferences(JOURNAL, Context.MODE_PRIVATE)
         val active = journal.getString(ACTIVE, null)

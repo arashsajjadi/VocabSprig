@@ -1,7 +1,7 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -177,7 +178,7 @@ private fun Dialogue(
 /** Optional exam-style timer; it never cuts the learner off or affects any record. */
 @Composable
 private fun Countdown(label: String, seconds: Int, done: String) {
-    var left by rememberSaveable { mutableStateOf(-1) }
+    var left by rememberSaveable { mutableIntStateOf(-1) }
     LaunchedEffect(left) {
         if (left > 0) {
             delay(1_000)
