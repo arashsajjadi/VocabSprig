@@ -171,8 +171,9 @@ private fun PersonalBestAndChallenge(view: Motivation, actions: ProgressActions)
     SectionTitle("Personal best")
     val best = view.personalBest
     if (best == null) {
-        Secondary("Appears after two weeks with at least 20 recall checks each.")
+        Secondary("Appears after two weeks with at least 20 recall checks each, a day or more after study.")
     } else {
+        Secondary("Words typed from memory a day or more after you last saw them.")
         ValueRow("Best week, from ${ReportText.date(best.weekStart)}", ReportText.tally(best.best))
         ValueRow("This week", ReportText.tally(best.thisWeek))
     }

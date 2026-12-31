@@ -160,6 +160,22 @@ class MotivationTest {
     }
 
     @Test
+    fun thePersonalBestComparesOnlyRecallAfterADayOrMore() {
+        val words = (1..20).map { "w$it" }
+        words.forEach { log.introduce(it, log.at(1)) }
+        words.forEachIndexed { i, w -> log.answer(w, log.at(3, 10, i), correct = i < 12) }
+        words.forEachIndexed { i, w -> log.answer(w, log.at(10, 10, i), correct = i < 16) }
+        // Perfect answers minutes after teaching, in a third week, are not a better week of recall.
+        val fresh = (1..20).map { "n$it" }
+        fresh.forEach { log.introduce(it, log.at(17)) }
+        fresh.forEachIndexed { i, w -> log.answer(w, log.at(17, 10, i + 1), purpose = Purpose.LEARNING) }
+
+        val best = motivation(18)!!.personalBest!!
+        assertEquals(Tally(16, 20), best.best)
+        assertEquals(Tally(), best.thisWeek)
+    }
+
+    @Test
     fun theWeeklyChallengeComesFromAShownGapBeforeThisWeek() {
         val topics = (1..30).associate { "w$it" to if (it <= 12) "environment" else "housing" }
         topics.keys.forEach { log.introduce(it, log.at(1)) }

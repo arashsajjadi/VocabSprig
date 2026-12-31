@@ -57,7 +57,7 @@ object MotivationEngine {
     fun improvements(history: History, topicOf: Map<String, String>): List<Improvement> {
         val series = mutableMapOf<String, List<Check>>()
         series["improved.listening"] = history.checks.filter { it.skill == Skill.LISTENING }
-        history.checks.filter { it.channel == Channel.PRODUCTIVE && it.afterInstruction && it.purpose !in notDelayed }
+        delayedRecall(history)
             .groupBy { topicOf[it.senseId] }
             .forEach { (topic, checks) -> if (topic != null) series["improved.topic.$topic"] = checks }
         return series.mapNotNull { (key, checks) -> firstImprovement(key, checks.sortedBy { it.atMs }) }
@@ -103,9 +103,16 @@ object MotivationEngine {
         (Projector.MILESTONE_STEPS + listOfNotNull(goalTarget?.takeIf { it > 0 }))
             .filter { it > everRetained }.minOrNull()
 
+    /**
+     * Typed recall of a taught word a day or more after it was last met. Only checks this alike are compared:
+     * an answer a minute after teaching says far less than one a week later.
+     */
+    private fun delayedRecall(history: History) = history.checks.filter {
+        it.channel == Channel.PRODUCTIVE && it.afterInstruction && (it.gapMs ?: 0) >= DAY_MS && it.purpose !in notDelayed
+    }
+
     private fun personalBest(history: History, today: Long): PersonalBest? {
-        val weeks = history.checks
-            .filter { it.channel == Channel.PRODUCTIVE && it.afterInstruction && it.purpose !in notDelayed }
+        val weeks = delayedRecall(history)
             .groupBy { Weeks.of(it.day) }
             .mapValues { Tally.of(it.value) }
         val full = weeks.filterValues { it.total >= BEST_WEEK_CHECKS }
@@ -119,10 +126,7 @@ object MotivationEngine {
     /** Chosen from evidence before this week, so it does not change while the learner works on it. */
     private fun challenge(history: History, context: ReportContext, today: Long): Challenge? {
         val monday = Weeks.mondayOf(today)
-        val earlier = history.checks.filter {
-            it.day < monday && it.day >= monday - CHALLENGE_LOOKBACK_DAYS && it.channel == Channel.PRODUCTIVE &&
-                it.afterInstruction && (it.gapMs ?: 0) >= DAY_MS && it.purpose !in notDelayed
-        }
+        val earlier = delayedRecall(history).filter { it.day < monday && it.day >= monday - CHALLENGE_LOOKBACK_DAYS }
         val gap = Weakness.weakestTopic(earlier, context.topicOf) ?: return null
         val taught = history.states.values.count { it.instructedAtMs != null && context.topicOf[it.senseId] == gap.topicId }
         val target = minOf(CHALLENGE_TARGET, taught)
