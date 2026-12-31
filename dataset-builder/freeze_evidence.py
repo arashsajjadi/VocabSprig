@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from vsbuild import content  # noqa: E402
-from vsbuild.text import lookup_key  # noqa: E402
+from vsbuild.text import lookup_key, tokens  # noqa: E402
 
 CMUDICT_REVISION = "74790861f652b15e4ac49015a90074ad62a27690"
 ONSETS = "b bl br d dr f fl fr g gl gr k kl kr m n p pl pr s sl sm sn sp st str t tr th v w ch sh".split()
@@ -52,7 +52,7 @@ def words_needed() -> tuple[set[str], set[str]]:
     lemmas = {lookup_key(e.lemma) for e in entries}
     words = set()
     for lemma in lemmas:
-        words.update(lemma.replace("-", " ").split())
+        words.update(tokens(lemma.replace("-", " ")))
     for pair in json.loads((ROOT / "content/minimal_pairs.json").read_text()):
         words.update(pair)
     return words, {lemma for lemma in lemmas if " " not in lemma}

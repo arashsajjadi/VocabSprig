@@ -98,6 +98,16 @@ def _article_fits(before: str, option: str) -> bool:
     return True
 
 
+# Kinds whose definitions read alike, used only when the catalogue has too few of the same kind, as a small
+# imported pack does.
+_NEIGHBOURS = {
+    "idiom": ("expression", "phrase", "frame"), "expression": ("idiom", "phrase", "frame"),
+    "phrase": ("expression", "idiom", "frame"), "frame": ("expression", "phrase", "idiom"),
+    "verb": ("phrasal verb",), "phrasal verb": ("verb",),
+    "preposition": ("conjunction",), "conjunction": ("preposition",),
+}
+
+
 class Distractors:
     """Plausible but clearly wrong alternatives: same part of speech, another theme, no synonyms."""
 
@@ -117,8 +127,8 @@ class Distractors:
             contains_word(a.definition, s) for s in b.surfaces
         )
 
-    def candidates(self, entry: Entry, rng: random.Random) -> list[Entry]:
-        pool = [e for e in self.by_pos.get(entry.pos, []) if e is not entry and not self.related(entry, e)]
+    def candidates(self, entry: Entry, rng: random.Random, pos: str | None = None) -> list[Entry]:
+        pool = [e for e in self.by_pos.get(pos or entry.pos, []) if e is not entry and not self.related(entry, e)]
         rng.shuffle(pool)
         # Different primary theme first, so the context rules them out.
         pool.sort(key=lambda e: e.topics[0] == entry.topics[0])
@@ -126,11 +136,12 @@ class Distractors:
 
     def definitions(self, entry: Entry, rng: random.Random) -> list[str]:
         chosen: list[str] = []
-        for other in self.candidates(entry, rng):
-            if not any(contains_word(other.definition, s) for s in entry.surfaces):
-                chosen.append(other.definition)
-            if len(chosen) == CHOICES - 1:
-                break
+        for pos in (entry.pos, *_NEIGHBOURS.get(entry.pos, ())):
+            for other in self.candidates(entry, rng, pos):
+                if len(chosen) == CHOICES - 1:
+                    return chosen
+                if not any(contains_word(other.definition, s) for s in entry.surfaces):
+                    chosen.append(other.definition)
         return chosen
 
     def words(self, entry: Entry, sentence: Sentence, rng: random.Random) -> list[str]:

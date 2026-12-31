@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from vsbuild import content, database, exercises, materials, phonetics  # noqa: E402
 from vsbuild.registry import Registry, content_hash  # noqa: E402
-from vsbuild.text import lookup_key  # noqa: E402
+from vsbuild.text import lookup_key, tokens  # noqa: E402
 
 BANDS = ((5.0, 1), (4.3, 2), (3.6, 3), (2.9, 4), (0.0, 5))
 CONTENT_VERSION = "2026.12.1"
@@ -50,7 +50,7 @@ def band_of(zipf: float | None) -> int | None:
 
 
 def pronunciation(lemma: str, pos: str, table: dict[str, list[str]]) -> str | None:
-    words = lookup_key(lemma).replace("-", " ").split()
+    words = tokens(lookup_key(lemma).replace("-", " "))
     found = []
     for word in words:
         options = table.get(word)
