@@ -80,10 +80,9 @@ fun SpeakingPanel(
                 onTypeInstead?.let { LinkButton("Type your answer instead", it) }
             }
             is RecordState.Recording -> {
-                Text(
-                    "Recording: ${clock(current.elapsedMs)} of ${clock(current.maxMs)}",
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
+                // Announced once: reading the running time aloud would end up in the recording.
+                Text("Recording", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text("${clock(current.elapsedMs)} of ${clock(current.maxMs)}")
                 LinearProgressIndicator(
                     progress = { current.level },
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Microphone level" },

@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.data.content.SenseDetail
@@ -37,8 +38,19 @@ fun SenseBody(detail: SenseDetail, onSpeak: ((String, Sense?) -> Unit)?) {
     }
     if (detail.collocations.isNotEmpty()) {
         SectionTitle("Goes with")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            detail.collocations.forEach { AssistChip(onClick = { onSpeak?.invoke(it, sense) }, label = { Text(it) }) }
+        if (onSpeak == null) {
+            // Without a voice a chip would do nothing, so the phrases are plain text.
+            Text(detail.collocations.joinToString(" · "))
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                detail.collocations.forEach { phrase ->
+                    AssistChip(
+                        onClick = { onSpeak(phrase, sense) },
+                        label = { Text(phrase) },
+                        modifier = Modifier.semantics { onClick(label = "Play", action = null) },
+                    )
+                }
+            }
         }
     }
     // Authored synonym lists include loose neighbours, so the label does not promise equivalence.
