@@ -102,7 +102,12 @@ internal fun RecoveryKeyDialog(code: String, onDismiss: () -> Unit) {
         title = { Text("Your recovery key") },
         text = {
             androidx.compose.foundation.layout.Column {
-                Text(code, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleLarge)
+                // Lines break between groups, never inside one, so it can be copied down by hand.
+                Text(
+                    code.split('-').chunked(4).joinToString("\n") { it.joinToString("-") },
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 Secondary(
                     "Progress and backup files open only with this key. Write it down or keep it in a password " +
                         "manager, away from the files. Anyone with a file and this key can read it. If it's lost, " +
