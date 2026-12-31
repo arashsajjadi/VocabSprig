@@ -807,11 +807,12 @@ class SessionEngine(
         val byBand = content.candidates(goal)
             .filter { it.senseId !in used && states[it.senseId]?.instructedAtMs == null }
             .groupBy { it.band ?: TierProbe.START_BAND }
+        val type = if (tier.answered % 2 == 0) ExerciseType.MEANING_IN_CONTEXT else ExerciseType.DEFINITION_RECALL
+        val wanted = tier.tier(checkNotNull(type.channel)).band
         val band = (0 until TierProbe.MAX_BAND).asSequence()
-            .flatMap { sequenceOf(tier.band - it, tier.band + it) }
+            .flatMap { sequenceOf(wanted - it, wanted + it) }
             .firstOrNull { !byBand[it].isNullOrEmpty() } ?: return null
         val pool = byBand.getValue(band)
-        val type = if (tier.answered % 2 == 0) ExerciseType.MEANING_IN_CONTEXT else ExerciseType.DEFINITION_RECALL
         val ordered = pool.filter { it.topic !in tier.domains }.ifEmpty { pool }
             .shuffled(kotlin.random.Random(seed + tier.answered))
         for (candidate in ordered.take(8)) {
@@ -841,7 +842,7 @@ class SessionEngine(
         }
         dao.saveItems(listOf(item.copy(status = DONE, payload = encode(state.copy(tier = tier)))))
         val goal = store.activeGoal() ?: return
-        if (tier.finished) return
+        if (tier.finished || items.sumOf { decode(it.payload).activeMs } >= TierProbe.MAX_ACTIVE_MS) return
         val used = items.mapNotNullTo(mutableSetOf()) { it.senseId }
         val next = placementProbe(goal, tier, session.seed, used) ?: return
         append(session.id, items.size, listOf(next, placementCheckpoint()), tier)

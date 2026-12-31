@@ -35,10 +35,11 @@ plainer strategies for simulated learners is in [planner-evaluation.md](planner-
 
 ## After a miss
 
-A missed recall comes back at the end of the same session on a different card, at most twice, until you get
-it once without help. These re-asks are practice: they do not change a review date. After three misses in
-the last five attempts, the feedback also shows how the word is used (an example, common pairings and its
-usage note) and the word is re-asked only once.
+A miss shows the answer and another example of the word. A missed recall then comes back at the end of the
+same session on a different card, at most twice, until you get it once without help. These re-asks are
+practice: they do not change a review date. After three misses in the last five attempts, the feedback also
+shows common pairings and the usage note, and the word is re-asked only once, by ear where the device can
+speak.
 
 ## Your own sentences
 
@@ -54,10 +55,13 @@ Reviews favour words you find hard, so they cannot show how much you still remem
 the app offers a few words picked at random from those you knew before or have retained, taking turns
 between the two groups, between recognising and producing, and between topics and levels. Each uses a
 sentence you have not seen. The results are reported apart from reviews, never change a review date, and
-show as counts until there are at least 20. A retained word you miss is treated as forgotten and comes back.
+show as counts until there are at least 20. A retained word you miss is treated as forgotten and comes back;
+a word you knew before and now miss is taught like a new one.
 
-The optional starting-level check steps through frequency bands. It is a quick estimate to choose where new
-words start; it is not a calibrated computerised adaptive test and not a test score.
+The optional starting-level check steps through frequency bands, separately for recognising and producing:
+two successes in a row move up a band and a miss moves down. It asks 12 to 30 questions, stops after ten
+minutes of answering, and can read each question aloud. It is a quick estimate to choose where new words
+start; it is not a calibrated computerised adaptive test and not a test score.
 
 ## The research behind the design
 

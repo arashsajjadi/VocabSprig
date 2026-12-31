@@ -72,14 +72,15 @@ class PlacementTest {
     }
 
     @Test
-    fun theProbeClimbsAfterTwoSuccessesAndStepsDownAfterAFailure() {
+    fun eachChannelClimbsAfterTwoSuccessesAndStepsDownAfterAFailure() {
         var probe = TierProbe()
         probe = probe.record(Channel.RECEPTIVE, AnswerResult.CORRECT, "a")
-        assertEquals(3, probe.band)
         probe = probe.record(Channel.PRODUCTIVE, AnswerResult.CORRECT, "b")
-        assertEquals(4, probe.band)
-        probe = probe.record(Channel.RECEPTIVE, AnswerResult.DONT_KNOW, "c")
-        assertEquals(3, probe.band)
+        assertEquals("one success in each channel moves neither", 3 to 3, probe.receptive.band to probe.productive.band)
+        probe = probe.record(Channel.RECEPTIVE, AnswerResult.CORRECT, "c")
+        assertEquals(4 to 3, probe.receptive.band to probe.productive.band)
+        probe = probe.record(Channel.PRODUCTIVE, AnswerResult.DONT_KNOW, "d")
+        assertEquals(4 to 2, probe.receptive.band to probe.productive.band)
         val skipped = probe.record(Channel.RECEPTIVE, AnswerResult.SKIPPED, "d")
         assertEquals(probe.history, skipped.history)
         assertEquals(probe.answered + 1, skipped.answered)
@@ -93,9 +94,10 @@ class PlacementTest {
             var probe = TierProbe()
             var i = 0
             while (!probe.finished) {
-                val knows = probe.band <= ability
+                val channel = if (i % 2 == 0) Channel.RECEPTIVE else Channel.PRODUCTIVE
+                val knows = probe.tier(channel).band <= ability
                 probe = probe.record(
-                    if (i % 2 == 0) Channel.RECEPTIVE else Channel.PRODUCTIVE,
+                    channel,
                     if (knows) AnswerResult.CORRECT else AnswerResult.INCORRECT,
                     "domain${i % 8}",
                 )

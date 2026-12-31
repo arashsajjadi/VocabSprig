@@ -39,44 +39,45 @@ Words newly producible at the delayed test:
 
 | Learner | Fixed | Frequency | Topic | Spaced | No checks | The app |
 |---|---|---|---|---|---|---|
-| Beginner | 28 | 29 | 29 | 45 | 45 | 45 |
-| Intermediate | 28 | 24 | 28 | 44 | 42 | 45 |
-| Advanced | 26 | 11 | 23 | 41 | 36 | **44** |
+| Beginner | 28 | 29 | 29 | 45 | 44 | 44 |
+| Intermediate | 28 | 24 | 28 | 44 | 44 | 45 |
+| Advanced | 26 | 11 | 23 | 41 | 39 | **45** |
 | Strong academic vocabulary | 28 | 22 | 28 | 44 | 42 | 45 |
-| Uneven topic knowledge | 28 | 21 | 27 | 44 | 43 | 44 |
+| Uneven topic knowledge | 28 | 21 | 27 | 44 | 44 | 45 |
 | Recognises well, produces little | 30 | 32 | 31 | 46 | 47 | 47 |
-| Forgets quickly | 8 | 7 | 8 | 10 | 10 | 10 |
-| Many stubborn words | 22 | 19 | 22 | 33 | 31 | 33 |
-| Irregular schedule | 10 | 8 | 10 | 14 | 13 | 15 |
-| Overlapping collections | 28 | 25 | 27 | 46 | 45 | 45 |
+| Forgets quickly | 8 | 7 | 8 | 10 | 11 | 10 |
+| Many stubborn words | 22 | 19 | 22 | 33 | 32 | 34 |
+| Irregular schedule | 10 | 8 | 10 | 14 | 14 | 15 |
+| Overlapping collections | 28 | 25 | 27 | 46 | 44 | 45 |
 
 Words taught although the learner could already produce them:
 
 | Learner | Fixed | Frequency | Spaced | No checks | The app |
 |---|---|---|---|---|---|
-| Intermediate | 4 | 30 | 2 | 13 | 1 |
-| Advanced | 23 | 79 | 14 | 32 | 3 |
-| Uneven topic knowledge | 7 | 39 | 4 | 11 | 1 |
+| Intermediate | 4 | 30 | 2 | 9 | 1 |
+| Advanced | 23 | 79 | 14 | 21 | 2 |
+| Uneven topic knowledge | 7 | 39 | 4 | 8 | 1 |
 
 - Spaced, FSRS-scheduled reviews produce about 1.5 times as many words as reviews on set days.
 - Against spaced repetition in list order the app is within 1.5 words for most learners, not clearly
-  different from zero. It is ahead for the advanced learner (+2.2 ± 1.3), because it skips what is already
-  known, and for the learner who recognises more than they produce (+1.5 ± 1.2). For a beginner, whose list
-  holds almost nothing known, the checks cost about what they save.
-- Weak topics of the uneven learner: 10.3 words with the app, 9.3 with list-order spacing, 17.9 with the
-  app's choice without checks. The app's level checks cost more here than they save.
-- A word the app credits as retained is produced at the delayed test with probability about 0.75.
-- Assessment errors matter little: slips between 2% and 20% change the gain by at most 6%, and a placement
-  two levels off by about 1%.
+  different from zero. It is ahead for the advanced learner (+3.3 ± 1.5), because it skips what is already
+  known. For a beginner, whose list holds almost nothing known, the checks cost about what they save.
+- Weak topics of the uneven learner: 6.2 words with the app, 9.3 with list-order spacing, 16.2 with the
+  app's choice without checks. The app's level checks cost more here than they save, and its figure varies
+  widely between runs (± 2.0, against ± 0.3 for list order).
+- A word the app credits as retained is produced at the delayed test with probability about 0.75 (0.63 with
+  an irregular schedule).
+- Assessment errors matter little: slips between 2% and 20% change the gain by at most 3%, and a placement
+  two levels off by about 2%.
 
 ## One month, and the 1,200-word goal
 
 | Minutes a day | Words taught | Newly producible | Credited retained | Study seconds per word |
 |---|---|---|---|---|
-| 30 | 112 | 65 | 79 | 471 |
-| 60 | 220 | 129 | 157 | 481 |
-| 90 | 334 | 195 | 239 | 479 |
-| 120 | 451 | 265 | 323 | 474 |
+| 30 | 113 | 66 | 78 | 471 |
+| 60 | 221 | 129 | 161 | 482 |
+| 90 | 336 | 200 | 246 | 475 |
+| 120 | 445 | 262 | 321 | 480 |
 
 (The app's strategy, intermediate learner.) Under this model **1,200 new words in one month is not
 realistic**: two hours a day teaches about 450. A new word costs about 470 to 480 seconds over the month,

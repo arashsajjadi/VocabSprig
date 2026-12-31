@@ -56,6 +56,7 @@ import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.exercises.Response
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Rating
+import com.arashsajjadi.vocabsprig.learning.Reason
 import com.arashsajjadi.vocabsprig.session.Feedback
 import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
@@ -131,6 +132,9 @@ fun QuestionView(
                 if (explainOpen) Secondary(item.state.step.reason.explain())
                 item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", answered, canSpeak, model) }
                 Text(exercise.payload.prompt, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                val shownText = exercise.payload.text?.takeIf {
+                    interaction != Interaction.CORRECTION && exercise.type != ExerciseType.DICTATION
+                }
                 if (audio != null) {
                     when {
                         canSpeak -> AudioButtons(
@@ -140,9 +144,10 @@ fun QuestionView(
                         unheard -> Secondary("Audio isn't available, so skip this one. Skipping doesn't count against you.")
                         !exercise.type.usesAudio -> Secondary("Audio isn't available, so the text is shown: $audio")
                     }
-                }
-                val shownText = exercise.payload.text?.takeIf {
-                    interaction != Interaction.CORRECTION && exercise.type != ExerciseType.DICTATION
+                } else if (item.state.step.reason == Reason.PLACEMENT && canSpeak) {
+                    // Placement offers the question by ear too; hearing it changes nothing that is measured.
+                    val spoken = shownText ?: exercise.payload.prompt
+                    AudioButtons(onPlay = { model.speak(spoken) }, onSlow = { model.speak(spoken, slow = true) })
                 }
                 shownText?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             },

@@ -75,14 +75,18 @@ object Rasch {
     const val MIN_DOMAINS = 6
 }
 
+/** Where one channel of the probe stands: its band, run of successes and the bands last asked. */
+@Serializable
+data class Tier(val band: Int = TierProbe.START_BAND, val streak: Int = 0, val recent: List<Int> = emptyList())
+
 /**
- * The uncalibrated probe: start in the middle band, move up after two consecutive independent successes
- * and down after a clear failure. Assisted or skipped answers count as missing data.
+ * The uncalibrated probe: recognition and recall each start in the middle band, move up after two consecutive
+ * independent successes and down after a clear failure. Assisted or skipped answers count as missing data.
  */
 @Serializable
 data class TierProbe(
-    val band: Int = START_BAND,
-    val streak: Int = 0,
+    val receptive: Tier = Tier(),
+    val productive: Tier = Tier(),
     val answered: Int = 0,
     val receptiveCorrect: Int = 0,
     val receptiveTotal: Int = 0,
@@ -96,23 +100,27 @@ data class TierProbe(
 ) {
     val finished: Boolean get() = answered >= MAX_PROMPTS || (answered >= MIN_PROMPTS && domains.size >= Rasch.MIN_DOMAINS && settled)
 
-    /** The level is settled when the last answers move between two neighbouring bands. */
+    /** The level is settled when each channel's last three bands are the same or neighbours. */
     private val settled: Boolean
-        get() = history.takeLast(6).let { last -> last.size == 6 && last.maxOf { it.first } - last.minOf { it.first } <= 1 }
+        get() = listOf(receptive, productive).all { it.recent.size == RECENT && it.recent.max() - it.recent.min() <= 1 }
+
+    fun tier(channel: Channel): Tier = if (channel == Channel.PRODUCTIVE) productive else receptive
 
     fun record(channel: Channel, result: AnswerResult, domain: String, assisted: Boolean = false): TierProbe {
         val counted = answered + 1
         if (assisted || !result.isScored) return copy(answered = counted)
         val correct = result == AnswerResult.CORRECT
-        val nextStreak = if (correct) streak + 1 else 0
-        val nextBand = when {
-            !correct -> (band - 1).coerceAtLeast(MIN_BAND)
-            nextStreak >= 2 -> (band + 1).coerceAtMost(MAX_BAND)
-            else -> band
+        val tier = tier(channel)
+        val streak = if (correct) tier.streak + 1 else 0
+        val band = when {
+            !correct -> (tier.band - 1).coerceAtLeast(MIN_BAND)
+            streak >= 2 -> (tier.band + 1).coerceAtMost(MAX_BAND)
+            else -> tier.band
         }
+        val moved = Tier(band, if (band != tier.band) 0 else streak, (tier.recent + tier.band).takeLast(RECENT))
         return copy(
-            band = nextBand,
-            streak = if (nextBand != band) 0 else nextStreak,
+            receptive = if (channel == Channel.PRODUCTIVE) receptive else moved,
+            productive = if (channel == Channel.PRODUCTIVE) moved else productive,
             answered = counted,
             receptiveCorrect = receptiveCorrect + if (channel == Channel.RECEPTIVE && correct) 1 else 0,
             receptiveTotal = receptiveTotal + if (channel == Channel.RECEPTIVE) 1 else 0,
@@ -120,7 +128,7 @@ data class TierProbe(
             productiveTotal = productiveTotal + if (channel == Channel.PRODUCTIVE) 1 else 0,
             domains = domains + domain,
             missed = if (correct || domain.isEmpty()) missed else missed + (domain to (missed[domain] ?: 0) + 1),
-            history = history + (band to correct),
+            history = history + (tier.band to correct),
         )
     }
 
@@ -142,5 +150,8 @@ data class TierProbe(
         const val START_BAND = 3
         const val MIN_PROMPTS = 12
         const val MAX_PROMPTS = 30
+        /** Placement also stops after this much answering time (section 07). */
+        const val MAX_ACTIVE_MS = 10 * 60 * 1000L
+        private const val RECENT = 3
     }
 }

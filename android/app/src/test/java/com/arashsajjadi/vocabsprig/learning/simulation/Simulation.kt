@@ -215,11 +215,12 @@ internal class Simulation(
         val asked = HashSet<String>()
         val random = Random(learner.profile.name.hashCode())
         while (!probe.finished && used < budget) {
-            val pool = candidates.filter { (it.band ?: TierProbe.START_BAND) == probe.band && it.senseId !in asked }
+            val type = if (probe.answered % 2 == 0) ExerciseType.MEANING_IN_CONTEXT else ExerciseType.DEFINITION_RECALL
+            val band = probe.tier(checkNotNull(type.channel)).band
+            val pool = candidates.filter { (it.band ?: TierProbe.START_BAND) == band && it.senseId !in asked }
             if (pool.isEmpty()) break
             val candidate = pool[random.nextInt(pool.size)]
             asked += candidate.senseId
-            val type = if (probe.answered % 2 == 0) ExerciseType.MEANING_IN_CONTEXT else ExerciseType.DEFINITION_RECALL
             val step = PlannedStep(StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, candidate.senseId, type)
             val result = execute(step) ?: break
             probe = probe.record(type.channel ?: Channel.PRODUCTIVE, result, candidate.topic)
