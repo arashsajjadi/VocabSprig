@@ -53,7 +53,10 @@ def start(args, model_id, model, alone):
     log = (out / "log.txt").open("a")
     log.write(f"$ {' '.join(command)}\n")
     log.flush()
-    process = subprocess.Popen(command, env=dict(os.environ, JAVA_HOME=JAVA), stdout=log, stderr=subprocess.STDOUT)
+    # A native crash writes its report beside this job's log, not into the folder the script was run from.
+    crash = f"-XX:ErrorFile={out.resolve()}/hs_err_pid%p.log"
+    env = dict(os.environ, JAVA_HOME=JAVA, JAVA_TOOL_OPTIONS=crash)
+    process = subprocess.Popen(command, env=env, stdout=log, stderr=subprocess.STDOUT)
     return {"id": model_id, "model": model, "process": process, "log": log, "started": time.monotonic()}
 
 
