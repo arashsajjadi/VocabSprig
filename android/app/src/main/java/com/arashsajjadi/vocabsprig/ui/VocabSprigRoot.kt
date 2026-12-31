@@ -62,7 +62,10 @@ import com.arashsajjadi.vocabsprig.ui.onboarding.PlacementScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.PlanScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.RoutineScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.WelcomeScreen
-import com.arashsajjadi.vocabsprig.ui.progress.ProgressScreen
+import com.arashsajjadi.vocabsprig.ui.progress.MotivationRoute
+import com.arashsajjadi.vocabsprig.ui.progress.ProgressActions
+import com.arashsajjadi.vocabsprig.ui.progress.ProgressDetailsRoute
+import com.arashsajjadi.vocabsprig.ui.progress.progressDestinations
 import com.arashsajjadi.vocabsprig.ui.session.SessionEndScreen
 import com.arashsajjadi.vocabsprig.ui.session.SessionScreen
 import com.arashsajjadi.vocabsprig.ui.settings.SettingsScreen
@@ -238,7 +241,16 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onSources = { nav.navigate(SourcesRoute) },
                         ) { nav.navigate(SenseRoute(it)) }
                     }
-                    composable<ProgressRoute> { ProgressScreen(graph) }
+                    progressDestinations(
+                        graph, nav,
+                        ProgressActions(
+                            practise = ::startSession,
+                            resume = { nav.navigate(SessionRoute(it)) },
+                            setGoal = { nav.navigate(GoalRoute) },
+                            shortCheck = { nav.navigate(PlacementRoute) },
+                            message = ::message,
+                        ),
+                    )
                     composable<SenseRoute> {
                         SenseScreen(
                             graph, it.toRoute<SenseRoute>().senseId,
@@ -347,6 +359,8 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(PlacementRoute::class) -> "Level check"
         destination.hasRoute(FirstPlanRoute::class) -> "Lesson plan"
         destination.hasRoute(SenseRoute::class) -> "Word"
+        destination.hasRoute(ProgressDetailsRoute::class) -> "Details"
+        destination.hasRoute(MotivationRoute::class) -> "Habits and milestones"
         destination.hasRoute(SettingsRoute::class) -> "Settings"
         destination.hasRoute(AboutRoute::class) -> "About"
         destination.hasRoute(NoticesRoute::class) -> "Third-party notices"

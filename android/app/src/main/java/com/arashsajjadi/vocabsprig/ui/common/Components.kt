@@ -190,7 +190,7 @@ fun NavRow(label: String, onClick: () -> Unit, detail: String? = null) {
 @Composable
 fun ValueRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xxs), horizontalArrangement = Arrangement.SpaceBetween) {
-        Secondary(label, Modifier.weight(1f))
+        Secondary(label, Modifier.weight(1f).padding(end = Spacing.xs))
         Spacer(Modifier.height(0.dp))
         Text(value, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.End)
     }

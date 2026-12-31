@@ -118,6 +118,13 @@ class ReportService(
 
     suspend fun acknowledgeMilestones() = dao.markMilestonesSeen()
 
+    /** The latest award the learner has not looked at yet, by title. */
+    suspend fun unseenMilestone(): String? {
+        val latest = dao.milestones().filter { !it.seen }.maxByOrNull { it.achievedAt } ?: return null
+        val titles = content.topics().associate { it.id to it.title }
+        return MotivationEngine.evidence(latest.key, emptyList(), titles).first
+    }
+
     suspend fun completedSessionDays(): Set<Long> =
         dao.recentSessions(Int.MAX_VALUE).filter { it.status == "completed" }.mapTo(mutableSetOf()) { it.studyDay }
 
