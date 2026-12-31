@@ -230,10 +230,9 @@ interface LearnerDao {
     @Query("SELECT * FROM overlay_sense ORDER BY lookup")
     suspend fun allOverlaySenses(): List<OverlaySenseEntity>
 
-    @Query(
-        "SELECT * FROM overlay_sense WHERE lookup LIKE :like OR definition LIKE :like ORDER BY lookup LIMIT :limit",
-    )
-    suspend fun searchOverlay(like: String, limit: Int): List<OverlaySenseEntity>
+    /** Personal and package words that can be studied; reference-only ones are reached by search. */
+    @Query("SELECT * FROM overlay_sense WHERE status != 'reference' ORDER BY lookup")
+    suspend fun browsableOverlaySenses(): List<OverlaySenseEntity>
 
     @Query("DELETE FROM overlay_sense WHERE packageId = :packageId")
     suspend fun deleteOverlayPackage(packageId: String)

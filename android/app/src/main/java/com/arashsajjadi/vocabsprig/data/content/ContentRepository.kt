@@ -247,9 +247,12 @@ class ContentRepository(
         return (overlay + ranked + reference).distinctBy { it.id }.take(limit)
     }
 
-    /** Every meaning, personal and package entries first; small enough to filter in memory. */
+    /**
+     * Every meaning that can be browsed, personal and package entries first; small enough to filter in memory.
+     * A reference pack can hold far more words than that, so those are only searched.
+     */
     suspend fun allSenses(): List<Sense> =
-        learnerDao.searchOverlay("%", Int.MAX_VALUE).map { it.toSense() } + dao().sensePage(Int.MAX_VALUE, 0).map { it.toSense() }
+        learnerDao.browsableOverlaySenses().map { it.toSense() } + dao().sensePage(Int.MAX_VALUE, 0).map { it.toSense() }
 
     suspend fun profileSenseIds(profileId: String): Set<String> = dao().candidates(profileId).mapTo(mutableSetOf()) { it.id }
 

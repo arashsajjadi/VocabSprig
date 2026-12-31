@@ -148,6 +148,17 @@ class LexpackInstallTest {
     }
 
     @Test
+    fun referenceOnlyWordsAreFoundBySearchButNotListed() = runBlocking {
+        val result = install("valid/reference.lexpack") as InstallResult.Installed
+        val words = content.allSenses().filter { it.overlay }
+        val referenceIds = db.dao().allOverlaySenses().filter { it.status == "reference" }.map { it.id }
+        assertTrue("the pack holds reference-only words", result.words > 0 && referenceIds.isNotEmpty())
+        assertTrue(words.none { it.id in referenceIds })
+        val lemma = db.dao().overlaySense(referenceIds.first())!!.lemma
+        assertTrue(content.search(lemma).any { it.id == referenceIds.first() })
+    }
+
+    @Test
     fun catalogueWordsAreLinkedNotCopied() = runBlocking {
         assertEquals(InstallResult.Installed(words = 2, linked = 1, kept = 0), install("update/linked.lexpack"))
         assertNull(db.dao().overlaySense(id(fixture, "vs.s.001341")))
