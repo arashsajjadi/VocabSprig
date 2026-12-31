@@ -11,6 +11,11 @@ import com.arashsajjadi.vocabsprig.data.sources.ImportStaging
 import com.arashsajjadi.vocabsprig.data.sources.SourceRepository
 import com.arashsajjadi.vocabsprig.data.sources.TrustList
 import com.arashsajjadi.vocabsprig.learning.TierProbe
+import com.arashsajjadi.vocabsprig.reminders.ReminderEngine
+import com.arashsajjadi.vocabsprig.reminders.ReminderNotifier
+import com.arashsajjadi.vocabsprig.reminders.ReminderPrefsStore
+import com.arashsajjadi.vocabsprig.reminders.ReminderScheduler
+import com.arashsajjadi.vocabsprig.reminders.ScreenActivity
 import com.arashsajjadi.vocabsprig.reports.ReportService
 import com.arashsajjadi.vocabsprig.session.Capabilities
 import com.arashsajjadi.vocabsprig.session.SessionEngine
@@ -19,6 +24,7 @@ import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
@@ -32,6 +38,19 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     val settings by lazy { SettingsStore(application) }
     val speaker by lazy { Speaker(application) }
     val reports by lazy { ReportService(store, content, learnerDatabase.dao(), clock) }
+    val reminderPrefs by lazy { ReminderPrefsStore(application) }
+    val screenActivity by lazy { ScreenActivity(application) }
+    val reminders by lazy {
+        ReminderEngine(
+            settings, reminderPrefs, store, learnerDatabase.dao(), reports,
+            ReminderNotifier(application), screenActivity, ReminderScheduler(application), clock,
+            appVisible = { appVisible },
+        )
+    }
+    /** Set by the activity while it is on screen. */
+    @Volatile var appVisible = false
+    /** Set when a reminder asks for a short review; the navigation starts it once. */
+    val shortReviewRequested = MutableStateFlow(false)
     val sessions by lazy {
         SessionEngine(store, content, learnerDatabase.dao(), clock, capabilities = ::capabilities)
     }

@@ -1,6 +1,8 @@
 package com.arashsajjadi.vocabsprig
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -8,19 +10,56 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.data.Settings
+import com.arashsajjadi.vocabsprig.reminders.ReminderNotifier
 import com.arashsajjadi.vocabsprig.ui.VocabSprigRoot
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val graph = (application as VocabSprigApp).graph
+        // A recreated activity has already acted on its launch intent.
+        if (savedInstanceState == null) handle(intent)
         setContent {
             val settings by graph.settings.flow.collectAsStateWithLifecycle(Settings())
             VocabSprigTheme(settings.theme) {
                 Surface { VocabSprigRoot(graph) }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        (application as VocabSprigApp).graph.appVisible = true
+    }
+
+    override fun onStop() {
+        (application as VocabSprigApp).graph.appVisible = false
+        super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val graph = (application as VocabSprigApp).graph
+        graph.scope.launch {
+            // A scheduling problem must never stop anyone from studying.
+            runCatching {
+                graph.reminders.dismiss()
+                graph.reminders.refresh()
+            }.onFailure { Log.w("Reminders", "Could not plan the next reminder", it) }
+        }
+    }
+
+    private fun handle(intent: Intent?) {
+        if (intent?.action == ReminderNotifier.ACTION_SHORT_REVIEW) {
+            (application as VocabSprigApp).graph.shortReviewRequested.value = true
         }
     }
 

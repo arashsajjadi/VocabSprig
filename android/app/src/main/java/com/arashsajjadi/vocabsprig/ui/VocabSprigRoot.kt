@@ -129,6 +129,15 @@ fun VocabSprigRoot(graph: AppGraph) {
         }
     }
 
+    // A reminder's "Start a short review": five minutes of what is due, once.
+    val shortReview by graph.shortReviewRequested.collectAsStateWithLifecycle()
+    LaunchedEffect(shortReview, entry) {
+        val destination = entry?.destination ?: return@LaunchedEffect
+        if (!shortReview || !loaded.onboarded) return@LaunchedEffect
+        graph.shortReviewRequested.value = false
+        if (!destination.hasRoute(SessionRoute::class)) startSession(SessionRequest(reviewOnly = true, minutes = 5))
+    }
+
     Row(Modifier.fillMaxSize()) {
         if (wide && tab != null) {
             NavigationRail {
