@@ -1,5 +1,5 @@
 {
-  "schema": "../android/app/schemas/com.arashsajjadi.vocabsprig.data.content.ContentDatabase/1.json",
-  "assets": "../android/app/build/generated/vocabsprigContent",
-  "report": "../android/app/build/reports/content/quality.json"
+  "schema": "../../android/app/schemas/com.arashsajjadi.vocabsprig.data.content.ContentDatabase/1.json",
+  "assets": "../../android/app/build/generated/vocabsprigContent",
+  "report": "../../android/app/build/reports/content/quality.json"
 }
