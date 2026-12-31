@@ -217,6 +217,206 @@ lexeme	i was wondering if|frame	vs.l.000215	d6bf115a35c80f2b	1
 lexeme	i would be grateful if|frame	vs.l.000216	1804d1af3dc87a39	1
 lexeme	the fact remains that|frame	vs.l.000217	a3f32af8af66ba29	1
 lexeme	i would like to draw your attention to|frame	vs.l.000218	789c81bfeb74a41c	1
+lexeme	tenant|noun	vs.l.000219	a0beea66e1decbe5	1
+lexeme	tenancy|noun	vs.l.000220	563d47d0acd3a777	1
+lexeme	lease|noun	vs.l.000221	18ffc4e5aa7d6057	1
+lexeme	eviction|noun	vs.l.000222	b5f17140eb750b0b	1
+lexeme	damage deposit|noun	vs.l.000223	4c9382f921bee645	1
+lexeme	premises|noun	vs.l.000224	18b4f56b69682973	1
+lexeme	amenity|noun	vs.l.000225	836f14eeab11a151	1
+lexeme	utilities|noun	vs.l.000226	e6345a71fb8bb362	1
+lexeme	condo|noun	vs.l.000227	48d54fc028003e3c	1
+lexeme	basement suite|noun	vs.l.000228	4a524a36f88716f2	1
+lexeme	bachelor apartment|noun	vs.l.000229	23125d646252e282	1
+lexeme	superintendent|noun	vs.l.000230	fa1d71b4db24bb0c	1
+lexeme	maintenance|noun	vs.l.000231	00d10947062861dc	1
+lexeme	guarantor|noun	vs.l.000232	73ef70d399cbd11c	1
+lexeme	wear and tear|noun	vs.l.000233	a4587be22f981058	1
+lexeme	square footage|noun	vs.l.000234	cc9f4d6d683808b8	1
+lexeme	layout|noun	vs.l.000235	0b7d2ae9705df0b9	1
+lexeme	listing|noun	vs.l.000236	338ac71808d316b9	1
+lexeme	viewing|noun	vs.l.000237	404d8c54e6ec3665	1
+lexeme	occupant|noun	vs.l.000238	8379e064d0e50bbe	1
+lexeme	written notice|noun	vs.l.000239	ec888fb0c9718282	1
+lexeme	occupancy|noun	vs.l.000240	ced475def905df6b	1
+lexeme	sublet|verb	vs.l.000241	03e8055ac88093ce	1
+lexeme	vacate|verb	vs.l.000242	fcb43d1ce5179f36	1
+lexeme	renew|verb	vs.l.000243	67a3f679d3da75ab	1
+lexeme	lock out|phrasal verb	vs.l.000244	5dcab4100c1ae9e7	1
+lexeme	rent out|phrasal verb	vs.l.000245	6080d1e407e9f72a	1
+lexeme	fix up|phrasal verb	vs.l.000246	57450ba955409cdb	1
+lexeme	refurbish|verb	vs.l.000247	ab63eed0dc676faa	1
+lexeme	demolish|verb	vs.l.000248	412e587f2734bea0	1
+lexeme	declutter|verb	vs.l.000249	812883980582cbc6	1
+lexeme	furnished|adjective	vs.l.000250	6e6bcf5c83c753de	1
+lexeme	spacious|adjective	vs.l.000251	3953061e5e269269	1
+lexeme	cramped|adjective	vs.l.000252	3807b5d3fb908feb	1
+lexeme	dilapidated|adjective	vs.l.000253	a52bdee49ca44f9a	1
+lexeme	vacant|adjective	vs.l.000254	465f91d5fe9ea44d	1
+lexeme	habitable|adjective	vs.l.000255	ca790f93fdaace34	1
+lexeme	rent-controlled|adjective	vs.l.000256	c8a5992f6f83adb7	1
+lexeme	affordable|adjective	vs.l.000257	47925c476a927066	1
+lexeme	month-to-month|adjective	vs.l.000258	1790967bf167e53d	1
+lexeme	appliance|noun	vs.l.000259	28d2b93f5ce9ee67	1
+lexeme	fixture|noun	vs.l.000260	36e6e659b05f7a00	1
+lexeme	furnace|noun	vs.l.000261	1470488a2f0715be	1
+lexeme	thermostat|noun	vs.l.000262	bfcc445d5be01bcb	1
+lexeme	ventilation|noun	vs.l.000263	339ca7664bbe3002	1
+lexeme	insulation|noun	vs.l.000264	4baaff1a7faf1b68	1
+lexeme	plumbing|noun	vs.l.000265	68b12003d885be05	1
+lexeme	drywall|noun	vs.l.000266	1c48829d0b2b5754	1
+lexeme	eavestrough|noun	vs.l.000267	3f5f870643e98d4c	1
+lexeme	mould|noun	vs.l.000268	229292d24f4ba4f3	1
+lexeme	infestation|noun	vs.l.000269	74ca6a9fea253a8e	1
+lexeme	clog|verb	vs.l.000270	9ce12c0fa029ca9c	1
+lexeme	seep|verb	vs.l.000271	4dba7cd2c206196d	1
+lexeme	winterize|verb	vs.l.000272	e2f072c6151f4a0c	1
+lexeme	shovel|verb	vs.l.000273	6709fce9ca1ab11a	1
+lexeme	renovate|verb	vs.l.000274	9b7ecc88b70edcc4	1
+lexeme	drafty|adjective	vs.l.000275	805455895a85ae64	1
+lexeme	damp|adjective	vs.l.000276	537ffaea640ec785	1
+lexeme	cozy|adjective	vs.l.000277	62677e49fee5262a	1
+lexeme	soundproof|adjective	vs.l.000278	1d3a016834660609	1
+lexeme	well-maintained|adjective	vs.l.000279	ac51df98b10f2f9e	1
+lexeme	in working order|phrase	vs.l.000280	ea27eaa3f6c31a58	1
+lexeme	warranty|noun	vs.l.000281	af390bbd29bb3783	1
+lexeme	defect|noun	vs.l.000282	5889ba42270d42ce	1
+lexeme	voucher|noun	vs.l.000283	ac091eab00fcbe48	1
+lexeme	subscription|noun	vs.l.000284	f4b160b54acdaa74	1
+lexeme	outage|noun	vs.l.000285	b1b0dde886d2ce62	1
+lexeme	merchandise|noun	vs.l.000286	09eeddfe74c3ad96	1
+lexeme	retailer|noun	vs.l.000287	1104963d68818182	1
+lexeme	clearance|noun	vs.l.000288	aa449a8361562598	1
+lexeme	lineup|noun	vs.l.000289	2241e2a25fc4898b	1
+lexeme	store credit|noun	vs.l.000290	2be5da662aedcdbc	1
+lexeme	restocking fee|noun	vs.l.000291	3a750efa087b9c93	1
+lexeme	gratuity|noun	vs.l.000292	2e8d5177c93d43be	1
+lexeme	technician|noun	vs.l.000293	6897e5b746e97148	1
+lexeme	courier|noun	vs.l.000294	f7d3bc3544b937a7	1
+lexeme	quote|noun	vs.l.000295	1ff62afd639d283c	1
+lexeme	vendor|noun	vs.l.000296	574ff2d2fc5334ff	1
+lexeme	recall|noun	vs.l.000297	cc1204e91c4d7ccc	1
+lexeme	rain check|noun	vs.l.000298	17f5f1057cf866f8	1
+lexeme	purchase|verb	vs.l.000299	967ec92b7b83f669	1
+lexeme	browse|verb	vs.l.000300	061e6a01b0503a9c	1
+lexeme	upgrade|verb	vs.l.000301	52bca72fd774f301	1
+lexeme	overcharge|verb	vs.l.000302	4dadc5472e5766f3	1
+lexeme	haggle|verb	vs.l.000303	b678b267fcb658f8	1
+lexeme	lodge|verb	vs.l.000304	3437be4ecaa4223a	1
+lexeme	escalate|verb	vs.l.000305	4c5789ae5558a593	1
+lexeme	rectify|verb	vs.l.000306	49c6edcaa1ca0e93	1
+lexeme	inquire|verb	vs.l.000307	c7f842e2f6a02bba	1
+lexeme	assemble|verb	vs.l.000308	91e58eb8aeddcf7f	1
+lexeme	dispatch|verb	vs.l.000309	a4115787ed874be4	1
+lexeme	stock|verb	vs.l.000310	363b01e6e67f33d2	1
+lexeme	splurge|verb	vs.l.000311	d89dfb96e1f5ad52	1
+lexeme	price match|verb	vs.l.000312	e4b5ab5866e22f3d	1
+lexeme	shop around|phrasal verb	vs.l.000313	d439b506d4215de3	1
+lexeme	ring up|phrasal verb	vs.l.000314	fe3d270f7cf2d9e1	1
+lexeme	sell out|phrasal verb	vs.l.000315	3b7f941df029e544	1
+lexeme	rip off|phrasal verb	vs.l.000316	e6d296d8c00071bd	1
+lexeme	hold on to|phrasal verb	vs.l.000317	3c741db8ecc76c42	1
+lexeme	defective|adjective	vs.l.000318	382865eea807db6d	1
+lexeme	non-refundable|adjective	vs.l.000319	1ff2760b62dddfea	1
+lexeme	complimentary|adjective	vs.l.000320	d85d9e65969e0a60	1
+lexeme	reputable|adjective	vs.l.000321	d519c8b1ff745fe7	1
+lexeme	courteous|adjective	vs.l.000322	305b746caad0b438	1
+lexeme	prompt|adjective	vs.l.000323	62ccd4c2cea46ce7	1
+lexeme	perishable|adjective	vs.l.000324	ad921b9a3cdc672e	1
+lexeme	sturdy|adjective	vs.l.000325	7477791b2318cafe	1
+lexeme	flimsy|adjective	vs.l.000326	f2324c509b2c4550	1
+lexeme	discontinued|adjective	vs.l.000327	bd1a8b71db60874d	1
+lexeme	hassle-free|adjective	vs.l.000328	7cd29f36c4ea20cd	1
+lexeme	overpriced|adjective	vs.l.000329	b5f163d12427d8aa	1
+lexeme	counterfeit|adjective	vs.l.000330	72965885a4acdb32	1
+lexeme	free of charge|phrase	vs.l.000331	b79d07d6aeb7cb31	1
+lexeme	on backorder|phrase	vs.l.000332	fffd774f8b9c7d5e	1
+lexeme	out of stock|phrase	vs.l.000333	1cc5411d9fcc17f7	1
+lexeme	upfront|adverb	vs.l.000334	9612e9122b23b50e	1
+lexeme	first come, first served|expression	vs.l.000335	78ff803a7e196772	1
+lexeme	an arm and a leg|idiom	vs.l.000336	110bbf74952f25fd	1
+lexeme	i am writing to inquire about|frame	vs.l.000337	c1884f9e49a5c886	1
+lexeme	cancellation|noun	vs.l.000338	036df8fa9fcf0b14	1
+lexeme	transit|noun	vs.l.000339	847dec300c2ad09a	1
+lexeme	detour|noun	vs.l.000340	453a6d8bf74cbc2a	1
+lexeme	congestion|noun	vs.l.000341	6ad5b6f76e927c46	1
+lexeme	gridlock|noun	vs.l.000342	45c5db3d1f1519a8	1
+lexeme	pedestrian|noun	vs.l.000343	313578aad0c5cb48	1
+lexeme	crosswalk|noun	vs.l.000344	84bf169465008ea2	1
+lexeme	intersection|noun	vs.l.000345	70a9a2233346f34b	1
+lexeme	ridership|noun	vs.l.000346	c3c0465af7961df4	1
+lexeme	on-ramp|noun	vs.l.000347	72708aadd611f730	1
+lexeme	shoulder|noun	vs.l.000348	507a9b4c268575e3	1
+lexeme	pothole|noun	vs.l.000349	ea313f53f6f2a36c	1
+lexeme	snowbank|noun	vs.l.000350	ee68d25eaed39e7c	1
+lexeme	black ice|noun	vs.l.000351	957b22b7aff4f019	1
+lexeme	windshield|noun	vs.l.000352	9f243947ab2a723c	1
+lexeme	blind spot|noun	vs.l.000353	23e11371fefe75b5	1
+lexeme	collision|noun	vs.l.000354	7808ecbd48e11bb5	1
+lexeme	fender bender|noun	vs.l.000355	378bd855169579a7	1
+lexeme	demerit point|noun	vs.l.000356	7d3776b9337504b9	1
+lexeme	right-of-way|noun	vs.l.000357	c2033850fb4a9fa5	1
+lexeme	toll|noun	vs.l.000358	e38fa8fda899b6ed	1
+lexeme	commute|verb	vs.l.000359	d9a4c0ee172fd7b7	1
+lexeme	board|verb	vs.l.000360	221d148c34703fa2	1
+lexeme	tow|verb	vs.l.000361	3501d925dc416daa	1
+lexeme	stall|verb	vs.l.000362	0db9863fd2c194bd	1
+lexeme	skid|verb	vs.l.000363	1f6bed58f0897cd0	1
+lexeme	swerve|verb	vs.l.000364	f6778e372244d731	1
+lexeme	tailgate|verb	vs.l.000365	57057069db97c87a	1
+lexeme	merge|verb	vs.l.000366	e76ffc2722d01d39	1
+lexeme	yield|verb	vs.l.000367	994ba7082274284f	1
+lexeme	idle|verb	vs.l.000368	13d0818e1f18fb80	1
+lexeme	jaywalk|verb	vs.l.000369	018b9eb3a2433ae1	1
+lexeme	carpool|verb	vs.l.000370	b68ac45f7baeff45	1
+lexeme	pull over|phrasal verb	vs.l.000371	9246ed7adae441fd	1
+lexeme	impaired|adjective	vs.l.000372	66ebd88826762cd2	1
+lexeme	reckless|adjective	vs.l.000373	733b02a280eccb2c	1
+lexeme	off-peak|adjective	vs.l.000374	24af616ebbf04333	1
+lexeme	bumper-to-bumper|adjective	vs.l.000375	2e7ccc934c3eb954	1
+lexeme	wheelchair-accessible|adjective	vs.l.000376	e0bb0aff14f626f9	1
+lexeme	beat the traffic|expression	vs.l.000377	f96805bfd2d7ed50	1
+lexeme	run late|expression	vs.l.000378	d35b693f06ae0f8e	1
+lexeme	itinerary|noun	vs.l.000379	e996e12d05261a60	1
+lexeme	accommodation|noun	vs.l.000380	06a099c578a99259	1
+lexeme	layover|noun	vs.l.000381	1a2437768366af7a	1
+lexeme	baggage allowance|noun	vs.l.000382	01429a28e44c143d	1
+lexeme	carry-on|noun	vs.l.000383	f6452a636c578f04	1
+lexeme	customs|noun	vs.l.000384	6fdf4237d63716dd	1
+lexeme	jet lag|noun	vs.l.000385	a9ef75fbee075bd5	1
+lexeme	excursion|noun	vs.l.000386	c67bb267476acbc2	1
+lexeme	getaway|noun	vs.l.000387	31e4cfa169ab2e90	1
+lexeme	turbulence|noun	vs.l.000388	4cd7deb5b3eb0513	1
+lexeme	off-season|noun	vs.l.000389	ed6f2e7a7fd1cd04	1
+lexeme	terminal|noun	vs.l.000390	06c3776891c517e6	1
+lexeme	red-eye|noun	vs.l.000391	670fe48d4b50431a	1
+lexeme	disruption|noun	vs.l.000392	edafb5e31abb6214	1
+lexeme	shuttle|noun	vs.l.000393	a7cb0d3c7411fa8f	1
+lexeme	reschedule|verb	vs.l.000394	9134448f84cee6e1	1
+lexeme	rebook|verb	vs.l.000395	19ff5ba06d5d5306	1
+lexeme	overbook|verb	vs.l.000396	58c58e78aee4f0de	1
+lexeme	depart|verb	vs.l.000397	a1dd8274e9050814	1
+lexeme	stow|verb	vs.l.000398	172e6a3d423bdeda	1
+lexeme	declare|verb	vs.l.000399	cd1f4f686ec87e3d	1
+lexeme	disembark|verb	vs.l.000400	eaae02bcfd337d1e	1
+lexeme	set off|phrasal verb	vs.l.000401	c56284ab16bd54d4	1
+lexeme	stop over|phrasal verb	vs.l.000402	de4d1e669bab1abb	1
+lexeme	touch down|phrasal verb	vs.l.000403	91e2b78696fba7d9	1
+lexeme	see off|phrasal verb	vs.l.000404	a291fc19c449d9dc	1
+lexeme	stranded|adjective	vs.l.000405	f0c838ff5dbbdeaf	1
+lexeme	picturesque|adjective	vs.l.000406	54a9dca8eb07e269	1
+lexeme	unspoiled|adjective	vs.l.000407	efe17946ee91082b	1
+lexeme	touristy|adjective	vs.l.000408	b9620dbbbf0b75df	1
+lexeme	breathtaking|adjective	vs.l.000409	4783665b580adc4f	1
+lexeme	hospitable|adjective	vs.l.000410	284d9c71137b26c3	1
+lexeme	punctual|adjective	vs.l.000411	d8c57f810d4729df	1
+lexeme	en route|adverb	vs.l.000412	80c28f1d004701fd	1
+lexeme	via|preposition	vs.l.000413	5b1fa00e383f1e28	1
+lexeme	shortly|adverb	vs.l.000414	5a549f8d0b944bc4	1
+lexeme	indefinitely|adverb	vs.l.000415	38f7e4ce89c524f9	1
+lexeme	off the beaten path|idiom	vs.l.000416	36ee40da2d328416	1
+lexeme	travel light|expression	vs.l.000417	9cad61ba6f2e609a	1
+lexeme	hit the road|idiom	vs.l.000418	391a88c312ac5ce7	1
 passage	flood-notice	vs.p.000001	cb09f3faf2914c55	1
 passage	flood-radio	vs.p.000002	43f9d7642c54adef	1
 sense	mitigate.verb.1	vs.s.000001	321223759a7e4a3d	1
@@ -437,5 +637,205 @@ sense	i_was_wondering_if.frame.1	vs.s.000215	11342e7e258674d1	1
 sense	i_would_be_grateful_if.frame.1	vs.s.000216	d789a3e49b20a544	1
 sense	the_fact_remains_that.frame.1	vs.s.000217	50945e01dbfb0f20	1
 sense	i_would_like_to_draw_your_attention_to.frame.1	vs.s.000218	46310d2528bf6dd8	1
+sense	tenant.noun.1	vs.s.000219	41e1757134388b81	1
+sense	tenancy.noun.1	vs.s.000220	55b5058301c8f633	1
+sense	lease.noun.1	vs.s.000221	84036622b18cd122	1
+sense	eviction.noun.1	vs.s.000222	5ea4c40f35fc14ee	1
+sense	damage_deposit.noun.1	vs.s.000223	a2016eb4d519eb59	1
+sense	premises.noun.1	vs.s.000224	a83a257cecfe0229	1
+sense	amenity.noun.1	vs.s.000225	0c5144894aba37c3	1
+sense	utilities.noun.1	vs.s.000226	918770c17b5a1cab	1
+sense	condo.noun.1	vs.s.000227	9b94284b8b5c0bcc	1
+sense	basement_suite.noun.1	vs.s.000228	68e2af02fd39124d	1
+sense	bachelor_apartment.noun.1	vs.s.000229	ff26136ea4113d98	1
+sense	superintendent.noun.1	vs.s.000230	514378e49bf8ccbc	1
+sense	maintenance.noun.1	vs.s.000231	a8417ee33c6b3868	1
+sense	guarantor.noun.1	vs.s.000232	57941bba65a9810c	1
+sense	wear_and_tear.noun.1	vs.s.000233	09ab055cdf47f8e6	1
+sense	square_footage.noun.1	vs.s.000234	ed8dacc3989ee3d2	1
+sense	layout.noun.1	vs.s.000235	eda322d0958a693b	1
+sense	listing.noun.1	vs.s.000236	913945680a301900	1
+sense	viewing.noun.1	vs.s.000237	288b51389cbdef3c	1
+sense	occupant.noun.1	vs.s.000238	45926ac8e1fd01ae	1
+sense	written_notice.noun.1	vs.s.000239	58e837fa9ee94fbf	1
+sense	occupancy.noun.1	vs.s.000240	5709f2b3e3c59739	1
+sense	sublet.verb.1	vs.s.000241	ca968ab9b80b2b75	1
+sense	vacate.verb.1	vs.s.000242	00902260d023c0b2	1
+sense	renew.verb.1	vs.s.000243	634dd3eeff9bfe1e	1
+sense	lock_out.phrasal_verb.1	vs.s.000244	a43c56c7bb6df18b	1
+sense	rent_out.phrasal_verb.1	vs.s.000245	b08c28f91b9953b4	1
+sense	fix_up.phrasal_verb.1	vs.s.000246	b65b01b0b9c7558f	1
+sense	refurbish.verb.1	vs.s.000247	4d7e581b7e43deb4	1
+sense	demolish.verb.1	vs.s.000248	ffbbdd1541704e5f	1
+sense	declutter.verb.1	vs.s.000249	8577e161206ceb4d	1
+sense	furnished.adjective.1	vs.s.000250	43ab1c28a8c4311a	1
+sense	spacious.adjective.1	vs.s.000251	062f46466eaebee2	1
+sense	cramped.adjective.1	vs.s.000252	4f79b76372589f01	1
+sense	dilapidated.adjective.1	vs.s.000253	3aaab20e51bc3e1e	1
+sense	vacant.adjective.1	vs.s.000254	3270780e62365c63	1
+sense	habitable.adjective.1	vs.s.000255	12aa3a017a36e04a	1
+sense	rent_controlled.adjective.1	vs.s.000256	da79a9dc245cae98	1
+sense	affordable.adjective.1	vs.s.000257	5281df5c8afc0b66	1
+sense	month_to_month.adjective.1	vs.s.000258	d8f7303e6fbe1dc0	1
+sense	appliance.noun.1	vs.s.000259	7da419bd474a5067	1
+sense	fixture.noun.1	vs.s.000260	de8dbd9db5b9d8e4	1
+sense	furnace.noun.1	vs.s.000261	f6806ef00cdb297c	1
+sense	thermostat.noun.1	vs.s.000262	ad54ec22b397666f	1
+sense	ventilation.noun.1	vs.s.000263	b9638d04938caf0f	1
+sense	insulation.noun.1	vs.s.000264	411d6904fa649fd4	1
+sense	plumbing.noun.1	vs.s.000265	74f5f5cf66c1d1f7	1
+sense	drywall.noun.1	vs.s.000266	39433c7f1ba0d732	1
+sense	eavestrough.noun.1	vs.s.000267	3a9cf531b31b76fe	1
+sense	mould.noun.1	vs.s.000268	db426252d1c73376	1
+sense	infestation.noun.1	vs.s.000269	7d8b19838490e1a6	1
+sense	clog.verb.1	vs.s.000270	7870b78687d305ef	1
+sense	seep.verb.1	vs.s.000271	f834312193070a35	1
+sense	winterize.verb.1	vs.s.000272	8258cc2b53d4a6b4	1
+sense	shovel.verb.1	vs.s.000273	f0eec95d1950f5aa	1
+sense	renovate.verb.1	vs.s.000274	59530daf85b45cfc	1
+sense	drafty.adjective.1	vs.s.000275	826c439c5b59933c	1
+sense	damp.adjective.1	vs.s.000276	8a24426420bace20	1
+sense	cozy.adjective.1	vs.s.000277	e3716af4f8ec1bbb	1
+sense	soundproof.adjective.1	vs.s.000278	e61e5430f63bb5c3	1
+sense	well_maintained.adjective.1	vs.s.000279	af51e2e2733b5810	1
+sense	in_working_order.phrase.1	vs.s.000280	b40f5967087859e3	1
+sense	warranty.noun.1	vs.s.000281	42b9f80666686380	1
+sense	defect.noun.1	vs.s.000282	33e94cda1a1d51e6	1
+sense	voucher.noun.1	vs.s.000283	0a66e117dff00854	1
+sense	subscription.noun.1	vs.s.000284	db1f6f5d160a61c4	1
+sense	outage.noun.1	vs.s.000285	97f7b5eb0d1fbca3	1
+sense	merchandise.noun.1	vs.s.000286	4d6b0b9f8c441731	1
+sense	retailer.noun.1	vs.s.000287	a16eb4fe4fd0186e	1
+sense	clearance.noun.1	vs.s.000288	f26117eee5bfeadd	1
+sense	lineup.noun.1	vs.s.000289	2144d03d3b7ab5a4	1
+sense	store_credit.noun.1	vs.s.000290	5045c016b4c822f6	1
+sense	restocking_fee.noun.1	vs.s.000291	22473f3170acecf0	1
+sense	gratuity.noun.1	vs.s.000292	d0ebdfbabb3fce13	1
+sense	technician.noun.1	vs.s.000293	9128ba55329ab4cb	1
+sense	courier.noun.1	vs.s.000294	2f1295efb20ccf53	1
+sense	quote.noun.1	vs.s.000295	5a3165d2c222c09f	1
+sense	vendor.noun.1	vs.s.000296	c7a3b2c751b26610	1
+sense	recall.noun.1	vs.s.000297	00bf19fbb40a4850	1
+sense	rain_check.noun.1	vs.s.000298	75902342f4842b31	1
+sense	purchase.verb.1	vs.s.000299	7f07e96467f5d069	1
+sense	browse.verb.1	vs.s.000300	c5a9cce3820deb93	1
+sense	upgrade.verb.1	vs.s.000301	f168f12a11197a3f	1
+sense	overcharge.verb.1	vs.s.000302	708cca0328d0e06e	1
+sense	haggle.verb.1	vs.s.000303	0ac016da9433c2c0	1
+sense	lodge.verb.1	vs.s.000304	c929bb3eb6c393c7	1
+sense	escalate.verb.1	vs.s.000305	1ce7653b28011573	1
+sense	rectify.verb.1	vs.s.000306	63a9d418830138a4	1
+sense	inquire.verb.1	vs.s.000307	e2477f22c4c6c340	1
+sense	assemble.verb.1	vs.s.000308	6e65ab2a33fdecc5	1
+sense	dispatch.verb.1	vs.s.000309	e5073516e8f42c6e	1
+sense	stock.verb.1	vs.s.000310	f4bc0cf41e18a251	1
+sense	splurge.verb.1	vs.s.000311	071c4bd74122c122	1
+sense	price_match.verb.1	vs.s.000312	dad677e6ac7878cc	1
+sense	shop_around.phrasal_verb.1	vs.s.000313	d01e5aa85ac07871	1
+sense	ring_up.phrasal_verb.1	vs.s.000314	6c4426658657112c	1
+sense	sell_out.phrasal_verb.1	vs.s.000315	9c5537a0ed0d374a	1
+sense	rip_off.phrasal_verb.1	vs.s.000316	662b49630a1e79f8	1
+sense	hold_on_to.phrasal_verb.1	vs.s.000317	d0ee7e0ad5ad20f9	1
+sense	defective.adjective.1	vs.s.000318	7e87c4f27fdc3925	1
+sense	non_refundable.adjective.1	vs.s.000319	1116db02e3a57cc7	1
+sense	complimentary.adjective.1	vs.s.000320	46cee372d2041be2	1
+sense	reputable.adjective.1	vs.s.000321	cbbbec4479e93d70	1
+sense	courteous.adjective.1	vs.s.000322	cefbf6adb5d0db6f	1
+sense	prompt.adjective.1	vs.s.000323	cb1e52d57914bb86	1
+sense	perishable.adjective.1	vs.s.000324	823dcd1dd903c1b8	1
+sense	sturdy.adjective.1	vs.s.000325	154d9228e7643813	1
+sense	flimsy.adjective.1	vs.s.000326	5f06d7f71c355f74	1
+sense	discontinued.adjective.1	vs.s.000327	f2d452cb3e896e46	1
+sense	hassle_free.adjective.1	vs.s.000328	d6aee8cf4417fd34	1
+sense	overpriced.adjective.1	vs.s.000329	698b0d26f80c4297	1
+sense	counterfeit.adjective.1	vs.s.000330	eea7a14bf3561cd3	1
+sense	free_of_charge.phrase.1	vs.s.000331	6ad7fe0c6413944a	1
+sense	on_backorder.phrase.1	vs.s.000332	164ad1beb20f5241	1
+sense	out_of_stock.phrase.1	vs.s.000333	c176990db717ab41	1
+sense	upfront.adverb.1	vs.s.000334	cef06a3454a07d85	1
+sense	first_come_first_served.expression.1	vs.s.000335	e2f3b27ff81fa558	1
+sense	an_arm_and_a_leg.idiom.1	vs.s.000336	199bfbd7f4391438	1
+sense	i_am_writing_to_inquire_about.frame.1	vs.s.000337	2b62263e43caaf4c	1
+sense	cancellation.noun.1	vs.s.000338	163c555300a2196f	1
+sense	transit.noun.1	vs.s.000339	15bd4a448b8583bc	1
+sense	detour.noun.1	vs.s.000340	2d3924c92d68290e	1
+sense	congestion.noun.1	vs.s.000341	e9fed457b97e7def	1
+sense	gridlock.noun.1	vs.s.000342	1261a85beb1205a5	1
+sense	pedestrian.noun.1	vs.s.000343	d0bcb748f7d7ae63	1
+sense	crosswalk.noun.1	vs.s.000344	8f700052bbb0f09d	1
+sense	intersection.noun.1	vs.s.000345	ef27d441d1cc475d	1
+sense	ridership.noun.1	vs.s.000346	b95db26f42ca883c	1
+sense	on_ramp.noun.1	vs.s.000347	f1750e95a42ee697	1
+sense	shoulder.noun.1	vs.s.000348	ff82862aa9633d67	1
+sense	pothole.noun.1	vs.s.000349	d4603576c6560373	1
+sense	snowbank.noun.1	vs.s.000350	98f72926ad05f561	1
+sense	black_ice.noun.1	vs.s.000351	39d9ebc7c0744308	1
+sense	windshield.noun.1	vs.s.000352	db93c414844ced39	1
+sense	blind_spot.noun.1	vs.s.000353	1e31265a9940521a	1
+sense	collision.noun.1	vs.s.000354	634db60b2ef3e832	1
+sense	fender_bender.noun.1	vs.s.000355	8d9025a6c6d97e98	1
+sense	demerit_point.noun.1	vs.s.000356	a6f4fcc718a5d316	1
+sense	right_of_way.noun.1	vs.s.000357	4ab72b7979ef5242	1
+sense	toll.noun.1	vs.s.000358	715a326b8faa0137	1
+sense	commute.verb.1	vs.s.000359	c9d16d9f32bb2a47	1
+sense	board.verb.1	vs.s.000360	668fc795f651614e	1
+sense	tow.verb.1	vs.s.000361	f5f7c8a383f43951	1
+sense	stall.verb.1	vs.s.000362	be30f861ef8031cc	1
+sense	skid.verb.1	vs.s.000363	f12a159dbe5bc396	1
+sense	swerve.verb.1	vs.s.000364	0629369820ce5feb	1
+sense	tailgate.verb.1	vs.s.000365	24b6a8bae0eae946	1
+sense	merge.verb.1	vs.s.000366	6d578b6d64c7f198	1
+sense	yield.verb.1	vs.s.000367	0679dca7c6a98aa3	1
+sense	idle.verb.1	vs.s.000368	8d6c195ac35f96ce	1
+sense	jaywalk.verb.1	vs.s.000369	91309c614159a94d	1
+sense	carpool.verb.1	vs.s.000370	eede7a6a63230bcd	1
+sense	pull_over.phrasal_verb.1	vs.s.000371	beae4440ba467f83	1
+sense	impaired.adjective.1	vs.s.000372	b4da15f622237883	1
+sense	reckless.adjective.1	vs.s.000373	830282d52b504346	1
+sense	off_peak.adjective.1	vs.s.000374	240d1c468f9383f0	1
+sense	bumper_to_bumper.adjective.1	vs.s.000375	0722f617bab303bf	1
+sense	wheelchair_accessible.adjective.1	vs.s.000376	2db2937a5aab8f83	1
+sense	beat_the_traffic.expression.1	vs.s.000377	21d35648860d281b	1
+sense	run_late.expression.1	vs.s.000378	84b0ffe026f9ef0a	1
+sense	itinerary.noun.1	vs.s.000379	9b121ed96b01fcc0	1
+sense	accommodation.noun.1	vs.s.000380	1da2466e47e25eb5	1
+sense	layover.noun.1	vs.s.000381	6a2913452bce7614	1
+sense	baggage_allowance.noun.1	vs.s.000382	60ebb11bf1e677f7	1
+sense	carry_on.noun.1	vs.s.000383	b81d7ea4f6c431cb	1
+sense	customs.noun.1	vs.s.000384	db3da4cd675001c1	1
+sense	jet_lag.noun.1	vs.s.000385	0a7b0e552323d02b	1
+sense	excursion.noun.1	vs.s.000386	94e02d92c60307dc	1
+sense	getaway.noun.1	vs.s.000387	7098fd139607ea8a	1
+sense	turbulence.noun.1	vs.s.000388	3f0f1bd7770147bd	1
+sense	off_season.noun.1	vs.s.000389	a3f50458a4404ffb	1
+sense	terminal.noun.1	vs.s.000390	8750db0a7a9ebcdc	1
+sense	red_eye.noun.1	vs.s.000391	94d1bf6bd4d166c4	1
+sense	disruption.noun.1	vs.s.000392	09368a814d9d5480	1
+sense	shuttle.noun.1	vs.s.000393	f9a9ce40d04b075c	1
+sense	reschedule.verb.1	vs.s.000394	ef3519fe5bee7c71	1
+sense	rebook.verb.1	vs.s.000395	b27907b90d0a590b	1
+sense	overbook.verb.1	vs.s.000396	614d78839958a951	1
+sense	depart.verb.1	vs.s.000397	392f96c42c5fc6bf	1
+sense	stow.verb.1	vs.s.000398	39e2c1478d467d62	1
+sense	declare.verb.1	vs.s.000399	b1799db34fa7429a	1
+sense	disembark.verb.1	vs.s.000400	b46a2403c96c729f	1
+sense	set_off.phrasal_verb.1	vs.s.000401	5c1dc09f7f6b15cf	1
+sense	stop_over.phrasal_verb.1	vs.s.000402	c7af175c374c7257	1
+sense	touch_down.phrasal_verb.1	vs.s.000403	35e6fa6794adf0da	1
+sense	see_off.phrasal_verb.1	vs.s.000404	811d20a044598f11	1
+sense	stranded.adjective.1	vs.s.000405	f75447450b90e6ec	1
+sense	picturesque.adjective.1	vs.s.000406	e96c6f7fa5534372	1
+sense	unspoiled.adjective.1	vs.s.000407	5c803bcce1b44eda	1
+sense	touristy.adjective.1	vs.s.000408	4240566e1722daa8	1
+sense	breathtaking.adjective.1	vs.s.000409	b8ad94cde3400054	1
+sense	hospitable.adjective.1	vs.s.000410	772e83eaab03f89f	1
+sense	punctual.adjective.1	vs.s.000411	031d01bd34b7171a	1
+sense	en_route.adverb.1	vs.s.000412	1b3c3de1f92e1887	1
+sense	via.preposition.1	vs.s.000413	283691716c0e2543	1
+sense	shortly.adverb.1	vs.s.000414	7cb355ed1198638d	1
+sense	indefinitely.adverb.1	vs.s.000415	678e8c1810747fa8	1
+sense	off_the_beaten_path.idiom.1	vs.s.000416	612371bdb21623d0	1
+sense	travel_light.expression.1	vs.s.000417	320643067bd10412	1
+sense	hit_the_road.idiom.1	vs.s.000418	ceee09f68fd2447a	1
 task	flood-recommend	vs.t.000001	7c53eaa40d565997	1
 task	flood-transfer-safety	vs.t.000002	f66c2957a4fc4f73	1

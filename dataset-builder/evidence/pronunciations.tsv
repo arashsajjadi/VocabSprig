@@ -6,37 +6,51 @@ abide	AH0 B AY1 D
 about	AH0 B AW1 T
 above	AH0 B AH1 V
 absence	AE1 B S AH0 N S
+accessible	AE0 K S EH1 S AH0 B AH0 L
+accommodation	AH0 K AA2 M AH0 D EY1 SH AH0 N
 accordance	AH0 K AO1 R D AH0 N S
 across	AH0 K R AO1 S
+affordable	AH0 F AO1 R D AH0 B AH0 L
 air	EH1 R
 all	AO1 L
 allocate	AE1 L AH0 K EY2 T
+allowance	AH0 L AW1 AH0 N S
 am	AE1 M	EY1 EH1 M
+amenity	AH0 M EH1 N AH0 T IY0
 amount	AH0 M AW1 N T
 an	AE1 N	AH0 N
 and	AH0 N D	AE1 N D
 ankle	AE1 NG K AH0 L
+apartment	AH0 P AA1 R T M AH0 N T
+appliance	AH0 P L AY1 AH0 N S
 are	AA1 R	ER0
 area	EH1 R IY0 AH0
+arm	AA1 R M
 around	ER0 AW1 N D	ER0 AW1 N
 as	AE1 Z	EH1 Z
+assemble	AH0 S EH1 M B AH0 L
 assured	AH0 SH UH1 R D
 at	AE1 T
 attention	AH0 T EH1 N SH AH0 N
 away	AH0 W EY1
+bachelor	B AE1 CH AH0 L ER0	B AE1 CH L ER0
 back	B AE1 K
 backwards	B AE1 K W ER0 D Z
 bad	B AE1 D
+baggage	B AE1 G AH0 JH	B AE1 G IH0 JH
 ball	B AO1 L
 ban	B AE1 N
+basement	B EY1 S M AH0 N T
 basket	B AE1 S K AH0 T
 bat	B AE1 T
 be	B IY1	B IY0
 bear	B EH1 R
 beat	B IY1 T
+beaten	B IY1 T AH0 N
 bed	B EH1 D
 beer	B IH1 R
 bend	B EH1 N D
+bender	B EH1 N D ER0
 benefit	B EH1 N AH0 F IH0 T
 berry	B EH1 R IY0
 best	B EH1 S T
@@ -46,8 +60,11 @@ between	B IH0 T W IY1 N	B IY0 T W IY1 N
 bin	B IH1 N
 bit	B IH1 T
 bite	B AY1 T
+black	B L AE1 K
 blessing	B L EH1 S IH0 NG
+blind	B L AY1 N D
 blue	B L UW1
+board	B AO1 R D
 boat	B OW1 T
 bought	B AA1 T	B AO1 T
 bounce	B AW1 N S
@@ -55,66 +72,109 @@ box	B AA1 K S
 branch	B R AE1 N CH
 break	B R EY1 K
 breathe	B R IY1 DH
+breathtaking	B R EH1 TH T EY2 K IH0 NG
 breeze	B R IY1 Z
 bring	B R IH1 NG
+browse	B R AW1 Z
 bucket	B AH1 K AH0 T	B AH1 K IH0 T
 bud	B AH1 D
 build	B IH1 L D
 bullet	B UH1 L AH0 T
+bumper	B AH1 M P ER0
 burn	B ER1 N
 burner	B ER1 N ER0
 by	B AY1
 cab	K AE1 B
 call	K AO1 L
 called	K AO1 L D
+cancellation	K AE2 N S AH0 L EY1 SH AH0 N
 cap	K AE1 P
+carpool	K AA1 R P UW2 L
 carry	K AE1 R IY0	K EH1 R IY0
 cat	K AE1 T
 catch	K AE1 CH
 chances	CH AE1 N S AH0 Z	CH AE1 N S IH0 Z
+charge	CH AA1 R JH
 chase	CH EY1 S
 cheap	CH IY1 P
 check	CH EH1 K
 chip	CH IH1 P
 choke	CH OW1 K
 clear	K L IH1 R
+clearance	K L IH1 R AH0 N S
+clog	K L AA1 G
 coat	K OW1 T
 cold	K OW1 L D
 collect	K AH0 L EH1 K T
+collision	K AH0 L IH1 ZH AH0 N
 come	K AH1 M
+commute	K AH0 M Y UW1 T
+complimentary	K AA2 M P L AH0 M EH1 N T ER0 IY0
 concern	K AH0 N S ER1 N
 concerned	K AH0 N S ER1 N D
 condition	K AH0 N D IH1 SH AH0 N
+condo	K AA1 N D OW0
+congestion	K AH0 N JH EH1 S CH AH0 N
 contingency	K AH0 N T IH1 N JH AH0 N S IY0
 contrast	K AA1 N T R AE0 S T	K AH0 N T R AE1 S T
+controlled	K AH0 N T R OW1 L D
 corners	K AO1 R N ER0 Z
 correct	K ER0 EH1 K T
+counterfeit	K AW1 N T ER0 F IH2 T
+courier	K ER1 IY0 ER0
 course	K AO1 R S
 court	K AO1 R T
+courteous	K ER1 T IY0 AH0 S
+cozy	K OW1 Z IY0
 crack	K R AE1 K
+cramped	K R AE1 M P T
+credit	K R EH1 D AH0 T	K R EH1 D IH0 T
 crop	K R AA1 P
+crosswalk	K R AA1 S W AA2 K
 cup	K AH1 P
 curve	K ER1 V
+customs	K AH1 S T AH0 M Z
 cut	K AH1 T
+damage	D AE1 M AH0 JH	D AE1 M IH0 JH
+damp	D AE1 M P
 day	D EY1
+declare	D IH0 K L EH1 R
+defect	D IY1 F EH0 K T	D IH0 F EH1 K T
+defective	D IH0 F EH1 K T IH0 V
 delve	D EH1 L V
+demerit	D IY0 M EH1 R AH0 T
+demolish	D IH0 M AA1 L IH0 SH
 den	D EH1 N
+depart	D IH0 P AA1 R T
+deposit	D AH0 P AA1 Z IH0 T	D IH0 P AA1 Z AH0 T
+detour	D IH0 T UH1 R	D IY1 T UH0 R
 die	D AY1
+dilapidated	D AH0 L AE1 P AH0 D EY2 T IH0 D
+discontinued	D IH0 S K AH0 N T IH1 N Y UW0 D
+disembark	D IH0 S EH0 M B AA1 R K
 disguise	D IH0 S G AY1 Z
+dispatch	D IH0 S P AE1 CH
+disruption	D IH0 S R AH1 P SH AH0 N
 do	D UW1
 double	D AH1 B AH0 L
 doubt	D AW1 T
 down	D AW1 N
+drafty	D R AE1 F T IY0
 drag	D R AE1 G
 drainage	D R EY1 N AH0 JH	D R EY1 N IH0 JH
 draw	D R AO1
 drop	D R AA1 P	D R AO1 P
+drywall	D R AY1 W AA2 L
 due	D UW1	D Y UW1
 edged	EH1 JH D
 eggs	EH1 G Z
 elephant	EH1 L AH0 F AH0 N T
+en	EH1 N
+escalate	EH1 S K AH0 L EY2 T
 evacuate	IH0 V AE1 K Y AH0 EY2 T	IY0 V AE1 K Y AH0 EY2 T
 event	IH0 V EH1 N T	IY0 V EH1 N T
+eviction	IH0 V IH1 K SH AH0 N
+excursion	IH0 K S K ER1 ZH AH0 N
 expense	IH0 K S P EH1 N S
 extent	IH0 K S T EH1 N T
 eye	AY1
@@ -125,21 +185,31 @@ fall	F AO1 L	F AA1 L
 fan	F AE1 N
 far	F AA1 R
 fear	F IH1 R
+fee	F IY1
 feet	F IY1 T
 fence	F EH1 N S
+fender	F EH1 N D ER0
 field	F IY1 L D
 first	F ER1 S T
+fix	F IH1 K S
+fixture	F IH1 K S CH ER0
 fizzle	F IH1 Z AH0 L
+flimsy	F L IH1 M Z IY0
 floodplain	F L AH1 D P L EY2 N
 fly	F L AY1
 follow	F AA1 L OW0
 fool	F UW1 L
+footage	F UH1 T IH0 JH
 for	F AO1 R	F ER0	F R ER0
 forward	F AO1 R W ER0 D
+free	F R IY1
 from	F R AH1 M
 fry	F R AY1
 full	F UH1 L
+furnace	F ER1 N AH0 S
+furnished	F ER1 N IH0 SH T
 get	G EH1 T	G IH1 T
+getaway	G EH1 T AH0 W EY2
 glance	G L AE1 N S
 glass	G L AE1 S
 gloss	G L AO1 S
@@ -150,10 +220,16 @@ good	G UH1 D	G IH0 D
 grain	G R EY1 N
 grass	G R AE1 S
 grateful	G R EY1 T F AH0 L
+gratuity	G R AH0 T UW1 IH0 T IY0
 grey	G R EY1
+gridlock	G R IH1 D L AA2 K
+guarantor	G EH2 R AH0 N T AO1 R
+habitable	HH AE1 B AH0 T AH0 B AH0 L
+haggle	HH AE1 G AH0 L
 hall	HH AO1 L
 hammer	HH AE1 M ER0
 hand	HH AE1 N D
+hassle	HH AE1 S AH0 L
 hat	HH AE1 T
 have	HH AE1 V
 head	HH EH1 D
@@ -162,33 +238,49 @@ hindsight	HH AY1 N D S AY2 T	HH AY1 N S AY2 T
 hit	HH IH1 T
 hold	HH OW1 L D
 hole	HH OW1 L
+hospitable	HH AA1 S P IH1 T AH0 B AH0 L
 hot	HH AA1 T
 how	HH AW1
 hurt	HH ER1 T
 i	AY1
 ice	AY1 S
 iceberg	AY1 S B ER0 G
+idle	AY1 D AH0 L
 if	IH1 F	IH0 F
+impaired	IH2 M P EH1 R D
 in	IH0 N	IH1 N
+indefinitely	IH2 N D EH1 F AH0 N AH0 T L IY0
+infestation	IH2 N F EH1 S T EY1 SH AH0 N
 infrastructure	IH2 N F R AH0 S T R AH1 K CH ER0
+inquire	IH2 N K W AY1 R
+insulation	IH2 N S AH0 L EY1 SH AH0 N
+intersection	IH2 N T ER0 S EH1 K SH AH0 N
 into	IH1 N T UW0	IH0 N T UW1	IH0 N T AH0
 iron	AY1 ER0 N
 is	IH1 Z	IH0 Z
 it	IH1 T	IH0 T
 it's	IH1 T S	IH0 T S
+itinerary	AY0 T IH1 N ER0 EH2 R IY0
+jaywalk	JH EY1 W AO2 K
 jeep	JH IY1 P
 jet	JH EH1 T
 joke	JH OW1 K
 keep	K IY1 P
 keeping	K IY1 P IH0 NG
 knowledge	N AA1 L AH0 JH	N AA1 L IH0 JH
+lag	L AE1 G
 large	L AA1 R JH
 last	L AE1 S T	L AE1 S
+late	L EY1 T
 law	L AO1	L AA1
 lay	L EY1
+layout	L EY1 AW2 T
+layover	L EY1 OW2 V ER0
 learning	L ER1 N IH0 NG
+lease	L IY1 S
 least	L IY1 S T
 leave	L IY1 V
+leg	L EH1 G
 let	L EH1 T
 levee	L EH1 V IY0
 level	L EH1 V AH0 L
@@ -197,23 +289,34 @@ light	L AY1 T
 like	L AY1 K
 line	L AY1 N
 lines	L AY1 N Z
+lineup	L AY1 N AH2 P
+listing	L IH1 S T IH0 NG
 live	L AY1 V	L IH1 V
 load	L OW1 D
+lock	L AA1 K
+lodge	L AA1 JH
 long	L AO1 NG
 look	L UH1 K
 lot	L AA1 T	L AO1 T
 low	L OW1
 luck	L AH1 K
+maintained	M EY0 N T EY1 N D
+maintenance	M EY1 N T AH0 N AH0 N S	M EY1 N T N AH0 N S
 man	M AE1 N
+match	M AE1 CH
 matter	M AE1 T ER0
 may	M EY1
 meantime	M IY1 N T AY2 M
 men	M EH1 N
+merchandise	M ER1 CH AH0 N D AY2 Z
+merge	M ER1 JH
 midnight	M IH1 D N AY2 T
 mitigate	M IH1 T AH0 G EY2 T
+month	M AH1 N TH
 moon	M UW1 N
 more	M AO1 R
 most	M OW1 S T	M OW1 S
+mould	M OW1 L D
 mouse	M AW1 S
 mouth	M AW1 TH
 much	M AH1 CH
@@ -225,10 +328,13 @@ need	N IY1 D
 needless	N IY1 D L AH0 S
 nip	N IH1 P
 no	N OW1
+non	N AA1 N
 not	N AA1 T
 notice	N OW1 T AH0 S	N OW1 T IH0 S
 noting	N OW1 T IH0 NG
 now	N AW1
+occupancy	AA1 K Y AH0 P AH0 N S IY0
+occupant	AA1 K Y AH0 P AH0 N T
 of	AH1 V
 off	AO1 F
 often	AO1 F AH0 N	AO1 F T AH0 N
@@ -239,54 +345,90 @@ one	W AH1 N
 open	OW1 P AH0 N
 opposed	AH0 P OW1 Z D
 opt	AA1 P T
+order	AO1 R D ER0
 other	AH1 DH ER0
 out	AW1 T
+outage	AW1 T AH0 JH	AW1 T IH0 JH
 outside	AW1 T S AY1 D
 over	OW1 V ER0
+overbook	OW1 V ER0 B UH2 K
+overcharge	OW1 V ER0 CH AA2 R JH
 overflow	OW1 V ER0 F L OW2	OW2 V ER0 F L OW1
+overpriced	OW1 V ER0 P R AY2 S T
 pack	P AE1 K
 pair	P EH1 R
 pan	P AE1 N
 part	P AA1 R T
 pass	P AE1 S
+path	P AE1 TH
+peak	P IY1 K
 pear	P EH1 R
+pedestrian	P AH0 D EH1 S T R IY0 AH0 N
 pen	P EH1 N
 pencil	P EH1 N S AH0 L
+perishable	P EH1 R IH0 SH AH0 B AH0 L
 phase	F EY1 Z
 pick	P IH1 K
+picturesque	P IH1 K CH ER0 AH0 S K
 piece	P IY1 S
 pile	P AY1 L
 pin	P IH1 N
 plate	P L EY1 T
 play	P L EY1
 playing	P L EY1 IH0 NG
+plumbing	P L AH1 M IH0 NG
 point	P OY1 N T
 pool	P UW1 L
+pothole	P AA1 T HH OW2 L
 pray	P R EY1
+premises	P R EH1 M AH0 S AH0 Z
 price	P R AY1 S
 prior	P R AY1 ER0
 prioritize	P R AY0 AO1 R AH0 T AY2 Z
 prize	P R AY1 Z
+prompt	P R AA1 M P T
 pull	P UH1 L
+punctual	P AH1 NG K CH UW0 AH0 L
+purchase	P ER1 CH AH0 S
 push	P UH1 SH
 put	P UH1 T
+quote	K W OW1 T
+rain	R EY1 N
 ramp	R AE1 M P
 reach	R IY1 CH
 read	R EH1 D	R IY1 D
 reason	R IY1 Z AH0 N
+rebook	R IY0 B UH1 K
+recall	R IY1 K AO2 L	R IH0 K AO1 L
+reckless	R EH1 K L AH0 S
+rectify	R EH1 K T AH0 F AY2
+red	R EH1 D
+refundable	R IH0 F AH1 N D AH0 B AH0 L
+refurbish	R IY0 F ER1 B IH0 SH
 reinforce	R IY2 IH0 N F AO1 R S
 remains	R IH0 M EY1 N Z	R IY0 M EY1 N Z
+renew	R IH0 N UW1
+renovate	R EH1 N AH0 V EY2 T
+rent	R EH1 N T
+reputable	R EH1 P Y AH0 T AH0 B AH0 L
+reschedule	R IY0 S K EH1 JH UW0 L
 resilient	R IH0 Z IH1 L Y AH0 N T
 respect	R IH0 S P EH1 K T	R IY0 S P EH1 K T
 rest	R EH1 S T
+restocking	R IY0 S T AA1 K IH0 NG
+retailer	R IY1 T EY2 L ER0
 retention	R IY0 T EH1 N SH AH0 N
 rice	R AY1 S
+ridership	R AY1 D ER0 SH IH2 P
 right	R AY1 T
+ring	R IH1 NG
+rip	R IH1 P
 road	R OW1 D
 robe	R OW1 B
 roll	R OW1 L
 room	R UW1 M
 rope	R OW1 P
+route	R UW1 T	R AW1 T
 run	R AH1 N
 runoff	R AH1 N AO2 F
 safe	S EY1 F
@@ -298,15 +440,25 @@ say	S EY1
 saying	S EY1 IH0 NG
 scale	S K EY1 L
 scratch	S K R AE1 CH
+season	S IY1 Z AH0 N
 seat	S IY1 T
+see	S IY1
 seed	S IY1 D
 seen	S IY1 N
+seep	S IY1 P
+sell	S EH1 L
+served	S ER1 V D
 set	S EH1 T
 settle	S EH1 T AH0 L
 sheep	SH IY1 P
 ship	SH IH1 P
+shop	SH AA1 P
 short	SH AO1 R T
+shortly	SH AO1 R T L IY0
+shoulder	SH OW1 L D ER0
+shovel	SH AH1 V AH0 L
 shrug	SH R AH1 G
+shuttle	SH AH1 T AH0 L
 shy	SH AY1
 sift	S IH1 F T
 sin	S IH1 N
@@ -315,15 +467,20 @@ single	S IH1 NG G AH0 L
 sink	S IH1 NG K
 sit	S IH1 T
 size	S AY1 Z
+skid	S K IH1 D
 sleep	S L IY1 P
 slip	S L IH1 P
 so	S OW1
 sorry	S AA1 R IY0
 sort	S AO1 R T
+spacious	S P EY1 SH AH0 S
 speak	S P IY1 K
 speed	S P IY1 D
 spell	S P EH1 L
+splurge	S P L ER1 JH
+spot	S P AA1 T
 square	S K W EH1 R
+stall	S T AO1 L
 stamp	S T AE1 M P
 stand	S T AE1 N D
 stands	S T AE1 N D Z
@@ -331,19 +488,37 @@ steam	S T IY1 M
 steep	S T IY1 P
 step	S T EH1 P
 stepping	S T EH1 P IH0 NG
+stock	S T AA1 K
 stone	S T OW1 N
+stop	S T AA1 P
+store	S T AO1 R
+stow	S T OW1
+stranded	S T R AE1 N D IH0 D
 straw	S T R AO1
+sturdy	S T ER1 D IY0
+sublet	S AH1 B L EH2 T
+subscription	S AH0 B S K R IH1 P SH AH0 N
+suite	S W IY1 T
 sum	S AH1 M
+superintendent	S UW2 P ER0 AH0 N T EH1 N D AH0 N T	S UW2 P ER0 IH0 N T EH1 N D AH0 N T
 sustainable	S AH0 S T EY1 N AH0 B AH0 L
+swerve	S W ER1 V
 sword	S AO1 R D
+tailgate	T EY1 L G EY2 T
 take	T EY1 K
 taught	T AO1 T
 team	T IY1 M
+tear	T EH1 R	T IH1 R
+technician	T EH0 K N IH1 SH AH0 N
+tenancy	T EH1 N AH0 N S IY0
+tenant	T EH1 N AH0 N T
+terminal	T ER1 M AH0 N AH0 L
 terms	T ER1 M Z
 than	DH AE1 N	DH AH0 N
 that	DH AE1 T	DH AH0 T
 the	DH AH0	DH AH1	DH IY0
 then	DH EH1 N
+thermostat	TH ER1 M AH0 S T AE2 T
 they	DH EY1
 thin	TH IH1 N
 thing	TH IH1 NG
@@ -357,47 +532,75 @@ tie	T AY1
 tip	T IH1 P
 to	T UW1	T IH0	T AH0
 together	T AH0 G EH1 DH ER0
+toll	T OW1 L
 top	T AA1 P	T AO1 P
 touch	T AH1 CH
+tow	T OW1
 track	T R AE1 K
+traffic	T R AE1 F IH0 K
+transit	T R AE1 N Z IH0 T
+travel	T R AE1 V AH0 L
 tree	T R IY1
+turbulence	T ER1 B Y AH0 L AH0 N S
 turn	T ER1 N
 uncle	AH1 NG K AH0 L
+unspoiled	AH0 N S P OY1 L D
 unturned	AH0 N T ER1 N D
 up	AH1 P
+upfront	AH1 P F R AH2 N T
+upgrade	AH0 P G R EY1 D	AH1 P G R EY1 D
+utilities	Y UW0 T IH1 L AH0 T IY0 Z
+vacant	V EY1 K AH0 N T
+vacate	V EY1 K EY0 T
 van	V AE1 N
+vendor	V EH1 N D ER0
+ventilation	V EH2 N T AH0 L EY1 SH AH0 N	V EH2 N AH0 L EY1 SH AH0 N
 verge	V ER1 JH
 very	V EH1 R IY0
 vest	V EH1 S T
+via	V AY1 AH0	V IY1 AH0
 viable	V AY1 AH0 B AH0 L
+viewing	V Y UW1 IH0 NG
 vine	V AY1 N
 virtue	V ER1 CH UW0
 vote	V OW1 T
+voucher	V AW1 CH ER0
 vulnerable	V AH1 L N ER0 AH0 B AH0 L
 wake	W EY1 K
 walk	W AO1 K	W AA1 K
+warranty	W AO1 R AH0 N T IY0
 was	W AA1 Z	W AH0 Z
 wash	W AA1 SH
 watch	W AA1 CH	W AO1 CH
 water	W AO1 T ER0
+way	W EY1
+wear	W EH1 R
 weed	W IY1 D
 weight	W EY1 T
+well	W EH1 L
 west	W EH1 S T
 what	W AH1 T	HH W AH1 T
+wheelchair	W IY1 L CH EH2 R	HH W IY1 L CH EH2 R
 whether	W EH1 DH ER0	HH W EH1 DH ER0
 whole	HH OW1 L
 whom	HH UW1 M
 win	W IH1 N
 wind	W AY1 N D	W IH1 N D
+windshield	W IH1 N D SH IY2 L D
 wine	W AY1 N
 wing	W IH1 NG
+winterize	W IH1 N T ER0 AY2 Z
 with	W IH1 DH	W IH1 TH	W IH0 TH	W IH0 DH
 without	W IH0 TH AW1 T	W IH0 DH AW1 T
 wondering	W AH1 N D ER0 IH0 NG
 work	W ER1 K
+working	W ER1 K IH0 NG
 worth	W ER1 TH
 would	W UH1 D
 wrap	R AE1 P
+writing	R AY1 T IH0 NG
+written	R IH1 T AH0 N
 wrong	R AO1 NG
 yet	Y EH1 T
+yield	Y IY1 L D
 your	Y AO1 R	Y UH1 R
