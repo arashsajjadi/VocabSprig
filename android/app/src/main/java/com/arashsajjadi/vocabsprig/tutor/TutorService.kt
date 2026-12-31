@@ -36,6 +36,8 @@ class TutorService(
     private val state: TutorStateStore,
     private val osBuild: String,
     private val supported: () -> Boolean,
+    /** Whether a proposed correction is checked again, without the first answer, before it is shown. */
+    private val secondLook: Boolean = false,
 ) {
     private var recovered = false
 
@@ -102,11 +104,44 @@ class TutorService(
                 return@repeat
             }
             when (val parsed = EvaluationParser.parse(raw, attempt, targets)) {
-                is Parsed.Valid -> return Assessment.Judged(parsed.evaluation, ready.model.spec.id, prompts.version)
+                is Parsed.Valid -> {
+                    var evaluation = parsed.evaluation
+                    if (secondLook && evaluation.correctionRequired &&
+                        acceptableAsWritten(ready, request, attempt, constrained)
+                    ) {
+                        evaluation = evaluation.disputed()
+                    }
+                    return Assessment.Judged(evaluation, ready.model.spec.id, prompts.version)
+                }
                 is Parsed.Invalid -> reason = parsed.reason
             }
         }
         return Assessment.Unresolved(reason)
+    }
+
+    /** A fresh judgement of the learner's text alone; anything unreadable keeps the correction. */
+    private suspend fun acceptableAsWritten(
+        ready: TutorStatus.Ready,
+        request: TutorRequest,
+        attempt: String,
+        constrained: Boolean,
+    ): Boolean {
+        val prompt = context.build(
+            request.copy(task = TutorTask.VERIFY_CORRECTION, attempt = attempt, message = SECOND_LOOK, history = emptyList()),
+        )
+        val raw = try {
+            use(ready) { model ->
+                model.generate(prompt, EvaluationParser.verdictSchema.takeIf { constrained }, CHECK_TEMPERATURE)
+                    .fold(StringBuilder()) { text, piece -> text.append(piece) }.toString()
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (interrupted: TutorInterrupted) {
+            throw interrupted
+        } catch (failure: Exception) {
+            return false
+        }
+        return EvaluationParser.acceptable(raw) == true
     }
 
     private suspend fun <T> use(ready: TutorStatus.Ready, work: suspend (LoadedModel) -> T): T =
@@ -124,5 +159,6 @@ class TutorService(
         const val EXPLAIN_TEMPERATURE = 0.3
         const val CHECK_TEMPERATURE = 0.0
         const val CHECK = "Check the learner's text. Reply with the JSON record only."
+        const val SECOND_LOOK = "Is the learner's text acceptable exactly as written? Reply with the JSON record only."
     }
 }

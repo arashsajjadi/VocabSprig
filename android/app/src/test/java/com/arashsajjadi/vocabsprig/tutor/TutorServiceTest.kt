@@ -29,10 +29,10 @@ class TutorServiceTest {
 
     private fun install() = runBlocking { models.install(ByteArrayInputStream(FakeModelFiles.bytes), null) }
 
-    private fun TestScope.service(supported: Boolean = true): TutorService {
+    private fun TestScope.service(supported: Boolean = true, secondLook: Boolean = false): TutorService {
         val prompts = PromptRegistry(File("src/main/assets/tutor/prompts.json").readText())
         val coordinator = ResourceCoordinator(backgroundScope, closing = StandardTestDispatcher(testScheduler))
-        return TutorService(models, loader, coordinator, prompts, ContextBuilder(prompts), state, "os-1", { supported })
+        return TutorService(models, loader, coordinator, prompts, ContextBuilder(prompts), state, "os-1", { supported }, secondLook)
     }
 
     private fun request(attempt: String) =
@@ -115,6 +115,31 @@ class TutorServiceTest {
         loader.reply = { _, _, schema -> flow { if (schema != null) error("no constraint support") else emit(record()) } }
         assertTrue(service().assess(request("Trees mitigate heat."), target) is Assessment.Judged)
         assertNull(loader.prompts.last().second)
+    }
+
+    @Test
+    fun aSecondLookThatAcceptsTheTextTurnsACorrectionIntoDoubt() = runTest {
+        install()
+        var verdict = """{"acceptable":true}"""
+        loader.reply = { _, prompt, _ ->
+            flow {
+                val second = "acceptable exactly as written" in prompt.message
+                emit(if (second) verdict else record(grammar = "incorrect", required = true, corrected = "Trees mitigate the heat."))
+            }
+        }
+        val service = service(secondLook = true)
+        val attempt = request("Trees mitigates the heat.")
+        val doubted = (service.assess(attempt, emptyList()) as Assessment.Judged).evaluation
+        assertEquals(false, doubted.correctionRequired)
+        assertEquals(Judgement.UNCERTAIN, doubted.grammar)
+        assertEquals("Trees mitigate the heat.", doubted.optionalImprovement)
+        assertTrue("Trees mitigates the heat." in loader.prompts.last().first.message)
+
+        for (other in listOf("""{"acceptable":false}""", "no idea")) {
+            verdict = other
+            val kept = (service.assess(attempt, emptyList()) as Assessment.Judged).evaluation
+            assertEquals(true, kept.correctionRequired)
+        }
     }
 
     @Test

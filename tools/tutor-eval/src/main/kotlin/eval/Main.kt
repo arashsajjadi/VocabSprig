@@ -54,6 +54,7 @@ private const val USAGE = """tutor-eval --model FILE --out DIR [options]
   --shard I/N       only every N-th item from I, so N processes can split one run
   --shared-gpu      record that other work used the GPU, so times are not latency measurements
   --prompts FILE    instructions to try instead of the app's (for tuning on the dev split)
+  --second-look     check each proposed correction again, as TutorService can
   --report-only     rebuild the report from DIR/results.jsonl"""
 
 private fun parse(args: Array<String>): Map<String, String> {
@@ -62,7 +63,7 @@ private fun parse(args: Array<String>): Map<String, String> {
     while (i < args.size) {
         val name = args[i]
         require(name.startsWith("--")) { USAGE }
-        if (name == "--report-only" || name == "--shared-gpu") {
+        if (name == "--report-only" || name == "--shared-gpu" || name == "--second-look") {
             options[name] = "true"
             i++
         } else {
@@ -137,7 +138,10 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
     val state = TutorStateStore(File(work, "state.json"))
     val context = ContextBuilder(prompts)
     val models = ModelStore(store, catalog)
-    val service = TutorService(models, recorder, coordinator, prompts, context, state, OS_BUILD, supported = { true })
+    val secondLook = "--second-look" in options
+    val service = TutorService(
+        models, recorder, coordinator, prompts, context, state, OS_BUILD, supported = { true }, secondLook = secondLook,
+    )
     val installed = models.installed().single()
 
     val threads = options["--threads"]?.toInt() ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 6)
@@ -206,6 +210,7 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
         "machine" to JsonPrimitive(machine()),
         "parallel" to JsonPrimitive(parallel),
         "sharedGpu" to JsonPrimitive(sharedGpu),
+        "secondLook" to JsonPrimitive(secondLook),
         "started" to (previous?.get("started") ?: JsonPrimitive(started.toString())),
     )
     runFile.writeText(Json { prettyPrint = true }.encodeToString(JsonObject(run)))
@@ -252,6 +257,7 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
                     val held = ResourceCoordinator(scope, idleMillis = 15 * 60_000L)
                     val worker = TutorService(
                         models, own, held, prompts, context, TutorStateStore(copy), OS_BUILD, supported = { true },
+                        secondLook = secondLook,
                     )
                     val runs = Runner(worker, held, own, facts(File(root, "tools/tutor-eval/cases/facts.json")))
                     for (item in queue) record(item.id, item.run(runs))
@@ -296,6 +302,8 @@ private fun header(run: JsonObject, split: String): List<Pair<String, String>> {
         "Model" to "${text("model")} (sha256 ${text("sha256").take(12)}…, revision ${text("revision").take(8)})",
         "Runtime" to text("runtime"),
         "Prompts" to text("prompts"),
+        ("Second look" to "each proposed correction checked again")
+            .takeIf { run["secondLook"]?.jsonPrimitive?.contentOrNull == "true" },
         "Processor" to text("compute") + (run["threads"]?.takeIf { it != JsonNull }?.let { ", $it threads" } ?: ""),
         optimiser.takeIf { it.isNotEmpty() }?.let { "Optimiser" to it },
         "Machine" to text("machine"),

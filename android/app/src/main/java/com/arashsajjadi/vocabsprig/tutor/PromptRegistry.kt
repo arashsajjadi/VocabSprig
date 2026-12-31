@@ -19,6 +19,7 @@ enum class TutorTask(val key: String, val maxOutputTokens: Int = OutputCap.PROSE
     PRACTICE("generate_challenge"),
     EVALUATE_SENTENCE("evaluate_sentence", OutputCap.EVALUATION, "sentence_record"),
     EVALUATE_PARAGRAPH("evaluate_paragraph", OutputCap.EVALUATION, "paragraph_record"),
+    VERIFY_CORRECTION("verify_correction", OutputCap.PROSE, "verdict_record"),
     SIMPLIFY("simplify_explanation"),
     EXPLAIN_DIFFERENTLY("explain_differently"),
     CHECK_UNDERSTANDING("check_understanding"),

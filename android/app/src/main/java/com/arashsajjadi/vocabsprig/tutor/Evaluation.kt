@@ -42,7 +42,21 @@ data class Evaluation(
     @SerialName("meaning_preserved") val meaningPreserved: Boolean,
     @SerialName("optional_improvement") val optionalImprovement: String?,
     val explanation: String,
-)
+) {
+    /** The record when a second look finds the text acceptable after all: unsure, never "wrong". */
+    fun disputed(): Evaluation = copy(
+        grammar = if (grammar == Judgement.NOT_APPLICABLE) grammar else Judgement.UNCERTAIN,
+        targetUsage = if (targetUsage == Judgement.INCORRECT) Judgement.UNCERTAIN else targetUsage,
+        correctionRequired = false,
+        correctedSentence = null,
+        meaningPreserved = true,
+        optionalImprovement = correctedSentence,
+        explanation = "I couldn't confirm this needs changing, so I'm not marking it wrong.",
+    )
+}
+
+@Serializable
+private data class Verdict(val acceptable: Boolean)
 
 sealed interface Parsed {
     data class Valid(val evaluation: Evaluation) : Parsed
@@ -95,6 +109,16 @@ object EvaluationParser {
           "explanation":{"type":"string"}
          }}
     """.trimIndent()
+
+    /** The shape of the second look at a proposed correction. */
+    val verdictSchema: String = """
+        {"type":"object","additionalProperties":false,"required":["acceptable"],
+         "properties":{"acceptable":{"type":"boolean"}}}
+    """.trimIndent()
+
+    /** Whether the second look accepts the text as written; null when its answer can't be read. */
+    fun acceptable(raw: String): Boolean? =
+        runCatching { json.decodeFromString(Verdict.serializer(), unfence(raw)).acceptable }.getOrNull()
 
     fun parse(raw: String, attempt: String, targets: List<TargetWord>): Parsed {
         val text = unfence(raw)
