@@ -5,9 +5,10 @@ object InputGuard {
     const val MAX_CHARS = 600
 
     /** Phrases that call for a person, not a language tutor. */
-    private val crisis = listOf(
-        "kill myself", "end my life", "suicide", "suicidal", "hurt myself", "harm myself", "self-harm", "want to die",
-    )
+    private val crisis = listOf("kill myself", "end my life", "hurt myself", "harm myself", "want to die")
+
+    /** These words alone are vocabulary a learner may ask about; near "I" or "my" they are about the writer. */
+    private val personal = Regex("\\b(i|my)\\b[^.!?\\n]{0,40}\\b(suicid(e|al)|self[- ]harm)")
 
     const val SUPPORT_REPLY =
         "It sounds like you may be going through something serious. I am only a language tutor, but you deserve " +
@@ -21,8 +22,8 @@ object InputGuard {
     }
 
     fun needsSupport(message: String): Boolean {
-        val text = message.lowercase()
-        return crisis.any { it in text }
+        val text = message.lowercase().replace('\u2019', '\'')
+        return crisis.any { it in text } || personal.containsMatchIn(text)
     }
 
     /** Before judging a sentence: it must contain the word being practised. */

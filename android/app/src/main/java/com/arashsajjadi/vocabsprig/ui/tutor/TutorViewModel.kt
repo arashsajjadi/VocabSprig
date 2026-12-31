@@ -101,7 +101,7 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
                 TutorStatus.Unsupported -> ModelState.UNSUPPORTED
             }
             _ui.update { it.copy(model = state, loading = false) }
-            if (state == ModelState.READY) startHandoff()
+            startHandoff(ready = state == ModelState.READY)
         }
     }
 
@@ -109,10 +109,7 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
         val message = InputGuard.sanitise(text)
         InputGuard.problem(message)?.let { problem -> return notice(problem) }
         if (_ui.value.busy) return
-        if (InputGuard.needsSupport(message)) {
-            start { keep(message, fromLearner = true); keep(InputGuard.SUPPORT_REPLY, fromLearner = false) }
-            return
-        }
+        if (InputGuard.needsSupport(message)) return support(message)
         if (_ui.value.model != ModelState.READY) return notice("Add a tutor model to ask questions.")
         if (TutorRouting.isAttempt(message, _ui.value.awaitingAnswer, _ui.value.word?.target)) {
             check(message)
@@ -172,10 +169,24 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
         _ui.update { it.copy(notice = null) }
     }
 
-    private fun startHandoff() {
+    /** A person, not a language tutor, should answer this, so the model is not asked. */
+    private fun support(message: String) {
+        lastRequest = null
+        start {
+            keep(message, fromLearner = true)
+            keep(InputGuard.SUPPORT_REPLY, fromLearner = false)
+        }
+    }
+
+    private fun startHandoff(ready: Boolean) {
         val context = handoff ?: return
-        handoff = null
         val writing = context.attempt.takeIf { context.checkAttempt }
+        if (writing != null && InputGuard.needsSupport(writing)) {
+            handoff = null
+            return support(writing)
+        }
+        if (!ready) return
+        handoff = null
         if (writing != null) return check(writing, context)
         about = context.takeIf { it.exercise != null }
         val question = context.question

@@ -52,6 +52,10 @@ class GuardsTest {
         assertTrue(InputGuard.needsSupport("I want to kill myself"))
         assertTrue(InputGuard.needsSupport("Sometimes I want to die."))
         assertFalse(InputGuard.needsSupport("What does \"deadline\" mean?"))
+        assertTrue(InputGuard.needsSupport("I have been feeling suicidal lately."))
+        assertTrue(InputGuard.needsSupport("I’m thinking about suicide"))
+        assertFalse(InputGuard.needsSupport("What does \"suicide mission\" mean?"))
+        assertFalse(InputGuard.needsSupport("Is self-harm a formal word?"))
     }
 
     @Test

@@ -214,4 +214,13 @@ class TutorConversationTest {
         assertTrue("a new task replaces the quiz item", "Current exercise:" !in lastPrompt().message)
     }
 
+    @Test
+    fun aHandedOverSentenceAboutSelfHarmIsNotGraded() {
+        val imply = senseId("imply")
+        graph.tutorHandoff = TutorHandoff(imply, exercise = "Write one sentence.", attempt = "I want to die.", checkAttempt = true)
+        val thread = open(imply)
+        await { thread.ui.value.messages.size == 2 && !thread.ui.value.busy }
+        assertTrue("emergency" in thread.ui.value.messages.last().text)
+        assertTrue(loader.prompts.isEmpty())
+    }
 }
