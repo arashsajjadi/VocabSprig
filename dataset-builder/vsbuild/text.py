@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import re
 import unicodedata
 
@@ -54,8 +55,15 @@ def blank(sentence: str, start: int, end: int) -> str:
     return sentence[:start] + "_____" + sentence[end:]
 
 
+# The catalogue has far more distinct words than the re module's own cache holds.
+@functools.lru_cache(maxsize=None)
+def _word(needle: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![\w-]){re.escape(needle)}(?![\w-])", re.IGNORECASE)
+
+
 def contains_word(haystack: str, needle: str) -> bool:
-    return re.search(rf"(?<![\w-]){re.escape(needle)}(?![\w-])", haystack, re.IGNORECASE) is not None
+    # A plain substring test rules out almost every pair before the pattern is needed.
+    return needle.lower() in haystack.lower() and _word(needle).search(haystack) is not None
 
 
 def jaccard(left: str, right: str) -> float:
