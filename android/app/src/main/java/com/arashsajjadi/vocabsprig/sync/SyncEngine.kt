@@ -282,7 +282,10 @@ class SyncEngine(
                     Relation.SAME_LEARNER -> Join.Same
                     Relation.SEPARATE -> {
                         if (!mergeSeparate) throw SeparateHistoriesException()
-                        Join.Link(identity.learnerIds + manifest.learnerIds)
+                        val union = identity.learnerIds + manifest.learnerIds
+                        // The other device may already have recorded that both are one learner.
+                        val recorded = staged.events.any { it is LearnerLinked && it.learnerIds.containsAll(union) }
+                        if (recorded) Join.Same else Join.Link(union)
                     }
                 }
             },
@@ -348,6 +351,9 @@ class SyncEngine(
 
     /** More than one entry means the learner should choose; the last is in force meanwhile. */
     suspend fun goalChoices(): List<GoalSpec> = Projector.goalChoices(storedEvents(GOAL_TYPE))
+
+    /** The identity a connection announces, including every id already linked to it. */
+    suspend fun identityForExchange(): HistoryIdentity = store.identity()
 
     suspend fun deviceName(): String {
         store.learner()
@@ -468,7 +474,8 @@ class SyncEngine(
     /** A file that brings an identity this device hasn't confirmed needs the learner's say, even if it shares one. */
     private fun relation(identity: HistoryIdentity, manifest: Manifest): Relation = when {
         identity.events == 0 -> Relation.JOIN
-        identity.learnerIds.containsAll(manifest.learnerIds) -> Relation.SAME_LEARNER
+        // Nothing to combine when the sender has no history yet.
+        manifest.received.isEmpty() || identity.learnerIds.containsAll(manifest.learnerIds) -> Relation.SAME_LEARNER
         else -> Relation.SEPARATE
     }
 
@@ -520,13 +527,20 @@ class SyncEngine(
         val peer = dao.peer(sender)?.copy(alias = name, lastExchangeAt = now)
             ?: PeerEntity(sender, name, certificateFingerprint = null, pairedAt = now, lastExchangeAt = now, revoked = false)
         dao.savePeer(peer)
-        rememberPeerHolds(sender, holds)
-        // A file sent earlier is confirmed once the other side reports holding everything it carried.
-        val known = peerHolds(sender)
+        acknowledge(sender, holds)
+    }
+
+    /**
+     * Records what [peerId] reports holding. A file sent earlier counts as delivered only once the other side
+     * holds everything it carried.
+     */
+    suspend fun acknowledge(peerId: String, holds: Holdings) {
+        rememberPeerHolds(peerId, holds)
+        val known = peerHolds(peerId)
         dao.allReceipts()
-            .filter { it.acknowledgedAt == null && (it.peerId.isEmpty() || it.peerId == sender) }
+            .filter { it.acknowledgedAt == null && (it.peerId.isEmpty() || it.peerId == peerId) }
             .filter { receipt -> runCatching { known.covers(Holdings.fromWire(decodeRanges(receipt.sent))) }.getOrDefault(false) }
-            .forEach { dao.saveReceipt(it.copy(peerId = sender, acknowledgedAt = now)) }
+            .forEach { dao.saveReceipt(it.copy(peerId = peerId, acknowledgedAt = clock.nowMs())) }
     }
 
     private suspend fun unknown(senses: Collection<String>): Set<String> {

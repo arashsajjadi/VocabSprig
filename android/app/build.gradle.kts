@@ -163,4 +163,5 @@ dependencies {
     // Screens are tested on the JVM; the manifest entry exists only in debug builds.
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
+    testImplementation(libs.bouncycastle.pkix) // Certificates for the pairing tests.
 }
