@@ -42,7 +42,15 @@
       "license": "CC-BY-4.0",
       "classification": "separate licensed supplement",
       "permittedUses": "Redistribution and adaptation with attribution.",
-      "changes": "Used to build the optional reference dictionary pack and to screen distractors."
+      "changes": "Used to build the optional reference dictionary pack.",
+      "files": [
+        {"name": "english-wordnet-2025-json.zip", "bytes": 9986555, "sha256": "7d749f6e2c39e6970e4997839dcf6e42fd281f3c2fae0171d2192bae8cfa4b51",
+         "url": "https://github.com/globalwordnet/english-wordnet/releases/download/2025-edition/english-wordnet-2025-json.zip"},
+        {"name": "LICENSE.md", "bytes": 19863, "sha256": "672cc8b5663e8dc74c4b07a9dcf477193853575b119908fd3dc0aeeb60a9dbbb",
+         "url": "https://raw.githubusercontent.com/globalwordnet/english-wordnet/2025-edition/LICENSE.md"},
+        {"name": "WNDB_License.txt", "bytes": 1740, "sha256": "df30ec18fbabcdaf031b79ea026d3e6b959010cffe6dd7be9ac137822175b904",
+         "url": "https://raw.githubusercontent.com/globalwordnet/english-wordnet/2025-edition/WNDB_License.txt"}
+      ]
     },
     {
       "id": "english-profile",
