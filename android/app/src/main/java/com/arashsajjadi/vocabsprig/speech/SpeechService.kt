@@ -105,22 +105,26 @@ class SpeechService(
         system.stop()
     }
 
-    private suspend fun speakEmbedded(choice: NeuralChoice, text: String, rate: Float): Boolean = try {
+    private suspend fun speakEmbedded(choice: NeuralChoice, text: String, rate: Float): Boolean {
+        val (samples, sampleRate) = synthesise(choice, text, rate) ?: return false
+        player.play(samples, sampleRate)
+        return true
+    }
+
+    private suspend fun synthesise(choice: NeuralChoice, text: String, rate: Float): Pair<FloatArray, Int>? = try {
         val pack = choice.pack
-        val (samples, sampleRate) = coordinator.withResource(
+        coordinator.withResource(
             key = "voice" to pack.pack.id,
             load = { withContext(Dispatchers.IO) { SherpaEngines.voice(pack, lexicon(), threads()) } },
         ) { engine -> withContext(Dispatchers.Default) { engine.speak(text, choice.speaker.id, rate.coerceIn(0.5f, 1.5f)) } }
-        player.play(samples, sampleRate)
-        true
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         Log.w(TAG, "Embedded voice failed", e)
-        false
+        null
     } catch (e: UnsatisfiedLinkError) {
         Log.w(TAG, "Embedded voices do not run on this device", e)
-        false
+        null
     }
 
     private fun lexicon(): File =
@@ -148,6 +152,19 @@ class SpeechService(
             Log.w(TAG, "Recognisers do not run on this device", e)
             null
         }
+    }
+
+    /** Checks the installed voice and recogniser on this device, without the microphone. */
+    suspend fun check(): SpeechCheck {
+        val current = settings.current()
+        val voice = voiceFor(current) ?: neuralVoices().firstOrNull()
+        val spoke = voice?.let { choice ->
+            synthesise(choice, SpeechCheck.SENTENCE, 1f)?.let { (samples, rate) -> SpeechCheck.audible(samples, rate) } ?: false
+        }
+        if (recogniser(current) == null) return SpeechCheck(spoke, null, null)
+        val clip = withContext(Dispatchers.IO) { app.assets.open(SpeechCheck.CLIP).use { readWav(it.readBytes()) } }
+        val heard = transcribe(clip)
+        return SpeechCheck(spoke, heard != null && SpeechCheck.matches(heard), heard)
     }
 
     suspend fun install(source: InputStream, size: Long?): PackInstall =

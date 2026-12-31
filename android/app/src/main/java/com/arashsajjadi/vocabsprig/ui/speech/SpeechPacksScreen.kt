@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.speech.PackKind
+import com.arashsajjadi.vocabsprig.speech.SpeechCheck
 import com.arashsajjadi.vocabsprig.speech.SpeechPack
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
@@ -62,6 +63,11 @@ fun SpeechPacksScreen(graph: AppGraph) {
             }
         }
         PrimaryButton("Add files", { pick.launch(arrayOf("*/*")) }, enabled = ui.installing == null)
+        if (ui.rows.any { it.installed }) {
+            if (ui.checking) Secondary("Checking the installed packs on this phone…")
+            ui.check?.let { CheckResult(it) }
+            LinkButton("Check speech again", { model.check() })
+        }
 
         if (ui.voices.isNotEmpty()) {
             SectionTitle("Voice for lessons")
@@ -109,6 +115,24 @@ fun SpeechPacksScreen(graph: AppGraph) {
             },
             dismissButton = { TextButton(onClick = { removing = null }) { Text("Keep") } },
         )
+    }
+}
+
+/** Plain results of the on-device check; the microphone is only ever used when the learner records. */
+@Composable
+private fun CheckResult(check: SpeechCheck) {
+    Panel(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        check.voice?.let { works ->
+            Text(if (works) "Voice: works on this phone." else "Voice: did not work on this phone. Lessons use the phone's voice.")
+        }
+        when (check.recognised) {
+            true -> Text("Speech recognition: heard the test sentence.")
+            false -> Text(
+                if (check.heard == null) "Speech recognition: did not run on this phone."
+                else "Speech recognition: heard “${check.heard}” instead of “${SpeechCheck.SENTENCE}”",
+            )
+            null -> Unit
+        }
     }
 }
 

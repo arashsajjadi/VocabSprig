@@ -41,6 +41,8 @@ keystore.properties
 /data-cache/
 /local/
 *.wav
+# Except the one cleared test sentence the app ships to check speech recognition.
+!android/app/src/main/assets/speech/check.wav
 *.pcm
 *.m4a
 *.db

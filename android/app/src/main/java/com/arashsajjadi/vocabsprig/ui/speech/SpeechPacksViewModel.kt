@@ -10,6 +10,7 @@ import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.speech.NeuralChoice
 import com.arashsajjadi.vocabsprig.speech.PackInstall
 import com.arashsajjadi.vocabsprig.speech.PackKind
+import com.arashsajjadi.vocabsprig.speech.SpeechCheck
 import com.arashsajjadi.vocabsprig.speech.SpeechPack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +29,8 @@ data class SpeechPacksUi(
     val settings: Settings = Settings(),
     val installing: String? = null,
     val message: String? = null,
+    val checking: Boolean = false,
+    val check: SpeechCheck? = null,
 )
 
 class SpeechPacksViewModel(private val graph: AppGraph) : ViewModel() {
@@ -83,6 +86,17 @@ class SpeechPacksViewModel(private val graph: AppGraph) : ViewModel() {
             }.joinToString(" ")
             _ui.update { it.copy(installing = null, message = message.ifEmpty { null }) }
             refresh()
+            if (completed.isNotEmpty()) check()
+        }
+    }
+
+    /** Checks the installed engines, so a pack that does not work on this phone is found straight away. */
+    fun check() {
+        if (_ui.value.checking) return
+        viewModelScope.launch {
+            _ui.update { it.copy(checking = true, check = null) }
+            val result = speech.check()
+            _ui.update { it.copy(checking = false, check = result) }
         }
     }
 
@@ -95,7 +109,7 @@ class SpeechPacksViewModel(private val graph: AppGraph) : ViewModel() {
                     recogniser = s.recogniser?.takeUnless { it == pack.id },
                 )
             }
-            _ui.update { it.copy(message = "Removed ${pack.name}.") }
+            _ui.update { it.copy(message = "Removed ${pack.name}.", check = null) }
         }
     }
 

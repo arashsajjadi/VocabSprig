@@ -137,6 +137,12 @@ OpenSubtitles 2018, originating from the OpenSubtitles project (<http://www.open
 freely available SUBTLEX word lists (SUBTLEX-US, SUBTLEX-UK, SUBTLEX-CH, SUBTLEX-DE, SUBTLEX-NL) created
 by Marc Brysbaert et al. (<http://crr.ugent.be/programs-data/subtitle-frequencies>).
 
+### Speech check sentence
+
+`android/app/src/main/assets/speech/check.wav` is one sentence synthesised for this project with the Kokoro
+voice (Apache-2.0) by `tools/speech-eval/make_check_clip.py`. The app plays it to no one; it only checks that
+an installed recogniser hears it.
+
 ## Build tools
 
 Gradle and the Gradle wrapper (Apache-2.0) and the Android Gradle Plugin (Apache-2.0) build the app. They
