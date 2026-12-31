@@ -28,7 +28,7 @@ data class Settings(
     val wakeMinute: Int = 7 * 60,
     val sleepMinute: Int = 23 * 60,
     val remindersEnabled: Boolean = false,
-    val remindersPerDay: Int = 1,
+    val remindersPerDay: Int = 2,
     val quietStartMinute: Int = 21 * 60,
     val quietEndMinute: Int = 8 * 60,
     val screenTimeEstimate: Boolean = false,
