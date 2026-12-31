@@ -69,7 +69,14 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install Android packages
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"'
+        # The emulator and its image are large; a corrupted download happens now and then, so it is retried.
+        run: |
+          for attempt in 1 2 3; do
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" \
+              "emulator" "system-images;android-36;aosp_atd;x86_64" && exit 0
+            sleep 30
+          done
+          exit 1
       - name: Smoke flow
         working-directory: android
         run: >-
