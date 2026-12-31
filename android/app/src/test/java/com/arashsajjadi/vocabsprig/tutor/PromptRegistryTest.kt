@@ -18,7 +18,7 @@ class PromptRegistryTest {
             assertTrue(system.startsWith("You teach English in English."))
             assertTrue(system.substringAfter("\n\nTask: ").isNotBlank())
         }
-        assertEquals("tutor.prompts.4", prompts.version)
+        assertEquals("tutor.prompts.5", prompts.version)
     }
 
     @Test
