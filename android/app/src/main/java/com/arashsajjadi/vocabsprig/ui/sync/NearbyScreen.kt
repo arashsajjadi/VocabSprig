@@ -160,6 +160,7 @@ private fun Outcome(result: PeerResult, onDone: () -> Unit) {
         )
         Secondary("Received ${count(received.added, "new record")}, sent ${count(result.sent, "record")}.")
         if (received.newWords > 0) Secondary(count(received.newWords, "new word") + " added.")
+        if (received.joined) Secondary("Reminders stay on ${received.alias}. You can turn them on here in Settings.")
         if (received.conflicts > 0) Secondary(count(received.conflicts, "record") + " set aside for review.")
         if (received.unknownWords > 0) {
             Secondary(count(received.unknownWords, "word") + " need a word pack this device doesn't have.")

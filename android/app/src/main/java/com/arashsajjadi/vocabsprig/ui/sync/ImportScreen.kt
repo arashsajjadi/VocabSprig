@@ -169,6 +169,7 @@ private fun Imported(graph: AppGraph, result: ImportResult, model: ImportViewMod
             },
         )
         if (result.newWords > 0) Secondary(count(result.newWords, "new word") + " added.")
+        if (result.joined) Secondary("Reminders stay on ${result.alias}. You can turn them on here in Settings.")
         if (result.conflicts > 0) Secondary(count(result.conflicts, "record") + " set aside for review.")
         if (result.goalChoices > 1) Secondary("Your devices had different goals. Choose one under Devices and sync.")
         if (result.peerId != null) {

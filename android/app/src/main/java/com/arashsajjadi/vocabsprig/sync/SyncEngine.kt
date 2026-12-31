@@ -128,6 +128,8 @@ data class ImportResult(
     val unknownWords: Int,
     /** More than one means the devices disagree about the goal and the learner should choose. */
     val goalChoices: Int,
+    /** This device had no history of its own and took over the sender's. */
+    val joined: Boolean = false,
     /** Everything the sending device had when it made the file. */
     val senderHolds: Holdings,
 )
@@ -167,6 +169,8 @@ class SyncEngine(
     private val clock: AppClock,
     private val environment: ExchangeEnvironment,
     private val ids: IdSource = IdSource.RANDOM,
+    /** Called when this device joins another's history, which already sends the reminders. */
+    private val onJoined: suspend () -> Unit = {},
     /** Called when an exchange brought deletions, so copies outside the database go too. */
     private val onErasure: () -> Unit = {},
 ) {
@@ -279,11 +283,15 @@ class SyncEngine(
         val manifest = staged.manifest
         val holds = Holdings.fromWire(manifest.received)
         val wordsBefore = dao.senseStates().mapTo(HashSet()) { it.senseId }
+        var joined = false
         val outcome = store.merge(
             incoming = staged.events,
             join = { identity ->
                 when (relation(identity, manifest)) {
-                    Relation.JOIN -> Join.Adopt(manifest.learnerIds.first(), manifest.studyZone)
+                    Relation.JOIN -> {
+                        joined = true
+                        Join.Adopt(manifest.learnerIds.first(), manifest.studyZone)
+                    }
                     Relation.SAME_LEARNER -> Join.Same
                     Relation.SEPARATE -> {
                         if (!mergeSeparate) throw SeparateHistoriesException()
@@ -303,6 +311,7 @@ class SyncEngine(
             },
         )
         if (outcome.added.any { it is DataErased }) onErasure()
+        if (joined) onJoined()
         val wordsAfter = dao.senseStates().mapTo(HashSet()) { it.senseId }
         return ImportResult(
             alias = manifest.alias,
@@ -313,6 +322,7 @@ class SyncEngine(
             newWords = (wordsAfter - wordsBefore).size,
             unknownWords = unknown(outcome.added.mapNotNullTo(HashSet()) { it.senseKey }).size,
             goalChoices = goalChoices().size,
+            joined = joined,
             senderHolds = holds,
         )
     }

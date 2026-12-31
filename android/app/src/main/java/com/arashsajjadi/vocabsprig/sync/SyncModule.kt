@@ -40,7 +40,10 @@ class SyncModule(private val graph: AppGraph) {
 
     val keys by lazy { KeyRing(File(privateDirectory, "keys.json"), KeystoreSecretBox()) }
     val engine by lazy {
-        SyncEngine(graph.learnerDatabase, graph.store, graph.clock, environment) { backups.discardSafetyCopy() }
+        SyncEngine(
+            graph.learnerDatabase, graph.store, graph.clock, environment,
+            onJoined = { graph.reminderPrefs.update { it.copy(primaryDevice = false) } },
+        ) { backups.discardSafetyCopy() }
     }
     val backups by lazy {
         BackupService(

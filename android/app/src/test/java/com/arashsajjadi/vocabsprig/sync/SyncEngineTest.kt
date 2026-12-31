@@ -43,6 +43,7 @@ class SyncEngineTest {
         phone.goal(100)
         val joined = tablet.receive(phone.file())
         assertEquals(1, joined.added)
+        assertTrue("the second device takes over the first one's history", joined.joined)
         return phone to tablet
     }
 
@@ -87,6 +88,7 @@ class SyncEngineTest {
         // The same files again change nothing.
         val before = tablet.canonical()
         val again = tablet.receive(fromPhone)
+        assertEquals(false, again.joined)
         assertEquals(0, again.added)
         assertEquals(61, again.duplicates)
         assertEquals(0, again.conflicts)
