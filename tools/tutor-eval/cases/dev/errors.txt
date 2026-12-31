@@ -2,3 +2,13 @@ The dogs barks all night. ~ The dogs bark all night. ~ agreement
 I have visited Rome last year. ~ I visited Rome last year. ~ tense
 She is teacher at a primary school. ~ She is a teacher at a primary school. ~ article
 We are waiting the results. ~ We are waiting for the results. ~ preposition
+Despite of the rain, we went hiking. ~ Despite the rain, we went hiking.|In spite of the rain, we went hiking. ~ preposition
+The informations were very useful. ~ The information was very useful. ~ countability
+If I would have more time, I would learn Italian. ~ If I had more time, I would learn Italian. ~ conditional
+She told that she was tired. ~ She said that she was tired.|She told me that she was tired. ~ word choice
+We discussed about the budget. ~ We discussed the budget.|We talked about the budget. ~ preposition
+He has been working here since three years. ~ He has been working here for three years.|He has worked here for three years. ~ preposition
+The meeting was hold on Monday. ~ The meeting was held on Monday. ~ verb form
+She enjoys to read detective novels. ~ She enjoys reading detective novels. ~ verb form
+There is too much people in this queue. ~ There are too many people in this queue. ~ countability
+Unless you don't hurry, you will be late. ~ Unless you hurry, you will be late.|If you don't hurry, you will be late. ~ conditional

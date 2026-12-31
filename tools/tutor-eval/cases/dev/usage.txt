@@ -2,3 +2,29 @@ allocate ~ The school allocated two rooms to the music club. ~ correct
 allocate ~ We allocated to the beach for the whole weekend. ~ incorrect
 resilient ~ The town proved resilient after the floods. ~ correct
 frugal ~ He is frugal: he wastes money on everything he sees. ~ incorrect
+abide by ~ All members must abide by the club rules. ~ correct
+abide by ~ The tax office abides by every citizen to file on time. ~ incorrect
+accommodate ~ The hall can accommodate two hundred guests. ~ correct
+accommodate ~ We accommodated at a small hotel last week. ~ incorrect
+acknowledge ~ She acknowledged that the delay was her fault. ~ correct
+acknowledge ~ The teacher acknowledged us to leave early. ~ incorrect
+affordable ~ The town needs more affordable housing. ~ correct
+affordable ~ I am not affordable to buy a car. ~ incorrect
+alleviate ~ A new bypass should alleviate traffic downtown. ~ correct
+alleviate ~ The nurse alleviated him from his chair. ~ incorrect
+apprehensive ~ She felt apprehensive about the interview. ~ correct
+apprehensive ~ The police apprehensive the thief. ~ incorrect
+compensate ~ The airline compensated us for the cancelled flight. ~ correct
+compensate ~ They compensated the broken window to us. ~ incorrect
+concede ~ The mayor conceded that the plan had flaws. ~ correct
+concede ~ He conceded me a ride to work. ~ incorrect
+discreet ~ The staff were discreet about the guest's visit. ~ correct
+discreet ~ We split the class into discreet groups of five. ~ incorrect
+eligible ~ Students are eligible for a discount. ~ correct
+eligible ~ His handwriting was hardly eligible. ~ incorrect
+imply ~ Are you implying that I lied? ~ correct
+imply ~ I implied from her face that she was angry. ~ incorrect
+fluctuate ~ Prices fluctuate with the season. ~ correct
+fluctuate ~ The manager fluctuated everyone's salary. ~ incorrect
+dwindle ~ Our savings dwindled during the strike. ~ correct
+dwindle ~ The company dwindled its staff last year. ~ incorrect
