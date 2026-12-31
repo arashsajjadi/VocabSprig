@@ -173,6 +173,24 @@ abstract class BuildContentTask @Inject constructor(private val exec: ExecOperat
     }
 }
 
+/** The documents the About screen shows offline. */
+abstract class CopyDocsTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val documents: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val out = assets.get().asFile.resolve("docs")
+        out.deleteRecursively()
+        out.mkdirs()
+        documents.files.forEach { it.copyTo(out.resolve(it.name)) }
+    }
+}
+
 androidComponents {
     onVariants { variant ->
         val suffix = variant.name.replaceFirstChar { it.uppercase() }
@@ -200,6 +218,12 @@ androidComponents {
             }
         }
         variant.sources.assets?.addGeneratedSourceDirectory(copyNotices, CopyNoticesTask::assets)
+        val copyDocs = tasks.register<CopyDocsTask>("copy${suffix}Docs") {
+            val root = rootProject.layout.projectDirectory
+            documents.from(root.file("../CHANGELOG.md"))
+            listOf("accessibility", "learning", "privacy").forEach { documents.from(root.file("../docs/$it.md")) }
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(copyDocs, CopyDocsTask::assets)
     }
 }
 

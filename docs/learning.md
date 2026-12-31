@@ -37,9 +37,9 @@ plainer strategies for simulated learners is in [planner-evaluation.md](planner-
 
 A miss shows the answer and another example of the word. A missed recall then comes back at the end of the
 same session on a different card, at most twice, until you get it once without help. These re-asks are
-practice: they do not change a review date. After three misses in the last five attempts, the feedback also
-shows common pairings and the usage note, and the word is re-asked only once, by ear where the device can
-speak.
+practice: they do not change a review date. A second miss of the same question also shows common pairings
+and the usage note. After three misses in the last five attempts the feedback always does, and the word is
+re-asked only once, by ear where the device can speak.
 
 ## Your own sentences
 

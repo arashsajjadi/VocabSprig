@@ -63,6 +63,7 @@ import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.session.StartResult
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.ui.about.AboutScreen
+import com.arashsajjadi.vocabsprig.ui.about.DocumentScreen
 import com.arashsajjadi.vocabsprig.ui.about.NoticesScreen
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
@@ -447,7 +448,10 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onDiagnostics = if (Diagnostics.AVAILABLE) ({ nav.navigate(DiagnosticsRoute) }) else null,
                         )
                     }
-                    composable<AboutRoute> { AboutScreen(graph) { nav.navigate(NoticesRoute) } }
+                    composable<AboutRoute> {
+                        AboutScreen(graph, onDocument = { nav.navigate(DocumentRoute(it)) }) { nav.navigate(NoticesRoute) }
+                    }
+                    composable<DocumentRoute> { DocumentScreen(it.toRoute<DocumentRoute>().file) }
                     composable<NoticesRoute> { NoticesScreen() }
                     if (Diagnostics.AVAILABLE) composable<DiagnosticsRoute> { Diagnostics.Screen(graph) }
                     syncDestinations(graph, nav, scope)
@@ -496,6 +500,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(SettingsRoute::class) -> "Settings"
         destination.hasRoute(AboutRoute::class) -> "About"
         destination.hasRoute(NoticesRoute::class) -> "Third-party notices"
+        destination.hasRoute(DocumentRoute::class) -> "About VocabSprig"
         destination.hasRoute(DiagnosticsRoute::class) -> "Diagnostics"
         destination.hasRoute(SourcesRoute::class) -> "My sources"
         destination.hasRoute(AddSourceRoute::class) -> "Add a learning source"

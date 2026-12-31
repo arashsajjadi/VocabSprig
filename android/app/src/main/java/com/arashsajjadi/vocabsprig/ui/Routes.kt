@@ -23,6 +23,7 @@ import kotlinx.serialization.Serializable
 @Serializable object SettingsRoute
 @Serializable object AboutRoute
 @Serializable object NoticesRoute
+@Serializable data class DocumentRoute(val file: String)
 @Serializable object DiagnosticsRoute
 @Serializable object SourcesRoute
 @Serializable object AddSourceRoute

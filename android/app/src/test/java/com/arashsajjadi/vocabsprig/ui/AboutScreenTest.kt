@@ -30,7 +30,7 @@ class AboutScreenTest {
 
     @Test
     fun itShowsTheVersionAndWhatIsNotInstalledOnAFreshPhone() {
-        compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { AboutScreen(graph, onNotices = {}) } }
+        compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { AboutScreen(graph, onDocument = {}, onNotices = {}) } }
         compose.waitUntil(20_000) { compose.onAllNodes(hasText("Speech recognition")).fetchSemanticsNodes().isNotEmpty() }
 
         compose.onNodeWithText("Original concept, product direction and project ownership by Arash Sajjadi.")

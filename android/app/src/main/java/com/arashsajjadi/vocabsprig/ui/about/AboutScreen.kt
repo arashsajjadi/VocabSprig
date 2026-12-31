@@ -30,7 +30,6 @@ import kotlinx.coroutines.withContext
 
 private const val DEVELOPER_URL = "https://github.com/arashsajjadi"
 private const val SOURCE_URL = "https://github.com/arashsajjadi/VocabSprig"
-private const val DOCS = "$SOURCE_URL/blob/main"
 private const val TEMPLATE_REVISION = "exercise-1"
 
 /** What this installation actually has, read when the screen opens. */
@@ -44,7 +43,7 @@ private data class Installed(
 
 /** U25. */
 @Composable
-fun AboutScreen(graph: AppGraph, onNotices: () -> Unit) {
+fun AboutScreen(graph: AppGraph, onDocument: (String) -> Unit, onNotices: () -> Unit) {
     val installed by produceState<Installed?>(null) { value = installed(graph) }
     val shown = installed ?: return LoadingState()
     val uri = LocalUriHandler.current
@@ -73,12 +72,15 @@ fun AboutScreen(graph: AppGraph, onNotices: () -> Unit) {
         SectionTitle("Links")
         NavRow("Developer", { open(DEVELOPER_URL) }, "github.com/arashsajjadi")
         NavRow("Source code", { open(SOURCE_URL) })
-        NavRow("Release notes", { open("$DOCS/CHANGELOG.md") })
-        NavRow("Accessibility", { open("$DOCS/docs/accessibility.md") })
-        NavRow("Privacy", { open("$DOCS/docs/privacy.md") })
-        NavRow("Scientific references", { open("$DOCS/docs/learning.md") })
+        NavRow("Report a problem", { open("$SOURCE_URL/issues") })
+        Secondary("Links open in your browser. Don't put personal data in a public issue.")
+
+        SectionTitle("Documents")
+        NavRow("Release notes", { onDocument("CHANGELOG.md") })
+        NavRow("Accessibility", { onDocument("accessibility.md") })
+        NavRow("Privacy", { onDocument("privacy.md") })
+        NavRow("Scientific references", { onDocument("learning.md") })
         NavRow("Third-party notices", onNotices)
-        Secondary("Links open in your browser.")
 
         SectionTitle("Independence")
         Secondary(
