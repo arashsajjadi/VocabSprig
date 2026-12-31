@@ -53,7 +53,9 @@ object SherpaEngines {
         val tts = OfflineTts(config = OfflineTtsConfig(model = model))
         return object : VoiceEngine {
             override fun speak(text: String, speaker: Int, speed: Float): Pair<FloatArray, Int> {
-                val audio = tts.generate(SpokenText.normalise(text), sid = speaker, speed = speed)
+                val written = SpokenText.normalise(text)
+                val input = if (pack.pack.engine == "vits") SpokenText.asSentence(written) else written
+                val audio = tts.generate(input, sid = speaker, speed = speed)
                 return audio.samples to audio.sampleRate
             }
 

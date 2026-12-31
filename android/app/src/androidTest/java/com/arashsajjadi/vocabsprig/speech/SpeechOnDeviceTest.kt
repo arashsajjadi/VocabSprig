@@ -31,6 +31,31 @@ class SpeechOnDeviceTest {
         report.appendLine(text)
     }
 
+    /** The voices skip words their list lacks; the tokens for a sense's own pronunciation must not be skipped. */
+    @Test
+    fun senseTokensAreSpoken() {
+        val packs = app.graph.speech.installed.value
+        val voices = packs.filter { it.pack.kind == PackKind.VOICE }
+        assumeTrue("No voice installed", voices.isNotEmpty())
+        val lexicon = SherpaEngines.lexicon(app.assets.open("speech/lexicon.txt").use { it.readBytes() }, File(app.cacheDir, "speech-test"))
+        val tokens = app.assets.open("speech/heteronyms.tsv").bufferedReader().use { it.readLines() }.map { it.split('\t')[2] }
+        for (pack in voices) {
+            SherpaEngines.voice(pack, lexicon, THREADS).use { engine ->
+                for (word in listOf("zzqxv") + tokens) {
+                    val (samples, _) = engine.speak(word, pack.pack.speakers.first().id, 1.0f)
+                    if (word != "zzqxv") assertTrue("$word gave no sound", samples.isNotEmpty())
+                }
+            }
+        }
+        // sherpa-onnx names each word it leaves out; the made-up one shows the log is being read.
+        val skipped = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-s", "sherpa-onnx:W"))
+            .inputStream.bufferedReader().use { it.readLines() }
+            .filter { "OOV word skipped" in it }.map { it.substringAfterLast(": '").removeSuffix("'").lowercase() }.toSet()
+        line("skipped: $skipped")
+        assertTrue("the voice log could not be read", "zzqxv" in skipped)
+        assertTrue("skipped ${tokens.filter { it in skipped }}", tokens.none { it in skipped })
+    }
+
     @Test
     fun installedPacksSpeakAndRecognise() {
         val source = File(app.filesDir, "speech-import")

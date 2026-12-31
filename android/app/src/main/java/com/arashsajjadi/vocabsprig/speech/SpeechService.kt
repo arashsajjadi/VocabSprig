@@ -3,6 +3,7 @@ package com.arashsajjadi.vocabsprig.speech
 import android.app.Application
 import android.media.AudioManager
 import android.util.Log
+import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.data.SettingsStore
 import com.arashsajjadi.vocabsprig.tutor.ResourceCoordinator
@@ -68,20 +69,20 @@ class SpeechService(
     }
 
     /** Reads [text] aloud, replacing anything being read; the phone's voice is the fallback. */
-    fun speak(text: String, slow: Boolean = false) {
-        start(text, slow)
+    fun speak(text: String, slow: Boolean = false, word: Sense? = null) {
+        start(text, slow, word)
     }
 
     /** Like [speak], and returns once the words have been spoken or stopped. */
-    suspend fun speakAndWait(text: String, slow: Boolean = false) = start(text, slow).join()
+    suspend fun speakAndWait(text: String, slow: Boolean = false) = start(text, slow, word = null).join()
 
-    private fun start(text: String, slow: Boolean): Job {
+    private fun start(text: String, slow: Boolean, word: Sense?): Job {
         stop()
         return scope.launch {
             val current = settings.current()
             val rate = if (slow) current.speechRate * SLOW else current.speechRate
             val choice = voiceFor(current)
-            if (choice == null || !speakEmbedded(choice, text, rate)) {
+            if (choice == null || !speakEmbedded(choice, heteronyms.apply(text, word?.lemma, word?.pos), rate)) {
                 withContext(Dispatchers.Main) {
                     system.selectVoice(current.voiceName)
                     system.speakAndWait(text, rate)
@@ -125,6 +126,10 @@ class SpeechService(
     } catch (e: UnsatisfiedLinkError) {
         Log.w(TAG, "Embedded voices do not run on this device", e)
         null
+    }
+
+    private val heteronyms by lazy {
+        Heteronyms(app.assets.open(HETERONYMS).bufferedReader().use { it.readLines() })
     }
 
     private fun lexicon(): File =
@@ -182,6 +187,7 @@ class SpeechService(
         const val DIRECTORY = "speech"
         private const val TAG = "Speech"
         private const val LEXICON = "speech/lexicon.txt"
+        private const val HETERONYMS = "speech/heteronyms.tsv"
         private const val SLOW = 0.75f
     }
 }

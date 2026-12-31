@@ -61,8 +61,8 @@ fun PronunciationScreen(graph: AppGraph, senseId: String) {
         if (sentence && example != null) Panel { Text(example, style = MaterialTheme.typography.bodyLarge) }
         if (speak != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                SecondaryButton("Listen", { speak(target) }, Modifier.weight(1f))
-                SecondaryButton("Slow", { graph.speech.speak(target, slow = true) }, Modifier.weight(1f))
+                SecondaryButton("Listen", { speak(target, sense) }, Modifier.weight(1f))
+                SecondaryButton("Slow", { graph.speech.speak(target, slow = true, word = sense) }, Modifier.weight(1f))
             }
         } else {
             Secondary("There is no offline voice yet. You can still record and listen to yourself.")

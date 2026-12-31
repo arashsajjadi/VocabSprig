@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
+import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -44,8 +45,9 @@ fun StudyCard(
             SenseHeader(sense)
             if (canSpeak) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    SecondaryButton("Play", onClick = { model.speak(sense.lemma) }, modifier = Modifier.weight(1f))
-                    SecondaryButton("Play slowly", onClick = { model.speak(sense.lemma, slow = true) }, modifier = Modifier.weight(1f))
+                    SecondaryButton("Play", onClick = { model.speak(sense.lemma, word = sense) }, modifier = Modifier.weight(1f))
+                    SecondaryButton("Play slowly", onClick = { model.speak(sense.lemma, slow = true, word = sense) },
+                        modifier = Modifier.weight(1f))
                 }
             }
         },
@@ -56,10 +58,10 @@ fun StudyCard(
                 return@SessionLayout
             }
             Text(sense.definition ?: "No definition yet", style = MaterialTheme.typography.titleMedium)
-            detail.studyExamples.firstOrNull()?.let { Example(it, canSpeak, model) }
+            detail.studyExamples.firstOrNull()?.let { Example(it, sense, canSpeak, model) }
             detail.collocations.firstOrNull()?.let { Text("Goes with: $it") }
             if (more) {
-                detail.studyExamples.drop(1).forEach { Example(it, canSpeak, model) }
+                detail.studyExamples.drop(1).forEach { Example(it, sense, canSpeak, model) }
                 if (detail.collocations.size > 1) Secondary("Also: ${detail.collocations.drop(1).joinToString()}")
                 sense.usageNote?.let { Secondary(it) }
                 if (sense.forms.isNotEmpty()) Secondary("Forms: ${sense.forms.joinToString()}")
@@ -93,8 +95,8 @@ fun StudyCard(
 }
 
 @Composable
-private fun Example(text: String, canSpeak: Boolean, model: SessionViewModel) {
-    Panel(onClick = if (canSpeak) ({ model.speak(text) }) else null) {
+private fun Example(text: String, sense: Sense, canSpeak: Boolean, model: SessionViewModel) {
+    Panel(onClick = if (canSpeak) ({ model.speak(text, word = sense) }) else null) {
         Text(text, style = MaterialTheme.typography.bodyLarge)
         if (canSpeak) Secondary("Tap to hear")
     }

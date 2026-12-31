@@ -18,10 +18,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import build  # noqa: E402
-from vsbuild.speech_lexicon import Derivations, espeak_ipa, lexicon  # noqa: E402
+from vsbuild.speech_lexicon import Derivations, espeak_ipa, heteronyms, lexicon  # noqa: E402
 
 SCHEMA = ROOT.parent / "android/app/schemas/com.arashsajjadi.vocabsprig.data.content.ContentDatabase/1.json"
 WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
+
+
+class Heteronym(unittest.TestCase):
+    def test_a_sense_said_unlike_its_spelling_gets_its_own_entry(self):
+        table = {"permit": "P ER0 M IH1 T", "abstract": "AE1 B S T R AE2 K T"}
+        words = [("permit", "noun", "P ER1 M IH2 T"), ("permit", "verb", "P ER0 M IH1 T"),
+                 ("abstract", "noun", "AE1 B S T R AE0 K T"), ("cover-up", "noun", "K AH1 V ER0 | AH1 P")]
+        self.assertEqual([("permit", "noun", "permitqxn", "P ER1 M IH2 T")], heteronyms(table, words))
 
 
 class Conversion(unittest.TestCase):

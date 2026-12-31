@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Response
 import com.arashsajjadi.vocabsprig.learning.Rating
@@ -70,7 +71,7 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
         shownAt = SystemClock.elapsedRealtime()
         if (!graph.settings.current().autoPlayAudio) return
         when (item) {
-            is ItemView.Question -> if (item.feedback == null) item.exercise.payload.audio?.let { speak(it) }
+            is ItemView.Question -> if (item.feedback == null) item.exercise.payload.audio?.let { speak(it, word = item.sense) }
             else -> Unit
         }
     }
@@ -110,9 +111,9 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     fun save(senseId: String, saved: Boolean) = act { graph.store.setSaved(senseId, saved) }
     fun productionDone(spoken: Boolean) = act { graph.sessions.productionDone(sessionId, spoken, elapsed()) }
 
-    fun speak(text: String, slow: Boolean = false) {
+    fun speak(text: String, slow: Boolean = false, word: Sense? = null) {
         interaction()
-        graph.speech.speak(text, slow)
+        graph.speech.speak(text, slow, word)
     }
 
     fun interaction() {

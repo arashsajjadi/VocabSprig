@@ -300,7 +300,7 @@ private fun SourceLinks(onAddSource: () -> Unit, onSources: () -> Unit) {
 }
 
 @Composable
-private fun SenseRow(sense: Sense, state: SenseState?, speak: ((String) -> Unit)?, onOpen: (String) -> Unit) {
+private fun SenseRow(sense: Sense, state: SenseState?, speak: ((String, Sense?) -> Unit)?, onOpen: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(sense.id) }.heightIn(min = Spacing.xxl * 2)
             .padding(vertical = Spacing.xs),
@@ -318,7 +318,7 @@ private fun SenseRow(sense: Sense, state: SenseState?, speak: ((String) -> Unit)
             statusLabel(state)?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
         }
         if (speak != null) {
-            IconButton(onClick = { speak(sense.lemma) }) { Icon(Icons.Default.PlayArrow, "Play ${sense.lemma}") }
+            IconButton(onClick = { speak(sense.lemma, sense) }) { Icon(Icons.Default.PlayArrow, "Play ${sense.lemma}") }
         }
     }
 }

@@ -24,13 +24,13 @@ fun SenseHeader(sense: Sense) {
 }
 
 @Composable
-fun SenseBody(detail: SenseDetail, onSpeak: ((String) -> Unit)?) {
+fun SenseBody(detail: SenseDetail, onSpeak: ((String, Sense?) -> Unit)?) {
     val sense = detail.sense
     Text(sense.definition ?: "No definition yet", style = MaterialTheme.typography.titleMedium)
-    if (onSpeak != null) SecondaryButton("Play the word", onClick = { onSpeak(sense.lemma) })
+    if (onSpeak != null) SecondaryButton("Play the word", onClick = { onSpeak(sense.lemma, sense) })
     sense.usageNote?.let { Secondary(it) }
     detail.studyExamples.forEach { example ->
-        Panel(onClick = onSpeak?.let { speak -> { speak(example) } }) {
+        Panel(onClick = onSpeak?.let { speak -> { speak(example, sense) } }) {
             Text(example, style = MaterialTheme.typography.bodyLarge)
             if (onSpeak != null) Secondary("Tap to hear")
         }
@@ -38,7 +38,7 @@ fun SenseBody(detail: SenseDetail, onSpeak: ((String) -> Unit)?) {
     if (detail.collocations.isNotEmpty()) {
         SectionTitle("Goes with")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            detail.collocations.forEach { AssistChip(onClick = { onSpeak?.invoke(it) }, label = { Text(it) }) }
+            detail.collocations.forEach { AssistChip(onClick = { onSpeak?.invoke(it, sense) }, label = { Text(it) }) }
         }
     }
     // Authored synonym lists include loose neighbours, so the label does not promise equivalence.

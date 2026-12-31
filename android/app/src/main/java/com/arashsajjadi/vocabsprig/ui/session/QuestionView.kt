@@ -133,7 +133,10 @@ fun QuestionView(
                 Text(exercise.payload.prompt, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 if (audio != null) {
                     when {
-                        canSpeak -> AudioButtons(onPlay = { model.speak(audio) }, onSlow = { model.speak(audio, slow = true) })
+                        canSpeak -> AudioButtons(
+                            onPlay = { model.speak(audio, word = item.sense) },
+                            onSlow = { model.speak(audio, slow = true, word = item.sense) },
+                        )
                         unheard -> Secondary("Audio isn't available, so skip this one. Skipping doesn't count against you.")
                         !exercise.type.usesAudio -> Secondary("Audio isn't available, so the text is shown: $audio")
                     }

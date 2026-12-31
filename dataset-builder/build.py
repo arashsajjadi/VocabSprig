@@ -302,7 +302,12 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
     }
     voice = assets / "speech" / "lexicon.txt"
     voice.parent.mkdir(parents=True, exist_ok=True)
+    words = [(row["lemma"], row["pos"], row["arpabet"]) for row in rows["lexeme"]]
+    heteronyms = speech_lexicon.heteronyms(spoken, words)
+    spoken.update((token, arpabet) for _, _, token, arpabet in heteronyms)
     voice.write_text(speech_lexicon.lexicon(spoken), encoding="utf-8")
+    (voice.parent / "heteronyms.tsv").write_text(
+        "".join(f"{lemma}\t{pos}\t{token}\n" for lemma, pos, token, _ in heteronyms), encoding="utf-8")
 
     by_type: dict[str, int] = {}
     for row in exercise_rows:

@@ -35,6 +35,14 @@ class SpeechSignalTest {
     }
 
     @Test
+    fun bareWordsBecomeSentencesAndSentencesStayAsTheyAre() {
+        assertEquals("Permit.", SpokenText.asSentence("permit"))
+        assertEquals("Make a decision.", SpokenText.asSentence("make a decision"))
+        assertEquals("Why?", SpokenText.asSentence("Why?"))
+        assertEquals("He said “hi.”", SpokenText.asSentence("He said “hi.”"))
+    }
+
+    @Test
     fun numbersAreWrittenOutForVoicesThatCannotReadThem() {
         fun says(expected: String, written: String) = assertEquals(expected, SpokenText.normalise(written))
         says("The ticket is one thousand four hundred dollars.", "The ticket is \$1,400.")

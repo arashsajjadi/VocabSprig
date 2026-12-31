@@ -25,6 +25,13 @@ object SpokenText {
         "nine" to "ninth", "twelve" to "twelfth",
     )
 
+    /**
+     * A bare word or phrase written as a sentence. VITS voices garble input without an end mark: on the
+     * emulator one of them was recognised in 3 of 14 bare words and 11 of 14 written this way.
+     */
+    fun asSentence(text: String): String =
+        if (text.isEmpty() || text.last() in ".!?…\"”") text else text.replaceFirstChar(Char::uppercase) + "."
+
     fun normalise(text: String): String {
         if (text.none(Char::isDigit)) return text
         return text

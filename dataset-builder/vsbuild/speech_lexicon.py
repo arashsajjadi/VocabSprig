@@ -195,6 +195,24 @@ UNSTRESSED_WORDS = frozenset(
 IN_SENTENCE = {"a": "ɐ", "an": "ɐ n"}
 
 
+_POS_SUFFIX = {"noun": "qxn", "verb": "qxv", "adjective": "qxa", "adverb": "qxr"}
+
+
+def heteronyms(table: dict[str, str], words: list[tuple[str, str | None, str | None]]) -> list[tuple[str, str, str, str]]:
+    """(lemma, part of speech, token, ARPAbet) for each word whose sense is not said as its spelling is by default.
+
+    The voices read a spelling one way, so the app reads the token instead when it knows the sense.
+    """
+    found = []
+    for lemma, pos, arpabet in sorted(set(words), key=lambda w: (w[0], w[1] or "")):
+        word = lemma.lower()
+        if not arpabet or "|" in arpabet or not re.fullmatch(r"[a-z]+", word) or pos not in _POS_SUFFIX:
+            continue
+        if word in table and espeak_ipa(table[word]) != espeak_ipa(arpabet):
+            found.append((word, pos, word + _POS_SUFFIX[pos], arpabet))
+    return found
+
+
 def lexicon(table: dict[str, str]) -> str:
     """The voice's pronunciation list for [word -> ARPAbet]."""
     header = "# Pronunciations from CMUdict (BSD-2-Clause) in the voice models' IPA.\n"
