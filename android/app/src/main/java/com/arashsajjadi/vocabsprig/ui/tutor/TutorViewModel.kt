@@ -11,6 +11,7 @@ import com.arashsajjadi.vocabsprig.tutor.Turn
 import com.arashsajjadi.vocabsprig.tutor.TutorBusy
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.tutor.TutorRequest
+import com.arashsajjadi.vocabsprig.tutor.TutorRouting
 import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.tutor.TutorStopped
 import com.arashsajjadi.vocabsprig.tutor.TutorTask
@@ -111,8 +112,12 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
             return
         }
         if (_ui.value.model != ModelState.READY) return notice("Add a tutor model to ask questions.")
-        val answering = _ui.value.awaitingAnswer && !message.endsWith("?")
-        if (answering && !gaveUp(message)) check(message) else ask(message, taskFor(message))
+        if (TutorRouting.isAttempt(message, _ui.value.awaitingAnswer)) {
+            check(message)
+        } else {
+            val task = TutorRouting.taskFor(message, _ui.value.messages.isNotEmpty(), _ui.value.word != null)
+            ask(message, task)
+        }
     }
 
     fun quick(action: QuickAction) {
@@ -327,7 +332,7 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
     /** The selected word, plus a second one when the learner asks to compare two. */
     private suspend fun words(message: String): List<WordFacts> {
         val current = _ui.value.word
-        val named = PAIR.find(message)?.groupValues?.drop(1)?.filter { it.isNotEmpty() }.orEmpty()
+        val named = TutorRouting.comparedTerms(message)
         val others = named
             .filterNot { term -> current != null && current.target.usedIn(term) }
             .mapNotNull { term -> graph.content.matches(term).firstOrNull()?.let { facts(it.id) } }
@@ -341,33 +346,6 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
             senseId = sense.id, lemma = sense.lemma, pos = sense.pos, meaning = sense.definition,
             example = detail.studyExamples.firstOrNull(), collocations = detail.collocations,
             usageNote = sense.usageNote, forms = sense.forms,
-        )
-    }
-
-    private fun taskFor(message: String): TutorTask {
-        val text = " ${message.lowercase()} "
-        fun says(vararg phrases: String) = phrases.any { it in text }
-        return when {
-            says("test me", "quiz me", "give me a task") -> TutorTask.PRACTICE
-            says("don't understand", "do not understand", "still confused", "not clear", "simpler") -> TutorTask.SIMPLIFY
-            says("differ", " vs ", " vs. ", "versus", "compare") -> TutorTask.COMPARE_WORDS
-            says("collocation", "goes with", "go with") -> TutorTask.EXPLAIN_COLLOCATION
-            says("grammar") -> TutorTask.CHECK_GRAMMAR
-            says("in detail", "explain more", "longer explanation") -> TutorTask.DETAILED
-            gaveUp(message) -> TutorTask.SIMPLIFY
-            _ui.value.messages.isNotEmpty() -> TutorTask.FOLLOW_UP
-            _ui.value.word != null -> TutorTask.EXPLAIN_WORD
-            else -> TutorTask.CHAT
-        }
-    }
-
-    private fun gaveUp(message: String): Boolean =
-        message.trim().trimEnd('.', '!').lowercase() in setOf("i don't know", "i do not know", "idk", "skip", "no idea")
-
-    private companion object {
-        /** "between X and Y", "X or Y", "X vs Y". */
-        val PAIR = Regex(
-            "(?i)(?:between\\s+([\\p{L}'-]+)\\s+and\\s+([\\p{L}'-]+))|(?:\\b([\\p{L}'-]+)\\s+(?:and|or|vs\\.?|versus)\\s+([\\p{L}'-]+))",
         )
     }
 }

@@ -1,0 +1,38 @@
+package com.arashsajjadi.vocabsprig.tutor
+
+/** Decides which instruction a typed message needs. Plain rules, so the same message always goes the same way. */
+object TutorRouting {
+    /** "between X and Y", "X or Y", "X vs Y". */
+    private val pair = Regex(
+        "(?i)(?:between\\s+([\\p{L}'-]+)\\s+and\\s+([\\p{L}'-]+))|(?:\\b([\\p{L}'-]+)\\s+(?:and|or|vs\\.?|versus)\\s+([\\p{L}'-]+))",
+    )
+
+    private val givingUp = setOf("i don't know", "i do not know", "idk", "skip", "no idea")
+
+    fun taskFor(message: String, inThread: Boolean, hasWord: Boolean): TutorTask {
+        val text = " ${message.lowercase()} "
+        fun says(vararg phrases: String) = phrases.any { it in text }
+        return when {
+            says("test me", "quiz me", "give me a task") -> TutorTask.PRACTICE
+            says("don't understand", "do not understand", "still confused", "not clear", "simpler") -> TutorTask.SIMPLIFY
+            says("differ", " vs ", " vs. ", "versus", "compare") -> TutorTask.COMPARE_WORDS
+            says("collocation", "goes with", "go with") -> TutorTask.EXPLAIN_COLLOCATION
+            says("grammar") -> TutorTask.CHECK_GRAMMAR
+            says("in detail", "explain more", "longer explanation") -> TutorTask.DETAILED
+            gaveUp(message) -> TutorTask.SIMPLIFY
+            inThread -> TutorTask.FOLLOW_UP
+            hasWord -> TutorTask.EXPLAIN_WORD
+            else -> TutorTask.CHAT
+        }
+    }
+
+    fun gaveUp(message: String): Boolean = message.trim().trimEnd('.', '!').lowercase() in givingUp
+
+    /** A reply to a task is checked as an attempt; a question or giving up is answered instead. */
+    fun isAttempt(message: String, awaitingAnswer: Boolean): Boolean =
+        awaitingAnswer && !message.endsWith("?") && !gaveUp(message)
+
+    /** The words the message names as a pair, so both can be looked up. */
+    fun comparedTerms(message: String): List<String> =
+        pair.find(message)?.groupValues?.drop(1)?.filter { it.isNotEmpty() }.orEmpty()
+}
