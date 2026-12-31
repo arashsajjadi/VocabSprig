@@ -29,15 +29,15 @@ import com.arashsajjadi.vocabsprig.data.ThemeMode
 @Immutable
 data class StatusColors(val success: Color, val error: Color, val attention: Color, val boundary: Color)
 
-private val LightStatus = StatusColors(Color(0xFF286B55), Color(0xFF7F201E), Color(0xFF773F09), Color(0xFF587866))
-private val DarkStatus = StatusColors(Color(0xFF9CDBBD), Color(0xFFFFB4AB), Color(0xFFFFD486), Color(0xFF94AE9D))
+internal val LightStatus = StatusColors(Color(0xFF286B55), Color(0xFF7F201E), Color(0xFF773F09), Color(0xFF587866))
+internal val DarkStatus = StatusColors(Color(0xFF9CDBBD), Color(0xFFFFB4AB), Color(0xFFFFD486), Color(0xFF94AE9D))
 
 val LocalStatusColors = staticCompositionLocalOf { LightStatus }
 
 /** True when the learner asked the system for less animation. */
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
-private val Light = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = Color(0xFF286B55),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD5EADF),
@@ -46,7 +46,7 @@ private val Light = lightColorScheme(
     onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = Color(0xFFDCEBE2),
     onSecondaryContainer = Color(0xFF14251E),
-    tertiary = Color(0xFF39847B),
+    tertiary = Color(0xFF367D74),
     onTertiary = Color(0xFFFFFFFF),
     background = Color(0xFFFFFFFF),
     onBackground = Color(0xFF14251E),
@@ -65,7 +65,7 @@ private val Light = lightColorScheme(
     onError = Color(0xFFFFFFFF),
 )
 
-private val Dark = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = Color(0xFF9CDBBD),
     onPrimary = Color(0xFF102C20),
     primaryContainer = Color(0xFF1F4A37),
@@ -144,7 +144,7 @@ fun VocabSprigTheme(mode: ThemeMode, content: @Composable () -> Unit) {
         LocalReducedMotion provides reducedMotion,
     ) {
         MaterialTheme(
-            colorScheme = if (dark) Dark else Light,
+            colorScheme = if (dark) DarkColors else LightColors,
             typography = AppTypography,
             shapes = AppShapes,
             content = content,
