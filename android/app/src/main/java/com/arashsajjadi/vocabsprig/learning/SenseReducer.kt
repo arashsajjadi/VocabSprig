@@ -1,0 +1,219 @@
+package com.arashsajjadi.vocabsprig.learning
+
+/**
+ * The only place learner evidence changes. The same function applies a live answer and replays a merged
+ * history, so two devices with the same events reach the same state.
+ *
+ * Rules (master specification section 08):
+ * - Only an unaided first response outside practice counts.
+ * - A baseline check before instruction decides origin; a single receptive success proves nothing.
+ * - Retained needs three successful days, one productive recall, and a fresh item at least 168 hours
+ *   after first instruction.
+ * - A later verified failure removes current credit until the failed channel is revalidated.
+ */
+object SenseReducer {
+    const val DELAY_MS: Long = 168L * 60 * 60 * 1000
+    private const val EXPOSURE_DEFERRAL_MS: Long = 24L * 60 * 60 * 1000
+    private const val SUCCESS_DAYS_REQUIRED = 3
+    private const val FAILURE_WINDOW = 5
+    private const val FAILURE_FLAG = 3
+
+    private val schedulingPurposes = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
+
+    fun apply(
+        state: SenseState,
+        event: LearningEvent,
+        fsrs: Fsrs6,
+        invalidated: Set<QuestionKey> = emptySet(),
+        untrusted: Set<String> = emptySet(),
+    ): SenseState {
+        val next = when (event) {
+            is AnswerRecorded ->
+                when {
+                    QuestionKey(event.questionId, event.questionRevision) in invalidated -> state
+                    // The device clock cannot be trusted: keep the stem as seen, defer all evidence.
+                    event.eventId in untrusted ->
+                        state.copy(seenStems = state.seenStems + (event.stemId ?: event.questionId))
+                    else -> applyAnswer(state, event, fsrs)
+                }
+            is SenseIntroduced -> applyInstruction(state, event)
+            is SenseExposed -> state.copy(exposedAtMs = event.occurredAtUtcMs)
+            is KnowledgeClaimed -> state.copy(blindCheckPending = true)
+            is SenseSaved -> state.copy(saved = event.saved)
+            else -> state
+        }
+        return if (next === state) state else next.copy(lastEventAtMs = maxOf(state.lastEventAtMs, event.occurredAtUtcMs))
+    }
+
+    private fun applyInstruction(state: SenseState, event: SenseIntroduced): SenseState {
+        if (state.instructedAtMs != null) {
+            // Showing the lesson again after a lapse is corrective learning.
+            return if (state.lifecycle == Lifecycle.LAPSED) state.copy(lifecycle = Lifecycle.RELEARNING) else state
+        }
+        return state.copy(
+            origin = if (state.origin == Origin.UNKNOWN) Origin.PREVIOUSLY_EXPOSED else state.origin,
+            lifecycle = Lifecycle.LEARNING,
+            instructedAtMs = event.occurredAtUtcMs,
+            introducedDay = StudyDay.of(event.occurredAtUtcMs, event.studyZone),
+            blindCheckPending = false,
+        )
+    }
+
+    private fun applyAnswer(state: SenseState, event: AnswerRecorded, fsrs: Fsrs6): SenseState {
+        val stem = event.stemId ?: event.questionId
+        val freshStem = stem !in state.seenStems
+        var next = state.copy(seenStems = state.seenStems + stem)
+
+        if (!event.countsAsEvidence) {
+            val relearning = event.purpose == Purpose.PRACTICE && state.lifecycle == Lifecycle.LAPSED
+            return if (relearning) next.copy(lifecycle = Lifecycle.RELEARNING) else next
+        }
+
+        val correct = event.result == AnswerResult.CORRECT
+        val channel = event.channel
+
+        // A second device answering the same outstanding opportunity is supplemental practice.
+        if (channel != null && event.opportunityId != null &&
+            event.opportunityId in (next.memory[channel]?.appliedOpportunities ?: emptySet())
+        ) {
+            return if (correct) next else next.copy(needsFreshCheck = true)
+        }
+
+        event.skill?.let { skill ->
+            val tally = next.skills[skill] ?: SkillTally()
+            next = next.copy(
+                skills = next.skills + (skill to SkillTally(
+                    successes = tally.successes + if (correct) 1 else 0,
+                    attempts = tally.attempts + 1,
+                    lastAtMs = event.occurredAtUtcMs,
+                )),
+            )
+        }
+        if (channel == null) return next // Cued tasks such as ordering give skill evidence only.
+
+        if (next.instructedAtMs == null) return applyBaseline(next, event, channel, correct)
+
+        val day = StudyDay.of(event.occurredAtUtcMs, event.studyZone)
+        if (event.purpose in schedulingPurposes && event.rating != null) {
+            next = schedule(next, event, channel, day, fsrs)
+        }
+        next = next.copy(
+            recentResults = (next.recentResults + correct).takeLast(FAILURE_WINDOW),
+            needsFreshCheck = false,
+        )
+        next = next.copy(needsNewApproach = next.recentResults.count { !it } >= FAILURE_FLAG)
+
+        return if (correct) applySuccess(next, event, channel, day, freshStem) else applyFailure(next, event, channel, day)
+    }
+
+    /** Evidence from before instruction only decides what the learner already knew. */
+    private fun applyBaseline(state: SenseState, event: AnswerRecorded, channel: Channel, correct: Boolean): SenseState {
+        val exposed = state.exposedAtMs
+        if (exposed != null && event.occurredAtUtcMs - exposed < EXPOSURE_DEFERRAL_MS) return state
+        val origin = when {
+            !correct && state.origin == Origin.UNKNOWN -> Origin.NEW
+            correct && channel == Channel.PRODUCTIVE && state.origin == Origin.UNKNOWN -> Origin.PREVIOUSLY_KNOWN
+            else -> state.origin
+        }
+        val resolved = channel == Channel.PRODUCTIVE || !correct
+        return state.copy(origin = origin, blindCheckPending = state.blindCheckPending && !resolved)
+    }
+
+    private fun schedule(
+        state: SenseState,
+        event: AnswerRecorded,
+        channel: Channel,
+        day: Long,
+        fsrs: Fsrs6,
+    ): SenseState {
+        val rating = event.rating ?: return state
+        // Unknown scheduler configurations come from a newer version; do not guess their settings.
+        val retention = SchedulerConfig.retentionOf(event.schedulerConfig) ?: return state
+        val previous = state.memory[channel]
+        val elapsed = previous?.let { (day - it.lastReviewDay).coerceAtLeast(0).toInt() } ?: 0
+        val updated = fsrs.next(previous?.memory, rating, elapsed)
+        val interval = fsrs.intervalDays(updated.stability, retention)
+        val opportunities = (previous?.appliedOpportunities ?: emptySet()) + listOfNotNull(event.opportunityId)
+        val memory = ChannelMemory(
+            stability = updated.stability,
+            difficulty = updated.difficulty,
+            lastReviewDay = maxOf(day, previous?.lastReviewDay ?: day),
+            lastReviewAtMs = event.occurredAtUtcMs,
+            intervalDays = interval,
+            dueDay = maxOf(day, previous?.lastReviewDay ?: day) + interval,
+            reps = (previous?.reps ?: 0) + 1,
+            lapses = (previous?.lapses ?: 0) + if (rating == Rating.Again && previous != null) 1 else 0,
+            lastEventId = event.eventId,
+            appliedOpportunities = opportunities,
+        )
+        return state.copy(memory = state.memory + (channel to memory))
+    }
+
+    private fun applySuccess(
+        state: SenseState,
+        event: AnswerRecorded,
+        channel: Channel,
+        day: Long,
+        freshStem: Boolean,
+    ): SenseState {
+        val instructedAt = state.instructedAtMs ?: return state
+        var next = state.copy(
+            successDays = state.successDays + day,
+            productiveSuccess = state.productiveSuccess || channel == Channel.PRODUCTIVE,
+            delayedFreshSuccess = state.delayedFreshSuccess ||
+                (freshStem && event.occurredAtUtcMs - instructedAt >= DELAY_MS),
+            acquiredAtMs = state.acquiredAtMs ?: event.occurredAtUtcMs,
+        )
+        if (next.lifecycle == Lifecycle.LEARNING) next = next.copy(lifecycle = Lifecycle.CONSOLIDATING)
+
+        val lapsed = next.lifecycle == Lifecycle.LAPSED || next.lifecycle == Lifecycle.RELEARNING
+        if (lapsed) {
+            val lapsedDay = next.lapsedDay ?: day
+            if (channel != next.lapsedChannel || day <= lapsedDay) return next
+            next = next.copy(
+                lifecycle = Lifecycle.CONSOLIDATING,
+                lapsedAtMs = null,
+                lapsedDay = null,
+                lapsedChannel = null,
+                recoveredAtMs = event.occurredAtUtcMs,
+            )
+        }
+        return promote(next, event.occurredAtUtcMs)
+    }
+
+    private fun promote(state: SenseState, atMs: Long): SenseState {
+        val qualifies = state.successDays.size >= SUCCESS_DAYS_REQUIRED &&
+            state.productiveSuccess && state.delayedFreshSuccess && state.lapsedAtMs == null
+        if (!qualifies || state.lifecycle == Lifecycle.RETAINED) return state
+        return state.copy(
+            lifecycle = Lifecycle.RETAINED,
+            retainedAtMs = atMs,
+            firstRetainedAtMs = state.firstRetainedAtMs ?: atMs,
+        )
+    }
+
+    private fun applyFailure(
+        state: SenseState,
+        event: AnswerRecorded,
+        channel: Channel,
+        day: Long,
+    ): SenseState {
+        // A miss while first learning is ordinary practice toward acquisition, not a lapse.
+        val verified = event.purpose != Purpose.LEARNING && state.acquiredAtMs != null
+        if (!verified) return state
+        if (state.lapsedAtMs != null) {
+            // Already lapsed: revalidation must now follow the newest failure, but it is the same lapse.
+            return state.copy(lifecycle = Lifecycle.LAPSED, lapsedDay = day, lapsedChannel = channel)
+        }
+        return state.copy(
+            lifecycle = Lifecycle.LAPSED,
+            retainedAtMs = null,
+            lapsedAtMs = event.occurredAtUtcMs,
+            lapsedDay = day,
+            lapsedChannel = channel,
+            lapseCount = state.lapseCount + 1,
+        )
+    }
+}
+
+data class QuestionKey(val questionId: String, val revision: Int)
