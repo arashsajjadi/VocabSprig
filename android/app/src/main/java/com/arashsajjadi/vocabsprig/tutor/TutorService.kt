@@ -17,7 +17,8 @@ sealed interface TutorStatus {
 
 sealed interface Assessment {
     data class Judged(val evaluation: Evaluation, val model: String, val promptVersion: String) : Assessment
-    data class MissingTarget(val word: TargetWord) : Assessment
+    /** [verb] is set when a phrasal verb was used without its particle. */
+    data class MissingTarget(val word: TargetWord, val verb: String? = null) : Assessment
 
     /** Longer than the model can be shown whole, so no part of it is judged. */
     data class TooLong(val limit: Int) : Assessment
@@ -83,7 +84,7 @@ class TutorService(
     suspend fun assess(request: TutorRequest, targets: List<TargetWord>): Assessment {
         val attempt = InputGuard.sanitise(request.attempt.orEmpty())
         if (attempt.length > InputGuard.MAX_CHECK_CHARS) return Assessment.TooLong(InputGuard.MAX_CHECK_CHARS)
-        InputGuard.missingTarget(attempt, targets)?.let { return Assessment.MissingTarget(it) }
+        InputGuard.missingTarget(attempt, targets)?.let { return Assessment.MissingTarget(it, it.verbWithoutParticle(attempt)) }
         val ready = status() as? TutorStatus.Ready ?: return Assessment.Unavailable
         var reason = "no answer"
         var constrained = true

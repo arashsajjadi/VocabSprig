@@ -15,6 +15,19 @@ data class TargetWord(val lemma: String, val forms: List<String> = emptyList(), 
         return words.any { it in endings }
     }
 
+    /**
+     * The verb of a phrasal verb as written, when the text uses it without its particle, such as "abided"
+     * in "abided to the law". Then the learner is told what is missing, not that the word is.
+     */
+    fun verbWithoutParticle(text: String): String? {
+        val parts = Grader.words(lemma)
+        if (parts.size < 2 || !parts.drop(1).all { it in PARTICLES }) return null
+        val verbs = (listOf(lemma) + forms).mapNotNullTo(regularForms(parts[0]).toMutableSet()) {
+            Grader.words(it).firstOrNull()
+        }
+        return Grader.words(text).firstOrNull { it == parts[0] || it in verbs }
+    }
+
     private fun regularForms(word: String): Set<String> = buildSet {
         add("${word}s")
         add("${word}ed")
@@ -45,6 +58,11 @@ data class TargetWord(val lemma: String, val forms: List<String> = emptyList(), 
     private companion object {
         const val MAX_GAP = 2
         const val VOWELS = "aeiou"
+        val PARTICLES = setOf(
+            "about", "across", "after", "against", "ahead", "along", "apart", "around", "aside", "at", "away",
+            "back", "by", "down", "for", "forward", "from", "in", "into", "of", "off", "on", "onto", "out",
+            "over", "past", "round", "through", "to", "together", "up", "upon", "with", "without",
+        )
         val SIBILANT = listOf("s", "x", "z", "ch", "sh", "o")
     }
 }

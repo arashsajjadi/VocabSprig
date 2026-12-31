@@ -19,6 +19,11 @@ class GuardsTest {
         assertFalse(goOver.usedIn("We went to the park and played all over."))
         assertFalse(mitigate.usedIn("The dam litigated the flood."))
         assertFalse(mitigate.usedIn(""))
+        val abide = TargetWord("abide by", listOf("abides by", "abided by", "abiding by"))
+        assertEquals("abided", abide.verbWithoutParticle("He has abided to the law for years."))
+        assertNull(abide.verbWithoutParticle("He likes the law."))
+        assertNull(mitigate.verbWithoutParticle("The dam mitigated the flood."))
+        assertNull(TargetWord("mitigate the risk").verbWithoutParticle("We mitigate it."))
     }
 
     @Test

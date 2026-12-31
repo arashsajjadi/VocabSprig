@@ -10,8 +10,9 @@ import com.arashsajjadi.vocabsprig.tutor.WordFacts
 /** Turns a checked record into the few lines the learner reads. */
 object Feedback {
     fun describe(assessment: Assessment, word: WordFacts?): String = when (assessment) {
-        is Assessment.MissingTarget ->
-            "Your sentence doesn't use \"${assessment.word.lemma}\" yet. Try again and include it."
+        is Assessment.MissingTarget -> assessment.verb?.let {
+            "You wrote \"$it\", but not the whole phrase \"${assessment.word.lemma}\". Try again with the full phrase."
+        } ?: "Your sentence doesn't use \"${assessment.word.lemma}\" yet. Try again and include it."
         is Assessment.TooLong ->
             "That is too long to check at once. Check one paragraph at a time, up to ${assessment.limit} characters."
         is Assessment.Judged -> describe(assessment.evaluation)
