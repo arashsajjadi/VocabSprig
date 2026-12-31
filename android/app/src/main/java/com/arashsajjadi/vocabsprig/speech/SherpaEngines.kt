@@ -86,7 +86,10 @@ object SherpaEngines {
         }
         val recognizer = OfflineRecognizer(config = OfflineRecognizerConfig(modelConfig = model))
         return object : RecogniserEngine {
-            override fun transcribe(pcm: Pcm): String {
+            override fun transcribe(pcm: Pcm): String =
+                AudioQuality.segments(pcm).joinToString(" ") { decode(it) }.trim()
+
+            private fun decode(pcm: Pcm): String {
                 val stream = recognizer.createStream()
                 try {
                     stream.acceptWaveform(pcm.floats(), pcm.sampleRate)

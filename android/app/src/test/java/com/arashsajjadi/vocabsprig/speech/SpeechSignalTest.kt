@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.speech
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.sin
@@ -64,5 +65,19 @@ class SpeechSignalTest {
         assertNull(stressCue("K AE1 T"))
         assertNull(stressCue("L UH1 K AH1 P"))
         assertNull(stressCue(null))
+    }
+
+    @Test
+    fun longRecordingsAreCutAtPausesSoNothingIsDropped() {
+        val rate = 16_000
+        // Seventy seconds of sound with short pauses every 24 seconds.
+        val samples = ShortArray(70 * rate) { i -> if (i % (24 * rate) >= 23 * rate) 0 else if (i % 2 == 0) 8_000 else -8_000 }
+        val parts = AudioQuality.segments(Pcm(samples, rate))
+        assertTrue(parts.all { it.durationMs <= 28_000 })
+        assertEquals(samples.size, parts.sumOf { it.samples.size })
+        // Every cut falls in a pause.
+        parts.dropLast(1).runningFold(0) { at, part -> at + part.samples.size }.drop(1).forEach { cut ->
+            assertEquals(0, samples[cut].toInt())
+        }
     }
 }

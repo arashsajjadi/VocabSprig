@@ -24,6 +24,7 @@ object AudioQuality {
     private const val QUIET_LEVEL = 0.012
     private const val CLIP_SHARE = 0.005
     private const val MIN_DURATION_MS = 300L
+    private const val SEGMENT_SECONDS = 28
 
     fun check(pcm: Pcm): AudioCheck {
         val frame = pcm.sampleRate * FRAME_MS / 1000
@@ -44,6 +45,26 @@ object AudioQuality {
             else -> null
         }
         return AudioCheck(problem, speechMs)
+    }
+
+    /**
+     * Cuts a long recording at pauses: the recognisers read only about half a minute at a time and would
+     * silently drop the rest.
+     */
+    fun segments(pcm: Pcm, maxSeconds: Int = SEGMENT_SECONDS): List<Pcm> {
+        val longest = maxSeconds * pcm.sampleRate
+        val frame = pcm.sampleRate / 5
+        val parts = mutableListOf<Pcm>()
+        var start = 0
+        while (pcm.samples.size - start > longest) {
+            // The quietest fifth of a second in the last quarter is most likely a pause between words.
+            val quietest = (start + longest * 3 / 4..start + longest - frame step frame).minBy { rms(pcm.samples, it, frame) }
+            val cut = quietest + frame / 2
+            parts += Pcm(pcm.samples.copyOfRange(start, cut), pcm.sampleRate)
+            start = cut
+        }
+        parts += Pcm(pcm.samples.copyOfRange(start, pcm.samples.size), pcm.sampleRate)
+        return parts
     }
 
     /** Loudness for a live meter, 0 (below about -50 dB) to 1 (full scale). */

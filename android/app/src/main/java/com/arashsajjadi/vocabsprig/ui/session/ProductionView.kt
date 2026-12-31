@@ -124,7 +124,15 @@ fun ProductionView(
                     )
                     seconds?.let { Countdown("Start speaking timer", it, "Time.") }
                     val limit = ((seconds ?: DEFAULT_SECONDS) + SPARE_SECONDS).coerceAtMost(LONGEST_SECONDS)
-                    SpeakingPanel(graph, recorder, limit, model = null, onTypeInstead = typeInstead)
+                    val target = item.targets.firstOrNull()
+                    SpeakingPanel(
+                        graph, recorder, limit, model = null, onTypeInstead = typeInstead,
+                        onCheck = if (reviewing && onCheckWriting != null && target != null) {
+                            { words -> onCheckWriting(TutorHandoff(target.id, task = payload.prompt, attempt = words)) }
+                        } else {
+                            null
+                        },
+                    )
                 } else {
                     OutlinedTextField(
                         value = text,

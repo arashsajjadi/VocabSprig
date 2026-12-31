@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,6 +46,8 @@ fun SpeakingPanel(
     maxSeconds: Int,
     model: String?,
     onTypeInstead: (() -> Unit)? = null,
+    /** Sends the learner's corrected transcript to the sentence checker. */
+    onCheck: ((String) -> Unit)? = null,
 ) {
     val state by recorder.state.collectAsStateWithLifecycle()
     val canSpeak by graph.speech.canSpeak.collectAsStateWithLifecycle(false)
@@ -101,7 +105,7 @@ fun SpeakingPanel(
                         LinkButton("Compare", { listen { recorder.compare(model) } })
                     }
                 }
-                if (installed.any { it.pack.kind == PackKind.RECOGNISER }) Transcript(current.heard, recorder::transcribe)
+                if (installed.any { it.pack.kind == PackKind.RECOGNISER }) Transcript(current.heard, recorder::transcribe, onCheck)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     LinkButton("Record again", ::record)
                     LinkButton("Delete", recorder::discard)
@@ -127,7 +131,7 @@ fun SpeakingPanel(
 }
 
 @Composable
-private fun Transcript(heard: Heard?, onAsk: () -> Unit) {
+private fun Transcript(heard: Heard?, onAsk: () -> Unit, onCheck: ((String) -> Unit)?) {
     when (heard) {
         null -> LinkButton("Show what a recogniser hears", onAsk)
         Heard.Listening -> Secondary("Listening to your recording…")
@@ -138,6 +142,16 @@ private fun Transcript(heard: Heard?, onAsk: () -> Unit) {
                 "A computer's guess at your words, not a pronunciation score. It can mishear clear speech, " +
                     "especially with an accent, and can guess past real mistakes.",
             )
+            if (onCheck != null && heard.text.isNotBlank()) {
+                var words by rememberSaveable(heard.text) { mutableStateOf(heard.text) }
+                OutlinedTextField(
+                    value = words,
+                    onValueChange = { words = it },
+                    label = { Text("What you said (fix what it misheard)") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LinkButton("Check what I said", { onCheck(words.trim()) })
+            }
         }
     }
 }
