@@ -71,6 +71,14 @@ class ReportEngineTest {
     }
 
     @Test
+    fun aDueWordWhoseContentIsGoneIsNotCounted() {
+        retain("a", 1)
+        val later = context(60)
+        assertEquals(listOf("a"), report(later).due.map { it.senseId })
+        assertTrue(report(later.copy(unavailable = setOf("a"))).due.isEmpty())
+    }
+
+    @Test
     fun aWordInTwoCollectionsIsCountedOnce() {
         retain("a", 1)
         val context = context(12).copy(

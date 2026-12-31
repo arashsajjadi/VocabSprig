@@ -173,7 +173,7 @@ object ReportEngine {
             today = today,
             todayStartMs = StudyDay.startMillis(today, history.zone),
             nowMs = context.nowMs,
-            states = history.states.filterKeys(view::has),
+            states = history.states.filterKeys { view.has(it) && it !in context.unavailable },
             candidates = emptyList(),
         )
         return Planner.recovery(input, Int.MAX_VALUE).mapNotNull { step ->

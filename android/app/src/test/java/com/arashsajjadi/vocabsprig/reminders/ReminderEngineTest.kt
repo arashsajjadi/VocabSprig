@@ -62,13 +62,17 @@ class ReminderEngineTest {
     private lateinit var store: LearnerStore
     private lateinit var engine: ReminderEngine
     private var token = 0
+    /** Real words from the packaged content; only those can be due. */
+    private lateinit var words: List<String>
 
     @Before
     fun open() = runBlocking {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         db = Room.inMemoryDatabaseBuilder(app, LearnerDatabase::class.java).allowMainThreadQueries().build()
         store = LearnerStore(db, calendar)
-        val reports = ReportService(store, ContentRepository(app, db.dao()), db.dao(), calendar)
+        val content = ContentRepository(app, db.dao())
+        words = content.database().dao().allSenseTopics().map { it.senseId }.distinct()
+        val reports = ReportService(store, content, db.dao(), calendar)
         engine = ReminderEngine(
             settings, prefs, store, db.dao(), reports, ReminderNotifier(app), ScreenActivity(app),
             ReminderScheduler(app), calendar,
@@ -104,8 +108,8 @@ class ReminderEngineTest {
     private suspend fun wordsDue(count: Int) {
         calendar.at(1, 9)
         repeat(count) { index ->
-            store.introduce("sense.$index", 1)
-            answer("sense.$index")
+            store.introduce(words[index], 1)
+            answer(words[index])
         }
         calendar.at(20, 18, 2)
     }
@@ -150,7 +154,7 @@ class ReminderEngineTest {
         wordsDue(12)
         assertEquals(Message.Due(12, 4), (engine.run() as Decision.Post).message) // 12 words at 20 seconds.
         calendar.at(21, 17)
-        (0 until 5).forEach { answer("sense.$it") }
+        (0 until 5).forEach { answer(words[it]) }
         calendar.at(21, 18, 1)
         assertEquals(Decision.Skip("today's study is done"), engine.run())
     }

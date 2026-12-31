@@ -67,12 +67,14 @@ class ReportService(
             ?.flatMapTo(mutableSetOf()) { id -> content.collectionSenseIds(id) }
         val latest = dao.recentSessions(1).firstOrNull()
         val open = dao.openSession()
+        val available = content.senses(history.states.keys.toList())
         return ReportContext(
             nowMs = now,
             goal = goal,
             topicOf = topicOf,
             topicTitles = topics.associate { it.id to it.title },
-            bandOf = content.senses(history.states.keys.toList()).values
+            unavailable = history.states.keys - available.keys,
+            bandOf = available.values
                 .mapNotNull { sense -> sense.band?.let { sense.id to it } }.toMap(),
             cefrOf = content.database().dao().cefrTags().associate { it.id to it.cefr },
             goalScope = scope,
