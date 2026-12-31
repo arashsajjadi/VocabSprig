@@ -20,10 +20,13 @@ import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.reports.ReportChoice
+import com.arashsajjadi.vocabsprig.reports.ReportRange
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.ui.progress.MotivationScreen
 import com.arashsajjadi.vocabsprig.ui.progress.ProgressActions
 import com.arashsajjadi.vocabsprig.ui.progress.ProgressScreen
+import com.arashsajjadi.vocabsprig.ui.progress.ReportDetailsScreen
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -149,6 +152,16 @@ class ProgressScreenTest {
         await("Filters (1)")
         // Nothing was taught in housing, so there is nothing to diagnose there.
         await("Take a short check")
+    }
+
+    @Test
+    fun theVocabularyProfileShowsEvidenceWithoutAnyLevelOrExamScore() {
+        teachThenWait()
+        compose.setContent {
+            VocabSprigTheme(ThemeMode.LIGHT) { ReportDetailsScreen(graph, ReportRange.Days(30), ReportChoice(), actions) }
+        }
+        await("Estimated vocabulary profile")
+        compose.onNodeWithText("No CEFR level or exam score is shown", substring = true).assertExists()
     }
 
     @Test

@@ -68,6 +68,18 @@ class ReportEngineTest {
     }
 
     @Test
+    fun aWordInTwoCollectionsIsCountedOnce() {
+        retain("a", 1)
+        val context = context(12).copy(
+            collections = listOf(CollectionInfo("x", "First", setOf("a")), CollectionInfo("y", "Second", setOf("a", "b"))),
+        )
+        val report = report(context, filter = ReportFilter(collectionSenses = setOf("a", "b")))
+        assertEquals(1, report.words.retained)
+        // Each source still lists the word; the total is not the sum of the rows.
+        assertEquals(listOf("First" to 1, "Second" to 1), report.sources.map { it.title to it.retained })
+    }
+
+    @Test
     fun aDeclineIsShownAsADecline() {
         listOf("a", "b", "c", "d").forEach { retain(it, 1) }
         log.answer("a", log.at(20), correct = false)
