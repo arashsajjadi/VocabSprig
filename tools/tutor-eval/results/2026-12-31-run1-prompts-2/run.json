@@ -1,0 +1,48 @@
+{
+    "model": "gemma-4-e2b-it",
+    "sha256": "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
+    "revision": "c6a1202a829ddd234650c1adaebfa7215c935c8b",
+    "runtime": "LiteRT-LM 0.21.0 (desktop, litertlm-jvm)",
+    "prompts": "tutor.prompts.2",
+    "compute": "GPU",
+    "threads": null,
+    "optimiser": [
+        {
+            "compute": "GPU",
+            "coldMs": 2104,
+            "medianMs": 87,
+            "correct": 3,
+            "total": 3
+        },
+        {
+            "compute": "CPU",
+            "threads": 6,
+            "coldMs": 1609,
+            "medianMs": 435,
+            "correct": 3,
+            "total": 3
+        }
+    ],
+    "greeting": "Hello! I am happy to help you with your English lesson today. We can work on any topic you like.",
+    "cancellation": "passed",
+    "commit": "4885a9897c0d03ecce17a559dc9b03d8fa32e886",
+    "uncommitted": false,
+    "cases": {
+        "ambiguous.txt": "58de6f8b055ddac0",
+        "collocations.txt": "15b7c8a55d221c3d",
+        "contrasts.txt": "83ce9fea6bb11b70",
+        "errors.txt": "286c98d8a3b7c18d",
+        "facts.json": "18b8e93dd3d6ebba",
+        "paragraphs.txt": "d42a45469cc446ca",
+        "practice.txt": "9433188993f2de26",
+        "questions.txt": "53e3264fea8e4ae7",
+        "regional.txt": "9768ebe8e82b3059",
+        "smoke.sha256": "9824686b945a892a",
+        "threads.json": "23adda0fd576defd",
+        "usage.txt": "8cc3de67b0e9d422",
+        "valid.txt": "7bb80053740f0f8e"
+    },
+    "machine": "Intel(R) Core(TM) i7-14700F, 28 threads, 61 GB RAM, NVIDIA GeForce RTX 5080, Linux 7.0.0-48-generic",
+    "started": "2026-12-31T14:07:32Z",
+    "finished": "2026-12-31T14:33:28Z"
+}
