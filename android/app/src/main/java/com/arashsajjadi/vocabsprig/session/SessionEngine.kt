@@ -518,7 +518,8 @@ class SessionEngine(
             candidates = content.candidates(goal, request.collectionId),
             durations = durations(),
             estimatedBand = capability.estimatedBand,
-            originalOrder = goal.originalOrder || request.collectionId != null,
+            // A chosen source keeps its own setting; otherwise the goal decides.
+            originalOrder = request.collectionId?.let { content.originalOrder(it) } ?: goal.originalOrder,
             seed = now,
         )
     }

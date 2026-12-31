@@ -2,7 +2,10 @@ package com.arashsajjadi.vocabsprig.data.content
 
 import android.content.Context
 import com.arashsajjadi.vocabsprig.data.learner.LearnerDao
+import com.arashsajjadi.vocabsprig.data.learner.OverlayExerciseEntity
 import com.arashsajjadi.vocabsprig.data.learner.OverlaySenseEntity
+import com.arashsajjadi.vocabsprig.data.learner.SourceDao
+import com.arashsajjadi.vocabsprig.data.sources.SourceIds
 import com.arashsajjadi.vocabsprig.exercises.Exercise
 import com.arashsajjadi.vocabsprig.exercises.ExercisePayload
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
@@ -35,6 +38,8 @@ data class Sense(
     /** True for personal or package entries, which are shown with their source label. */
     val overlay: Boolean,
     val sourceLabel: String?,
+    /** False for unreviewed entries and reference-only package words, which lessons never test. */
+    val practisable: Boolean = true,
 )
 
 data class SenseDetail(
@@ -49,7 +54,12 @@ data class SenseDetail(
  * Read access to the catalogue with the learner's personal overlay merged in. The database is installed on
  * first use, off the main thread.
  */
-class ContentRepository(private val context: Context, private val learnerDao: LearnerDao) {
+class ContentRepository(
+    private val context: Context,
+    private val learnerDao: LearnerDao,
+    /** Personal and package collections, and search over them. */
+    private val sourceDao: SourceDao? = null,
+) {
     private val lock = Mutex()
     private var installed: ContentDatabase? = null
 
@@ -78,7 +88,11 @@ class ContentRepository(private val context: Context, private val learnerDao: Le
     suspend fun detail(id: String): SenseDetail? {
         val overlay = learnerDao.overlaySense(id)
         if (overlay != null) {
-            return SenseDetail(overlay.toSense(), strings(overlay.examples), strings(overlay.collocations), emptyList(), emptyList())
+            val known = dao().topics().associateBy { it.id }
+            return SenseDetail(
+                overlay.toSense(), strings(overlay.examples), strings(overlay.collocations),
+                strings(overlay.topics).mapNotNull(known::get), emptyList(),
+            )
         }
         val sense = sense(id) ?: return null
         val dao = dao()
@@ -112,13 +126,33 @@ class ContentRepository(private val context: Context, private val learnerDao: Le
 
     suspend fun sources(): List<SourceEntity> = dao().sources()
 
-    suspend fun collections(): List<CollectionEntity> = dao().collections()
+    /** The catalogue's collections, then the learner's lists and installed package collections. */
+    suspend fun collections(): List<CollectionEntity> {
+        val packaged = dao().collections()
+        val taken = packaged.mapTo(mutableSetOf()) { it.id }
+        val memberships = learnerDao.memberships().groupBy { it.collectionId }
+        val items = sourceDao?.itemCounts().orEmpty().associate { it.collectionId to it.words }
+        fun own(id: String, title: String, description: String?): CollectionEntity {
+            val words = items[id] ?: memberships[id].orEmpty().distinctBy { it.ref }.size
+            val count = if (words == 1) "1 word" else "$words words"
+            return CollectionEntity(id, title, description ?: "Your list · $count", OWN_SOURCE, "1")
+        }
+        val sources = sourceDao?.sources().orEmpty().filter { it.collectionId !in taken }
+        val listed = sources.mapTo(taken) { it.collectionId }
+        // Lists that arrived by transfer have memberships but no local source row.
+        val others = memberships.filterKeys { it !in listed }.map { (id, rows) -> own(id, rows.first().collectionTitle, null) }
+        return packaged + sources.map { own(it.collectionId, it.title, it.description) } + others
+    }
 
     suspend fun collectionSenseIds(collectionId: String): List<String> {
         val packaged = dao().collectionItems(collectionId).map { it.senseId }
+        val installed = sourceDao?.items(collectionId).orEmpty().map { it.ref }
         val personal = learnerDao.memberships().filter { it.collectionId == collectionId }.sortedBy { it.position }.map { it.ref }
-        return (packaged + personal).distinct()
+        return (packaged + installed + personal).distinct()
     }
+
+    /** Catalogue collections keep their authored order; learner sources keep the choice made for them. */
+    suspend fun originalOrder(collectionId: String): Boolean = sourceDao?.source(collectionId)?.originalOrder ?: true
 
     /** Candidates for a goal: its chosen collections if any, otherwise the profile's senses. */
     suspend fun candidates(goal: GoalSpec, collectionId: String? = null): List<SenseCandidate> {
@@ -132,25 +166,22 @@ class ContentRepository(private val context: Context, private val learnerDao: Le
         }
         val ordered = collections.flatMap { collectionSenseIds(it) }.distinct()
         val found = senses(ordered)
+        val overlayTopics = ordered.filter { found[it]?.overlay == true }.chunked(500)
+            .flatMap { learnerDao.overlaySenses(it) }
+            .associate { it.id to strings(it.topics).firstOrNull().orEmpty() }
         return ordered.mapIndexedNotNull { index, id ->
-            val sense = found[id] ?: return@mapIndexedNotNull null
-            SenseCandidate(id, sense.band, profile[id]?.relevance ?: 1, index, topics[id].orEmpty())
+            val sense = found[id]?.takeIf { it.practisable } ?: return@mapIndexedNotNull null
+            SenseCandidate(id, sense.band, profile[id]?.relevance ?: 1, index, topics[id] ?: overlayTopics[id].orEmpty())
         }
     }
 
     /** All packaged exercises for a sense, plus personal and package ones. */
     suspend fun exercisesFor(senseId: String): List<Exercise> =
         dao().exercisesForSense(senseId).mapNotNull { it.toExercise() } +
-            learnerDao.overlayExercises(senseId).mapNotNull {
-                val type = ExerciseType.of(it.type) ?: return@mapNotNull null
-                Exercise(it.id, it.revision, type, it.senseId, null, it.senseId ?: it.id, "practice", payload(it.payload))
-            }
+            learnerDao.overlayExercises(senseId).mapNotNull { it.toExercise() }
 
     suspend fun exercise(id: String): Exercise? =
-        dao().exercise(id)?.toExercise() ?: learnerDao.overlayExercise(id)?.let {
-            val type = ExerciseType.of(it.type) ?: return@let null
-            Exercise(it.id, it.revision, type, it.senseId, null, it.senseId ?: it.id, "practice", payload(it.payload))
-        }
+        dao().exercise(id)?.toExercise() ?: learnerDao.overlayExercise(id)?.toExercise()
 
     suspend fun passage(id: String): PassageEntity? = dao().passage(id)
 
@@ -183,12 +214,15 @@ class ContentRepository(private val context: Context, private val learnerDao: Le
         val byForm = dao.sensesByForm(query.trim().lowercase()).map { it.id }
         val ids = (byForm + dao.searchIds(match, limit)).distinct().take(limit)
         val public = senses(ids)
-        val overlay = learnerDao.searchOverlay("%${words.joinToString("%")}%", limit).map { it.toSense() }
+        val overlayIds = sourceDao?.searchIds(match, limit).orEmpty()
+        val (reference, overlay) = senses(overlayIds).values.sortedBy { it.lemma.lowercase() }
+            .partition { it.id.startsWith(SourceIds.PACKAGE_PREFIX) && !it.practisable }
         val ranked = ids.mapNotNull(public::get).sortedWith(
             compareByDescending<Sense> { it.lemma.equals(query.trim(), ignoreCase = true) }
                 .thenByDescending { it.lemma.startsWith(words.first(), ignoreCase = true) },
         )
-        return (overlay + ranked).distinctBy { it.id }.take(limit)
+        // Reference-only package words follow the curriculum, so a large pack cannot bury it.
+        return (overlay + ranked + reference).distinctBy { it.id }.take(limit)
     }
 
     /** Every meaning, personal and package entries first; small enough to filter in memory. */
@@ -210,10 +244,16 @@ class ContentRepository(private val context: Context, private val learnerDao: Le
     )
 
     private fun OverlaySenseEntity.toSense() = Sense(
-        id = id, revision = 1, lemma = lemma, pos = pos, kind = "word", definition = definition,
-        usageNote = null, register = null, band = null, ipa = null, arpabet = null,
-        forms = emptyList(), variants = emptyList(), overlay = true, sourceLabel = sourceLabel,
+        id = id, revision = revision, lemma = lemma, pos = pos, kind = kind, definition = definition,
+        usageNote = usageNote, register = register, band = null, ipa = null, arpabet = null,
+        forms = strings(forms), variants = strings(variants), overlay = true, sourceLabel = sourceLabel,
+        practisable = status == "reviewed" || status == "package",
     )
+
+    private fun OverlayExerciseEntity.toExercise(): Exercise? {
+        val kind = ExerciseType.of(type) ?: return null
+        return Exercise(id, revision, kind, senseId, null, contentFamily.ifEmpty { senseId ?: id }, partition, payload(payload))
+    }
 
     private fun ExerciseEntity.toExercise(): Exercise? {
         val kind = ExerciseType.of(type) ?: return null
@@ -227,6 +267,7 @@ class ContentRepository(private val context: Context, private val learnerDao: Le
         if (json.isBlank()) emptyList() else Json.decodeFromString(ListSerializer(String.serializer()), json)
 
     private companion object {
+        const val OWN_SOURCE = "personal"
         val payloadJson = Json { ignoreUnknownKeys = true }
     }
 }

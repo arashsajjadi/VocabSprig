@@ -23,7 +23,7 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val learnerDatabase by lazy { LearnerDatabase.open(application) }
     val store by lazy { LearnerStore(learnerDatabase, clock) }
-    val content by lazy { ContentRepository(application, learnerDatabase.dao()) }
+    val content by lazy { ContentRepository(application, learnerDatabase.dao(), learnerDatabase.sources()) }
     val settings by lazy { SettingsStore(application) }
     val speaker by lazy { Speaker(application) }
     val sessions by lazy {
