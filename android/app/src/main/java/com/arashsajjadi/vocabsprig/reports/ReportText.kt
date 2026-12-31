@@ -16,10 +16,27 @@ object ReportText {
     private val long = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 
     fun summary(report: Report): Summary = Summary(
-        lines = listOf(changeLine(report), recallLine(report), focusLine(report)),
+        lines = if (report.range == ReportRange.Session && report.window != null) sessionLines(report)
+        else listOf(changeLine(report), recallLine(report), focusLine(report)),
         actionLabel = actionLabel(report),
         action = report.action,
     )
+
+    /** A session is judged by the time spent, first answers and new words, not by a delayed rate. */
+    private fun sessionLines(report: Report): List<String> {
+        val first = report.firstPass
+        val answers = if (first.total == 0) "no first answers yet" else "${first.correct} of ${first.total} first answers correct"
+        return listOf(
+            "${minutes(report.studyMillis)} active · $answers",
+            "${count(report.introducedInRange, "new word")} met · ${number(report.movement.newlyQualified)} newly retained",
+            focusLine(report),
+        )
+    }
+
+    fun minutes(millis: Long): String = when {
+        millis in 1 until 60_000 -> "under 1 min"
+        else -> "${number(((millis + 30_000) / 60_000).toInt())} min"
+    }
 
     fun number(value: Int): String = String.format(Locale.US, "%,d", value)
 
@@ -129,11 +146,26 @@ object ReportText {
         is ReportAction.Practise ->
             if (action.senseIds.size == 1) "Practise that one" else "Practise those ${number(action.senseIds.size)}"
         is ReportAction.PracticeTopic ->
-            "Practise ${report.topics.firstOrNull { it.topicId == action.topicId }?.title ?: "this topic"}"
+            "Start a lesson on ${report.topics.firstOrNull { it.topicId == action.topicId }?.title ?: "this topic"}"
         ReportAction.ShortCheck -> "Take a short check"
         ReportAction.StartLesson -> "Start a lesson"
         is ReportAction.Resume -> "Continue your lesson"
         ReportAction.SetGoal -> "Set a goal"
+    }
+
+    /** The trend in words, for reading aloud and for anyone who prefers text to a chart. */
+    fun trendSummary(points: List<TrendPoint>): String {
+        if (points.isEmpty()) return "No days with study in this range yet."
+        val first = points.first()
+        val last = points.last()
+        if (points.size == 1) return "${number(last.retained)} retained on ${date(last.day)}."
+        val start = "From ${number(first.retained)} on ${date(first.day)} to ${number(last.retained)} on ${date(last.day)}."
+        val fall = points.zipWithNext().filter { (a, b) -> b.retained < a.retained }
+            .maxByOrNull { (a, b) -> a.retained - b.retained }
+        val dip = fall?.let { (a, b) ->
+            " Largest fall: ${number(a.retained)} to ${number(b.retained)} on ${date(b.day)}."
+        }.orEmpty()
+        return "$start$dip"
     }
 
     /** Why new qualifications and the net change differ. */

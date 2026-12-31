@@ -20,6 +20,7 @@ import com.arashsajjadi.vocabsprig.exercises.Grader
 import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.exercises.Response
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
+import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Durations
 import com.arashsajjadi.vocabsprig.learning.Feasibility
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
@@ -53,6 +54,8 @@ data class SessionRequest(
     val reviewOnly: Boolean = false,
     /** Review exactly what is due for these words, however long it takes. */
     val senses: Set<String>? = null,
+    /** With [senses], only the prompts on this memory channel. */
+    val channel: Channel? = null,
 )
 
 sealed interface StartResult {
@@ -239,6 +242,7 @@ class SessionEngine(
             Planner.recovery(input, budget)
         } else {
             Planner.recovery(input.copy(states = input.states.filterKeys(targeted::contains)), Int.MAX_VALUE)
+                .filter { request.channel == null || it.type?.channel == request.channel }
         }
         val spent = recovery.sumOf { input.durations.of(it.type) }
         val steps = recovery.toMutableList()

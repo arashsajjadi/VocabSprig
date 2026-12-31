@@ -76,7 +76,7 @@ object ReportEngine {
                 state.memory.values.count { it.dueDay > today && it.dueDay <= today + 7 }
             },
             focus = focus,
-            action = action(context, focus),
+            action = action(context, focus, filter),
             goal = goalProgress(history, context, today, windowStart, windowEnd),
             trend = window?.let { trend(history, view, it) }.orEmpty(),
             studyMillis = history.studyMillis(windowStart, windowEnd),
@@ -199,15 +199,15 @@ object ReportEngine {
         }
     }
 
-    private fun action(context: ReportContext, focus: Focus): ReportAction = when {
+    private fun action(context: ReportContext, focus: Focus, filter: ReportFilter): ReportAction = when {
         // A lesson in progress comes first; starting another would only resume it.
         context.openSessionId != null -> ReportAction.Resume(context.openSessionId)
         context.goal == null -> ReportAction.SetGoal
         else -> when (focus) {
             is Focus.Weak ->
-                if (focus.due.isNotEmpty()) ReportAction.Practise(focus.due, focus.topicId)
+                if (focus.due.isNotEmpty()) ReportAction.Practise(focus.due, focus.topicId, filter.channel)
                 else ReportAction.PracticeTopic(focus.topicId)
-            is Focus.Due -> ReportAction.Practise(focus.prompts, null)
+            is Focus.Due -> ReportAction.Practise(focus.prompts, null, filter.channel)
             Focus.Sparse -> ReportAction.ShortCheck
             Focus.Clear -> ReportAction.StartLesson
         }

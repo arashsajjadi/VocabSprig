@@ -204,6 +204,10 @@ class ReportEngineTest {
         val report = report(context(21).copy(session = session), ReportRange.Session)
         assertEquals("1 retained · no change in your last session", ReportText.changeLine(report))
         assertEquals(Tally(0, 1), report.firstPass)
+        assertEquals(
+            listOf("0 min active · 0 of 1 first answers correct", "0 new words met · 0 newly retained"),
+            ReportText.summary(report).lines.take(2),
+        )
         assertEquals("0 retained · no session yet", ReportText.changeLine(report(context(1), ReportRange.Session, events = emptyList())))
     }
 
