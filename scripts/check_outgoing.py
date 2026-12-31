@@ -34,6 +34,10 @@ FORBIDDEN_FILES = re.compile(
 )
 # The scanner's own pattern definitions, and third-party licence texts that carry authors' addresses.
 CONTENT_EXEMPT = re.compile(r"^(scripts/check_outgoing\.py|LICENSE|.*/LICENSES/.*)$")
+# Third-party notices are copied verbatim, addresses included; secrets in them would still be found.
+ADDRESSES_ALLOWED = re.compile(r"^third_party/notices/")
+# Cleared assets the build needs: check.wav is speech synthesised for this project (THIRD_PARTY_NOTICES.md).
+CLEARED_FILES = {"android/app/src/main/assets/speech/check.wav"}
 
 
 def git(*args: str) -> str:
@@ -68,7 +72,7 @@ def main() -> int:
         for line in changed.splitlines():
             fields = line.split("\t")
             blob, path = fields[0].split()[3], fields[-1]
-            if FORBIDDEN_FILES.search(path):
+            if FORBIDDEN_FILES.search(path) and path not in CLEARED_FILES:
                 findings.append(f"{short}: forbidden file {path}")
             size = int(git("cat-file", "-s", blob))
             if size > MAX_BLOB_BYTES:
@@ -79,6 +83,8 @@ def main() -> int:
                 continue
             text = data.decode("utf-8", "replace")
             for name, pattern in PATTERNS.items():
+                if name == "email address" and ADDRESSES_ALLOWED.match(path):
+                    continue
                 for match in pattern.finditer(text):
                     value = match.group(0)
                     if name == "email address" and value.split("@")[1].endswith(ALLOWED_EMAIL_DOMAINS):
