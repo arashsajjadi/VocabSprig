@@ -1249,6 +1249,206 @@ lexeme	amateur|adjective	vs.l.001247	1a9fa4b3ad11983d	1
 lexeme	neck and neck|idiom	vs.l.001248	0dcc9cc1d680f0b2	1
 lexeme	throw in the towel|idiom	vs.l.001249	f83ae7458b75cb42	1
 lexeme	on the sidelines|idiom	vs.l.001250	c61e921277b7ebeb	1
+lexeme	bandwidth|noun	vs.l.001251	1bdaf5ecc32a1bec	1
+lexeme	encrypt|verb	vs.l.001252	03225fbe8d821be0	1
+lexeme	algorithm|noun	vs.l.001253	c5dcf7a25b79de51	1
+lexeme	interface|noun	vs.l.001254	384d395530e0f497	1
+lexeme	glitch|noun	vs.l.001255	c07c14c2355e08bc	1
+lexeme	data breach|noun	vs.l.001256	b9c916a633b75fb5	1
+lexeme	malware|noun	vs.l.001257	46168c9b922851fb	1
+lexeme	phishing|noun	vs.l.001258	64cc623a86f80103	1
+lexeme	prototype|noun	vs.l.001259	e5a84c562f390351	1
+lexeme	cyberattack|noun	vs.l.001260	4ab4e30fbdd51bad	1
+lexeme	workaround|noun	vs.l.001261	1513d7770f15fd7e	1
+lexeme	default setting|noun	vs.l.001262	fc92eac30924d186	1
+lexeme	authentication|noun	vs.l.001263	77b0c2c5b658d7f6	1
+lexeme	firmware|noun	vs.l.001264	f68e85c020778162	1
+lexeme	latency|noun	vs.l.001265	7137bf4c08e988be	1
+lexeme	lag|noun	vs.l.001266	92d5cc4cf63f8bb6	1
+lexeme	firewall|noun	vs.l.001267	409dcce5e3dc3c12	1
+lexeme	cutting-edge|adjective	vs.l.001268	8cae413f04009d31	1
+lexeme	obsolete|adjective	vs.l.001269	96331bf4af37cd4b	1
+lexeme	user-friendly|adjective	vs.l.001270	e29a734b7459da18	1
+lexeme	seamless|adjective	vs.l.001271	955db0602886ff8c	1
+lexeme	intuitive|adjective	vs.l.001272	a0660811279733f5	1
+lexeme	compatible|adjective	vs.l.001273	477f3349deeee2bd	1
+lexeme	tech-savvy|adjective	vs.l.001274	a106bb34875140d9	1
+lexeme	proprietary|adjective	vs.l.001275	f6b3e40b0e5c9b5a	1
+lexeme	open-source|adjective	vs.l.001276	9087b4ca3f742799	1
+lexeme	scalable|adjective	vs.l.001277	f328cbbf8be410ce	1
+lexeme	reboot|verb	vs.l.001278	bb16f8de4ede24c9	1
+lexeme	troubleshoot|verb	vs.l.001279	d4429c5baf5a1aa2	1
+lexeme	synchronize|verb	vs.l.001280	9b99bc90cbb66742	1
+lexeme	configure|verb	vs.l.001281	f2a80578ca4e2359	1
+lexeme	automate|verb	vs.l.001282	6f031b2f8408b469	1
+lexeme	overwrite|verb	vs.l.001283	2c7ba6c42d0955de	1
+lexeme	retrieve|verb	vs.l.001284	427eb049ab342ec2	1
+lexeme	transmit|verb	vs.l.001285	e86a843ddd62b4ab	1
+lexeme	back up|phrasal verb	vs.l.001286	1b8e9fff8fdd6d83	1
+lexeme	boot up|phrasal verb	vs.l.001287	00053693baec8c79	1
+lexeme	hack into|phrasal verb	vs.l.001288	1d7836a19f45cc07	1
+lexeme	digital literacy|noun	vs.l.001289	99255f13d4f2b5f1	1
+lexeme	wipe|verb	vs.l.001290	7eec7693362f9e53	1
+lexeme	hypothesis|noun	vs.l.001291	b565ce8fe5ab0d40	1
+lexeme	replicate|verb	vs.l.001292	d76db83367546c3d	1
+lexeme	correlation|noun	vs.l.001293	ee2e04f5e1517e1a	1
+lexeme	causal|adjective	vs.l.001294	3f9d58f091126f71	1
+lexeme	variable|noun	vs.l.001295	24fa9f43519f2786	1
+lexeme	outlier|noun	vs.l.001296	ebda2fab67568bfb	1
+lexeme	peer review|noun	vs.l.001297	820c95ddf51641b2	1
+lexeme	control group|noun	vs.l.001298	5bf945c288a16867	1
+lexeme	sample size|noun	vs.l.001299	c92eab63334033ac	1
+lexeme	longitudinal|adjective	vs.l.001300	22463b028a906d44	1
+lexeme	quantify|verb	vs.l.001301	076663f8707055bb	1
+lexeme	qualitative|adjective	vs.l.001302	5039e6ebd21cf905	1
+lexeme	quantitative|adjective	vs.l.001303	6bee071e1c062e32	1
+lexeme	extrapolate|verb	vs.l.001304	a88260aa0c51c6da	1
+lexeme	calibrate|verb	vs.l.001305	a5fc45459edacff3	1
+lexeme	methodology|noun	vs.l.001306	f4246486658c5974	1
+lexeme	findings|noun	vs.l.001307	7524cad31ba5cbe6	1
+lexeme	breakthrough|noun	vs.l.001308	995a9ddbb3224f6d	1
+lexeme	randomized|adjective	vs.l.001309	5186fadb3898ac81	1
+lexeme	double-blind|adjective	vs.l.001310	ed24d68b8daa3d14	1
+lexeme	specimen|noun	vs.l.001311	d5443bd230a14afb	1
+lexeme	catalyst|noun	vs.l.001312	aa8fc20735b316f9	1
+lexeme	molecule|noun	vs.l.001313	97af260d173d7e1a	1
+lexeme	friction|noun	vs.l.001314	602a2fa2927a0ea3	1
+lexeme	evaporate|verb	vs.l.001315	8446e4bab37b5b55	1
+lexeme	dissolve|verb	vs.l.001316	3358dc0c24b08c80	1
+lexeme	absorb|verb	vs.l.001317	0bbfb6060a4cb8d8	1
+lexeme	simulate|verb	vs.l.001318	11b9a861e6fe91d6	1
+lexeme	inconclusive|adjective	vs.l.001319	ac79c24bbcc29d47	1
+lexeme	preliminary|adjective	vs.l.001320	a7b9a1b6c4f1c9df	1
+lexeme	theoretical|adjective	vs.l.001321	4831cfec0a20e813	1
+lexeme	baseline|noun	vs.l.001322	4ed4e10ef7e62e04	1
+lexeme	threshold|noun	vs.l.001323	5e691d76113d0fdf	1
+lexeme	magnitude|noun	vs.l.001324	52f063de69d6d1cc	1
+lexeme	margin of error|noun	vs.l.001325	730cee59928d8ae3	1
+lexeme	statistically significant|adjective	vs.l.001326	b0daa57a9d7c4524	1
+lexeme	narrow down|phrasal verb	vs.l.001327	172b9bbf306a7140	1
+lexeme	pinpoint|verb	vs.l.001328	8c27e781e2c39d9b	1
+lexeme	evolve|verb	vs.l.001329	f555d718ead916da	1
+lexeme	mutation|noun	vs.l.001330	19db4004259313fd	1
+lexeme	emission|noun	vs.l.001331	8d7361ea59f2b802	1
+lexeme	emit|verb	vs.l.001332	7a2efac7a690d7d4	1
+lexeme	carbon footprint|noun	vs.l.001333	e4da53a7a2048a2e	1
+lexeme	greenhouse gas|noun	vs.l.001334	c327f905a5a7c024	1
+lexeme	fossil fuel|noun	vs.l.001335	3465036440d7f4c9	1
+lexeme	renewable|adjective	vs.l.001336	c8640525a1e8f93f	1
+lexeme	carbon offset|noun	vs.l.001337	d0d42bdacc594168	1
+lexeme	net-zero|adjective	vs.l.001338	8f8e8c7247a3b9b7	1
+lexeme	decarbonize|verb	vs.l.001339	f53e9abc51fdea8d	1
+lexeme	biodegradable|adjective	vs.l.001340	84b16e2e154e6949	1
+lexeme	compost|verb	vs.l.001341	7cae256965aab55f	1
+lexeme	landfill|noun	vs.l.001342	c8500a269a5484db	1
+lexeme	repurpose|verb	vs.l.001343	54c0f69b88339695	1
+lexeme	single-use|adjective	vs.l.001344	b36c00f61ba3802b	1
+lexeme	pollutant|noun	vs.l.001345	2e90ba7b10617a80	1
+lexeme	contaminate|verb	vs.l.001346	4995c5dca39e063f	1
+lexeme	leach|verb	vs.l.001347	33114df743e3c5b6	1
+lexeme	smog|noun	vs.l.001348	fc2ef9b7b704d2f1	1
+lexeme	deforestation|noun	vs.l.001349	4c47bae1ff12e6aa	1
+lexeme	reforestation|noun	vs.l.001350	06bbd3c3c1436556	1
+lexeme	drought|noun	vs.l.001351	94a27b8f0eca6515	1
+lexeme	heatwave|noun	vs.l.001352	058cfef1c6517882	1
+lexeme	wildfire|noun	vs.l.001353	513ca9c03ac6c96b	1
+lexeme	smoulder|verb	vs.l.001354	0be925855301e6e7	1
+lexeme	permafrost|noun	vs.l.001355	7f139ce818a7fffb	1
+lexeme	glacier|noun	vs.l.001356	09ca4921787d512c	1
+lexeme	recede|verb	vs.l.001357	4abe4bfe2cc6f942	1
+lexeme	erosion|noun	vs.l.001358	383b18a1f61eedda	1
+lexeme	sediment|noun	vs.l.001359	f61a96c69ed4bc55	1
+lexeme	conservation|noun	vs.l.001360	23d8ab1003e4a813	1
+lexeme	stewardship|noun	vs.l.001361	95d4bd444027c1e9	1
+lexeme	deplete|verb	vs.l.001362	8e618b0a596e8eca	1
+lexeme	scarcity|noun	vs.l.001363	5826880663c7da99	1
+lexeme	abundant|adjective	vs.l.001364	dbf654f7ba10df1f	1
+lexeme	irreversible|adjective	vs.l.001365	b7f76965e04efb09	1
+lexeme	energy-efficient|adjective	vs.l.001366	d3ac71505b1434e8	1
+lexeme	retrofit|verb	vs.l.001367	39e15d2f8541b482	1
+lexeme	turbine|noun	vs.l.001368	178e1f014315acae	1
+lexeme	hydroelectric|adjective	vs.l.001369	3a301aba67d785c4	1
+lexeme	tipping point|noun	vs.l.001370	70772841aee54f60	1
+lexeme	habitat|noun	vs.l.001371	a98cc7e8d8bbab31	1
+lexeme	biodiversity|noun	vs.l.001372	a81f4065fe2b3482	1
+lexeme	ecosystem|noun	vs.l.001373	3153d1474727e537	1
+lexeme	wetland|noun	vs.l.001374	01b5d17752692706	1
+lexeme	endangered|adjective	vs.l.001375	9bfbe334aa86213b	1
+lexeme	extinction|noun	vs.l.001376	430641907d816c42	1
+lexeme	predator|noun	vs.l.001377	9cb03d69eb00cb11	1
+lexeme	prey|noun	vs.l.001378	66fb51545daf02b6	1
+lexeme	scavenger|noun	vs.l.001379	2cfa0dc33cb278d2	1
+lexeme	forage|verb	vs.l.001380	426de2053b33557f	1
+lexeme	hibernate|verb	vs.l.001381	58f83f542a88208b	1
+lexeme	migrate|verb	vs.l.001382	37e06cb6ae4b9147	1
+lexeme	sapling|noun	vs.l.001383	809e0e7c3f964735	1
+lexeme	den|noun	vs.l.001384	b76bdfefb056031e	1
+lexeme	burrow|verb	vs.l.001385	e2bc76f541b620dc	1
+lexeme	nocturnal|adjective	vs.l.001386	75374f431f36a21a	1
+lexeme	dormant|adjective	vs.l.001387	f9296b13dd75ab54	1
+lexeme	thrive|verb	vs.l.001388	05cfda0c76b925eb	1
+lexeme	wither|verb	vs.l.001389	11bd1512888f1fdd	1
+lexeme	pollinate|verb	vs.l.001390	aafb824d4ac7f942	1
+lexeme	canopy|noun	vs.l.001391	9017a43d480f4ff1	1
+lexeme	undergrowth|noun	vs.l.001392	877b5d5a0ee1e456	1
+lexeme	lush|adjective	vs.l.001393	b4ca25e42f505093	1
+lexeme	barren|adjective	vs.l.001394	ae1e1229404ab5ae	1
+lexeme	pristine|adjective	vs.l.001395	780cd8d9cfdef0e0	1
+lexeme	rugged|adjective	vs.l.001396	b73fb0ef1f45ba1b	1
+lexeme	teem with|phrasal verb	vs.l.001397	96fc3c560f3724a5	1
+lexeme	camouflage|verb	vs.l.001398	305f6334a761a0f3	1
+lexeme	herd|noun	vs.l.001399	9129dc8b49b48b91	1
+lexeme	flock|noun	vs.l.001400	7121617d31ae3401	1
+lexeme	roam|verb	vs.l.001401	91cdd0a1737caef4	1
+lexeme	graze|verb	vs.l.001402	7b2bffd1cfc0fdd4	1
+lexeme	keystone species|noun	vs.l.001403	27646e1a94ee2b91	1
+lexeme	invasive species|noun	vs.l.001404	649cd3a999f75f09	1
+lexeme	food chain|noun	vs.l.001405	11262bfdcd4a4553	1
+lexeme	sanctuary|noun	vs.l.001406	97d24c5727d4f09a	1
+lexeme	germinate|verb	vs.l.001407	533f7e78e960a55f	1
+lexeme	moult|verb	vs.l.001408	815ebff028efdf68	1
+lexeme	elusive|adjective	vs.l.001409	041f144366205a6c	1
+lexeme	boreal forest|noun	vs.l.001410	9dbd87ec1a308e36	1
+lexeme	remotely|adverb	vs.l.001411	8885ee040596440f	1
+lexeme	exponentially|adverb	vs.l.001412	c1ed3dfcec91841e	1
+lexeme	incrementally|adverb	vs.l.001413	dfab91d34858a7f6	1
+lexeme	indiscriminately|adverb	vs.l.001414	7b3c73e61b077cf6	1
+lexeme	intermittently|adverb	vs.l.001415	6bb86a647688322a	1
+lexeme	systematically|adverb	vs.l.001416	bd0897c6a0276804	1
+lexeme	manually|adverb	vs.l.001417	44a23e90eac46ae3	1
+lexeme	detect|verb	vs.l.001418	5aa1bf02778d2a30	1
+lexeme	raw data|noun	vs.l.001419	285e0b32a0cc6089	1
+lexeme	fieldwork|noun	vs.l.001420	b242830108deacbb	1
+lexeme	scroll through|phrasal verb	vs.l.001421	42c05d74822e63bd	1
+lexeme	zoom in|phrasal verb	vs.l.001422	3ca48aaa66aaa6be	1
+lexeme	filter out|phrasal verb	vs.l.001423	5bbc25ff81e25bcd	1
+lexeme	wean off|phrasal verb	vs.l.001424	d0b6f240b38c81a8	1
+lexeme	dispose of|phrasal verb	vs.l.001425	9d7648f9bd62377c	1
+lexeme	die out|phrasal verb	vs.l.001426	fcd83bc047a71892	1
+lexeme	wipe out|phrasal verb	vs.l.001427	29ac8b30f6b51b20	1
+lexeme	give off|phrasal verb	vs.l.001428	076d011d8a2bfb1d	1
+lexeme	soak up|phrasal verb	vs.l.001429	53fcaed91dff54cc	1
+lexeme	dry up|phrasal verb	vs.l.001430	805df7a39a917f35	1
+lexeme	pave over|phrasal verb	vs.l.001431	15466879d7d147a7	1
+lexeme	on the fly|idiom	vs.l.001432	7099754157f41809	1
+lexeme	under the hood|idiom	vs.l.001433	06b27a670079f02f	1
+lexeme	in real time|phrase	vs.l.001434	99cc734ca23209e0	1
+lexeme	off the grid|idiom	vs.l.001435	70a7614a09661afc	1
+lexeme	go green|idiom	vs.l.001436	627d0860ed7a758a	1
+lexeme	canary in the coal mine|idiom	vs.l.001437	24af5020a681b0fa	1
+lexeme	uncharted territory|idiom	vs.l.001438	be7bd189bc419f0a	1
+lexeme	break new ground|idiom	vs.l.001439	d5a3b30ad3d37307	1
+lexeme	back to the drawing board|idiom	vs.l.001440	4f4edcdb5c5036ac	1
+lexeme	rule of thumb|expression	vs.l.001441	bc253e93177459d7	1
+lexeme	in its infancy|idiom	vs.l.001442	3028c9c13b63af17	1
+lexeme	at the forefront|phrase	vs.l.001443	3494019524c49f62	1
+lexeme	the jury is still out|idiom	vs.l.001444	68ad5b85fc8e141d	1
+lexeme	reinvent the wheel|idiom	vs.l.001445	923190f7cc333e29	1
+lexeme	bells and whistles|idiom	vs.l.001446	77c0c8cb641fb272	1
+lexeme	black box|noun	vs.l.001447	2f0c25c39d971294	1
+lexeme	in the wild|phrase	vs.l.001448	91ce8558314f8f54	1
+lexeme	trial and error|expression	vs.l.001449	f6118e881492fa5c	1
+lexeme	greenwashing|noun	vs.l.001450	ff76365a16ac1b5e	1
 passage	flood-notice	vs.p.000001	cb09f3faf2914c55	1
 passage	flood-radio	vs.p.000002	43f9d7642c54adef	1
 sense	mitigate.verb.1	vs.s.000001	321223759a7e4a3d	1
@@ -2501,5 +2701,205 @@ sense	amateur.adjective.1	vs.s.001247	13a28036e609f86d	1
 sense	neck_and_neck.idiom.1	vs.s.001248	867a867f9d3c2ea7	1
 sense	throw_in_the_towel.idiom.1	vs.s.001249	44890660ffbe106c	1
 sense	on_the_sidelines.idiom.1	vs.s.001250	acd2bd5b2db5fd71	1
+sense	bandwidth.noun.1	vs.s.001251	a8e89ab65ed928c0	1
+sense	encrypt.verb.1	vs.s.001252	63e97675078e6426	1
+sense	algorithm.noun.1	vs.s.001253	218e1725f2b6a5c0	1
+sense	interface.noun.1	vs.s.001254	dbd47529a1abbf42	1
+sense	glitch.noun.1	vs.s.001255	54008735662dc212	1
+sense	data_breach.noun.1	vs.s.001256	023f8d1a6b829e8a	1
+sense	malware.noun.1	vs.s.001257	ede8f70bd26d78c8	1
+sense	phishing.noun.1	vs.s.001258	1a652955698540ad	1
+sense	prototype.noun.1	vs.s.001259	e2fe07f2fc6d6c29	1
+sense	cyberattack.noun.1	vs.s.001260	23e3dca823ef257d	1
+sense	workaround.noun.1	vs.s.001261	e29b156342b13d34	1
+sense	default_setting.noun.1	vs.s.001262	c8015ffcd6e5a450	1
+sense	authentication.noun.1	vs.s.001263	6035e29f41372ea4	1
+sense	firmware.noun.1	vs.s.001264	1cbcdd90f85d0f12	1
+sense	latency.noun.1	vs.s.001265	08c1eba149a913b1	1
+sense	lag.noun.1	vs.s.001266	b489da6682cd2791	1
+sense	firewall.noun.1	vs.s.001267	9a2feebedb698093	1
+sense	cutting_edge.adjective.1	vs.s.001268	0271220db5719132	1
+sense	obsolete.adjective.1	vs.s.001269	a6f516d5379c0758	1
+sense	user_friendly.adjective.1	vs.s.001270	024a96ecd10fd51f	1
+sense	seamless.adjective.1	vs.s.001271	81b8ec70ca7e33fd	1
+sense	intuitive.adjective.1	vs.s.001272	eb6857b88eb3e3e4	1
+sense	compatible.adjective.1	vs.s.001273	210e232980b13848	1
+sense	tech_savvy.adjective.1	vs.s.001274	f03bcdb4de160f81	1
+sense	proprietary.adjective.1	vs.s.001275	54f5efc8065d410e	1
+sense	open_source.adjective.1	vs.s.001276	a9086e5e4810bba0	1
+sense	scalable.adjective.1	vs.s.001277	ab498141e091bd0d	1
+sense	reboot.verb.1	vs.s.001278	b185901169cd0a4e	1
+sense	troubleshoot.verb.1	vs.s.001279	44f5413ebec82498	1
+sense	synchronize.verb.1	vs.s.001280	d3912d024088a76d	1
+sense	configure.verb.1	vs.s.001281	19c549d2b67aefcf	1
+sense	automate.verb.1	vs.s.001282	03cd5f4bc4da799b	1
+sense	overwrite.verb.1	vs.s.001283	f946927fc4d62ab5	1
+sense	retrieve.verb.1	vs.s.001284	86c477e73c87fa2d	1
+sense	transmit.verb.1	vs.s.001285	e9af7bac7713b72e	1
+sense	back_up.phrasal_verb.1	vs.s.001286	6694b18b1ff493b1	1
+sense	boot_up.phrasal_verb.1	vs.s.001287	efe0067d7f5c5af7	1
+sense	hack_into.phrasal_verb.1	vs.s.001288	51c0fb99baaebec9	1
+sense	digital_literacy.noun.1	vs.s.001289	881fdeeae5751cd3	1
+sense	wipe.verb.1	vs.s.001290	519a0b97e10555cd	1
+sense	hypothesis.noun.1	vs.s.001291	94d254d45eddda9d	1
+sense	replicate.verb.1	vs.s.001292	41e3ac9259bc0ded	1
+sense	correlation.noun.1	vs.s.001293	7651e67431697967	1
+sense	causal.adjective.1	vs.s.001294	df47e3701b200217	1
+sense	variable.noun.1	vs.s.001295	83342d1642c1830c	1
+sense	outlier.noun.1	vs.s.001296	cc7c3716da0173c8	1
+sense	peer_review.noun.1	vs.s.001297	ec456b69f69f2d4f	1
+sense	control_group.noun.1	vs.s.001298	136085e59f6c0492	1
+sense	sample_size.noun.1	vs.s.001299	3cf63005cfc50f69	1
+sense	longitudinal.adjective.1	vs.s.001300	5420a07105b6aa2f	1
+sense	quantify.verb.1	vs.s.001301	ef3ca55175b4534f	1
+sense	qualitative.adjective.1	vs.s.001302	a37fa3e4abbc92b3	1
+sense	quantitative.adjective.1	vs.s.001303	0c9e66cc6a358e9f	1
+sense	extrapolate.verb.1	vs.s.001304	201519abd2d1c7c8	1
+sense	calibrate.verb.1	vs.s.001305	f5c03096f54e3797	1
+sense	methodology.noun.1	vs.s.001306	d06b5ce9d5874ccf	1
+sense	findings.noun.1	vs.s.001307	87ab1498f1d2a6f6	1
+sense	breakthrough.noun.1	vs.s.001308	00c5b02328db3d33	1
+sense	randomized.adjective.1	vs.s.001309	fe322489fcb56b14	1
+sense	double_blind.adjective.1	vs.s.001310	546b597e7e7cb1dc	1
+sense	specimen.noun.1	vs.s.001311	231747d844cc3153	1
+sense	catalyst.noun.1	vs.s.001312	33e9d4acad7ad6ae	1
+sense	molecule.noun.1	vs.s.001313	71ecb79118e5ca92	1
+sense	friction.noun.1	vs.s.001314	9fcaf8e29bf78ff8	1
+sense	evaporate.verb.1	vs.s.001315	111edddb93966c86	1
+sense	dissolve.verb.1	vs.s.001316	b057b6a627347771	1
+sense	absorb.verb.1	vs.s.001317	da75307f154f703f	1
+sense	simulate.verb.1	vs.s.001318	5ea35e0007d2e652	1
+sense	inconclusive.adjective.1	vs.s.001319	53ac041376e6caae	1
+sense	preliminary.adjective.1	vs.s.001320	c453de94f4769c4b	1
+sense	theoretical.adjective.1	vs.s.001321	0c208028574cb358	1
+sense	baseline.noun.1	vs.s.001322	ffb5ae08d1dd6f7c	1
+sense	threshold.noun.1	vs.s.001323	49d5fafcac409abe	1
+sense	magnitude.noun.1	vs.s.001324	8b047b5d1494e21c	1
+sense	margin_of_error.noun.1	vs.s.001325	39881732bf4b7f95	1
+sense	statistically_significant.adjective.1	vs.s.001326	7bf8b6c0a6bd6b04	1
+sense	narrow_down.phrasal_verb.1	vs.s.001327	573f346ac02c9cb7	1
+sense	pinpoint.verb.1	vs.s.001328	feb7d5a3ff3240e6	1
+sense	evolve.verb.1	vs.s.001329	1bd9495a957397d5	1
+sense	mutation.noun.1	vs.s.001330	0a4f6e10c14ff383	1
+sense	emission.noun.1	vs.s.001331	fc78d01c64669f53	1
+sense	emit.verb.1	vs.s.001332	d99c3d1b96603fe9	1
+sense	carbon_footprint.noun.1	vs.s.001333	5fb8d666792079cc	1
+sense	greenhouse_gas.noun.1	vs.s.001334	b3a5a26ba877e512	1
+sense	fossil_fuel.noun.1	vs.s.001335	139fc5b46c1b0b29	1
+sense	renewable.adjective.1	vs.s.001336	a7bf79c4035a0907	1
+sense	carbon_offset.noun.1	vs.s.001337	d79464dfd8f8d89a	1
+sense	net_zero.adjective.1	vs.s.001338	8e929d932ec74e70	1
+sense	decarbonize.verb.1	vs.s.001339	d9c09813760faded	1
+sense	biodegradable.adjective.1	vs.s.001340	a544cbcc7814e925	1
+sense	compost.verb.1	vs.s.001341	a3f9877b1b89898f	1
+sense	landfill.noun.1	vs.s.001342	c1720d1b8bd9b4a9	1
+sense	repurpose.verb.1	vs.s.001343	4f8d261cea756b0f	1
+sense	single_use.adjective.1	vs.s.001344	f3e962080e36be9b	1
+sense	pollutant.noun.1	vs.s.001345	d88098a6099a2e65	1
+sense	contaminate.verb.1	vs.s.001346	f12a90edc4030a51	1
+sense	leach.verb.1	vs.s.001347	1d0367973f7c2a54	1
+sense	smog.noun.1	vs.s.001348	eb5c4361bd771e6e	1
+sense	deforestation.noun.1	vs.s.001349	76a6d728eb68cbd8	1
+sense	reforestation.noun.1	vs.s.001350	c8e54beb781eef84	1
+sense	drought.noun.1	vs.s.001351	46ef5aaf60f5c51a	1
+sense	heatwave.noun.1	vs.s.001352	384d05444230238c	1
+sense	wildfire.noun.1	vs.s.001353	118d579af998787c	1
+sense	smoulder.verb.1	vs.s.001354	906e224a4772fd79	1
+sense	permafrost.noun.1	vs.s.001355	95e2ce917bd4a04b	1
+sense	glacier.noun.1	vs.s.001356	f04cc618a965d2fa	1
+sense	recede.verb.1	vs.s.001357	323106db4b5aef1b	1
+sense	erosion.noun.1	vs.s.001358	01a85f6ce1bee244	1
+sense	sediment.noun.1	vs.s.001359	320d804bb30ef66f	1
+sense	conservation.noun.1	vs.s.001360	578c8acbf41ef776	1
+sense	stewardship.noun.1	vs.s.001361	af81f30b3e89fe97	1
+sense	deplete.verb.1	vs.s.001362	9540378ffb707af3	1
+sense	scarcity.noun.1	vs.s.001363	2a5a392ac5e94799	1
+sense	abundant.adjective.1	vs.s.001364	7d23074bacfe1427	1
+sense	irreversible.adjective.1	vs.s.001365	1ea8d36c6797050b	1
+sense	energy_efficient.adjective.1	vs.s.001366	a03eb482ab7b338a	1
+sense	retrofit.verb.1	vs.s.001367	938ae23acad4488f	1
+sense	turbine.noun.1	vs.s.001368	dbc435b733c67b22	1
+sense	hydroelectric.adjective.1	vs.s.001369	349f2e04ea5396e4	1
+sense	tipping_point.noun.1	vs.s.001370	2d5b7c4151d7030c	1
+sense	habitat.noun.1	vs.s.001371	bf5db29f10d42cbf	1
+sense	biodiversity.noun.1	vs.s.001372	252e1692d61251eb	1
+sense	ecosystem.noun.1	vs.s.001373	a5797a897641d447	1
+sense	wetland.noun.1	vs.s.001374	0848779ca6688c9e	1
+sense	endangered.adjective.1	vs.s.001375	c8938f335e00d131	1
+sense	extinction.noun.1	vs.s.001376	066757ecc0a6017f	1
+sense	predator.noun.1	vs.s.001377	46e6cae82222ed87	1
+sense	prey.noun.1	vs.s.001378	7cee203a9b425310	1
+sense	scavenger.noun.1	vs.s.001379	6794861a2cd25b50	1
+sense	forage.verb.1	vs.s.001380	a12f9fbf3fceecf4	1
+sense	hibernate.verb.1	vs.s.001381	1654fef6f8b9814d	1
+sense	migrate.verb.1	vs.s.001382	048f4c1adeb1ab86	1
+sense	sapling.noun.1	vs.s.001383	53202090911189ae	1
+sense	den.noun.1	vs.s.001384	7f5126558f875212	1
+sense	burrow.verb.1	vs.s.001385	a755088f26275408	1
+sense	nocturnal.adjective.1	vs.s.001386	c38c42590fd26cf3	1
+sense	dormant.adjective.1	vs.s.001387	a288def13eb3cfe8	1
+sense	thrive.verb.1	vs.s.001388	76491ead38a6c847	1
+sense	wither.verb.1	vs.s.001389	1d109db44393e0ef	1
+sense	pollinate.verb.1	vs.s.001390	d152ffaada7ed940	1
+sense	canopy.noun.1	vs.s.001391	d39e7680de086d34	1
+sense	undergrowth.noun.1	vs.s.001392	ae4e8fbd49dc22d1	1
+sense	lush.adjective.1	vs.s.001393	8a9bbe6cdecb75c3	1
+sense	barren.adjective.1	vs.s.001394	5157d085cc2f2944	1
+sense	pristine.adjective.1	vs.s.001395	39040019806cd068	1
+sense	rugged.adjective.1	vs.s.001396	fe62b93502e10a90	1
+sense	teem_with.phrasal_verb.1	vs.s.001397	5c121418a2439770	1
+sense	camouflage.verb.1	vs.s.001398	78b3ddb42205a488	1
+sense	herd.noun.1	vs.s.001399	e06a7e323bf2561f	1
+sense	flock.noun.1	vs.s.001400	13610b3755628714	1
+sense	roam.verb.1	vs.s.001401	ce5d31463f63ab84	1
+sense	graze.verb.1	vs.s.001402	3f5e5f90e7fd2624	1
+sense	keystone_species.noun.1	vs.s.001403	9575fd90f1cba72b	1
+sense	invasive_species.noun.1	vs.s.001404	822a3f51785a06b2	1
+sense	food_chain.noun.1	vs.s.001405	c8465c67d1689ee7	1
+sense	sanctuary.noun.1	vs.s.001406	d5f6ff63d00ac9e1	1
+sense	germinate.verb.1	vs.s.001407	e58ea71fe6186bb8	1
+sense	moult.verb.1	vs.s.001408	b506b47416bc911f	1
+sense	elusive.adjective.1	vs.s.001409	14e8dcd43df5110e	1
+sense	boreal_forest.noun.1	vs.s.001410	1eefddcd9089023e	1
+sense	remotely.adverb.1	vs.s.001411	b01bc6b035dbd926	1
+sense	exponentially.adverb.1	vs.s.001412	3f6a01d4ddac975d	1
+sense	incrementally.adverb.1	vs.s.001413	3f8265e018f7017f	1
+sense	indiscriminately.adverb.1	vs.s.001414	f09ce79a3cbdd5f5	1
+sense	intermittently.adverb.1	vs.s.001415	3e7f408c7b434d74	1
+sense	systematically.adverb.1	vs.s.001416	8bc3e9fb3c4d3c88	1
+sense	manually.adverb.1	vs.s.001417	4d82c95d02af193a	1
+sense	detect.verb.1	vs.s.001418	b2781e5355a3477c	1
+sense	raw_data.noun.1	vs.s.001419	b93437cc538755c8	1
+sense	fieldwork.noun.1	vs.s.001420	bec2c642f8be7b74	1
+sense	scroll_through.phrasal_verb.1	vs.s.001421	df9e0e450c526cb3	1
+sense	zoom_in.phrasal_verb.1	vs.s.001422	a72c1cf73530511c	1
+sense	filter_out.phrasal_verb.1	vs.s.001423	f259126106aa99e6	1
+sense	wean_off.phrasal_verb.1	vs.s.001424	cbb515bebe61cbc5	1
+sense	dispose_of.phrasal_verb.1	vs.s.001425	403219f86b0c54b0	1
+sense	die_out.phrasal_verb.1	vs.s.001426	bc217b04b7ed229b	1
+sense	wipe_out.phrasal_verb.1	vs.s.001427	b943ed3a8913d5db	1
+sense	give_off.phrasal_verb.1	vs.s.001428	dbfa4800c1de7f1b	1
+sense	soak_up.phrasal_verb.1	vs.s.001429	1f7e9e273af571e3	1
+sense	dry_up.phrasal_verb.1	vs.s.001430	7032aeffcb264801	1
+sense	pave_over.phrasal_verb.1	vs.s.001431	f0a729c2f9f48a05	1
+sense	on_the_fly.idiom.1	vs.s.001432	f5e26adbfc04b6d9	1
+sense	under_the_hood.idiom.1	vs.s.001433	e6ddff5acaeae6d8	1
+sense	in_real_time.phrase.1	vs.s.001434	a6a95e98ed712da0	1
+sense	off_the_grid.idiom.1	vs.s.001435	46ed3e600a728da1	1
+sense	go_green.idiom.1	vs.s.001436	cbb45096dd0902aa	1
+sense	canary_in_the_coal_mine.idiom.1	vs.s.001437	4b3143a0f26e2635	1
+sense	uncharted_territory.idiom.1	vs.s.001438	ecd43a0e65a89ba1	1
+sense	break_new_ground.idiom.1	vs.s.001439	df14114da78a099f	1
+sense	back_to_the_drawing_board.idiom.1	vs.s.001440	5cb795c999ce8d74	1
+sense	rule_of_thumb.expression.1	vs.s.001441	2d2f28c214282fc9	1
+sense	in_its_infancy.idiom.1	vs.s.001442	1511e6da3e7cf124	1
+sense	at_the_forefront.phrase.1	vs.s.001443	de0c4f0f023c2f64	1
+sense	the_jury_is_still_out.idiom.1	vs.s.001444	e05e2a4448f861aa	1
+sense	reinvent_the_wheel.idiom.1	vs.s.001445	b57f9faffd7072b2	1
+sense	bells_and_whistles.idiom.1	vs.s.001446	8b0f5a249d4cc650	1
+sense	black_box.noun.1	vs.s.001447	63e551929d641ac1	1
+sense	in_the_wild.phrase.1	vs.s.001448	14e5cb0ab3c26823	1
+sense	trial_and_error.expression.1	vs.s.001449	ab171e1e324216bd	1
+sense	greenwashing.noun.1	vs.s.001450	7ff9338dfb928d28	1
 task	flood-recommend	vs.t.000001	7c53eaa40d565997	1
 task	flood-transfer-safety	vs.t.000002	f66c2957a4fc4f73	1
