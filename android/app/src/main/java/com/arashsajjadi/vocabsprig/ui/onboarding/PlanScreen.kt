@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -218,6 +219,16 @@ fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSav
             }
         }
 
+        // Why Save is not available yet.
+        if (!valid) {
+            val problem = when {
+                numeric && targetCount == null -> "Enter a number of words from 1 to 100,000."
+                metric != GoalMetric.OPEN_PRACTICE && dayCount == null -> "Enter a number of days from 1 to 3,650."
+                mask and 0x7F == 0 -> "Choose at least one study day."
+                else -> "Choose a collection to cover."
+            }
+            Text(problem, color = MaterialTheme.colorScheme.error)
+        }
         PrimaryButton("Save plan", enabled = valid, onClick = {
             scope.launch {
                 graph.store.setGoal(draft.copy(goalId = draft.goalId.ifEmpty { IdSource.RANDOM.next() }))

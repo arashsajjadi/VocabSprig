@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -35,6 +36,7 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.ValueRow
+import com.arashsajjadi.vocabsprig.ui.tutor.ModelViewModel
 
 /** Optional embedded voices and offline recognisers, installed from files the learner adds. */
 @Composable
@@ -55,6 +57,9 @@ fun SpeechPacksScreen(graph: AppGraph) {
             "Optional. A speech pack is a set of files you download once from the sherpa-onnx project and add " +
                 "here; the app checks they are exact. Everything then runs on this phone.",
         )
+        val context = LocalContext.current
+        val free = remember(ui.message) { context.filesDir.usableSpace }
+        Secondary("${ModelViewModel.gigabytes(free)} free on this phone.")
         ui.message?.let { Secondary(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         ui.installing?.let { name ->
             Panel {

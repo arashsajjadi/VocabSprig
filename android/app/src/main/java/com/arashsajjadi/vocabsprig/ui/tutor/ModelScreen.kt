@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -133,6 +134,9 @@ fun ModelScreen(graph: AppGraph) {
         SectionTitle(if (installed == null) "Add a model" else "Replace the model")
         Secondary("Download a file on any computer or phone, copy it here, then choose it. The app checks it is exact.")
         ui.models.forEach { spec -> Accepted(spec, ui.totalMemoryMb) }
+        val context = LocalContext.current
+        val free = remember(ui.installed) { context.filesDir.usableSpace }
+        Secondary("${ModelViewModel.gigabytes(free)} free on this phone.")
         SecondaryButton("Install from file", { pick.launch(arrayOf("*/*")) }, enabled = !ui.busy)
     }
 
