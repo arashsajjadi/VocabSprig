@@ -19,7 +19,7 @@ fun summarise(probe: TierProbe): PlacementSummary {
         else -> "No clear difference between recognising and recalling."
     }
     val uncertainty = if (probe.finished) {
-        "A rough estimate from ${probe.answered} questions. It will adjust as you study."
+        "A rough estimate from ${probe.answered} questions. Lessons check new words first and skip those you know."
     } else {
         "You stopped after ${probe.answered}, so treat this as a first guess."
     }
