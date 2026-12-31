@@ -24,6 +24,8 @@ class ChecksTest {
         assertTrue(Checks.rightFirst("Say \"many people\", not \"much people\".", "many people", "much people"))
         assertFalse(Checks.rightFirst("\"Much people\" is fine; many people too.", "many people", "much people"))
         assertTrue(Checks.rightFirst("Use \"didn't use to\".", "didn't use to", "didn't used to"))
+        assertTrue(Checks.rightFirst("'Between you and me' is correct.", "between you and me", "between you and I"))
+        assertFalse(Checks.rightFirst("The isn't form.", "is", "are"))
     }
 
     @Test

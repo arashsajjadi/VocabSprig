@@ -35,8 +35,10 @@ object Checks {
 
     fun rightFirst(text: String, right: String, wrong: String): Boolean {
         val haystack = normalise(text).lowercase()
+        // An apostrophe next to the phrase counts only inside a word; around it, it is a quotation mark.
         fun find(phrase: String) =
-            Regex("(?<![\\p{L}'])" + Regex.escape(normalise(phrase).lowercase()) + "(?![\\p{L}'])").find(haystack)?.range?.first
+            Regex("(?<!\\p{L})(?<!\\p{L}')" + Regex.escape(normalise(phrase).lowercase()) + "(?!\\p{L})(?!'\\p{L})")
+                .find(haystack)?.range?.first
         val good = find(right) ?: return false
         val bad = find(wrong) ?: return true
         return good <= bad
