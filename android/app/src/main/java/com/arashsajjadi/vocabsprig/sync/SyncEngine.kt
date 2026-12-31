@@ -22,6 +22,7 @@ import com.arashsajjadi.vocabsprig.learning.EventCodec
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.LearnerLinked
 import com.arashsajjadi.vocabsprig.learning.LearningEvent
+import com.arashsajjadi.vocabsprig.learning.PersonalEntrySaved
 import com.arashsajjadi.vocabsprig.learning.Projector
 import com.arashsajjadi.vocabsprig.learning.SchedulerConfig
 import com.arashsajjadi.vocabsprig.sync.format.ArchiveReader
@@ -258,7 +259,8 @@ class SyncEngine(
             firstEventAt = staged.events.minOfOrNull { it.occurredAtUtcMs },
             lastEventAt = staged.events.maxOfOrNull { it.occurredAtUtcMs },
             clockAheadMs = manifest.createdAt - clock.nowMs(),
-            unknownWords = unknown(words).size,
+            // Words the file defines itself, and deleted ones, are not missing content.
+            unknownWords = unknown(words - erasures.personalEntries - definedBy(staged.events)).size,
             contentVersion = manifest.contentVersion,
             missingPackages = manifest.packages.filter { installed[it.id] != it.revision },
             conversations = staged.conversations.size,
@@ -544,9 +546,13 @@ class SyncEngine(
     }
 
     private suspend fun unknown(senses: Collection<String>): Set<String> {
-        if (senses.isEmpty()) return emptySet()
-        return senses.toSet() - environment.knownSenses(senses)
+        val wanted = senses.toSet() - Erasures.of(storedEvents(ERASE_TYPE)).personalEntries
+        if (wanted.isEmpty()) return emptySet()
+        return wanted - environment.knownSenses(wanted)
     }
+
+    private fun definedBy(events: List<LearningEvent>): Set<String> =
+        events.filterIsInstance<PersonalEntrySaved>().mapTo(HashSet()) { it.entryId }
 
     private suspend fun storedEvents(type: String): List<LearningEvent> =
         dao.eventJsonOfTypes(listOf(type)).map(EventCodec::decode)

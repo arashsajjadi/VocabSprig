@@ -28,6 +28,7 @@ import com.arashsajjadi.vocabsprig.sync.format.TransferCrypto
 import com.arashsajjadi.vocabsprig.sync.format.TransferException
 import com.arashsajjadi.vocabsprig.sync.format.TransferHeader
 import com.arashsajjadi.vocabsprig.sync.format.TransferKind
+import com.arashsajjadi.vocabsprig.sync.merge.Erasures
 import com.arashsajjadi.vocabsprig.sync.merge.SUPPORTED_EVENT_SCHEMA
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -238,6 +239,9 @@ class BackupService(
                 .getOrElse { throw TransferException.Damaged(it) }
             val eventIds = events.mapTo(HashSet()) { it.eventId }
             val senses = events.mapNotNullTo(HashSet()) { it.senseKey }
+            // The backup brings its own entries and packs; deleted words are not missing content either.
+            val elsewhere = senses - source.allOverlaySenses().mapTo(HashSet()) { it.id } -
+                Erasures.of(events + deletions).personalEntries
             val omitsConversations = "conversation" in manifest.omitted
             BackupPreview(
                 alias = manifest.alias,
@@ -248,7 +252,7 @@ class BackupService(
                 lastEventAt = events.maxOfOrNull { it.occurredAtUtcMs },
                 conversations = if (omitsConversations) null else source.conversations().size,
                 packages = manifest.packages,
-                unknownWords = if (senses.isEmpty()) 0 else (senses - environment.knownSenses(senses)).size,
+                unknownWords = if (elsewhere.isEmpty()) 0 else (elsewhere - environment.knownSenses(elsewhere)).size,
                 removedPackages = localPackages.filter { local -> manifest.packages.none { it.id == local.packageId } }
                     .map { it.title },
                 remindersWereOn = preferences?.remindersEnabled == true,

@@ -115,4 +115,45 @@ class OwnSourcesSyncTest {
         assertTrue(phone.db.sources().sources().isEmpty())
         assertTrue(phone.db.sources().deferred(list).isEmpty())
     }
+
+    @Test
+    fun aBackupCarriesListsSetAsideRowsAndSearchToANewPhone() = runBlocking {
+        val preview = library(phone).preview("word,meaning\nquorvex,a made-up tool\naddress,\n".toByteArray(), ListFormat.CSV)
+        val list = library(phone).commit(preview, "Workshop", originalOrder = true).collectionId
+        val entry = content(phone).collectionSenseIds(list).single()
+        phone.store.introduce(entry, 1)
+        tablet.missingWords = setOf(entry)
+
+        val staged = tablet.inspect(phone.backup())
+        assertEquals("the backup brings its own words", 0, staged.preview.unknownWords)
+        tablet.backups.restore(staged)
+
+        assertEquals(listOf("Workshop"), listTitles(tablet))
+        assertEquals("address", tablet.db.sources().deferred(list).single().term)
+        assertEquals(listOf(entry), content(tablet).matches("quorvex").map { it.id })
+    }
+
+    @Test
+    fun aProgressFileThatDefinesAWordDoesNotCallItMissing() = runBlocking {
+        val list = library(phone).createCollection("Workshop")
+        val entry = library(phone).addEntry(list, "quorvex", "n.", "a made-up tool")
+        phone.store.introduce(entry, 1)
+        tablet.missingWords = setOf(entry)
+
+        assertEquals(0, tablet.engine.preview(tablet.open(phone.file())).unknownWords)
+    }
+
+    @Test
+    fun aDeletedWordIsNotReportedAsMissing() = runBlocking {
+        val list = library(phone).createCollection("Workshop")
+        val entry = library(phone).addEntry(list, "quorvex", "n.", "a made-up tool")
+        phone.store.introduce(entry, 1)
+        library(phone).deleteEntry(entry)
+        phone.missingWords = setOf(entry) // Nothing can show it any more.
+
+        assertEquals(0, phone.engine.overview().unknownWords)
+        assertEquals(0, tablet.engine.preview(tablet.open(phone.file())).unknownWords)
+        tablet.missingWords = setOf(entry)
+        assertEquals(0, tablet.inspect(phone.backup()).preview.unknownWords)
+    }
 }
