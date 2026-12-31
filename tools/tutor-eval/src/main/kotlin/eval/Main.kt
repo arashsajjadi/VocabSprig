@@ -19,6 +19,9 @@ import com.arashsajjadi.vocabsprig.tutor.openLiteRtModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
@@ -47,6 +50,9 @@ private const val USAGE = """tutor-eval --model FILE --out DIR [options]
   --limit N         at most N cases per task
   --backend NAME    auto (default: the app's optimiser), gpu or cpu
   --threads N       main-processor threads (default: the app's rule)
+  --parallel N      cases judged at once on one shared engine (default 1); times are then not latency
+  --shard I/N       only every N-th item from I, so N processes can split one run
+  --shared-gpu      record that other work used the GPU, so times are not latency measurements
   --prompts FILE    instructions to try instead of the app's (for tuning on the dev split)
   --report-only     rebuild the report from DIR/results.jsonl"""
 
@@ -56,7 +62,7 @@ private fun parse(args: Array<String>): Map<String, String> {
     while (i < args.size) {
         val name = args[i]
         require(name.startsWith("--")) { USAGE }
-        if (name == "--report-only") {
+        if (name == "--report-only" || name == "--shared-gpu") {
             options[name] = "true"
             i++
         } else {
@@ -82,7 +88,10 @@ fun main(args: Array<String>) {
     if (options["--report-only"] == null) {
         runBlocking { evaluate(options, root, set, results, runFile) }
     }
+    // Parallel workers finish in any order; the report lists cases in the set's order.
+    val order = (set.scripts.map { it.id } + set.cases.map { it.id }).withIndex().associate { it.value to it.index }
     val rows = results.readLines().filter { it.isNotBlank() }.map { json.decodeFromString(Result.serializer(), it) }
+        .sortedWith(compareBy({ order[it.case] ?: Int.MAX_VALUE }, { it.step }))
     val run = Json.parseToJsonElement(runFile.readText()).jsonObject
     val reviews = File(out, "reviews.jsonl").takeIf(File::isFile)?.readLines().orEmpty()
         .filter { it.isNotBlank() }.map { json.decodeFromString(Review.serializer(), it) }.associateBy { it.case }
@@ -117,10 +126,14 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
     Files.deleteIfExists(linked.toPath())
     Files.createSymbolicLink(linked.toPath(), model.toPath())
 
+    val parallel = options["--parallel"]?.toInt() ?: 1
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val coordinator = ResourceCoordinator(scope, idleMillis = 15 * 60_000L)
     val cache = File(work, "cache").apply { mkdirs() }
-    val recorder = Recorder(ModelLoader { file, settings -> openLiteRtModel(file.path, settings, cache.path) })
+    val opening = ModelLoader { file, settings -> openLiteRtModel(file.path, settings, cache.path) }
+    // Parallel workers share one engine; a single worker loads and frees it as the app does.
+    val engine = SharedLoader(opening)
+    val recorder = Recorder(if (parallel > 1) engine else opening)
     val state = TutorStateStore(File(work, "state.json"))
     val context = ContextBuilder(prompts)
     val models = ModelStore(store, catalog)
@@ -128,6 +141,10 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
     val installed = models.installed().single()
 
     val threads = options["--threads"]?.toInt() ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 6)
+    require(parallel >= 1) { USAGE }
+    require(parallel == 1 || options["--backend"] in setOf("gpu", "cpu")) { "--parallel needs --backend gpu or cpu" }
+    val shard = options["--shard"]?.let(Shard::parse) ?: Shard.ALL
+    val sharedGpu = "--shared-gpu" in options || shard.of > 1
     var measured: List<JsonElement> = emptyList()
     var greeting: String? = null
     when (val backend = options["--backend"] ?: "auto") {
@@ -187,6 +204,8 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
         "uncommitted" to JsonPrimitive(git(root, "status", "--porcelain", "android/app/src", "tools/tutor-eval/src", "tools/tutor-eval/cases").isNotBlank()),
         "cases" to JsonObject(caseHashes(File(root, "tools/tutor-eval/cases")).mapValues { JsonPrimitive(it.value) }),
         "machine" to JsonPrimitive(machine()),
+        "parallel" to JsonPrimitive(parallel),
+        "sharedGpu" to JsonPrimitive(sharedGpu),
         "started" to (previous?.get("started") ?: JsonPrimitive(started.toString())),
     )
     runFile.writeText(Json { prettyPrint = true }.encodeToString(JsonObject(run)))
@@ -195,27 +214,61 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
         .filter { it.isNotBlank() }.map { json.decodeFromString(Result.serializer(), it).case }.toSet()
     val limit = options["--limit"]?.toInt() ?: Int.MAX_VALUE
     val buckets = options["--bucket"]?.split(",")?.toSet() ?: BUCKETS.toSet()
-    val work1 = BUCKETS.filter { it in buckets }.flatMap { bucket ->
-        val scripts = set.scripts.filter { it.bucket == bucket }.map { it.id to suspend { runner.run(it) } }
-        val cases = set.cases.filter { it.bucket == bucket }.map { it.id to suspend { runner.run(it) } }
+    val items = BUCKETS.filter { it in buckets }.flatMap { bucket ->
+        val scripts = set.scripts.filter { it.bucket == bucket }
+            .map { script -> Item(script.id, isScript = true) { it.run(script) } }
+        val cases = set.cases.filter { it.bucket == bucket }.map { case -> Item(case.id, isScript = false) { it.run(case) } }
         (scripts + cases).take(limit)
-    }.filterNot { it.first in done }
+    }
+    val pending = shard.take(items).filterNot { it.id in done }
 
-    println("${work1.size} cases to run (${done.size} already done)")
+    println("${pending.size} cases to run (${done.size} already done)")
     val began = System.nanoTime()
-    work1.forEachIndexed { index, (id, work) ->
-        val rows = work()
+    var finished = 0
+    val writing = Any()
+    fun record(id: String, rows: List<Result>) = synchronized(writing) {
         results.appendText(rows.joinToString("") { json.encodeToString(Result.serializer(), it) + "\n" })
-        if ((index + 1) % 25 == 0 || index + 1 == work1.size) {
+        finished++
+        if (finished % 25 == 0 || finished == pending.size) {
             val seconds = (System.nanoTime() - began) / 1_000_000_000
-            println("${index + 1}/${work1.size} after ${seconds}s (last: $id ${rows.joinToString { it.outcome }})")
+            println("$finished/${pending.size} after ${seconds}s (last: $id ${rows.joinToString { it.outcome }})")
+        }
+    }
+    // Multi-turn scripts run one at a time, before any parallel work.
+    val alone = if (parallel > 1) pending.filter { it.isScript } else pending
+    alone.forEach { record(it.id, it.run(runner)) }
+
+    if (parallel > 1) {
+        val queue = Channel<Item>(Channel.UNLIMITED)
+        pending.filterNot { it.isScript }.forEach { queue.trySend(it) }
+        queue.close()
+        val saved = File(work, "state.json")
+        coroutineScope {
+            repeat(parallel) { index ->
+                launch(Dispatchers.Default) {
+                    // Each worker has its own copy of the tuning, so one loading cannot mark another unsafe.
+                    val copy = File(work, "state-$index.json").also { saved.copyTo(it, overwrite = true) }
+                    val own = Recorder(engine)
+                    val held = ResourceCoordinator(scope, idleMillis = 15 * 60_000L)
+                    val worker = TutorService(
+                        models, own, held, prompts, context, TutorStateStore(copy), OS_BUILD, supported = { true },
+                    )
+                    val runs = Runner(worker, held, own, facts(File(root, "tools/tutor-eval/cases/facts.json")))
+                    for (item in queue) record(item.id, item.run(runs))
+                    held.release()
+                }
+            }
         }
     }
     run["finished"] = JsonPrimitive(Instant.now().truncatedTo(ChronoUnit.SECONDS).toString())
     runFile.writeText(Json { prettyPrint = true }.encodeToString(JsonObject(run)))
     coordinator.release()
+    engine.close()
     scope.cancel()
 }
+
+/** One case or script, run by whichever worker takes it. */
+private class Item(val id: String, val isScript: Boolean, val run: suspend (Runner) -> List<Result>)
 
 fun facts(file: File): Map<String, WordFacts> =
     Json.parseToJsonElement(file.readText()).jsonObject.mapValues { (_, value) ->
@@ -246,6 +299,11 @@ private fun header(run: JsonObject, split: String): List<Pair<String, String>> {
         "Processor" to text("compute") + (run["threads"]?.takeIf { it != JsonNull }?.let { ", $it threads" } ?: ""),
         optimiser.takeIf { it.isNotEmpty() }?.let { "Optimiser" to it },
         "Machine" to text("machine"),
+        run["parallel"]?.jsonPrimitive?.int?.takeIf { it > 1 }?.let {
+            "Parallel" to "$it cases at once on one engine; times are not latency measurements"
+        },
+        ("GPU" to "shared with other evaluations; times are not latency measurements")
+            .takeIf { run["sharedGpu"]?.jsonPrimitive?.contentOrNull == "true" },
         "Cancellation midway" to text("cancellation"),
         "Commit" to text("commit").take(10) + if (text("uncommitted") == "true") " (with uncommitted changes)" else "",
         "Run" to "${text("started")} to ${text("finished")}",

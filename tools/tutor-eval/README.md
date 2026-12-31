@@ -55,4 +55,32 @@ The run resumes where it stopped if interrupted. It writes `results.jsonl`, `run
 `report.md` to `--out`; `--report-only` rebuilds the report. See `--help` output in `Main.kt` for
 the options.
 
+## Running in parallel
+
+`concurrency.py` measures setups on this machine; `compete.py` runs many models with what it showed.
+Measured on an RTX 5080 (16 GB, about 3.5 GB used by the desktop), LiteRT-LM 0.21.0 on WebGPU, with
+Qwen3.5 4B int4 on 40 screening cases (44 results with thread turns); a short run of one model, so read
+the rates as rough:
+
+| Setup | Cases/min | Added GPU memory | Outputs against one at a time |
+|---|---|---|---|
+| 1 process, 1 case at a time | 61 | 3.1 GB | a repeat run is identical |
+| 1 process, 2 at once on one engine | 94 | 3.3 GB | 5 of 44 differ |
+| 1 process, 4 at once on one engine | 99 | 3.4 GB | 3 of 44 differ |
+| 2 processes | 93 | 6.2 GB | identical |
+| 3 processes | 98 | 9.4 GB | identical |
+| 4 processes | 108 | 12.4 GB | identical |
+| 2 processes, 2 at once each | 113 | 6.5 GB | 7 of 44 differ, one a judged explanation |
+
+GPU use averaged 40–87%, memory-controller use 22–48%, at most 61 °C with no thermal slowdown. Sharing
+an engine changes some outputs even at temperature 0, so comparisons use separate processes, at most
+three so large models and the desktop keep their memory, and latency is measured separately with nothing
+else on the GPU. LiteRT-LM has no batched text generation. Each process writes a GPU weight cache about
+as large as the model, so keep `--out` on a real disk (a first 3-process run failed when a RAM-backed
+`/tmp` filled up).
+
+```bash
+python3 -I tools/tutor-eval/compete.py --models ~/.cache/vocabsprig/models/candidates --out DIR
+```
+
 Published runs are kept under `results/`.
