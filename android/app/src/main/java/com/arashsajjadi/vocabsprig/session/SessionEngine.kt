@@ -1141,7 +1141,8 @@ class SessionEngine(
 
     private suspend fun closerLook(senseId: String, shown: String?, keepsSlipping: Boolean): List<String> {
         val detail = content.detail(senseId) ?: return emptyList()
-        val example = detail.studyExamples.firstOrNull { shown == null || it !in shown }
+        // The study card shows the first example up front, so a later one is more likely to be new.
+        val example = detail.studyExamples.lastOrNull { shown == null || it !in shown }
         if (!keepsSlipping) return listOfNotNull(example)
         return listOfNotNull(
             example,
