@@ -117,6 +117,10 @@ private fun Summary(summary: SessionSummary, onDone: () -> Unit, onMore: () -> U
                 Secondary("A word counts as retained after correct recall on three days and a check a week later.")
             }
         }
+        // A real use outside the app while the word is fresh; it is offered, never checked.
+        summary.introduced.lastOrNull()?.let {
+            Text("Try it today: use “${it.lemma}” once in a message or a conversation of your own.")
+        }
         summary.focus?.let { Text("Next focus: ${it.lemma}. It will come back soon.") }
         if (summary.dueTomorrow > 0) {
             Secondary("Next: ${summary.dueTomorrow} ${plural(summary.dueTomorrow, "word")} come back tomorrow.")
