@@ -276,6 +276,19 @@ class RetentionRulesTest {
     }
 
     @Test
+    fun unaidedPracticeRecordsTheSkillButSchedulesNothing() {
+        val h = History()
+        h.introduce(s, h.at(1))
+        h.answer(s, h.at(2), purpose = Purpose.PRACTICE, skill = Skill.SPELLING)
+        h.answer(s, h.at(3), purpose = Purpose.PRACTICE, skill = Skill.SPELLING, correct = false)
+        h.answer(s, h.at(4), purpose = Purpose.PRACTICE, skill = Skill.SPELLING, hint = true)
+        val state = h.project().sense(s)
+        assertEquals(1 to 2, state.skills.getValue(Skill.SPELLING).let { it.successes to it.attempts })
+        assertTrue(state.memory.isEmpty())
+        assertTrue(state.successDays.isEmpty())
+    }
+
+    @Test
     fun lookingAWordUpAfterAnsweringDoesNotUndoTheAnswer() {
         val h = History()
         h.expose(s, h.at(2, 10, 1))

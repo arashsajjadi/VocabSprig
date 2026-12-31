@@ -50,6 +50,7 @@ class History(
         question: String = "q-$sense",
         config: String = SchedulerConfig.BASE,
         result: AnswerResult = if (correct) AnswerResult.CORRECT else AnswerResult.INCORRECT,
+        skill: Skill? = null,
         answeredAt: Long? = null,
     ): AnswerRecorded {
         val (id, s) = nextId()
@@ -58,7 +59,7 @@ class History(
             studyZone = zone, offsetMinutes = -360, senseId = sense, questionId = question,
             opportunityId = opportunity, attemptIndex = attempt, channel = channel, exercise = "E03",
             purpose = purpose, hintUsed = hint, independent = !hint, result = result, rating = rating,
-            schedulerConfig = config, stemId = stem ?: "stem-$id", answeredAtUtcMs = answeredAt,
+            schedulerConfig = config, stemId = stem ?: "stem-$id", skill = skill, answeredAtUtcMs = answeredAt,
         ).also { events += it }
     }
 

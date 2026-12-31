@@ -68,7 +68,10 @@ object SenseReducer {
         val hintedMiss = event.isHintedFailure && event.rating == Rating.Again
         if (!event.countsAsEvidence && !hintedMiss) {
             val relearning = event.purpose == Purpose.PRACTICE && state.lifecycle == Lifecycle.LAPSED
-            return if (relearning) next.copy(lifecycle = Lifecycle.RELEARNING) else next
+            if (relearning) next = next.copy(lifecycle = Lifecycle.RELEARNING)
+            // Unaided practice says something about that skill only: never mastery, never scheduling.
+            val unaided = event.independent && !event.hintUsed && event.attemptIndex == 1 && event.result.isScored
+            return if (unaided) next.tallied(event) else next
         }
 
         val correct = event.result == AnswerResult.CORRECT
@@ -81,16 +84,7 @@ object SenseReducer {
             return if (correct) next else next.copy(needsFreshCheck = true)
         }
 
-        event.skill?.let { skill ->
-            val tally = next.skills[skill] ?: SkillTally()
-            next = next.copy(
-                skills = next.skills + (skill to SkillTally(
-                    successes = tally.successes + if (correct) 1 else 0,
-                    attempts = tally.attempts + 1,
-                    lastAtMs = event.evidenceAtMs,
-                )),
-            )
-        }
+        next = next.tallied(event)
         if (channel == null) return next // Cued tasks such as ordering give skill evidence only.
 
         if (next.instructedAtMs == null) return applyBaseline(next, event, channel, correct)
@@ -106,6 +100,19 @@ object SenseReducer {
         next = next.copy(needsNewApproach = next.recentResults.count { !it } >= FAILURE_FLAG)
 
         return if (correct) applySuccess(next, event, channel, day, freshStem) else applyFailure(next, event, channel, day)
+    }
+
+    private fun SenseState.tallied(event: AnswerRecorded): SenseState {
+        val skill = event.skill ?: return this
+        val tally = skills[skill] ?: SkillTally()
+        val correct = event.result == AnswerResult.CORRECT
+        return copy(
+            skills = skills + (skill to SkillTally(
+                successes = tally.successes + if (correct) 1 else 0,
+                attempts = tally.attempts + 1,
+                lastAtMs = event.evidenceAtMs,
+            )),
+        )
     }
 
     /** Evidence from before instruction only decides what the learner already knew. */
