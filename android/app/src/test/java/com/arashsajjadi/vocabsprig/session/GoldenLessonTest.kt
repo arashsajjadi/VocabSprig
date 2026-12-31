@@ -152,6 +152,40 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun aSynonymAsksForAnotherWordWithoutRecordingAMiss() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        repeat(200) {
+            calendar.tick()
+            val item = engine.view(id)!!.item
+            if (item is ItemView.Study) {
+                engine.studied(id)
+            } else if (item is ItemView.Question && item.feedback != null) {
+                engine.proceed(id)
+            } else if (item is ItemView.Question) {
+                val synonym = item.exercise.payload.synonyms.firstOrNull()
+                if (synonym != null && item.exercise.type.interaction == Interaction.TYPED) {
+                    val before = db.dao().allAttempts().size
+                    assertNull(engine.answer(id, Response.Typed(synonym), 5_000, true))
+                    assertEquals(before, db.dao().allAttempts().size)
+                    val again = engine.view(id)!!.item as ItemView.Question
+                    assertEquals(synonym, again.state.synonymTried)
+                    assertNull(again.feedback)
+                    val feedback = engine.answer(id, correct(item.exercise), 5_000, true)
+                    assertEquals(AnswerResult.CORRECT, feedback?.result)
+                    return@runBlocking
+                }
+                val probe = item.state.step.kind == StepKind.PROBE
+                engine.answer(id, if (probe) Response.DontKnow else correct(item.exercise), 5_000, true)
+            } else {
+                engine.productionDone(id, spoken = false, activeMs = 60_000)
+            }
+        }
+        error("no recall question with a synonym")
+    }
+
+    @Test
     fun aFiveMinuteLessonChecksAndTeachesOnlyWhatFits() = runBlocking {
         goal()
         val engine = engine()

@@ -81,6 +81,8 @@ data class ExercisePayload(
     val explanation: String? = null,
     val targets: List<String> = emptyList(),
     val accepted: List<String> = emptyList(),
+    /** Other words for the meaning. Typing one asks for another try instead of counting as a miss. */
+    val synonyms: List<String> = emptyList(),
     val hint: String? = null,
     /** Text to speak with the local voice. */
     val audio: String? = null,

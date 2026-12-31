@@ -220,14 +220,22 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors, spellings: S
             "payload": payload,
         })
 
+    def recall(payload: dict) -> dict:
+        """Adds the other words for the meaning, so typing one of them asks again instead of counting as a miss."""
+        answers = {lookup_key(a) for a in payload["accepted"]}
+        others = [s for s in spellings.every(entry.synonyms) if lookup_key(s) not in answers]
+        if others:
+            payload["synonyms"] = others
+        return payload
+
     def cloze(sentence: Sentence) -> dict:
         answer = sentence.target
-        return {
+        return recall({
             "text": blank(sentence.text, sentence.start, sentence.end),
             "accepted": spellings.every(_spellings(entry, answer)),
             "hint": _hint(answer),
             "explanation": sentence.text,
-        }
+        })
 
     study, other_study = entry.study[0], entry.study[1]
 
@@ -246,10 +254,10 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors, spellings: S
         }, modality="audio", skill="listening")
 
     # Independent recall from the definition (productive).
-    add("E03", "", "productive", "def", {
+    add("E03", "", "productive", "def", recall({
         "prompt": "Type the word or phrase that means:", "text": entry.definition,
         "accepted": accepted, "hint": _hint(base), "explanation": f"{base}: {study.text}",
-    })
+    }))
 
     add("E04", "", "receptive", "match", {
         "prompt": "Match each word with its meaning.", "term": base, "definition": entry.definition,

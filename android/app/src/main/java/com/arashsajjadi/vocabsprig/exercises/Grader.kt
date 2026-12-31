@@ -16,7 +16,7 @@ sealed interface Response {
     data object DontKnow : Response
 }
 
-enum class Closeness { NONE, SPELLING, WORD_DIFFERENCES }
+enum class Closeness { NONE, SPELLING, WORD_DIFFERENCES, SYNONYM }
 
 data class Grade(
     val result: AnswerResult,
@@ -44,7 +44,7 @@ object Grader {
                 // The word-bank scaffold offered when retrying a missed gap.
                 Grade(if (response.index == payload.correct) AnswerResult.CORRECT else AnswerResult.INCORRECT)
             } else {
-                gradeTyped((response as? Response.Typed)?.text.orEmpty(), payload.accepted)
+                gradeTyped((response as? Response.Typed)?.text.orEmpty(), payload.accepted, payload.synonyms)
             }
             Interaction.ORDER -> {
                 val order = (response as? Response.Order)?.parts.orEmpty()
@@ -68,17 +68,38 @@ object Grader {
         }
     }
 
-    fun gradeTyped(answer: String, accepted: List<String>): Grade {
+    fun gradeTyped(answer: String, accepted: List<String>, synonyms: List<String> = emptyList()): Grade {
         val given = normalize(answer)
         val expected = accepted.map(::normalize)
         return when {
             given.isEmpty() -> Grade(AnswerResult.INCORRECT)
             given in expected -> Grade(AnswerResult.CORRECT)
+            synonyms.any { isFormOf(given, normalize(it)) } -> Grade(AnswerResult.INCORRECT, Closeness.SYNONYM)
             expected.any { it.length >= 5 && editDistance(given, it) == 1 } ->
                 Grade(AnswerResult.INCORRECT, Closeness.SPELLING)
             else -> Grade(AnswerResult.INCORRECT)
         }
     }
+
+    /**
+     * Whether [given] is [word] or a regular inflection of it, inflecting the first word of a phrase. It only
+     * decides whether to ask again, so matching a form that does not exist costs nothing.
+     */
+    private fun isFormOf(given: String, word: String): Boolean {
+        val head = word.substringBefore(' ')
+        val rest = word.removePrefix(head)
+        if (!given.endsWith(rest)) return false
+        val typed = given.removeSuffix(rest)
+        val stems = buildList {
+            add(head)
+            if (head.endsWith('e')) add(head.dropLast(1))
+            if (head.endsWith('y')) add(head.dropLast(1) + "i")
+            head.lastOrNull()?.let { add(head + it) }
+        }
+        return typed == head || stems.any { typed.startsWith(it) && typed.removePrefix(it) in INFLECTIONS }
+    }
+
+    private val INFLECTIONS = setOf("s", "es", "ed", "d", "ing")
 
     fun gradeSentence(answer: String, accepted: List<String>): Grade {
         val given = words(answer)

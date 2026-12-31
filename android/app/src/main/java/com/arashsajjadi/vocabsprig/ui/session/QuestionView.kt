@@ -182,6 +182,11 @@ fun QuestionView(
                     )
                     else -> Unit
                 }
+                val synonym = item.state.synonymTried
+                if (!answered && synonym != null) {
+                    Secondary("“$synonym” has a similar meaning, but this question is about another word. Try again.",
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
                 val hint = exercise.payload.hint
                 if (item.state.hintUsed && hint != null) Secondary("Hint: $hint")
                 item.feedback?.let { Revealed { FeedbackSummary(it) } }

@@ -22,6 +22,22 @@ class GraderTest {
     }
 
     @Test
+    fun aSynonymInAnyRegularFormAsksForAnotherWordInsteadOfCountingAsWrong() {
+        val item = exercise(
+            ExerciseType.CLOZE,
+            ExercisePayload(accepted = listOf("mitigated"), synonyms = listOf("reduce", "lessen", "stop", "rely on")),
+        )
+        for (word in listOf("reduce", "Reduced", "reducing", "lessens", "stopped", "relied on")) {
+            assertEquals(word, Closeness.SYNONYM, Grader.grade(item, Response.Typed(word)).closeness)
+        }
+        for (word in listOf("increased", "reduction", "rely", "mitigate")) {
+            assertEquals(word, AnswerResult.INCORRECT, Grader.grade(item, Response.Typed(word)).result)
+            assertFalse(word, Grader.grade(item, Response.Typed(word)).closeness == Closeness.SYNONYM)
+        }
+        assertTrue(Grader.grade(item, Response.Typed("mitigated")).correct)
+    }
+
+    @Test
     fun listedSpellingVariantsAndApostrophesAreAccepted() {
         val item = exercise(ExerciseType.CLOZE, ExercisePayload(accepted = listOf("prioritized", "prioritised")))
         assertTrue(Grader.grade(item, Response.Typed("Prioritised")).correct)

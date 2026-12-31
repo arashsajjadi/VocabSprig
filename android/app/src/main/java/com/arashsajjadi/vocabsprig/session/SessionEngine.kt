@@ -103,6 +103,8 @@ data class ItemState(
     val revealed: Boolean = false,
     /** When the answer was given; a correct one is recorded later, after the optional rating. */
     val answeredAtMs: Long? = null,
+    /** A synonym was typed, so the answer is asked for again. */
+    val synonymTried: String? = null,
     /** A listening passage was shown as text because no voice could read it. */
     val readAsText: Boolean = false,
     /** Placement progress, carried by the placement checkpoints. */
@@ -496,6 +498,11 @@ class SessionEngine(
         val exercise = exerciseOf(state) ?: return null
         if (state.result != null) return feedback(exercise, state)
         val grade = Grader.grade(exercise, response)
+        if (grade.closeness == Closeness.SYNONYM) {
+            // Valid English for another word: neither a miss nor evidence.
+            save(item, state.copy(synonymTried = (response as Response.Typed).text.trim()))
+            return null
+        }
         var next = state.copy(
             result = grade.result,
             closeness = grade.closeness,
@@ -534,7 +541,8 @@ class SessionEngine(
         if (state.result == null || state.result == AnswerResult.CORRECT) return
         save(
             item,
-            state.copy(result = null, choice = null, typed = null, arranged = emptyList(), unchanged = false, matched = emptyMap(),
+            state.copy(result = null, synonymTried = null, choice = null, typed = null, arranged = emptyList(), unchanged = false,
+                matched = emptyMap(),
                 closeness = Closeness.NONE, missed = emptyList(), recorded = false, attemptIndex = state.attemptIndex + 1),
             PENDING,
         )
