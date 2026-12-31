@@ -1,0 +1,63 @@
+package com.arashsajjadi.vocabsprig.data.content
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.arashsajjadi.vocabsprig.exercises.ExercisePayload
+import com.arashsajjadi.vocabsprig.exercises.ExerciseType
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** The database written by dataset-builder must be accepted by Room exactly as packaged. */
+@RunWith(RobolectricTestRunner::class)
+class ContentInstallTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    private fun open(): ContentDatabase {
+        val version = context.assets.open(ContentDatabase.VERSION_PATH).bufferedReader().use { it.readText().trim() }
+        return ContentInstaller.open(context, version = version)
+    }
+
+    @Test
+    fun thePackagedCatalogueInstallsAndAnswersTheQueriesTheAppUses() = runBlocking {
+        val db = open()
+        val dao = db.dao()
+        val count = dao.senseCount()
+        assertTrue(count > 0)
+        assertEquals(count.toString(), dao.meta("sense_count"))
+
+        val starter = dao.collectionItems("starter-flood").map { it.senseId }
+        assertTrue(starter.size >= 5)
+        val mitigate = dao.sense(starter.first())!!
+        assertEquals("mitigate", mitigate.lemma)
+        assertNotNull(mitigate.ipa)
+        assertEquals(5, dao.examples(mitigate.id).size)
+
+        val found = dao.searchIds("miti*", 10)
+        assertTrue(mitigate.id in found)
+        assertTrue(dao.candidates("celpip-general").any { it.id == mitigate.id })
+        assertTrue(dao.sensesByForm("mitigated").any { it.id == mitigate.id })
+        db.close()
+    }
+
+    @Test
+    fun everyPackagedExerciseDecodesWithAKnownType() = runBlocking {
+        val db = open()
+        val cursor = db.openHelper.readableDatabase.query("SELECT type, payload FROM exercise")
+        var checked = 0
+        cursor.use {
+            while (it.moveToNext()) {
+                assertNotNull(it.getString(0), ExerciseType.of(it.getString(0)))
+                Json.decodeFromString(ExercisePayload.serializer(), it.getString(1))
+                checked++
+            }
+        }
+        assertTrue(checked > 0)
+        db.close()
+    }
+}

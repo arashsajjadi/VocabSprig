@@ -124,6 +124,15 @@ interface ContentDao {
     @Query("SELECT * FROM exercise WHERE id = :id")
     suspend fun exercise(id: String): ExerciseEntity?
 
+    @Query("SELECT * FROM exercise WHERE passageId IS NOT NULL ORDER BY passageId, id")
+    suspend fun passageExercises(): List<ExerciseEntity>
+
+    @Query("SELECT * FROM exercise WHERE type IN ('E23', 'E24', 'E25', 'E26') AND (profileId IS NULL OR profileId = :profileId) ORDER BY id")
+    suspend fun productionTasks(profileId: String): List<ExerciseEntity>
+
+    @Query("SELECT * FROM passage ORDER BY id")
+    suspend fun allPassages(): List<PassageEntity>
+
     @Query("SELECT * FROM passage WHERE kind = :kind ORDER BY id")
     suspend fun passages(kind: String): List<PassageEntity>
 

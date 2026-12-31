@@ -1,0 +1,214 @@
+package com.arashsajjadi.vocabsprig.data.content
+
+import android.content.Context
+import com.arashsajjadi.vocabsprig.data.learner.LearnerDao
+import com.arashsajjadi.vocabsprig.data.learner.OverlaySenseEntity
+import com.arashsajjadi.vocabsprig.exercises.Exercise
+import com.arashsajjadi.vocabsprig.exercises.ExercisePayload
+import com.arashsajjadi.vocabsprig.exercises.ExerciseType
+import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.Material
+import com.arashsajjadi.vocabsprig.learning.SenseCandidate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+
+/** One meaning, from the packaged catalogue or the learner's own overlay. */
+data class Sense(
+    val id: String,
+    val revision: Int,
+    val lemma: String,
+    val pos: String?,
+    val kind: String,
+    val definition: String?,
+    val usageNote: String?,
+    val register: String?,
+    val band: Int?,
+    val ipa: String?,
+    val arpabet: String?,
+    val forms: List<String>,
+    val variants: List<String>,
+    /** True for personal or package entries, which are shown with their source label. */
+    val overlay: Boolean,
+    val sourceLabel: String?,
+)
+
+data class SenseDetail(
+    val sense: Sense,
+    val studyExamples: List<String>,
+    val collocations: List<String>,
+    val topics: List<TopicEntity>,
+    val synonyms: List<String>,
+)
+
+/**
+ * Read access to the catalogue with the learner's personal overlay merged in. The database is installed on
+ * first use, off the main thread.
+ */
+class ContentRepository(private val context: Context, private val learnerDao: LearnerDao) {
+    private val lock = Mutex()
+    private var installed: ContentDatabase? = null
+
+    suspend fun database(): ContentDatabase = installed ?: lock.withLock {
+        installed ?: withContext(Dispatchers.IO) {
+            val version = context.assets.open(ContentDatabase.VERSION_PATH).bufferedReader().use { it.readText().trim() }
+            ContentInstaller.open(context, version = version)
+        }.also { installed = it }
+    }
+
+    private suspend fun dao() = database().dao()
+
+    suspend fun sense(id: String): Sense? {
+        learnerDao.overlaySense(id)?.let { return it.toSense() }
+        val resolved = dao().alias(id) ?: id
+        return dao().sense(resolved)?.toSense()
+    }
+
+    suspend fun senses(ids: List<String>): Map<String, Sense> {
+        if (ids.isEmpty()) return emptyMap()
+        val public = ids.chunked(500).flatMap { dao().senses(it) }.associate { it.id to it.toSense() }
+        val overlay = ids.chunked(500).flatMap { learnerDao.overlaySenses(it) }.associate { it.id to it.toSense() }
+        return public + overlay
+    }
+
+    suspend fun detail(id: String): SenseDetail? {
+        val overlay = learnerDao.overlaySense(id)
+        if (overlay != null) {
+            return SenseDetail(overlay.toSense(), strings(overlay.examples), strings(overlay.collocations), emptyList(), emptyList())
+        }
+        val sense = sense(id) ?: return null
+        val dao = dao()
+        val topics = dao.topicsOf(listOf(sense.id)).sortedByDescending { it.isPrimary }.map { it.topicId }
+        val allTopics = dao.topics().associateBy { it.id }
+        val synonyms = dao.relations(sense.id).filter { it.type == "synonym" }.mapNotNull { dao.sense(it.toSense)?.lemma }
+        return SenseDetail(
+            sense = sense,
+            studyExamples = dao.examples(sense.id).filter { it.role == "study" }.map { it.text },
+            collocations = dao.collocations(sense.id).map { it.text },
+            topics = topics.mapNotNull(allTopics::get),
+            synonyms = synonyms,
+        )
+    }
+
+    suspend fun topics(): List<TopicEntity> = dao().topics()
+
+    suspend fun profiles(): List<ProfileEntity> = dao().profiles()
+
+    suspend fun profile(id: String): ProfileEntity? = dao().profile(id)
+
+    suspend fun sources(): List<SourceEntity> = dao().sources()
+
+    suspend fun collections(): List<CollectionEntity> = dao().collections()
+
+    suspend fun collectionSenseIds(collectionId: String): List<String> {
+        val packaged = dao().collectionItems(collectionId).map { it.senseId }
+        val personal = learnerDao.memberships().filter { it.collectionId == collectionId }.sortedBy { it.position }.map { it.ref }
+        return (packaged + personal).distinct()
+    }
+
+    /** Candidates for a goal: its chosen collections if any, otherwise the profile's senses. */
+    suspend fun candidates(goal: GoalSpec, collectionId: String? = null): List<SenseCandidate> {
+        val collections = collectionId?.let(::listOf) ?: goal.collectionIds
+        val dao = dao()
+        val topics = dao.allSenseTopics().filter { it.isPrimary }.associate { it.senseId to it.topicId }
+        val profile = dao.candidates(goal.profileId).associateBy { it.id }
+        if (collections.isEmpty()) {
+            return profile.values.map { SenseCandidate(it.id, it.band, it.relevance, it.sortKey, topics[it.id].orEmpty()) }
+                .sortedBy { it.order }
+        }
+        val ordered = collections.flatMap { collectionSenseIds(it) }.distinct()
+        val found = senses(ordered)
+        return ordered.mapIndexedNotNull { index, id ->
+            val sense = found[id] ?: return@mapIndexedNotNull null
+            SenseCandidate(id, sense.band, profile[id]?.relevance ?: 1, index, topics[id].orEmpty())
+        }
+    }
+
+    /** All packaged exercises for a sense, plus personal and package ones. */
+    suspend fun exercisesFor(senseId: String): List<Exercise> =
+        dao().exercisesForSense(senseId).mapNotNull { it.toExercise() } +
+            learnerDao.overlayExercises(senseId).mapNotNull {
+                val type = ExerciseType.of(it.type) ?: return@mapNotNull null
+                Exercise(it.id, it.revision, type, it.senseId, null, it.senseId ?: it.id, "practice", payload(it.payload))
+            }
+
+    suspend fun exercise(id: String): Exercise? =
+        dao().exercise(id)?.toExercise() ?: learnerDao.overlayExercise(id)?.let {
+            val type = ExerciseType.of(it.type) ?: return@let null
+            Exercise(it.id, it.revision, type, it.senseId, null, it.senseId ?: it.id, "practice", payload(it.payload))
+        }
+
+    suspend fun passage(id: String): PassageEntity? = dao().passage(id)
+
+    /** Passages and production tasks whose target words overlap [senseIds]. */
+    suspend fun materials(senseIds: Set<String>, profileId: String): List<Material> {
+        val dao = dao()
+        val kinds = dao.allPassages().associate { it.id to it.kind }
+        val passages = dao.passageExercises().mapNotNull { it.toExercise() }.groupBy { it.passageId!! }
+            .map { (passageId, items) ->
+                val questions = items.filter { it.type == ExerciseType.READING_COMPREHENSION || it.type == ExerciseType.INFER_MEANING }
+                Material(
+                    exerciseIds = questions.map { it.id },
+                    targets = items.flatMapTo(mutableSetOf()) { it.payload.targets },
+                    kind = if (kinds[passageId] == "listening") Material.Kind.LISTENING else Material.Kind.READING,
+                    types = questions.map { it.type },
+                )
+            }
+        val tasks = dao.productionTasks(profileId).mapNotNull { it.toExercise() }.map {
+            Material(listOf(it.id), it.payload.targets.toSet(), Material.Kind.TASK, listOf(it.type))
+        }
+        return (passages + tasks).filter { material -> material.targets.any(senseIds::contains) && material.exerciseIds.isNotEmpty() }
+    }
+
+    /** Full-text search over catalogue and overlay. Every word must match as a prefix. */
+    suspend fun search(query: String, limit: Int = 100): List<Sense> {
+        val words = Regex("[\\p{L}\\p{N}]+").findAll(query.lowercase()).map { it.value }.toList()
+        if (words.isEmpty()) return emptyList()
+        val match = words.joinToString(" ") { "$it*" }
+        val dao = dao()
+        val byForm = dao.sensesByForm(query.trim().lowercase()).map { it.id }
+        val ids = (byForm + dao.searchIds(match, limit)).distinct().take(limit)
+        val public = senses(ids)
+        val overlay = learnerDao.searchOverlay("%${words.joinToString("%")}%", limit).map { it.toSense() }
+        val ranked = ids.mapNotNull(public::get).sortedWith(
+            compareByDescending<Sense> { it.lemma.equals(query.trim(), ignoreCase = true) }
+                .thenByDescending { it.lemma.startsWith(words.first(), ignoreCase = true) },
+        )
+        return (overlay + ranked).distinctBy { it.id }.take(limit)
+    }
+
+    suspend fun page(offset: Int, limit: Int): List<Sense> = dao().sensePage(limit, offset).map { it.toSense() }
+
+    suspend fun senseCount(): Int = dao().senseCount()
+
+    private fun SenseRow.toSense() = Sense(
+        id = id, revision = revision, lemma = lemma, pos = pos, kind = kind, definition = definition,
+        usageNote = usageNote, register = register, band = band, ipa = ipa, arpabet = arpabet,
+        forms = strings(forms), variants = strings(variants), overlay = false, sourceLabel = null,
+    )
+
+    private fun OverlaySenseEntity.toSense() = Sense(
+        id = id, revision = 1, lemma = lemma, pos = pos, kind = "word", definition = definition,
+        usageNote = null, register = null, band = null, ipa = null, arpabet = null,
+        forms = emptyList(), variants = emptyList(), overlay = true, sourceLabel = sourceLabel,
+    )
+
+    private fun ExerciseEntity.toExercise(): Exercise? {
+        val kind = ExerciseType.of(type) ?: return null
+        if (payloadVersion > Exercise.PAYLOAD_VERSION) return null
+        return Exercise(id, revision, kind, senseId, passageId, contentFamily, partition, payload(payload))
+    }
+
+    private fun payload(json: String): ExercisePayload = payloadJson.decodeFromString(ExercisePayload.serializer(), json)
+
+    private fun strings(json: String): List<String> =
+        if (json.isBlank()) emptyList() else Json.decodeFromString(ListSerializer(String.serializer()), json)
+
+    private companion object {
+        val payloadJson = Json { ignoreUnknownKeys = true }
+    }
+}
