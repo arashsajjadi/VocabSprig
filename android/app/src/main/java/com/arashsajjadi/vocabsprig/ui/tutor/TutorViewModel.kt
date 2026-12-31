@@ -227,7 +227,7 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
             try {
                 val word = _ui.value.word
                 val request = TutorRequest(
-                    TutorTask.EVALUATE_SENTENCE, attempt, words = listOfNotNull(word),
+                    TutorRouting.checkTask(attempt), attempt, words = listOfNotNull(word),
                     exercise = context?.exercise, attempt = attempt,
                 )
                 val assessment = tutor.service.assess(request, listOfNotNull(word?.target))

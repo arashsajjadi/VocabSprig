@@ -9,6 +9,8 @@ object TutorRouting {
 
     private val givingUp = setOf("i don't know", "i do not know", "idk", "skip", "no idea")
 
+    private val sentenceEnd = Regex("(?<=[.!?])\\s+")
+
     fun taskFor(message: String, inThread: Boolean, hasWord: Boolean): TutorTask {
         val text = " ${message.lowercase()} "
         fun says(vararg phrases: String) = phrases.any { it in text }
@@ -35,4 +37,10 @@ object TutorRouting {
     /** The words the message names as a pair, so both can be looked up. */
     fun comparedTerms(message: String): List<String> =
         pair.find(message)?.groupValues?.drop(1)?.filter { it.isNotEmpty() }.orEmpty()
+
+    fun sentences(text: String): List<String> = text.trim().split(sentenceEnd).filter { it.isNotBlank() }
+
+    /** Two or more sentences are checked as a paragraph: one problem at a time. */
+    fun checkTask(attempt: String): TutorTask =
+        if (sentences(attempt).size > 1) TutorTask.EVALUATE_PARAGRAPH else TutorTask.EVALUATE_SENTENCE
 }

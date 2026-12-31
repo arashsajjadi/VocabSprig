@@ -100,15 +100,22 @@ object EvaluationParser {
         val corrected = e.correctedSentence?.takeIf { it.isNotBlank() } ?: return "a required change without a correction"
         if (!wrong) return "a change to a correct sentence"
         if (!e.meaningPreserved) return "the correction changes the meaning"
+        val original = corrected(attempt, corrected)
         // Capitals and punctuation are real corrections, so only an identical text counts as no change.
-        if (spaced(corrected) == spaced(attempt)) return "the correction changes nothing"
-        val before = Grader.words(attempt)
+        if (spaced(corrected) == spaced(original)) return "the correction changes nothing"
+        val before = Grader.words(original)
         val after = Grader.words(corrected)
         if (wordEdits(before, after) > maxOf(MIN_ALLOWED_EDITS, before.size / 2)) return "the correction rewrites the sentence"
-        if (targets.any { it.usedIn(attempt) && !it.usedIn(corrected) } && e.targetUsage != Judgement.INCORRECT) {
+        if (targets.any { it.usedIn(original) && !it.usedIn(corrected) } && e.targetUsage != Judgement.INCORRECT) {
             return "the correction drops the word being practised"
         }
         return null
+    }
+
+    /** The text a correction replaces: a paragraph is corrected one sentence at a time, or as a whole. */
+    private fun corrected(attempt: String, correction: String): String {
+        val after = Grader.words(correction)
+        return (TutorRouting.sentences(attempt) + attempt).minBy { wordEdits(Grader.words(it), after) }
     }
 
     private fun wordEdits(a: List<String>, b: List<String>): Int {

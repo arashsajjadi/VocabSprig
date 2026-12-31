@@ -32,6 +32,12 @@ class TutorRoutingTest {
     }
 
     @Test
+    fun `two or more sentences are checked as a paragraph`() {
+        assertEquals(TutorTask.EVALUATE_SENTENCE, TutorRouting.checkTask("We live at 3.5 King Street."))
+        assertEquals(TutorTask.EVALUATE_PARAGRAPH, TutorRouting.checkTask("We moved. It was hard! Now we are fine."))
+    }
+
+    @Test
     fun `compared words are found in either form of the question`() {
         assertEquals(listOf("affect", "effect"), TutorRouting.comparedTerms("What's the difference between affect and effect?"))
         assertEquals(listOf("imply", "infer"), TutorRouting.comparedTerms("How are imply and infer different?"))

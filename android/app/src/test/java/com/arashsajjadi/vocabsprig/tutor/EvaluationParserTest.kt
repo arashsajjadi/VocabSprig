@@ -96,6 +96,17 @@ class EvaluationParserTest {
     }
 
     @Test
+    fun aParagraphIsCorrectedOneSentenceAtATime() {
+        val paragraph = "We moved here in May. The neighbours is friendly. Trees mitigate the heat in our street."
+        fun change(corrected: String) = record(grammar = "incorrect", required = true, corrected = corrected)
+
+        valid(change("The neighbours are friendly."), paragraph)
+        valid(change("We moved here in May. The neighbours are friendly. Trees mitigate the heat in our street."), paragraph)
+        invalid(change("The neighbours is friendly."), paragraph)
+        invalid(change("Everyone who lives on this block has been very kind to us."), paragraph)
+    }
+
+    @Test
     fun theRuntimeSchemaListsEveryField() {
         listOf(
             "grammar", "target_usage", "naturalness", "register", "correction_required", "corrected_sentence",
