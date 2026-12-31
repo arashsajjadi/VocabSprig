@@ -58,8 +58,9 @@ object Feedback {
                 example,
             )
             Outcome.NEEDS_CHANGE -> listOfNotNull(
+                "$name doesn't fit this sentence.".takeIf { e.correctedSentence == null && word != null },
                 e.explanation,
-                e.correctedSentence?.let { "Corrected: $it" },
+                e.correctedSentence?.let { "Corrected: $it" } ?: example,
                 if (Verdict.otherClass(e.usedAs, expected)) {
                     "Also, $name is ${named(e.usedAs)} here; the task asks for ${named(checkNotNull(expected))}."
                 } else {

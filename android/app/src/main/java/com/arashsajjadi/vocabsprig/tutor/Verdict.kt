@@ -53,10 +53,11 @@ object Verdict {
             Outcome.CORRECT -> true
             Outcome.OTHER_CLASS, Outcome.OTHER_MEANING -> false
             Outcome.UNSURE -> null
-            Outcome.NEEDS_CHANGE -> when {
-                otherClass(e.usedAs, expected) || e.meaning == SenseMatch.DIFFERENT -> false
-                e.correctedSentence?.let { changesNear(attempt, it, target) } == true -> false
-                else -> null
+            Outcome.NEEDS_CHANGE -> {
+                // With no correction, an unnatural word choice is the word itself not fitting.
+                val atFault = otherClass(e.usedAs, expected) || e.meaning == SenseMatch.DIFFERENT ||
+                    (e.correctedSentence?.let { changesNear(attempt, it, target) } ?: (e.wordChoice == Wording.UNNATURAL))
+                if (atFault) false else null
             }
         }
 

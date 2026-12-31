@@ -99,6 +99,32 @@ class EvaluationParserTest {
     }
 
     @Test
+    fun aMisusedWordWhoseOnlyFixSaysSomethingElseIsReportedWithoutTheFix() {
+        val attempt = "The nurse mitigated him from his chair."
+        val evaluation = (
+            valid(
+                record(
+                    grammar = "incorrect", wording = "unnatural", required = true, preserved = false,
+                    corrected = "The nurse helped him out of his chair.",
+                ),
+                attempt,
+            ) as Parsed.Valid
+            ).evaluation
+        assertNull(evaluation.correctedSentence)
+        assertEquals(Outcome.NEEDS_CHANGE, Verdict.of(evaluation, WordClass.VERB, targeted = true))
+        assertEquals(false, Verdict.wordUse(evaluation, WordClass.VERB, attempt, TARGET.single()))
+        // Not for grammatical text, nor when the fix keeps the word.
+        invalid(record(wording = "unnatural", required = true, preserved = false, corrected = "Trees cool summers."))
+        invalid(
+            record(
+                grammar = "incorrect", wording = "unnatural", required = true, preserved = false,
+                corrected = "Trees mitigate heat.",
+            ),
+            "Trees mitigates the heat in summer.",
+        )
+    }
+
+    @Test
     fun anUnchangedCorrectionOfAnOffTaskSentenceMeansItStands() {
         val e = appeal(
             record(

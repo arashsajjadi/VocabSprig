@@ -63,7 +63,7 @@ object Checks {
 
     private fun correction(expect: Expect.Correction, evaluation: Evaluation, outcome: Outcome): Pair<String, String> {
         if (outcome != Outcome.NEEDS_CHANGE) return "fail" to "missed the error"
-        val given = evaluation.correctedSentence.orEmpty()
+        val given = evaluation.correctedSentence ?: return "fail" to "no correction offered"
         if (expect.accepted.none { sameCorrection(it, given) }) return "review" to "another correction"
         val usedAs = expect.usedAs
         return if (usedAs != null && !evaluation.usedAs.name.equals(usedAs, ignoreCase = true)) {

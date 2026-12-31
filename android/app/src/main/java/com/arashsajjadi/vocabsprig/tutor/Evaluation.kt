@@ -140,7 +140,7 @@ object EvaluationParser {
         val text = unfence(raw)
         val record = runCatching { json.decodeFromString(Evaluation.serializer(), text) }
             .getOrElse { return Parsed.Invalid("not the expected record") }
-        val evaluation = settle(record, attempt, expected)
+        val evaluation = settle(record, attempt, targets, expected)
         problem(evaluation, attempt, targets, expected)?.let { return Parsed.Invalid(it) }
         return Parsed.Valid(evaluation)
     }
@@ -151,7 +151,7 @@ object EvaluationParser {
      * another class or meaning, or repeats such a sentence unchanged: the sentence stands, and the verdict
      * reports the mismatch.
      */
-    private fun settle(e: Evaluation, attempt: String, expected: WordClass?): Evaluation {
+    private fun settle(e: Evaluation, attempt: String, targets: List<TargetWord>, expected: WordClass?): Evaluation {
         if (!e.correctionRequired) return e
         val correction = e.correctedSentence?.takeIf { it.isNotBlank() } ?: return e
         // Grammatical English in another word class, or well worded in another meaning, is not wrong. Nor is an
@@ -164,6 +164,12 @@ object EvaluationParser {
                 grammar = e.grammar.takeUnless { it == Judgement.INCORRECT } ?: Judgement.CORRECT,
                 wordChoice = Wording.NATURAL, correctionRequired = false, correctedSentence = null, meaningPreserved = true,
             )
+        }
+        // The practised word is wrong and the fix offered says something else: keep the verdict, not the fix.
+        if (!e.meaningPreserved && e.grammar == Judgement.INCORRECT && e.wordChoice == Wording.UNNATURAL &&
+            targets.any { it.usedIn(attempt) && !it.usedIn(correction) }
+        ) {
+            return e.copy(correctedSentence = null)
         }
         if (e.meaning == SenseMatch.DIFFERENT || e.wordChoice == Wording.UNNATURAL) return e
         val variations = Variants.only(corrected(attempt, correction), correction) ?: return e
@@ -194,8 +200,10 @@ object EvaluationParser {
             if (e.wordChoice == Wording.UNNATURAL && !offTask(e, expected)) return "an error without a correction"
             return null
         }
-        val corrected = e.correctedSentence?.takeIf { it.isNotBlank() } ?: return "a required change without a correction"
         val wrong = e.grammar == Judgement.INCORRECT || e.wordChoice == Wording.UNNATURAL
+        val corrected = e.correctedSentence?.takeIf { it.isNotBlank() }
+            // A fault may go uncorrected only when any fix would change what was said.
+            ?: return if (wrong && !e.meaningPreserved) null else "a required change without a correction"
         if (!wrong) return "a change to a correct sentence"
         if (!e.meaningPreserved) return "the correction changes the meaning"
         val original = corrected(attempt, corrected)
