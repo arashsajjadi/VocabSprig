@@ -108,8 +108,8 @@ fun CollectionScreen(
                 Secondary(
                     when {
                         loaded.words.isEmpty() -> "No words yet."
-                        ready == loaded.words.size -> "${loaded.words.size} words"
-                        else -> "${loaded.words.size} words, $ready ready for lessons"
+                        ready == loaded.words.size -> counted(ready, "word")
+                        else -> "${counted(loaded.words.size, "word")}, $ready ready for lessons"
                     },
                 )
                 PrimaryButton("Start lesson", onClick = { onStartLesson(collectionId) }, enabled = ready > 0)

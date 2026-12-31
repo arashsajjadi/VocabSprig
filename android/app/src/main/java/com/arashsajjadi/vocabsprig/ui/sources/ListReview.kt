@@ -69,7 +69,7 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
                     ValueRow("Could not be read", counts.invalid.toString())
                     ValueRow("New", counts.new.toString())
                     ValueRow("Rows in total", counts.total.toString())
-                    Secondary("${preview.uniqueSenses} different meanings will be in the list.")
+                    Secondary("The list will hold ${counted(preview.uniqueSenses, "different meaning")}.")
                     OutlinedTextField(
                         value = review.title,
                         onValueChange = { model.setTitle(it.take(80)) },
@@ -104,7 +104,7 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
             if (matched.isNotEmpty()) {
                 item {
                     LinkButton(
-                        if (showMatched) "Hide matched words" else "Show ${matched.size} matched words",
+                        if (showMatched) "Hide matched words" else "Show ${counted(matched.size, "matched word")}",
                         onClick = { showMatched = !showMatched },
                     )
                 }
@@ -116,7 +116,7 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
             if (repeated.isNotEmpty()) {
                 item {
                     LinkButton(
-                        if (showRepeated) "Hide repeated rows" else "Show ${repeated.size} repeated rows",
+                        if (showRepeated) "Hide repeated rows" else "Show ${counted(repeated.size, "repeated row")}",
                         onClick = { showRepeated = !showRepeated },
                     )
                 }
@@ -126,10 +126,12 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
             }
         }
         Column(Modifier.padding(horizontal = screenMargin(), vertical = Spacing.xs)) {
-            if (preview.deferred > 0) Secondary("${preview.deferred} rows to decide later stay with the list.")
+            if (preview.deferred > 0) {
+                Secondary("${counted(preview.deferred, "row")} to decide later will be kept with the list.")
+            }
             val words = preview.uniqueSenses
             PrimaryButton(
-                if (words == 1) "Add 1 word" else "Add $words words",
+                "Add ${counted(words, "word")}",
                 onClick = model::addList,
                 enabled = words > 0 || preview.deferred > 0,
             )

@@ -187,7 +187,7 @@ private fun PackageReview(review: AddStep.ReviewPackage, model: AddSourceViewMod
         ValueRow("Size when unpacked", "${summary.expandedBytes / 1024 + 1} KB")
         if (summary.collections.isNotEmpty()) {
             SectionTitle("Collections")
-            summary.collections.forEach { ValueRow(it.title, "${it.items.size} words") }
+            summary.collections.forEach { ValueRow(it.title, counted(it.items.size, "word")) }
             ChoiceRow(
                 "Original order", review.originalOrder, { model.setOrder(true) },
                 detail = "Lessons follow the order of the package.",

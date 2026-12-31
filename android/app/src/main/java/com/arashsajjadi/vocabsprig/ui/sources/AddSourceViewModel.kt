@@ -132,8 +132,8 @@ class AddSourceViewModel(private val graph: AppGraph) : ViewModel() {
             val result = repository.commit(review.preview, review.title, review.originalOrder)
             staging.discard()
             val parts = listOfNotNull(
-                "${result.words} words added",
-                result.newEntries.takeIf { it > 0 }?.let { "$it of them as your own entries to check" },
+                "${counted(result.words, "word")} added",
+                result.newEntries.takeIf { it > 0 }?.let { "$it of them as your own ${if (it == 1) "entry" else "entries"} to check" },
                 result.deferred.takeIf { it > 0 }?.let { "$it to decide later" },
             )
             AddStep.Added(parts.joinToString(", ") + ".", result.collectionId)
@@ -149,9 +149,9 @@ class AddSourceViewModel(private val graph: AppGraph) : ViewModel() {
                 InstallResult.AlreadyInstalled -> AddStep.Added("This package revision is already installed.", null)
                 is InstallResult.Installed -> AddStep.Added(
                     listOfNotNull(
-                        "${result.words} words installed",
+                        "${counted(result.words, "word")} installed",
                         result.linked.takeIf { it > 0 }?.let { "$it linked to the curriculum" },
-                        result.kept.takeIf { it > 0 }?.let { "$it studied words kept from the earlier revision" },
+                        result.kept.takeIf { it > 0 }?.let { "${counted(it, "studied word")} kept from the earlier revision" },
                     ).joinToString(", ") + ".",
                     null,
                 )

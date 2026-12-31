@@ -46,7 +46,7 @@ fun SourcesScreen(graph: AppGraph, onAdd: () -> Unit, onOpen: (String) -> Unit) 
         if (loaded.collections.isNotEmpty()) SectionTitle("Your lists")
         loaded.collections.forEach { list ->
             val parts = listOfNotNull(
-                if (list.words == 1) "1 word" else "${list.words} words",
+                counted(list.words, "word"),
                 list.deferred.takeIf { it > 0 }?.let { "$it to decide" },
                 if (list.packageId != null) "from a package" else null,
             )
@@ -74,7 +74,7 @@ fun SourcesScreen(graph: AppGraph, onAdd: () -> Unit, onOpen: (String) -> Unit) 
                     removing = null
                     scope.launch {
                         val kept = graph.sources.removePackage(pack.packageId)
-                        notice = if (kept == 0) "Removed." else "Removed. $kept studied words stay in your library."
+                        notice = if (kept == 0) "Removed." else "Removed. Kept in your library: ${counted(kept, "studied word")}."
                         version++
                     }
                 }) { Text("Remove") }
