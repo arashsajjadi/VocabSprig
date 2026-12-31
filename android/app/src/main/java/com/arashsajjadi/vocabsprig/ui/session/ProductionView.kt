@@ -32,7 +32,6 @@ import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
-import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
@@ -53,85 +52,93 @@ fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, 
         var reviewing by rememberSaveable { mutableStateOf(false) }
         var checked by rememberSaveable { mutableStateOf("") }
         var replies by rememberSaveable { mutableStateOf(listOf<String>()) }
+        var draft by rememberSaveable(replies.size) { mutableStateOf("") }
         val focus = LocalFocusManager.current
-        ScreenColumn(modifier) {
-            Secondary(item.state.step.reason.label())
-            Text(payload.title ?: exercise.type.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", reviewing, canSpeak, model) }
-            Text(payload.prompt, style = MaterialTheme.typography.bodyLarge)
-            if (!dialogue) payload.opening?.let { Panel { Text(it) } }
-            payload.sceneDescription?.let { Secondary(it) }
-            if (item.targets.isNotEmpty()) Secondary("Words to use: ${item.targets.joinToString { it.lemma }}")
-            payload.text?.takeIf { exercise.type != ExerciseType.PARAPHRASE || it != payload.prompt }?.let {
-                Panel { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            }
-            val audio = payload.audio
-            if (audio != null && canSpeak) AudioButtons(onPlay = { model.speak(audio) }, onSlow = { model.speak(audio, slow = true) })
-
-            if (dialogue) {
-                Dialogue(payload, spoken, replies, canSpeak && !reviewing, model, onReply = { reply ->
-                    focus.clearFocus()
-                    replies = replies + reply
-                    if (replies.size >= (payload.turns ?: 1)) reviewing = true
-                })
-            } else if (spoken) {
-                payload.prepSeconds?.let { Countdown("Start preparing", it, "Preparation time is over.") }
-                val seconds = payload.speakSeconds
-                Secondary(
-                    "Say it aloud" + (seconds?.let { " in about $it seconds" } ?: "") +
-                        ". Pronunciation scoring is unavailable, so compare by ear.",
-                )
-                seconds?.let { Countdown("Start speaking timer", it, "Time.") }
-            } else {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    label = { Text("Your answer") },
-                    minLines = 4,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                val words = text.split(Regex("\\s+")).count { it.isNotBlank() }
-                Secondary("$words words" + (payload.minutes?.let { " · about $it minutes" } ?: ""))
-            }
-
-            if (!reviewing && dialogue) {
-                LinkButton("Skip", { model.skip() })
-            } else if (!reviewing) {
-                PrimaryButton(
-                    if (spoken) "I've said it" else "Done",
-                    onClick = {
-                        focus.clearFocus() // Show the checklist, not the keyboard.
-                        reviewing = true
-                    },
-                    enabled = spoken || text.isNotBlank(),
-                )
-                LinkButton("Skip", { model.skip() })
-            } else {
-                if (payload.points.isNotEmpty()) {
-                    SectionTitle("Check your answer")
-                    val done = checked.split(',').filter { it.isNotEmpty() }.toSet()
-                    payload.points.forEachIndexed { index, point ->
-                        val ticked = index.toString() in done
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(ticked, role = Role.Checkbox) {
-                                checked = (if (it) done + index.toString() else done - index.toString()).joinToString(",")
-                            },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                        ) {
-                            Checkbox(ticked, onCheckedChange = null)
-                            Text(point)
+        fun reply(words: String) {
+            focus.clearFocus()
+            replies = replies + words
+            if (replies.size >= (payload.turns ?: 1)) reviewing = true
+        }
+        SessionLayout(
+            modifier = modifier,
+            cue = {
+                Secondary(item.state.step.reason.label())
+                Text(payload.title ?: exercise.type.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", reviewing, canSpeak, model) }
+                Text(payload.prompt, style = MaterialTheme.typography.bodyLarge)
+                if (!dialogue) payload.opening?.let { Panel { Text(it) } }
+                payload.sceneDescription?.let { Secondary(it) }
+                if (item.targets.isNotEmpty()) Secondary("Words to use: ${item.targets.joinToString { it.lemma }}")
+                payload.text?.takeIf { exercise.type != ExerciseType.PARAPHRASE || it != payload.prompt }?.let {
+                    Panel { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                }
+                val audio = payload.audio
+                if (audio != null && canSpeak) AudioButtons(onPlay = { model.speak(audio) }, onSlow = { model.speak(audio, slow = true) })
+            },
+            answer = {
+                if (dialogue) {
+                    Dialogue(payload, spoken, replies, draft, { draft = it }, canSpeak && !reviewing, model)
+                } else if (spoken) {
+                    payload.prepSeconds?.let { Countdown("Start preparing", it, "Preparation time is over.") }
+                    val seconds = payload.speakSeconds
+                    Secondary(
+                        "Say it aloud" + (seconds?.let { " in about $it seconds" } ?: "") +
+                            ". Pronunciation scoring is unavailable, so compare by ear.",
+                    )
+                    seconds?.let { Countdown("Start speaking timer", it, "Time.") }
+                } else {
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { text = it },
+                        label = { Text("Your answer") },
+                        minLines = if (LocalCompactHeight.current) 3 else 4,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    val words = text.split(Regex("\\s+")).count { it.isNotBlank() }
+                    Secondary("$words words" + (payload.minutes?.let { " · about $it minutes" } ?: ""))
+                }
+                if (reviewing) Revealed {
+                    if (payload.points.isNotEmpty()) {
+                        SectionTitle("Check your answer")
+                        val done = checked.split(',').filter { it.isNotEmpty() }.toSet()
+                        payload.points.forEachIndexed { index, point ->
+                            val ticked = index.toString() in done
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(ticked, role = Role.Checkbox) {
+                                    checked = (if (it) done + index.toString() else done - index.toString()).joinToString(",")
+                                },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            ) {
+                                Checkbox(ticked, onCheckedChange = null)
+                                Text(point)
+                            }
                         }
                     }
+                    payload.reference?.let {
+                        SectionTitle(if (dialogue) "A model conversation" else "One good answer")
+                        Panel { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                        Secondary("Yours can be quite different and still be good.")
+                    }
                 }
-                payload.reference?.let {
-                    SectionTitle(if (dialogue) "A model conversation" else "One good answer")
-                    Panel { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                    Secondary("Yours can be quite different and still be good.")
+            },
+            primary = {
+                when {
+                    reviewing -> PrimaryButton("Continue", onClick = { model.productionDone(spoken) })
+                    dialogue && spoken -> PrimaryButton("I've replied", onClick = { reply("") })
+                    dialogue -> PrimaryButton("Send reply", onClick = { reply(draft.trim()) }, enabled = draft.isNotBlank())
+                    else -> PrimaryButton(
+                        if (spoken) "I've said it" else "Done",
+                        onClick = {
+                            focus.clearFocus() // Show the checklist, not the keyboard.
+                            reviewing = true
+                        },
+                        enabled = spoken || text.isNotBlank(),
+                    )
                 }
-                PrimaryButton("Continue", onClick = { model.productionDone(spoken) })
-            }
-        }
+            },
+            extra = { if (!reviewing) LinkButton("Skip", { model.skip() }) },
+        )
     }
 }
 
@@ -141,15 +148,15 @@ private fun Dialogue(
     payload: ExercisePayload,
     spoken: Boolean,
     replies: List<String>,
+    draft: String,
+    onDraft: (String) -> Unit,
     canSpeak: Boolean,
     model: SessionViewModel,
-    onReply: (String) -> Unit,
 ) {
     val partner = payload.partner ?: "Partner"
     val lines = listOfNotNull(payload.opening) + payload.followUps
     val turns = payload.turns ?: lines.size
     val turn = replies.size
-    var draft by rememberSaveable(turn) { mutableStateOf("") }
     for (index in 0..minOf(turn, turns - 1)) {
         lines.getOrNull(index)?.let { line -> Panel { Text("$partner: $line") } }
         replies.getOrNull(index)?.let { reply ->
@@ -161,17 +168,14 @@ private fun Dialogue(
         if (canSpeak) AudioButtons(onPlay = { model.speak(line) }, onSlow = { model.speak(line, slow = true) })
     }
     Secondary("Reply ${turn + 1} of $turns")
-    if (spoken) {
-        PrimaryButton("I've replied", onClick = { onReply("") })
-    } else {
+    if (!spoken) {
         OutlinedTextField(
             value = draft,
-            onValueChange = { draft = it },
+            onValueChange = onDraft,
             label = { Text("Your reply") },
             minLines = 2,
             modifier = Modifier.fillMaxWidth(),
         )
-        PrimaryButton("Send reply", onClick = { onReply(draft.trim()) }, enabled = draft.isNotBlank())
     }
 }
 

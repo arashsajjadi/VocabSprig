@@ -3,8 +3,11 @@ package com.arashsajjadi.vocabsprig.ui.session
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -14,10 +17,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -26,8 +32,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -63,9 +72,17 @@ fun SessionScreen(graph: AppGraph, sessionId: String, onFinished: () -> Unit, on
     val view = state.view
     Scaffold(
         topBar = {
-            Column {
+            // Short windows give the height to the question, and typing in one leaves no room for a bar at all.
+            val density = LocalDensity.current
+            val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+            val typing = WindowInsets.ime.getBottom(density) > 0
+            if (!(typing && windowHeight < 480.dp)) Column {
+                val short = windowHeight < 700.dp
                 TopAppBar(
-                    title = { Text(view?.title ?: "Lesson", maxLines = 1) },
+                    title = {
+                        Text(view?.title ?: "Lesson", maxLines = 1, style = if (short) MaterialTheme.typography.titleMedium else LocalTextStyle.current)
+                    },
+                    expandedHeight = if (short) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                     actions = {
                         IconButton(onClick = { confirmStop = true }) { Icon(Icons.Default.Close, "Stop for today") }
                     },
@@ -82,7 +99,7 @@ fun SessionScreen(graph: AppGraph, sessionId: String, onFinished: () -> Unit, on
             }
         },
     ) { padding ->
-        val body = Modifier.fillMaxSize().padding(padding).imePadding()
+        val body = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
         val item = view?.item
         when {
             state.missing -> NoticeState("This session is gone", "It may have been finished already.", "Back to Today", onExit, body)

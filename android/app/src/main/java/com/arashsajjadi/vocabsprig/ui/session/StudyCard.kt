@@ -15,7 +15,6 @@ import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
-import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.SenseHeader
@@ -30,47 +29,57 @@ fun StudyCard(item: ItemView.Study, canSpeak: Boolean, model: SessionViewModel, 
     val detail = item.detail
     val sense = detail.sense
     var more by rememberSaveable(sense.id) { mutableStateOf(false) }
-    ScreenColumn(modifier) {
-        Secondary(listOfNotNull(item.reason.label(), detail.topics.firstOrNull()?.title).joinToString(" · "))
-        SenseHeader(sense)
-        if (canSpeak) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                SecondaryButton("Play", onClick = { model.speak(sense.lemma) }, modifier = Modifier.weight(1f))
-                SecondaryButton("Play slowly", onClick = { model.speak(sense.lemma, slow = true) }, modifier = Modifier.weight(1f))
+    SessionLayout(
+        modifier = modifier,
+        cue = {
+            Secondary(listOfNotNull(item.reason.label(), detail.topics.firstOrNull()?.title).joinToString(" · "))
+            SenseHeader(sense)
+            if (canSpeak) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    SecondaryButton("Play", onClick = { model.speak(sense.lemma) }, modifier = Modifier.weight(1f))
+                    SecondaryButton("Play slowly", onClick = { model.speak(sense.lemma, slow = true) }, modifier = Modifier.weight(1f))
+                }
             }
-        }
-        if (!item.revealed) {
-            Text("Do you know what it means? Think before you look.")
-            PrimaryButton("Show the meaning", onClick = { model.reveal() })
-            SecondaryButton("I already know this", onClick = { model.claimKnown() })
-            Secondary("A quick check follows straight away.")
-            return@ScreenColumn
-        }
-        Text(sense.definition ?: "No definition yet", style = MaterialTheme.typography.titleMedium)
-        detail.studyExamples.firstOrNull()?.let { Example(it, canSpeak, model) }
-        detail.collocations.firstOrNull()?.let { Text("Goes with: $it") }
-        val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 1 || sense.usageNote != null ||
-            detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
-        if (more) {
-            detail.studyExamples.drop(1).forEach { Example(it, canSpeak, model) }
-            if (detail.collocations.size > 1) Secondary("Also: ${detail.collocations.drop(1).joinToString()}")
-            sense.usageNote?.let { Secondary(it) }
-            if (sense.forms.isNotEmpty()) Secondary("Forms: ${sense.forms.joinToString()}")
-            // Authored synonym lists include loose neighbours, so the label does not promise equivalence.
-            if (detail.synonyms.isNotEmpty()) Secondary("Related: ${detail.synonyms.joinToString()}")
-        }
-        PrimaryButton("Practise", onClick = { model.studied() })
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            SecondaryButton(
-                if (item.saved) "Saved ✓" else "Save",
-                onClick = { model.save(sense.id, !item.saved) },
-                modifier = Modifier.weight(1f),
-            )
-            if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = Modifier.weight(1f))
-        }
-        LinkButton("I already know this", onClick = { model.claimKnown() })
-        Secondary("A check in a later session confirms it, because you have now seen the meaning.")
-    }
+        },
+        answer = {
+            if (!item.revealed) {
+                Text("Do you know what it means? Think before you look.")
+                Secondary("If you say you already know it, a quick check follows straight away.")
+                return@SessionLayout
+            }
+            Text(sense.definition ?: "No definition yet", style = MaterialTheme.typography.titleMedium)
+            detail.studyExamples.firstOrNull()?.let { Example(it, canSpeak, model) }
+            detail.collocations.firstOrNull()?.let { Text("Goes with: $it") }
+            if (more) {
+                detail.studyExamples.drop(1).forEach { Example(it, canSpeak, model) }
+                if (detail.collocations.size > 1) Secondary("Also: ${detail.collocations.drop(1).joinToString()}")
+                sense.usageNote?.let { Secondary(it) }
+                if (sense.forms.isNotEmpty()) Secondary("Forms: ${sense.forms.joinToString()}")
+                // Authored synonym lists include loose neighbours, so the label does not promise equivalence.
+                if (detail.synonyms.isNotEmpty()) Secondary("Related: ${detail.synonyms.joinToString()}")
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                SecondaryButton(
+                    if (item.saved) "Saved ✓" else "Save",
+                    onClick = { model.save(sense.id, !item.saved) },
+                    modifier = Modifier.weight(1f),
+                )
+                val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 1 || sense.usageNote != null ||
+                    detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
+                if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = Modifier.weight(1f))
+            }
+            LinkButton("I already know this", onClick = { model.claimKnown() })
+            Secondary("A check in a later session confirms it, because you have now seen the meaning.")
+        },
+        primary = {
+            if (item.revealed) {
+                PrimaryButton("Practise", onClick = { model.studied() })
+            } else {
+                PrimaryButton("Show the meaning", onClick = { model.reveal() })
+                SecondaryButton("I already know this", onClick = { model.claimKnown() })
+            }
+        },
+    )
 }
 
 @Composable

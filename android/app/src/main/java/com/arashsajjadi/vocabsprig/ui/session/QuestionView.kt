@@ -28,14 +28,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -56,7 +60,6 @@ import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
-import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.theme.LocalStatusColors
@@ -100,85 +103,96 @@ fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, mode
         }
         fun check() = response()?.let { model.answer(it) } ?: Unit
 
-        ScreenColumn(modifier) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Secondary(item.state.step.reason.label(), Modifier.weight(1f))
-                TextButton(onClick = { explainOpen = !explainOpen }) { Text("Why this item?") }
-            }
-            if (explainOpen) Secondary(item.state.step.reason.explain())
-            item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", answered, canSpeak, model) }
-            Text(exercise.payload.prompt, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-
-            val audio = exercise.payload.audio
-            // Showing the words of an audio-only item would give its answer away, so it can only be skipped.
-            val unheard = audio != null && !canSpeak && !answered && exercise.type.usesAudio
-            if (audio != null) {
+        val audio = exercise.payload.audio
+        // Showing the words of an audio-only item would give its answer away, so it can only be skipped.
+        val unheard = audio != null && !canSpeak && !answered && exercise.type.usesAudio
+        SessionLayout(
+            modifier = modifier,
+            cue = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Secondary(item.state.step.reason.label(), Modifier.weight(1f))
+                    TextButton(onClick = { explainOpen = !explainOpen }) { Text("Why this item?") }
+                }
+                if (explainOpen) Secondary(item.state.step.reason.explain())
+                item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", answered, canSpeak, model) }
+                Text(exercise.payload.prompt, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                if (audio != null) {
+                    when {
+                        canSpeak -> AudioButtons(onPlay = { model.speak(audio) }, onSlow = { model.speak(audio, slow = true) })
+                        unheard -> Secondary("Audio isn't available, so skip this one. Skipping doesn't count against you.")
+                        !exercise.type.usesAudio -> Secondary("Audio isn't available, so the text is shown: $audio")
+                    }
+                }
+                val shownText = exercise.payload.text?.takeIf {
+                    interaction != Interaction.CORRECTION && exercise.type != ExerciseType.DICTATION
+                }
+                shownText?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            },
+            answer = {
+                if (unheard) {
+                    Unit
+                } else if (scaffold) {
+                    Choices(exercise.payload.options, choice, answered, exercise.payload.correct, onSelect = { choice = it })
+                } else when (interaction) {
+                    Interaction.CHOICE -> Choices(
+                        exercise.payload.options, choice, answered, exercise.payload.correct,
+                        onSelect = { choice = it },
+                    )
+                    Interaction.TYPED, Interaction.DICTATION -> AnswerField(
+                        typed, { typed = it }, enabled = !answered,
+                        label = if (interaction == Interaction.DICTATION) "Type what you hear" else "Your answer",
+                        singleLine = interaction == Interaction.TYPED,
+                        onDone = ::check,
+                    )
+                    Interaction.CORRECTION -> AnswerField(
+                        typed, { typed = it }, enabled = !answered, label = "Corrected sentence", singleLine = false,
+                        onDone = ::check,
+                    )
+                    Interaction.ORDER -> OrderAnswer(
+                        exercise.payload.parts, item.state.order.ifEmpty { exercise.payload.parts.indices.toList() },
+                        order, enabled = !answered,
+                        onChange = { arranged = it.joinToString(",") },
+                    )
+                    Interaction.MATCH -> MatchAnswer(
+                        definitions = exercise.payload.parts,
+                        terms = exercise.payload.options,
+                        shown = item.state.order.ifEmpty { exercise.payload.parts.indices.toList() },
+                        chosen = if (answered) item.state.matched else matches,
+                        answered = answered,
+                        onChoose = { definition, term ->
+                            // A term fits one meaning only, so choosing it again moves it.
+                            val next = matches.filterValues { it != term }.filterKeys { it != definition } + (definition to term)
+                            matched = next.entries.joinToString(",") { "${it.key}:${it.value}" }
+                        },
+                    )
+                    else -> Unit
+                }
+                val hint = exercise.payload.hint
+                if (item.state.hintUsed && hint != null) Secondary("Hint: $hint")
+                item.feedback?.let { Revealed { FeedbackSummary(it) } }
+                LinkButton("Report question", { reportOpen = true })
+            },
+            primary = {
+                val feedback = item.feedback
                 when {
-                    canSpeak -> AudioButtons(onPlay = { model.speak(audio) }, onSlow = { model.speak(audio, slow = true) })
-                    unheard -> Secondary("Audio isn't available, so skip this one. Skipping doesn't count against you.")
-                    !exercise.type.usesAudio -> Secondary("Audio isn't available, so the text is shown: $audio")
+                    feedback != null -> FeedbackActions(feedback, onProceed = { model.proceed(it) }, onRetry = { model.retry() })
+                    unheard -> SecondaryButton("Skip", onClick = { model.skip() })
+                    else -> {
+                        PrimaryButton("Check answer", onClick = ::check, enabled = response() != null)
+                        if (interaction == Interaction.CORRECTION) {
+                            SecondaryButton("No change needed", onClick = { model.answer(Response.Unchanged) })
+                        }
+                    }
                 }
-            }
-            val shownText = exercise.payload.text?.takeIf { interaction != Interaction.CORRECTION && exercise.type != ExerciseType.DICTATION }
-            shownText?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-
-            if (unheard) {
-                SecondaryButton("Skip", onClick = { model.skip() })
-            } else if (scaffold) {
-                Choices(exercise.payload.options, choice, answered, exercise.payload.correct, onSelect = { choice = it })
-            } else when (interaction) {
-                Interaction.CHOICE -> Choices(
-                    exercise.payload.options, choice, answered, exercise.payload.correct,
-                    onSelect = { choice = it },
-                )
-                Interaction.TYPED, Interaction.DICTATION -> AnswerField(
-                    typed, { typed = it }, enabled = !answered,
-                    label = if (interaction == Interaction.DICTATION) "Type what you hear" else "Your answer",
-                    singleLine = interaction == Interaction.TYPED,
-                    onDone = ::check,
-                )
-                Interaction.CORRECTION -> AnswerField(
-                    typed, { typed = it }, enabled = !answered, label = "Corrected sentence", singleLine = false,
-                    onDone = ::check,
-                )
-                Interaction.ORDER -> OrderAnswer(
-                    exercise.payload.parts, item.state.order.ifEmpty { exercise.payload.parts.indices.toList() },
-                    order, enabled = !answered,
-                    onChange = { arranged = it.joinToString(",") },
-                )
-                Interaction.MATCH -> MatchAnswer(
-                    definitions = exercise.payload.parts,
-                    terms = exercise.payload.options,
-                    shown = item.state.order.ifEmpty { exercise.payload.parts.indices.toList() },
-                    chosen = if (answered) item.state.matched else matches,
-                    answered = answered,
-                    onChoose = { definition, term ->
-                        // A term fits one meaning only, so choosing it again moves it.
-                        val next = matches.filterValues { it != term }.filterKeys { it != definition } + (definition to term)
-                        matched = next.entries.joinToString(",") { "${it.key}:${it.value}" }
-                    },
-                )
-                else -> Unit
-            }
-
-            val hint = exercise.payload.hint
-            if (item.state.hintUsed && hint != null) Secondary("Hint: $hint")
-
-            if (!answered && !unheard) {
-                PrimaryButton("Check answer", onClick = ::check, enabled = response() != null)
-                if (interaction == Interaction.CORRECTION) {
-                    SecondaryButton("No change needed", onClick = { model.answer(Response.Unchanged) })
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    if (hint != null && !item.state.hintUsed) LinkButton("Hint", { model.hint() })
+            },
+            extra = {
+                if (item.feedback == null && !unheard) {
+                    if (exercise.payload.hint != null && !item.state.hintUsed) LinkButton("Hint", { model.hint() })
                     LinkButton("I don't know", { model.answer(Response.DontKnow) })
                     LinkButton("Skip", { model.skip() })
                 }
-            } else if (answered) {
-                FeedbackPanel(item.feedback!!, onProceed = { model.proceed(it) }, onRetry = { model.retry() })
-            }
-            LinkButton("Report question", { reportOpen = true })
-        }
+            },
+        )
         if (reportOpen) ReportDialog(onDismiss = { reportOpen = false }) { category, note ->
             reportOpen = false
             model.report(category, note)
@@ -237,8 +251,11 @@ private fun Choices(options: List<String>, selected: Int, answered: Boolean, cor
                 modifier = Modifier.fillMaxWidth().border(border, MaterialTheme.shapes.medium)
                     .selectable(selected = index == selected, enabled = !answered, role = Role.RadioButton) { onSelect(index) },
             ) {
-                Row(Modifier.padding(Spacing.md).heightIn(min = 24.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    Text(option, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                val compact = LocalCompactHeight.current
+                val padding = Modifier.padding(horizontal = Spacing.sm, vertical = if (compact) Spacing.xs else Spacing.md)
+                Row(padding.heightIn(min = 32.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    val style = if (LocalCompactHeight.current) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge
+                    Text(option, Modifier.weight(1f), style = style)
                     if (isCorrect) Icon(Icons.Default.Check, "Correct answer", tint = status.success)
                     if (isWrong) Icon(Icons.Default.Close, "Your answer, not correct", tint = status.error)
                 }
@@ -301,7 +318,7 @@ private fun OrderAnswer(parts: List<String>, display: List<Int>, chosen: List<In
 }
 
 @Composable
-fun FeedbackPanel(feedback: Feedback, onProceed: (Rating?) -> Unit, onRetry: () -> Unit) {
+private fun FeedbackSummary(feedback: Feedback) {
     val status = LocalStatusColors.current
     val correct = feedback.result == AnswerResult.CORRECT
     Panel(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
@@ -321,15 +338,21 @@ fun FeedbackPanel(feedback: Feedback, onProceed: (Rating?) -> Unit, onRetry: () 
         if (feedback.missed.isNotEmpty()) Secondary("Missed: ${feedback.missed.joinToString()}")
         feedback.explanation?.takeIf { it != feedback.correctAnswer }?.let { Secondary(it) }
     }
+}
+
+@Composable
+private fun FeedbackActions(feedback: Feedback, onProceed: (Rating?) -> Unit, onRetry: () -> Unit) {
+    // With a hardware keyboard, a second Enter should continue rather than land on the close button.
+    val next = remember { FocusRequester() }
+    LaunchedEffect(Unit) { next.requestFocus() }
+    PrimaryButton("Continue", onClick = { onProceed(null) }, modifier = Modifier.focusRequester(next))
     if (feedback.canRate) {
-        PrimaryButton("Continue", onClick = { onProceed(null) })
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             SecondaryButton("That was hard", onClick = { onProceed(Rating.Hard) }, modifier = Modifier.weight(1f))
             SecondaryButton("That was easy", onClick = { onProceed(Rating.Easy) }, modifier = Modifier.weight(1f))
         }
-    } else {
-        PrimaryButton("Continue", onClick = { onProceed(null) })
-        if (feedback.canRetry) SecondaryButton("Try again (practice)", onClick = onRetry)
+    } else if (feedback.canRetry) {
+        SecondaryButton("Try again (practice)", onClick = onRetry)
     }
 }
 
