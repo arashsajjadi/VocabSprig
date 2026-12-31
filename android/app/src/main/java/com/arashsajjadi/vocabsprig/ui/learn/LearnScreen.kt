@@ -6,7 +6,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
@@ -26,6 +25,7 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
+import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import com.arashsajjadi.vocabsprig.ui.today.lessonFacts
 import com.arashsajjadi.vocabsprig.ui.today.plural
@@ -65,7 +65,7 @@ fun LearnScreen(
 ) {
     val data by loadOnResume { load(graph) }
     val voice by graph.speaker.status.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { graph.speaker.start() }
+    val spoken = rememberSpeak(graph) != null
     val learn = data ?: return LoadingState()
 
     ScreenColumn {
@@ -98,7 +98,6 @@ fun LearnScreen(
         }
         if (learn.learned) {
             Text("Practise one skill", style = MaterialTheme.typography.titleSmall)
-            val spoken = voice == VoiceStatus.READY
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 SKILLS.filter { spoken || it.first !in SPOKEN_SKILLS }.forEach { (skill, title) ->
                     AssistChip(onClick = { onPractise(Practice.OneSkill(skill)) }, label = { Text(title) })

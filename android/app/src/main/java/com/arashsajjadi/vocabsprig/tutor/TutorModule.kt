@@ -24,7 +24,7 @@ class TutorModule(
     val catalog by lazy { modelCatalog ?: ModelCatalog(asset(ModelCatalog.ASSET)) }
     private val prompts by lazy { PromptRegistry(asset(PromptRegistry.ASSET)) }
     val models by lazy { ModelStore(File(directory, "models"), catalog) }
-    val coordinator by lazy { ResourceCoordinator(graph.scope) }
+    val coordinator: ResourceCoordinator get() = graph.coordinator
     val state by lazy { TutorStateStore(File(directory, "state.json")) }
     private val loader by lazy { modelLoader ?: LiteRtLoader(File(app.cacheDir, "litert")) }
     private val context by lazy { ContextBuilder(prompts) }

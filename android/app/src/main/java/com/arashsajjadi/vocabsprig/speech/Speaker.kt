@@ -11,9 +11,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Why spoken audio is or is not available, shown to the learner as it is. [FAILED] means voices are listed
@@ -49,6 +51,7 @@ class Speaker(context: Context) {
     private val checkFile = File(appContext.cacheDir, "voice-check.wav")
     private var untried: List<Voice> = emptyList()
     private var checkId: String? = null
+    private val waiting = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
 
     fun start() {
         if (engine != null) return
@@ -95,11 +98,28 @@ class Speaker(context: Context) {
     val engineName: String? get() = runCatching { engine?.defaultEngine }.getOrNull()
 
     /** Returns false when no working offline voice is available, so the caller can show the text instead. */
-    fun speak(text: String, rate: Float = 1.0f): Boolean {
+    fun speak(text: String, rate: Float = 1.0f): Boolean = queue(text, rate, UUID.randomUUID().toString())
+
+    /** Like [speak], and returns once the words have been spoken or stopped. */
+    suspend fun speakAndWait(text: String, rate: Float = 1.0f): Boolean {
+        val id = UUID.randomUUID().toString()
+        val done = CompletableDeferred<Unit>()
+        waiting[id] = done
+        return try {
+            queue(text, rate, id).also { queued ->
+                // Some engines never report back, so the wait has a limit that grows with the text.
+                if (queued) withTimeoutOrNull(WAIT_BASE_MS + text.length * WAIT_PER_CHARACTER_MS) { done.await() }
+            }
+        } finally {
+            waiting.remove(id)
+        }
+    }
+
+    private fun queue(text: String, rate: Float, id: String): Boolean {
         val tts = engine ?: return false
         if (_status.value != VoiceStatus.READY) return false
         tts.setSpeechRate(rate.coerceIn(0.5f, 1.5f))
-        return tts.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), UUID.randomUUID().toString()) == TextToSpeech.SUCCESS
+        return tts.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) == TextToSpeech.SUCCESS
     }
 
     fun stop() {
@@ -125,12 +145,18 @@ class Speaker(context: Context) {
             }
 
             override fun onDone(utteranceId: String?) {
+                waiting[utteranceId ?: return]?.complete(Unit)
                 handler.post { finished(utteranceId, success = true) }
+            }
+
+            override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                waiting[utteranceId ?: return]?.complete(Unit)
             }
 
             // Newer engines call the overload with an error code, which by default ends up here.
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
+                waiting[utteranceId ?: return]?.complete(Unit)
                 handler.post { finished(utteranceId, success = false) }
             }
         })
@@ -212,5 +238,7 @@ class Speaker(context: Context) {
         const val INIT_TIMEOUT_MS = 10_000L
         const val MAX_CHECKED_VOICES = 4
         const val WAV_HEADER_BYTES = 44L
+        const val WAIT_BASE_MS = 5_000L
+        const val WAIT_PER_CHARACTER_MS = 150L
     }
 }

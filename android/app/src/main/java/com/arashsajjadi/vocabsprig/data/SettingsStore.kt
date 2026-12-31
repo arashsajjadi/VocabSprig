@@ -24,6 +24,10 @@ data class Settings(
     val autoPlayAudio: Boolean = true,
     /** Chosen offline voice; null picks the best one for the dialect. */
     val voiceName: String? = null,
+    /** An installed embedded voice as "pack:speaker", used instead of the phone's voice. */
+    val neuralVoice: String? = null,
+    /** The installed recogniser to use; otherwise the first one. */
+    val recogniser: String? = null,
     /** Usual waking and sleeping times in minutes after midnight; may cross midnight. */
     val wakeMinute: Int = 7 * 60,
     val sleepMinute: Int = 23 * 60,
@@ -64,6 +68,8 @@ class SettingsStore(private val context: Context) {
             speechRate = p[RATE] ?: d.speechRate,
             autoPlayAudio = p[AUTOPLAY] ?: d.autoPlayAudio,
             voiceName = p[VOICE],
+            neuralVoice = p[NEURAL_VOICE],
+            recogniser = p[RECOGNISER],
             wakeMinute = p[WAKE] ?: d.wakeMinute,
             sleepMinute = p[SLEEP] ?: d.sleepMinute,
             remindersEnabled = p[REMINDERS] ?: d.remindersEnabled,
@@ -84,6 +90,8 @@ class SettingsStore(private val context: Context) {
         p[RATE] = s.speechRate
         p[AUTOPLAY] = s.autoPlayAudio
         s.voiceName?.let { p[VOICE] = it } ?: p.remove(VOICE)
+        s.neuralVoice?.let { p[NEURAL_VOICE] = it } ?: p.remove(NEURAL_VOICE)
+        s.recogniser?.let { p[RECOGNISER] = it } ?: p.remove(RECOGNISER)
         p[WAKE] = s.wakeMinute
         p[SLEEP] = s.sleepMinute
         p[REMINDERS] = s.remindersEnabled
@@ -103,6 +111,8 @@ class SettingsStore(private val context: Context) {
         val RATE = floatPreferencesKey("speech_rate")
         val AUTOPLAY = booleanPreferencesKey("auto_play_audio")
         val VOICE = stringPreferencesKey("voice")
+        val NEURAL_VOICE = stringPreferencesKey("neural_voice")
+        val RECOGNISER = stringPreferencesKey("recogniser")
         val WAKE = intPreferencesKey("wake_minute")
         val SLEEP = intPreferencesKey("sleep_minute")
         val REMINDERS = booleanPreferencesKey("reminders")

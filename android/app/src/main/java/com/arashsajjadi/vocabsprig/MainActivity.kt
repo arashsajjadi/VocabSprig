@@ -44,7 +44,11 @@ class MainActivity : ComponentActivity() {
         val graph = (application as VocabSprigApp).graph
         graph.appVisible = false
         // Nothing runs the model off screen; a rotation is not leaving the screen.
-        if (!isChangingConfigurations) graph.releaseTutor()
+        if (!isChangingConfigurations) {
+            graph.releaseModels()
+            graph.speech.stop()
+            graph.speech.recorder.stop()
+        }
         super.onStop()
     }
 
@@ -67,7 +71,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) (application as VocabSprigApp).graph.speaker.stop()
+        if (isFinishing) (application as VocabSprigApp).graph.speech.stop()
         super.onDestroy()
     }
 }

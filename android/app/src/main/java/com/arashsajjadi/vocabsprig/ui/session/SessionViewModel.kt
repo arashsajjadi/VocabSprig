@@ -41,11 +41,13 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     init {
         viewModelScope.launch {
             // Wait briefly, so a listening passage isn't shown as text while the voice is still being checked.
-            withTimeoutOrNull(VOICE_WAIT_MS) { graph.speaker.awaitReady() }
-            _state.value = _state.value.copy(canSpeak = graph.speaker.status.value == VoiceStatus.READY)
+            val ready = withTimeoutOrNull(VOICE_WAIT_MS) { graph.speech.canSpeakNow() }
+            _state.value = _state.value.copy(canSpeak = ready == true)
             refresh()
-            graph.speaker.status.collect { status ->
-                if (status != VoiceStatus.STARTING) _state.value = _state.value.copy(canSpeak = status == VoiceStatus.READY)
+            graph.speech.canSpeak.collect { available ->
+                if (available || graph.speaker.status.value != VoiceStatus.STARTING) {
+                    _state.value = _state.value.copy(canSpeak = available)
+                }
             }
         }
     }
@@ -89,13 +91,13 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
         graph.sessions.answer(sessionId, response, elapsed(), canListen = _state.value.canSpeak)
     }
     fun proceed(rating: Rating? = null) = act {
-        graph.speaker.stop()
+        graph.speech.stop()
         graph.sessions.proceed(sessionId, rating)
     }
     fun retry() = act { graph.sessions.retry(sessionId) }
     fun hint() = act { graph.sessions.hint(sessionId) }
     fun skip() = act {
-        graph.speaker.stop()
+        graph.speech.stop()
         graph.sessions.skip(sessionId)
     }
     fun report(category: String, note: String?) = act { graph.sessions.report(sessionId, category, note) }
@@ -107,11 +109,7 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
 
     fun speak(text: String, slow: Boolean = false) {
         interaction()
-        viewModelScope.launch {
-            val settings = graph.settings.current()
-            graph.speaker.selectVoice(settings.voiceName)
-            graph.speaker.speak(text, if (slow) settings.speechRate * 0.75f else settings.speechRate)
-        }
+        graph.speech.speak(text, slow)
     }
 
     fun interaction() {

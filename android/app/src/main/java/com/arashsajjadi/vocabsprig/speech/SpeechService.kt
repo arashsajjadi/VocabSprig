@@ -1,0 +1,169 @@
+package com.arashsajjadi.vocabsprig.speech
+
+import android.app.Application
+import android.media.AudioManager
+import android.util.Log
+import com.arashsajjadi.vocabsprig.data.Settings
+import com.arashsajjadi.vocabsprig.data.SettingsStore
+import com.arashsajjadi.vocabsprig.tutor.ResourceCoordinator
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.InputStream
+
+/** An embedded voice chosen as "pack:speaker". */
+data class NeuralChoice(val pack: InstalledPack, val speaker: VoiceSpeaker) {
+    val key: String get() = "${pack.pack.id}:${speaker.id}"
+}
+
+/**
+ * Speech in and out: the phone's own voice, installed embedded voices, installed recognisers and the
+ * microphone. Nothing here uses the network, and recordings are kept only in memory by the caller.
+ */
+class SpeechService(
+    private val app: Application,
+    private val scope: CoroutineScope,
+    private val coordinator: ResourceCoordinator,
+    val system: Speaker,
+    private val settings: SettingsStore,
+) {
+    val catalog by lazy { SpeechCatalog(app.assets.open(SpeechCatalog.ASSET).bufferedReader().use { it.readText() }) }
+    val packs by lazy { SpeechPackStore(File(app.noBackupFilesDir, DIRECTORY), catalog) }
+    val recorder by lazy { Recorder(app) }
+    private val player = AudioPlayer()
+    private val supplement by lazy { app.assets.open(SUPPLEMENT).use { it.readBytes() } }
+    private var speaking: Job? = null
+    private val _installed by lazy { MutableStateFlow(packs.installed()) }
+
+    val installed: StateFlow<List<InstalledPack>> get() = _installed.asStateFlow()
+
+    /** Whether words can be read aloud, by the phone's voice or an embedded one. */
+    val canSpeak: Flow<Boolean> by lazy {
+        combine(system.status, installed) { status, packs ->
+            status == VoiceStatus.READY || packs.any { it.pack.kind == PackKind.VOICE }
+        }
+    }
+
+    suspend fun canSpeakNow(): Boolean {
+        if (installed.value.any { it.pack.kind == PackKind.VOICE }) return true
+        return system.awaitReady() == VoiceStatus.READY
+    }
+
+    fun neuralVoices(): List<NeuralChoice> = installed.value.filter { it.pack.kind == PackKind.VOICE }
+        .flatMap { pack -> pack.pack.speakers.map { NeuralChoice(pack, it) } }
+
+    /** The embedded voice to use, or null for the phone's voice. Without a phone voice, any installed one. */
+    fun voiceFor(settings: Settings): NeuralChoice? {
+        val voices = neuralVoices()
+        voices.firstOrNull { it.key == settings.neuralVoice }?.let { return it }
+        return voices.firstOrNull().takeIf { system.status.value != VoiceStatus.READY }
+    }
+
+    /** Reads [text] aloud, replacing anything being read; the phone's voice is the fallback. */
+    fun speak(text: String, slow: Boolean = false) {
+        start(text, slow)
+    }
+
+    /** Like [speak], and returns once the words have been spoken or stopped. */
+    suspend fun speakAndWait(text: String, slow: Boolean = false) = start(text, slow).join()
+
+    private fun start(text: String, slow: Boolean): Job {
+        stop()
+        return scope.launch {
+            val current = settings.current()
+            val rate = if (slow) current.speechRate * SLOW else current.speechRate
+            val choice = voiceFor(current)
+            if (choice == null || !speakEmbedded(choice, text, rate)) {
+                withContext(Dispatchers.Main) {
+                    system.selectVoice(current.voiceName)
+                    system.speakAndWait(text, rate)
+                }
+            }
+        }.also { speaking = it }
+    }
+
+    /** True when media sound is turned all the way down, so nothing would be heard. */
+    fun mediaMuted(): Boolean = app.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_MUSIC) == 0
+
+    /** Plays a learner's recording. */
+    suspend fun play(pcm: Pcm) {
+        stop()
+        player.play(pcm.floats(), pcm.sampleRate)
+    }
+
+    fun stop() {
+        speaking?.cancel()
+        player.stop()
+        system.stop()
+    }
+
+    private suspend fun speakEmbedded(choice: NeuralChoice, text: String, rate: Float): Boolean = try {
+        val pack = choice.pack
+        val lexicon = withContext(Dispatchers.IO) { SherpaEngines.lexicon(pack, supplement, packs.folder(pack.pack)) }
+        val (samples, sampleRate) = coordinator.withResource(
+            key = "voice" to pack.pack.id,
+            load = { withContext(Dispatchers.IO) { SherpaEngines.voice(pack, lexicon, threads()) } },
+        ) { engine -> withContext(Dispatchers.Default) { engine.speak(text, choice.speaker.id, rate.coerceIn(0.5f, 1.5f)) } }
+        player.play(samples, sampleRate)
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Embedded voice failed", e)
+        false
+    } catch (e: UnsatisfiedLinkError) {
+        Log.w(TAG, "Embedded voices do not run on this device", e)
+        false
+    }
+
+    fun recogniser(settings: Settings): InstalledPack? {
+        val all = installed.value.filter { it.pack.kind == PackKind.RECOGNISER }
+        return all.firstOrNull { it.pack.id == settings.recogniser } ?: all.firstOrNull()
+    }
+
+    /** What the offline recogniser hears, or null when none is installed or it fails. */
+    suspend fun transcribe(pcm: Pcm): String? {
+        val pack = recogniser(settings.current()) ?: return null
+        return try {
+            coordinator.withResource(
+                key = "recogniser" to pack.pack.id,
+                load = { withContext(Dispatchers.IO) { SherpaEngines.recogniser(pack, threads()) } },
+            ) { engine -> withContext(Dispatchers.Default) { engine.transcribe(pcm) } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Recogniser failed", e)
+            null
+        } catch (e: UnsatisfiedLinkError) {
+            Log.w(TAG, "Recognisers do not run on this device", e)
+            null
+        }
+    }
+
+    suspend fun install(source: InputStream, size: Long?): PackInstall =
+        packs.install(source, size).also { _installed.value = withContext(Dispatchers.IO) { packs.installed() } }
+
+    fun remove(pack: SpeechPack) {
+        coordinator.closeWhenFree()
+        packs.remove(pack)
+        _installed.value = packs.installed()
+    }
+
+    private fun threads(): Int = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
+
+    companion object {
+        const val DIRECTORY = "speech"
+        private const val TAG = "Speech"
+        private const val SUPPLEMENT = "speech/lexicon-supplement.txt"
+        private const val SLOW = 0.75f
+    }
+}

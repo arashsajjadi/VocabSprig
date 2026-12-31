@@ -10,19 +10,17 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.data.content.SenseDetail
 import com.arashsajjadi.vocabsprig.data.content.SourceEntity
 import com.arashsajjadi.vocabsprig.data.learner.AttemptEntity
+import com.arashsajjadi.vocabsprig.data.sources.SourceIds
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Channel
-import com.arashsajjadi.vocabsprig.data.sources.SourceIds
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.SenseState
-import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.NoticeState
@@ -33,13 +31,14 @@ import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.SenseBody
 import com.arashsajjadi.vocabsprig.ui.common.SenseHeader
 import com.arashsajjadi.vocabsprig.ui.common.ValueRow
+import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
 import com.arashsajjadi.vocabsprig.ui.today.plural
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.launch
 
 private const val DAY_MS = 24L * 60 * 60 * 1000
 private const val HISTORY = 10
@@ -73,9 +72,8 @@ fun SenseScreen(
             history = graph.learnerDatabase.dao().recentAttempts(senseId, HISTORY),
         )
     }
-    val voice by graph.speaker.status.collectAsStateWithLifecycle()
+    val speak = rememberSpeak(graph)
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { graph.speaker.start() }
 
     val loaded = data ?: return LoadingState()
     val detail = loaded.detail
@@ -91,7 +89,7 @@ fun SenseScreen(
 
     ScreenColumn {
         SenseHeader(detail.sense)
-        SenseBody(detail, onSpeak = if (voice == VoiceStatus.READY) { text -> graph.speaker.speak(text) } else null)
+        SenseBody(detail, onSpeak = speak)
         if (detail.sense.forms.isNotEmpty()) Secondary("Forms: ${detail.sense.forms.joinToString()}")
         if (detail.topics.isNotEmpty()) Secondary("Topics: ${detail.topics.joinToString { it.title }}")
 

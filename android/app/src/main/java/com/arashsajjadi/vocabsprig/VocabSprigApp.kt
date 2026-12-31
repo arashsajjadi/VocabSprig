@@ -9,6 +9,6 @@ class VocabSprigApp : Application() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         // The model is the largest thing in memory; give it up as soon as the system asks.
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) graph.releaseTutor()
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) graph.releaseModels()
     }
 }

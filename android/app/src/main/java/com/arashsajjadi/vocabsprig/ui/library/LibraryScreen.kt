@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.CollectionEntity
 import com.arashsajjadi.vocabsprig.data.content.ProfileEntity
@@ -45,11 +44,11 @@ import com.arashsajjadi.vocabsprig.data.content.TopicEntity
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.Origin
 import com.arashsajjadi.vocabsprig.learning.SenseState
-import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
+import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
 import com.arashsajjadi.vocabsprig.ui.common.screenMargin
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import kotlinx.coroutines.delay
@@ -87,7 +86,6 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     var collection by rememberSaveable { mutableStateOf<String?>(null) }
     var profile by rememberSaveable { mutableStateOf<String?>(null) }
     var matches by remember { mutableStateOf<List<Sense>?>(null) }
-    val voice by graph.speaker.status.collectAsStateWithLifecycle()
 
     val catalogue by loadOnResume {
         LibraryData(
@@ -100,7 +98,6 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     }
     // Reloaded on return so a word saved or studied elsewhere shows its new status.
     val states by loadOnResume { graph.store.allSenseStates() }
-    LaunchedEffect(Unit) { graph.speaker.start() }
     LaunchedEffect(query) {
         matches = if (query.isBlank()) {
             null
@@ -120,7 +117,7 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     }
     val data = catalogue
     val progress = states
-    val speak: ((String) -> Unit)? = if (voice == VoiceStatus.READY) { text -> graph.speaker.speak(text) } else null
+    val speak = rememberSpeak(graph)
 
     val inScope = remember(data, matches, scopedWords, topic, collection, profile) {
         val base = matches ?: if (collection != null) scopedWords.orEmpty() else data?.senses.orEmpty()

@@ -110,7 +110,7 @@ fun ModelScreen(graph: AppGraph) {
                 tuning.greeting?.let { greeting ->
                     Panel {
                         Text(greeting)
-                        SecondaryButton("Listen", { graph.speaker.speak(greeting) })
+                        SecondaryButton("Listen", { graph.speech.speak(greeting) })
                     }
                 }
                 SecondaryButton("Test again", { model.optimise(retest = true) }, enabled = !ui.busy)
