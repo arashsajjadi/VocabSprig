@@ -275,6 +275,14 @@ class SourceRepository(
         store.appendAll(listOf(entryEvent(entryId, clean, previous.source)))
     }
 
+    /** Deletes one of the learner's own entries and takes it out of every list. Answer history is kept. */
+    suspend fun deleteEntry(entryId: String) {
+        require(entryId.startsWith(SourceIds.LOCAL_PREFIX)) { "Only your own entries can be deleted." }
+        val drafts = dao.memberships().filter { it.ref == entryId }.groupBy { it.collectionId }
+            .map { (collectionId, rows) -> removal(collectionId, rows.map { it.additionId }) }
+        store.appendAll(drafts + erasure("personal_entry", listOf(entryId)))
+    }
+
     suspend fun deferred(collectionId: String): List<DeferredRowEntity> = sources.deferred(collectionId)
 
     suspend fun resolve(row: DeferredRowEntity, choice: Choice) {

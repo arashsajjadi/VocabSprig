@@ -1,8 +1,10 @@
 package com.arashsajjadi.vocabsprig.ui.sources
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +16,7 @@ import androidx.compose.ui.Modifier
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.sources.EntryDraft
 import com.arashsajjadi.vocabsprig.learning.PersonalEntrySaved
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NoticeState
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -39,6 +42,7 @@ fun EntryScreen(graph: AppGraph, entryId: String, onDone: () -> Unit) {
     var check by rememberSaveable { mutableStateOf(entry.checkExample.orEmpty()) }
     var reviewed by rememberSaveable { mutableStateOf(entry.reviewed) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     ScreenColumn {
@@ -71,5 +75,24 @@ fun EntryScreen(graph: AppGraph, entryId: String, onDone: () -> Unit) {
                 }
             }
         })
+        LinkButton("Delete this entry", onClick = { confirmDelete = true })
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete “${entry.lemma}”?") },
+            text = { Text("It leaves all your lists. Your past answers stay in your history.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    scope.launch {
+                        graph.sources.deleteEntry(entryId)
+                        onDone()
+                    }
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep") } },
+        )
     }
 }

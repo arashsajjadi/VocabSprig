@@ -199,6 +199,37 @@ class ListImportTest {
     }
 
     @Test
+    fun ownCollectionsAndEntriesCanBeChangedAndDeleted() = runBlocking {
+        val first = repository.createCollection("One")
+        clock.now += 1_000
+        val second = repository.createCollection("Two")
+        val entry = repository.addEntry(first, "quorvex", "n.", "a made-up tool")
+        repository.addSense(first, "vs.s.000001")
+        repository.addSense(first, "vs.s.000001")
+        repository.addSense(second, entry)
+        assertEquals(listOf(entry, "vs.s.000001"), content.collectionSenseIds(first))
+        assertEquals(listOf("One", "Two"), repository.collections().map { it.title })
+
+        repository.saveEntry(entry, EntryDraft(" quorvex ", "N", "a made-up tool", "The quorvex is sharp.", null, reviewed = true))
+        assertEquals("noun", content.senses(listOf(entry)).getValue(entry).pos)
+        assertTrue(content.exercisesFor(entry).isNotEmpty())
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repository.saveEntry(entry, EntryDraft("quorvex", null, null, null, null, reviewed = true)) }
+        }
+
+        repository.removeWord(first, "vs.s.000001")
+        repository.removeCollection(first, deleteOwnEntries = true)
+        assertEquals("still in the other list", listOf(entry), content.collectionSenseIds(second))
+        assertEquals(listOf("Two"), repository.collections().map { it.title })
+
+        repository.deleteEntry(entry)
+        assertTrue(content.collectionSenseIds(second).isEmpty())
+        assertNull(repository.entry(entry))
+        assertTrue(content.matches("quorvex").isEmpty())
+        assertTrue(content.exercisesFor(entry).isEmpty())
+    }
+
+    @Test
     fun editsDuplicatesAndDeferredRowsBehaveAsShown() = runBlocking {
         val list = "word,meaning\nmitigate,\nmitigates,\nbad<b>row</b>,\naddress,\nquorvex,a made-up tool\n"
         var preview = repository.preview(list.toByteArray(), ListFormat.CSV)

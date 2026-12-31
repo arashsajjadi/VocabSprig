@@ -71,6 +71,13 @@ class AddSourceFlowTest {
             click("I checked this meaning")
             click("Save")
             await("2 words")
+
+            // Deleting the entry again takes it out of the list.
+            rule.onNode(hasText("Edit")).performScrollTo().performClick()
+            await("Delete this entry")
+            rule.onNodeWithText("Delete this entry").performScrollTo().performClick()
+            click("Delete")
+            await("1 word")
         }
     }
 
