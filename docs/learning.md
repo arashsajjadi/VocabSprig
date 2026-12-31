@@ -33,6 +33,13 @@ taught later if the lesson stops first. A topic is treated as weak only after en
 and every fifth theme choice checks a topic that has not been looked at lately. How this compares with
 plainer strategies for simulated learners is in [planner-evaluation.md](planner-evaluation.md).
 
+## After a miss
+
+A missed recall comes back at the end of the same session on a different card, at most twice, until you get
+it once without help. These re-asks are practice: they do not change a review date. After three misses in
+the last five attempts, the feedback also shows how the word is used (an example, common pairings and its
+usage note) and the word is re-asked only once.
+
 ## The weekly check
 
 Reviews favour words you find hard, so they cannot show how much you still remember in general. Once a week
@@ -50,6 +57,10 @@ words start; it is not a calibrated computerised adaptive test and not a test sc
 |---|---|---|
 | Spread practice over days | Kim, S. K., & Webb, S. (2022). The effects of spaced practice on second language learning: A meta-analysis. *Language Learning, 72*(1), 269–319. [doi:10.1111/lang.12479](https://doi.org/10.1111/lang.12479) | 48 experiments: spacing helped, and longer gaps did better than shorter ones on delayed tests. It does not prove this app's exact schedule. |
 | Recall successfully on several separate days | Rawson, K. A., & Dunlosky, J. (2022). Successive relearning: An underexplored but potent technique for obtaining and maintaining knowledge. *Current Directions in Psychological Science, 31*(4), 362–368. [doi:10.1177/09637214221100484](https://doi.org/10.1177/09637214221100484) | A review of evidence for relearning across sessions. The three-day rule is our choice. |
+| Recall rather than reread | Rowland, C. A. (2014). The effect of testing versus restudy on retention: A meta-analytic review of the testing effect. *Psychological Bulletin, 140*(6), 1432–1463. [doi:10.1037/a0037559](https://doi.org/10.1037/a0037559) | Mostly not second-language vocabulary. |
+| Re-ask a miss until it is recalled | Rawson, K. A., & Dunlosky, J. (2011). Optimizing schedules of retrieval practice for durable and efficient learning: How much is enough? *Journal of Experimental Psychology: General, 140*(3), 283–302. [doi:10.1037/a0023956](https://doi.org/10.1037/a0023956) | Studied with course concepts, not L2 words; the limit of two is our choice. |
+| Recognising is easier than producing | Laufer, B., & Goldstein, Z. (2004). Testing vocabulary knowledge: Size, strength, and computer adaptiveness. *Language Learning, 54*(3), 399–436. [doi:10.1111/j.0023-8333.2004.00260.x](https://doi.org/10.1111/j.0023-8333.2004.00260.x) | Supports tracking the two separately. |
+| Show more than right or wrong | Van der Kleij, F. M., Feskens, R. C. W., & Eggen, T. J. H. M. (2015). Effects of feedback in a computer-based learning environment on students' learning outcomes: A meta-analysis. *Review of Educational Research, 85*(4), 475–511. [doi:10.3102/0034654314564881](https://doi.org/10.3102/0034654314564881) | Across subjects; gains in languages were smaller than in mathematics. |
 | Words differ in how widely they are known | Brysbaert, M., Keuleers, E., & Mandera, P. (2021). Which words do English non-native speakers know? *Second Language Research, 37*(2), 207–231. [doi:10.1177/0267658320934526](https://doi.org/10.1177/0267658320934526) | Background only. The app orders words by the goal and by subtitle frequency ([difficulty.md](difficulty.md)); none of these norms are included. |
 | What a calibrated vocabulary test would need | Tseng, W.-T. (2016). Measuring English vocabulary size via computerized adaptive testing. *Computers & Education, 97*, 69–85. [doi:10.1016/j.compedu.2016.02.018](https://doi.org/10.1016/j.compedu.2016.02.018) | Explains why the starting check is only an estimate: our items are not calibrated. |
 | Gentle, self-directed motivation | Sailer, M., & Homner, L. (2020). The gamification of learning: A meta-analysis. *Educational Psychology Review, 32*, 77–112. [doi:10.1007/s10648-019-09498-w](https://doi.org/10.1007/s10648-019-09498-w); Li, L., Hew, K. F., & Du, J. (2024). Gamification enhances student intrinsic motivation, perceptions of autonomy and relatedness, but minimal impact on competency. *Educational Technology Research and Development, 72*, 765–796. [doi:10.1007/s11423-023-10337-7](https://doi.org/10.1007/s11423-023-10337-7) | About motivation, not language gains. |
