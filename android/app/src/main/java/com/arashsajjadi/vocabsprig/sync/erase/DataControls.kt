@@ -24,6 +24,8 @@ class DataControls(
     private val store: LearnerStore,
     /** Removes keys, settings and transfer files that live outside the database. */
     private val wipeOutside: suspend () -> Unit,
+    /** Removes the copy kept for undoing a restore, which still holds what is being deleted. */
+    private val discardUndoCopy: () -> Unit,
     /** Asks Android to delete all app data, which also ends the process. */
     private val clearAppData: () -> Boolean,
 ) {
@@ -60,6 +62,7 @@ class DataControls(
     }
 
     private suspend fun eraseSelected(kind: String, ids: List<String>) = store.erase(kind, ids) {
+        discardUndoCopy()
         database.deleteErasedCopies(
             Erasures(
                 collections = if (kind == Erasures.COLLECTION) ids.toSet() else emptySet(),

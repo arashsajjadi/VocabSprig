@@ -9,6 +9,7 @@ import com.arashsajjadi.vocabsprig.data.learner.merge
 import com.arashsajjadi.vocabsprig.learning.PersonalEntrySaved
 import com.arashsajjadi.vocabsprig.sync.Relation
 import com.arashsajjadi.vocabsprig.sync.TestDevice
+import com.arashsajjadi.vocabsprig.sync.erase.DataControls
 import com.arashsajjadi.vocabsprig.sync.format.ArchiveWriter
 import com.arashsajjadi.vocabsprig.sync.format.Manifest
 import com.arashsajjadi.vocabsprig.sync.format.RecoveryKey
@@ -23,6 +24,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -177,6 +179,32 @@ class BackupServiceTest {
         assertEquals(listOf("m1"), tablet.db.dao().allMessages().map { it.id })
         assertTrue(tablet.db.dao().allAttempts().any { it.senseId == "c" })
         assertTrue(tablet.db.dao().allEventJson().any { "data_erased" in it })
+    }
+
+    @Test
+    fun deletingDataRemovesTheCopyKeptForUndo() = runBlocking {
+        val phone = device("phone").studied("a")
+        val tablet = device("tablet").studied("z")
+        tablet.db.dao().saveConversation(ConversationEntity("chat", null, "Tutor", 1, 2))
+        tablet.backups.restore(tablet.inspect(phone.backup()))
+        assertNotNull(tablet.backups.safetyCopyAt())
+
+        DataControls(tablet.db, tablet.store, {}, { tablet.backups.discardSafetyCopy() }) { true }
+            .deleteConversations(listOf("chat"))
+
+        assertNull(tablet.backups.safetyCopyAt())
+    }
+
+    @Test
+    fun theUndoCopyExpiresAfterAWeek() = runBlocking {
+        val tablet = device("tablet").studied("z")
+        tablet.backups.restore(tablet.inspect(device("phone").studied("a").backup()))
+        tablet.clock.now += 6 * 24 * 60 * 60 * 1000L
+        tablet.backups.cleanUp()
+        assertNotNull(tablet.backups.safetyCopyAt())
+        tablet.clock.now += 2 * 24 * 60 * 60 * 1000L
+        tablet.backups.cleanUp()
+        assertNull(tablet.backups.safetyCopyAt())
     }
 
     @Test

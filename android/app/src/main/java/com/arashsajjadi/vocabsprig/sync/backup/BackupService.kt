@@ -163,6 +163,11 @@ class BackupService(
     /** When the safety copy of the last restore was taken, or null without one. */
     fun safetyCopyAt(): Long? = File(safety, TAKEN_AT).takeIf { it.isFile }?.readText()?.toLongOrNull()
 
+    /** Removes the copy kept for undoing a restore, which may hold data the learner has since deleted. */
+    fun discardSafetyCopy() {
+        safety.deleteRecursively()
+    }
+
     /**
      * Puts back what the last restore replaced. What was studied, chatted about, reported or deleted since
      * the restore is kept.

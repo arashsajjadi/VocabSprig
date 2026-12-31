@@ -22,6 +22,8 @@ class MainActivity : ComponentActivity() {
         val graph = (application as VocabSprigApp).graph
         // A recreated activity has already acted on its launch intent.
         if (savedInstanceState == null) handle(intent)
+        // Leftovers and expired safety copies go even if no sync screen is ever opened.
+        graph.scope.launch { graph.sync.cleanUp() }
         setContent {
             val settings by graph.settings.flow.collectAsStateWithLifecycle(Settings())
             VocabSprigTheme(settings.theme) {

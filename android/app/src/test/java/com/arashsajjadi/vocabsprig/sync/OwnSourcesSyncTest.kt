@@ -34,7 +34,7 @@ class OwnSourcesSyncTest {
     private fun library(device: TestDevice) =
         SourceRepository(device.db, device.store, content(device), device.clock, { TrustList.EMPTY }, { Long.MAX_VALUE })
 
-    private fun controls(device: TestDevice) = DataControls(device.db, device.store, {}) { true }
+    private fun controls(device: TestDevice) = DataControls(device.db, device.store, {}, { device.backups.discardSafetyCopy() }) { true }
 
     private suspend fun history(device: TestDevice) = device.db.dao().allEventJson().joinToString()
 

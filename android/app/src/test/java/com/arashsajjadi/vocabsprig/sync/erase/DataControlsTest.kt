@@ -23,7 +23,9 @@ class DataControlsTest {
     private val device = TestDevice("phone", onDisk = true)
     private var outsideWiped = false
     private var appCleared = false
-    private val controls = DataControls(device.db, device.store, { outsideWiped = true }) { appCleared = true; true }
+    private val controls = DataControls(
+        device.db, device.store, { outsideWiped = true }, { device.backups.discardSafetyCopy() },
+    ) { appCleared = true; true }
 
     @After
     fun close() = device.close()

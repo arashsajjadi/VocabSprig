@@ -39,7 +39,9 @@ class SyncModule(private val graph: AppGraph) {
     }
 
     val keys by lazy { KeyRing(File(privateDirectory, "keys.json"), KeystoreSecretBox()) }
-    val engine by lazy { SyncEngine(graph.learnerDatabase, graph.store, graph.clock, environment) }
+    val engine by lazy {
+        SyncEngine(graph.learnerDatabase, graph.store, graph.clock, environment) { backups.discardSafetyCopy() }
+    }
     val backups by lazy {
         BackupService(
             app, graph.learnerDatabase, graph.store, graph.clock, environment,
@@ -48,7 +50,7 @@ class SyncModule(private val graph: AppGraph) {
         )
     }
     val data by lazy {
-        DataControls(graph.learnerDatabase, graph.store, ::wipeOutsideDatabase) {
+        DataControls(graph.learnerDatabase, graph.store, ::wipeOutsideDatabase, { backups.discardSafetyCopy() }) {
             app.getSystemService(ActivityManager::class.java).clearApplicationUserData()
         }
     }

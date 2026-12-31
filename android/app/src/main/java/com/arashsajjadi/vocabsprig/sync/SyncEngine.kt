@@ -20,6 +20,7 @@ import com.arashsajjadi.vocabsprig.data.learner.identity
 import com.arashsajjadi.vocabsprig.data.learner.merge
 import com.arashsajjadi.vocabsprig.learning.EventCodec
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.DataErased
 import com.arashsajjadi.vocabsprig.learning.LearnerLinked
 import com.arashsajjadi.vocabsprig.learning.LearningEvent
 import com.arashsajjadi.vocabsprig.learning.PersonalEntrySaved
@@ -166,6 +167,8 @@ class SyncEngine(
     private val clock: AppClock,
     private val environment: ExchangeEnvironment,
     private val ids: IdSource = IdSource.RANDOM,
+    /** Called when an exchange brought deletions, so copies outside the database go too. */
+    private val onErasure: () -> Unit = {},
 ) {
     private val dao = database.dao()
 
@@ -299,6 +302,7 @@ class SyncEngine(
                 rememberSender(manifest, holds)
             },
         )
+        if (outcome.added.any { it is DataErased }) onErasure()
         val wordsAfter = dao.senseStates().mapTo(HashSet()) { it.senseId }
         return ImportResult(
             alias = manifest.alias,

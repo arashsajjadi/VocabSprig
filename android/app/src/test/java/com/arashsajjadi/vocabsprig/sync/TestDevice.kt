@@ -54,7 +54,7 @@ class TestDevice(val name: String, zone: String = "America/Regina", onDisk: Bool
     var missingWords = emptySet<String>()
     private val environment =
         ExchangeEnvironment("1.0", { "content-1" }, { "Phone $name" }, { asked -> asked.toSet() - missingWords })
-    val engine = SyncEngine(db, store, clock, environment, ids)
+    val engine = SyncEngine(db, store, clock, environment, ids) { backups.discardSafetyCopy() }
     val backups = BackupService(
         context, db, store, clock, environment, { settings }, { change -> settings = change(settings) }, ids,
     )

@@ -93,6 +93,9 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
 
         SectionTitle("Delete")
         Secondary("Deleting here also deletes on your other devices at their next exchange.")
+        if (contents.safetyCopyAt != null) {
+            Secondary("Deleting also removes the copy kept to undo your last restore.")
+        }
         if (contents.chats.isNotEmpty()) {
             NavRow("Delete tutor conversations", {
                 deleting = Deletion("Delete all tutor conversations?", "This can't be undone.") {
