@@ -13,7 +13,7 @@ sealed interface Practice {
     /** One skill, on words already learned, weakest first. */
     data class OneSkill(val skill: Skill) : Practice
 
-    /** Words the learner picked. */
+    /** Words the learner picked, studied or not; a word just read about can be practised straight away. */
     data class Words(val senses: Set<String>) : Practice
 }
 
@@ -37,7 +37,7 @@ object PracticePlan {
 
     fun wordLimit(practice: Practice): Int = if (practice is Practice.OneSkill) SKILL_WORDS else RECALL_WORDS
 
-    /** Learned words the practice may use, the most useful first. */
+    /** The words the practice may use, the most useful first: chosen words, or else only words already learned. */
     fun words(states: Collection<SenseState>, practice: Practice): List<SenseState> {
         val learned = states.filter { it.instructedAtMs != null }
         return when (practice) {
@@ -52,7 +52,10 @@ object PracticePlan {
                         ?: UNTRIED
                 }.thenBy { it.skills[practice.skill]?.lastAtMs ?: 0 }.thenBy { it.senseId },
             )
-            is Practice.Words -> learned.filter { it.senseId in practice.senses }.sortedBy { it.senseId }
+            is Practice.Words -> {
+                val known = states.associateBy { it.senseId }
+                practice.senses.sorted().map { known[it] ?: SenseState(it) }
+            }
         }
     }
 

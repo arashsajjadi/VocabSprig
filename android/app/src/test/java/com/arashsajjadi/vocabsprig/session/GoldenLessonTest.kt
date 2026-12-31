@@ -163,6 +163,19 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun aWordJustReadAboutCanBePractisedWithoutCountingAsStudied() = runBlocking {
+        goal()
+        val engine = engine()
+        val word = senseIds().first()
+        val practice = engine.start(SessionRequest(practice = Practice.Words(setOf(word)))) as StartResult.Started
+        assertEquals(listOf("EXERCISE:E02", "EXERCISE:E06"), play(engine, practice.sessionId))
+        engine.finish(practice.sessionId)
+        val state = store.senseState(word)
+        assertEquals(null, state.instructedAtMs)
+        assertTrue(state.memory.isEmpty())
+    }
+
+    @Test
     fun theFirstLessonChecksTeachesPractisesAndSchedules() = runBlocking {
         goal()
         val engine = engine()

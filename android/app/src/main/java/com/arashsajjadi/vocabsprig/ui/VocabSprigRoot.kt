@@ -48,6 +48,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.Settings
+import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.session.StartResult
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
@@ -302,6 +303,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onEdit = { id -> nav.navigate(EntryRoute(id)) },
                             onAskTutor = { nav.navigate(TutorRoute(it)) },
                             onPronounce = { nav.navigate(PronunciationRoute(it)) },
+                            onPractise = { id -> startSession(SessionRequest(practice = Practice.Words(setOf(id)))) },
                         )
                     }
                     composable<SourcesRoute> {

@@ -61,6 +61,7 @@ fun SenseScreen(
     onEdit: (String) -> Unit,
     onAskTutor: (String) -> Unit,
     onPronounce: (String) -> Unit,
+    onPractise: (String) -> Unit,
 ) {
     var version by remember { mutableIntStateOf(0) }
     val data by produceState<SenseData?>(null, senseId, version) {
@@ -91,6 +92,7 @@ fun SenseScreen(
     ScreenColumn {
         SenseHeader(detail.sense)
         SenseBody(detail, onSpeak = speak)
+        SecondaryButton("Practise this word", onClick = { onPractise(senseId) })
         SecondaryButton("Practise saying it", onClick = { onPronounce(senseId) })
         if (detail.sense.forms.isNotEmpty()) Secondary("Forms: ${detail.sense.forms.joinToString()}")
         if (detail.topics.isNotEmpty()) Secondary("Topics: ${detail.topics.joinToString { it.title }}")
