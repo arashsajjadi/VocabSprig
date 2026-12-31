@@ -14,7 +14,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.arashsajjadi.vocabsprig.AppGraph
@@ -73,7 +75,8 @@ fun ProgressScreen(
     }
     val state = loaded ?: return LoadingState()
     val report = state.report
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_DP
+    // The window the app actually has, which may be half the screen.
+    val wide = LocalWindowInfo.current.containerSize.width >= with(LocalDensity.current) { WIDE_DP.dp.roundToPx() }
 
     /** The count is checked again at the moment of the tap, so it never launches something else. */
     fun act(shown: ReportAction) {
