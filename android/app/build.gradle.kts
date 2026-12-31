@@ -133,6 +133,8 @@ abstract class BuildContentTask @Inject constructor(private val exec: ExecOperat
 
     @TaskAction
     fun build() {
+        // Gradle keeps what earlier runs wrote; a renamed asset would otherwise ship with the new one.
+        assets.get().asFile.deleteRecursively()
         exec.exec {
             environment("PYTHONDONTWRITEBYTECODE", "1")
             commandLine(
