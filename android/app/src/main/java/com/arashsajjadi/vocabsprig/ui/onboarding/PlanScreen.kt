@@ -21,10 +21,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.IdSource
 import com.arashsajjadi.vocabsprig.learning.Feasibility
+import com.arashsajjadi.vocabsprig.learning.GoalCount
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
-import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.SchedulerConfig
+import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.Heading
@@ -36,11 +37,12 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 private const val DEFAULT_TARGET = 1200
 private const val DEFAULT_DAYS = 30
@@ -60,8 +62,9 @@ private data class PlanData(
     val collections: List<Pair<String, String>>,
     val collectionSizes: Map<String, Int>,
     val profileSize: Int,
-    val retained: Int,
-    val introduced: Int,
+    val states: List<SenseState>,
+    val collectionWords: Map<String, Set<String>>,
+    val zone: ZoneId,
     val today: Long,
     /** Measured from the learner's history, or null. */
     val secondsPerNew: Int?,
@@ -82,8 +85,9 @@ fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSav
             profileSize = graph.content.candidates(
                 GoalSpec("", 0, profileId, GoalMetric.OPEN_PRACTICE, 0, DEFAULT_MINUTES, 127, 0),
             ).size,
-            retained = states.count { it.lifecycle == Lifecycle.RETAINED && it.isNewlyRetained },
-            introduced = states.count { it.instructedAtMs != null },
+            states = states.toList(),
+            collectionWords = collections.associate { it.id to graph.content.collectionSenseIds(it.id).toSet() },
+            zone = StudyDay.zoneOf(graph.store.learner().zone),
             today = StudyDay.of(graph.clock.nowMs(), zone),
             secondsPerNew = graph.store.studyPace(graph.clock.nowMs()),
         )
@@ -125,11 +129,8 @@ fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSav
         dialect = chosenDialect ?: goal?.dialect ?: "en-CA",
         retention = retention,
     )
-    val done = when (metric) {
-        GoalMetric.RETAINED -> plan.retained
-        GoalMetric.INTRODUCED, GoalMetric.COLLECTION_COVERAGE -> plan.introduced
-        GoalMetric.OPEN_PRACTICE -> 0
-    }
+    val words = draft.collectionIds.takeIf { it.isNotEmpty() }?.flatMapTo(mutableSetOf()) { plan.collectionWords[it].orEmpty() }
+    val done = GoalCount.done(plan.states, draft, plan.zone, words)
     val remaining = (draft.target - done).coerceAtLeast(0)
     val assessment = Feasibility.assess(draft, remaining, plan.today, plan.secondsPerNew ?: Feasibility.SECONDS_PER_NEW_SENSE)
     val valid = mask and 0x7F != 0 && (!numeric || targetCount != null) &&

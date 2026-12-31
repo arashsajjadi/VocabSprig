@@ -300,4 +300,12 @@ class ReportEngineTest {
         assertTrue("gone" !in projected)
     }
 
+    @Test
+    fun goalProgressCountsOnlyWordsGainedSinceTheGoalStarted() {
+        retain("a", 1)
+        retain("b", 20)
+        val goal = openGoal.copy(metric = GoalMetric.RETAINED, target = 10, startDay = StudyDay.of(log.at(15), zone))
+        val report = report(context(30, goal = goal))
+        assertEquals(1, report.goal!!.done)
+    }
 }

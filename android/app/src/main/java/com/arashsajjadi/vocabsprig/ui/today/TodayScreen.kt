@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.learning.Feasibility
+import com.arashsajjadi.vocabsprig.learning.GoalCount
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
@@ -44,6 +45,8 @@ private data class TodayData(
     val open: OpenWork?,
     val due: Int,
     val retained: Int,
+    /** Progress toward the goal since it started. */
+    val gained: Int,
     val consolidating: Int,
     val introduced: Int,
     /** Words met and words in the collection, for a collection goal. */
@@ -167,8 +170,8 @@ private fun NextLesson(
 @Composable
 private fun ProgressLine(today: TodayData, goal: GoalSpec) {
     val (done, target, label) = when (goal.metric) {
-        GoalMetric.RETAINED -> Triple(today.retained, goal.target, "retained")
-        GoalMetric.INTRODUCED -> Triple(today.introduced, goal.target, "met")
+        GoalMetric.RETAINED -> Triple(today.gained, goal.target, "retained")
+        GoalMetric.INTRODUCED -> Triple(today.gained, goal.target, "met")
         GoalMetric.COLLECTION_COVERAGE ->
             Triple(today.coverage?.first ?: 0, today.coverage?.second ?: goal.target, "met in this collection")
         GoalMetric.OPEN_PRACTICE -> Triple(today.retained, 0, "retained")
@@ -213,6 +216,11 @@ private suspend fun load(graph: AppGraph): TodayData {
         open = open?.let { OpenWork(it.id, it.title, it.kind == "placement") },
         due = due,
         retained = states.values.count { it.lifecycle == Lifecycle.RETAINED },
+        gained = goal?.let {
+            val words = it.collectionIds.takeIf(List<String>::isNotEmpty)
+                ?.flatMapTo(mutableSetOf()) { id -> graph.content.collectionSenseIds(id) }
+            GoalCount.done(states.values, it, StudyDay.zoneOf(graph.store.learner().zone), words)
+        } ?: 0,
         consolidating = states.values.count { it.lifecycle in CONSOLIDATING },
         introduced = introduced,
         coverage = goal?.takeIf { it.metric == GoalMetric.COLLECTION_COVERAGE }?.let { coverage(graph, it, states) },

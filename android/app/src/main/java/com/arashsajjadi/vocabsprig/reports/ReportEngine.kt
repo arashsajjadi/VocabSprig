@@ -1,6 +1,7 @@
 package com.arashsajjadi.vocabsprig.reports
 
 import com.arashsajjadi.vocabsprig.learning.Channel
+import com.arashsajjadi.vocabsprig.learning.GoalCount
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
@@ -279,11 +280,12 @@ object ReportEngine {
         }
         val (done, target, change) = when (goal.metric) {
             GoalMetric.RETAINED -> Triple(
-                history.retainedBefore(context.nowMs + 1).count(scope),
+                GoalCount.done(history.states.values, goal, history.zone, context.goalScope),
                 goal.target,
                 history.retainedBefore(end).count(scope) - history.retainedBefore(start).count(scope),
             )
-            GoalMetric.INTRODUCED -> Triple(introduced.size, goal.target, taught.size)
+            GoalMetric.INTRODUCED ->
+                Triple(GoalCount.done(history.states.values, goal, history.zone, context.goalScope), goal.target, taught.size)
             GoalMetric.COLLECTION_COVERAGE -> Triple(
                 introduced.count { it.senseId in context.goalCandidates },
                 context.goalCandidates.size,
