@@ -18,7 +18,7 @@ class PromptRegistryTest {
             assertTrue(system.startsWith("You teach English in English."))
             assertTrue(system.substringAfter("\n\nTask: ").isNotBlank())
         }
-        assertEquals("tutor.prompts.1", prompts.version)
+        assertEquals("tutor.prompts.2", prompts.version)
     }
 
     @Test
@@ -33,6 +33,9 @@ class PromptRegistryTest {
         ).forEach { assertTrue(it, it in system) }
         assertTrue("Request an original sentence" in prompts.system(TutorTask.PRACTICE))
         assertTrue("Return the structured record" in prompts.system(TutorTask.EVALUATE_SENTENCE))
+        assertTrue("corrected_sentence: null when" in prompts.system(TutorTask.EVALUATE_SENTENCE))
+        assertTrue("only the one sentence" in prompts.system(TutorTask.EVALUATE_PARAGRAPH))
+        assertTrue("plain text" in prompts.system(TutorTask.FOLLOW_UP))
     }
 
     @Test
@@ -45,7 +48,7 @@ class PromptRegistryTest {
     @Test
     fun aMissingTaskIsRefusedWhenLoading() {
         assertThrows(IllegalArgumentException::class.java) {
-            PromptRegistry("""{"version":"1","system":"s","tasks":{"explain_word":"x"}}""")
+            PromptRegistry("""{"version":"1","system":"s","tasks":{"explain_word":"x"},"formats":{"prose":"p"}}""")
         }
     }
 
