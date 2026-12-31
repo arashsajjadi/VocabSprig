@@ -116,7 +116,7 @@ fun ProgressScreen(
         Panel {
             text.lines.forEachIndexed { index, line ->
                 if (index == 0) {
-                    Text(line, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                    Text(line, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 } else {
                     Text(line, style = MaterialTheme.typography.bodyLarge)
                 }

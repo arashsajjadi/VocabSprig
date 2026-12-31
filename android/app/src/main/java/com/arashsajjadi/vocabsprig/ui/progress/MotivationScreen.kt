@@ -150,7 +150,11 @@ private fun Milestones(view: Motivation) {
     ValueRow("Waiting for recovery", ReportText.number(view.waitingForRecovery))
     view.nextMilestone?.let { next ->
         Text("Next: ${ReportText.count(next, "word")} retained", style = MaterialTheme.typography.bodyLarge)
-        LinearProgressIndicator(progress = { view.everRetained.toFloat() / next }, modifier = Modifier.fillMaxWidth())
+        LinearProgressIndicator(
+            progress = { view.everRetained.toFloat() / next },
+            modifier = Modifier.fillMaxWidth(),
+            drawStopIndicator = {},
+        )
     }
     if (view.milestones.isEmpty()) Secondary("Your first one comes at 10 retained words.")
     view.milestones.forEach { milestone ->
@@ -191,6 +195,7 @@ private fun ChallengeCard(challenge: Challenge, actions: ProgressActions) {
     LinearProgressIndicator(
         progress = { challenge.progress.toFloat() / challenge.target },
         modifier = Modifier.fillMaxWidth(),
+        drawStopIndicator = {},
     )
     if (challenge.progress < challenge.target) {
         SecondaryButton(
