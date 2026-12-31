@@ -79,6 +79,10 @@ data class ItemState(
     val recorded: Boolean = false,
     /** Matching: the term chosen for each definition. */
     val matched: Map<Int, Int> = emptyMap(),
+    /** The study card has shown the meaning. */
+    val revealed: Boolean = false,
+    /** The study step a blind check replaced, after the learner said they know the word. */
+    val claimed: PlannedStep? = null,
     /** A listening passage was shown as text because no voice could read it. */
     val readAsText: Boolean = false,
     /** Placement progress, carried by the placement checkpoints. */
@@ -97,7 +101,7 @@ data class Feedback(
 )
 
 sealed interface ItemView {
-    data class Study(val detail: SenseDetail, val reason: Reason) : ItemView
+    data class Study(val detail: SenseDetail, val reason: Reason, val revealed: Boolean, val saved: Boolean) : ItemView
     data class Question(
         val exercise: Exercise,
         val state: ItemState,
@@ -289,7 +293,9 @@ class SessionEngine(
                     else afterChecks(session, current, state, items)
                     continue
                 }
-                StepKind.STUDY -> content.detail(state.step.senseId!!)?.let { ItemView.Study(it, state.step.reason) }
+                StepKind.STUDY -> content.detail(state.step.senseId!!)?.let {
+                    ItemView.Study(it, state.step.reason, state.revealed, store.senseState(it.sense.id).saved)
+                }
                 StepKind.PRODUCTION -> production(current, state)
                 StepKind.PROBE, StepKind.EXERCISE -> question(current, state)
             }
@@ -322,14 +328,38 @@ class SessionEngine(
         finishItem(item, state.copy(activeMs = state.activeMs))
     }
 
-    /** The learner already knows a word on a study card: ask for a blind check instead of teaching it. */
+    /** The meaning is now on screen, so a check of this word must wait. */
+    suspend fun reveal(sessionId: String): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        val senseId = state.step.senseId ?: return
+        if (state.step.kind != StepKind.STUDY || state.revealed) return
+        store.expose(senseId)
+        save(item, state.copy(revealed = true))
+    }
+
+    /**
+     * The learner says they know a word on its study card. Before the meaning is shown, a blind check follows at
+     * once; afterwards the check waits for a later session and the word is left out of this one.
+     */
     suspend fun claimKnown(sessionId: String): Unit = lock.withLock {
         val (item, state) = current(sessionId) ?: return
         val senseId = state.step.senseId ?: return
+        if (state.step.kind != StepKind.STUDY) return
         store.claimKnown(senseId)
-        // The definition is now visible, so the check waits for a later session.
-        store.expose(senseId)
-        dao.saveItems(listOf(item.copy(status = SKIPPED)))
+        if (state.revealed) {
+            dao.saveItems(listOf(item.copy(status = SKIPPED)))
+            skipRest(sessionId, senseId)
+        } else {
+            val check = state.step.copy(
+                kind = StepKind.PROBE, reason = Reason.CHECK_YOUR_CLAIM, purpose = Purpose.DIAGNOSTIC,
+                type = ExerciseType.DEFINITION_RECALL,
+            )
+            val payload = encode(ItemState(check, claimed = state.step))
+            dao.saveItems(listOf(item.copy(kind = check.kind.name, status = PENDING, payload = payload)))
+        }
+    }
+
+    private suspend fun skipRest(sessionId: String, senseId: String) {
         dao.items(sessionId).filter { it.senseId == senseId && it.status == PENDING }
             .let { later -> dao.saveItems(later.map { it.copy(status = SKIPPED) }) }
     }
@@ -397,7 +427,7 @@ class SessionEngine(
         ) {
             next = record(item, state.copy(result = AnswerResult.SKIPPED), exercise, null)
         }
-        save(item, next, SKIPPED)
+        if (next.claimed != null) finishItem(item, next) else save(item, next, SKIPPED)
     }
 
     suspend fun productionDone(sessionId: String, spoken: Boolean, activeMs: Long): Unit = lock.withLock {
@@ -815,7 +845,20 @@ class SessionEngine(
         dao.saveItems(listOf(fresh.copy(exerciseId = state.exerciseId ?: fresh.exerciseId, status = status ?: fresh.status, payload = encode(state))))
     }
 
-    private suspend fun finishItem(item: SessionItemEntity, state: ItemState) = save(item, state, DONE)
+    /** A claim check either confirms the word, so it is not taught, or brings back its study card. */
+    private suspend fun finishItem(item: SessionItemEntity, state: ItemState) {
+        val study = state.claimed ?: return save(item, state, DONE)
+        val senseId = study.senseId ?: return save(item, state, DONE)
+        if (state.result == AnswerResult.CORRECT && state.attemptIndex == 1 && !state.hintUsed) {
+            save(item, state, DONE)
+            skipRest(item.sessionId, senseId)
+        } else {
+            // The check showed the answer, so the card opens with its meaning.
+            store.expose(senseId)
+            val payload = encode(ItemState(study, revealed = true))
+            dao.saveItems(listOf(item.copy(kind = study.kind.name, status = PENDING, payload = payload)))
+        }
+    }
 
     private suspend fun title(request: SessionRequest, theme: String?, steps: List<PlannedStep>): String {
         request.collectionId?.let { id -> content.collections().firstOrNull { it.id == id }?.let { return it.title } }

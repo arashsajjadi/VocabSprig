@@ -242,4 +242,54 @@ class GoldenLessonTest {
             assertTrue(state.isNewlyRetained)
         }
     }
+
+    /** Plays until the first study card appears, without finishing it. */
+    private suspend fun untilStudy(engine: SessionEngine, sessionId: String): ItemView.Study {
+        repeat(100) {
+            calendar.tick()
+            when (val item = engine.view(sessionId)!!.item) {
+                is ItemView.Study -> return item
+                is ItemView.Question -> if (item.feedback != null) {
+                    engine.proceed(sessionId)
+                } else {
+                    engine.answer(sessionId, Response.DontKnow, 5_000)
+                }
+                else -> error("expected a study card, got $item")
+            }
+        }
+        error("no study card")
+    }
+
+    @Test
+    fun aClaimBeforeTheMeaningIsShownIsCheckedAtOnce() = runBlocking<Unit> {
+        goal()
+        val engine = engine()
+        val session = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val card = untilStudy(engine, session)
+        engine.claimKnown(session)
+        val check = engine.view(session)!!.item as ItemView.Question
+        assertEquals(StepKind.PROBE, check.state.step.kind)
+        engine.answer(session, correct(check.exercise), 5_000)
+        engine.proceed(session)
+        val senseId = card.detail.sense.id
+        assertEquals(Origin.PREVIOUSLY_KNOWN, store.senseState(senseId).origin)
+        val later = engine.view(session)!!.item
+        assertTrue("the word is not taught", later !is ItemView.Study || later.detail.sense.id != senseId)
+        assertTrue(db.dao().items(session).none { it.senseId == senseId && it.status == "pending" })
+    }
+
+    @Test
+    fun aFailedClaimCheckBringsBackTheStudyCard() = runBlocking<Unit> {
+        goal()
+        val engine = engine()
+        val session = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val card = untilStudy(engine, session)
+        engine.claimKnown(session)
+        engine.answer(session, Response.DontKnow, 5_000)
+        engine.proceed(session)
+        val again = engine.view(session)!!.item as ItemView.Study
+        assertEquals(card.detail.sense.id, again.detail.sense.id)
+        assertTrue(again.revealed)
+        assertEquals(Origin.NEW, store.senseState(card.detail.sense.id).origin)
+    }
 }
