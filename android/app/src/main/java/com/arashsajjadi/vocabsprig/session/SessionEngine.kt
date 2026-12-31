@@ -193,10 +193,20 @@ class SessionEngine(
 ) {
     private val lock = Mutex()
 
-    suspend fun openSession(): SessionEntity? = dao.openSession()
+    suspend fun openSession(): SessionEntity? = lock.withLock { resumable() }
+
+    /** The unfinished session to continue. One left over from an earlier day is closed first. */
+    private suspend fun resumable(): SessionEntity? {
+        val open = dao.openSession() ?: return null
+        val now = clock.nowMs()
+        if (StudyDay.of(now, store.learner().zone) <= open.studyDay || now - open.startedAt < STALE_SESSION_MS) return open
+        val answered = dao.items(open.id).mapNotNull { decode(it.payload).answeredAtMs }
+        close(open.id, maxOf(open.startedAt, answered.maxOrNull() ?: open.startedAt))
+        return null
+    }
 
     suspend fun start(request: SessionRequest): StartResult = lock.withLock {
-        dao.openSession()?.let { return StartResult.Started(it.id) }
+        resumable()?.let { return StartResult.Started(it.id) }
         val goal = store.activeGoal() ?: return StartResult.NoGoal
         val input = planInput(goal, request)
         val opening = opening(goal, input, request)
@@ -361,7 +371,7 @@ class SessionEngine(
 
     /** A short adaptive check that finds a sensible starting level. It can be stopped at any point. */
     suspend fun startPlacement(): StartResult = lock.withLock {
-        dao.openSession()?.let { return StartResult.Started(it.id) }
+        resumable()?.let { return StartResult.Started(it.id) }
         val goal = store.activeGoal() ?: return StartResult.NoGoal
         val now = clock.nowMs()
         val first = placementProbe(goal, TierProbe(), now, emptySet()) ?: return StartResult.NothingToLearn
@@ -564,7 +574,9 @@ class SessionEngine(
     }
 
     /** Ends the session and returns what happened. Unanswered items are simply not counted. */
-    suspend fun finish(sessionId: String): SessionSummary? = lock.withLock {
+    suspend fun finish(sessionId: String): SessionSummary? = lock.withLock { close(sessionId, clock.nowMs()) }
+
+    private suspend fun close(sessionId: String, endedAt: Long): SessionSummary? {
         val session = dao.session(sessionId) ?: return null
         val items = dao.items(sessionId)
         for (item in items.filter { it.status == ANSWERED }) {
@@ -575,7 +587,7 @@ class SessionEngine(
         val latest = dao.items(sessionId)
         val stoppedEarly = latest.any { it.status == PENDING }
         if (session.endedAt == null) {
-            dao.saveSession(session.copy(status = if (stoppedEarly) "abandoned" else "completed", endedAt = clock.nowMs()))
+            dao.saveSession(session.copy(status = if (stoppedEarly) "abandoned" else "completed", endedAt = endedAt))
         }
         val tokens = latest.map { it.attemptToken }
         val attempts = tokens.flatMap { token ->
@@ -591,7 +603,7 @@ class SessionEngine(
         val newlyRetained = store.allSenseStates().values.count {
             it.isNewlyRetained && (it.firstRetainedAtMs ?: 0) >= session.startedAt
         }
-        SessionSummary(
+        return SessionSummary(
             answered = scored.size,
             correct = scored.count { it.result == AnswerResult.CORRECT.name },
             introduced = introducedIds.mapNotNull(senses::get),
@@ -1006,6 +1018,7 @@ class SessionEngine(
     private companion object {
         const val PLACEMENT = "placement"
         const val PRACTICE = "practice"
+        const val STALE_SESSION_MS = 12L * 60 * 60 * 1000
         const val PENDING = "pending"
         const val ANSWERED = "answered"
         const val DONE = "done"

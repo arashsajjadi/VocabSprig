@@ -26,6 +26,7 @@ import com.arashsajjadi.vocabsprig.learning.StudyDay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -451,5 +452,22 @@ class GoldenLessonTest {
         engine.proceed(session)
         val attempt = db.dao().attemptsBetween(0, Long.MAX_VALUE).single()
         assertEquals(answered, attempt.occurredAt)
+    }
+
+    @Test
+    fun aLessonLeftOpenFromAnEarlierDayIsClosedBeforeANewOneStarts() = runBlocking<Unit> {
+        goal()
+        val engine = engine()
+        val first = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        calendar.tick()
+        val probe = engine.view(first)!!.item as ItemView.Question
+        engine.answer(first, correct(probe.exercise), 5_000)
+        val answered = calendar.now
+        calendar.at(2)
+        val second = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        assertNotEquals(first, second)
+        val closed = db.dao().session(first)!!
+        assertEquals("abandoned" to answered, closed.status to closed.endedAt)
+        assertEquals("the unsaved correct answer is kept", 1, db.dao().attemptsBetween(0, Long.MAX_VALUE).size)
     }
 }
