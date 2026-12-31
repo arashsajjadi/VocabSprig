@@ -1,0 +1,75 @@
+package com.arashsajjadi.vocabsprig.tutor
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+
+/** What one compute choice did in a short test on this device. */
+@Serializable
+data class Measurement(
+    val compute: Compute,
+    val threads: Int? = null,
+    val coldMs: Long? = null,
+    val medianMs: Long? = null,
+    val correct: Int = 0,
+    val total: Int = 0,
+    val failure: String? = null,
+) {
+    val usable: Boolean get() = failure == null && medianMs != null && total > 0 && correct == total
+}
+
+/** The chosen setup, valid only for this model file, runtime and system version. */
+@Serializable
+data class Tuning(
+    val modelSha: String,
+    val runtime: String,
+    val osBuild: String,
+    val compute: Compute,
+    val threads: Int? = null,
+    val medianMs: Long,
+    val coldMs: Long,
+    val measuredAt: Long,
+    /** False when the time budget ran out before every option was tried. */
+    val complete: Boolean,
+    val measurements: List<Measurement>,
+    /** A short greeting the chosen setup really produced. */
+    val greeting: String? = null,
+)
+
+/** Device-local state. It is never synced or backed up. */
+@Serializable
+data class TutorDeviceState(
+    val tuning: Tuning? = null,
+    /** Set while a backend is being loaded; still set at start-up means the app died while loading it. */
+    val loading: Compute? = null,
+    val unsafe: Set<Compute> = emptySet(),
+    /** The learner asked for the main processor, whatever the test chose. */
+    val preferCpu: Boolean = false,
+)
+
+class TutorStateStore(private val file: File) {
+    private val json = Json { ignoreUnknownKeys = true }
+    private var cached: TutorDeviceState? = null
+
+    @Synchronized
+    fun read(): TutorDeviceState = cached ?: runCatching {
+        json.decodeFromString(TutorDeviceState.serializer(), file.readText())
+    }.getOrDefault(TutorDeviceState()).also { cached = it }
+
+    @Synchronized
+    fun update(change: (TutorDeviceState) -> TutorDeviceState) {
+        val next = change(read())
+        file.parentFile?.mkdirs()
+        val staging = File(file.path + ".part")
+        staging.writeText(json.encodeToString(TutorDeviceState.serializer(), next))
+        check(staging.renameTo(file)) { "could not save the tutor state" }
+        cached = next
+    }
+
+    /** After a crash while loading, that backend is avoided until the learner asks to test again. */
+    fun recover() {
+        val state = read()
+        val crashed = state.loading ?: return
+        update { it.copy(loading = null, unsafe = it.unsafe + crashed, tuning = it.tuning?.takeIf { t -> t.compute != crashed }) }
+    }
+}
