@@ -191,7 +191,15 @@ class ContentRepository(private val context: Context, private val learnerDao: Le
         return (overlay + ranked).distinctBy { it.id }.take(limit)
     }
 
-    suspend fun page(offset: Int, limit: Int): List<Sense> = dao().sensePage(limit, offset).map { it.toSense() }
+    /** Every meaning, personal and package entries first; small enough to filter in memory. */
+    suspend fun allSenses(): List<Sense> =
+        learnerDao.searchOverlay("%", Int.MAX_VALUE).map { it.toSense() } + dao().sensePage(Int.MAX_VALUE, 0).map { it.toSense() }
+
+    suspend fun profileSenseIds(profileId: String): Set<String> = dao().candidates(profileId).mapTo(mutableSetOf()) { it.id }
+
+    /** Sense ids for each topic, primary or not. */
+    suspend fun topicMembers(): Map<String, Set<String>> =
+        dao().allSenseTopics().groupBy({ it.topicId }, { it.senseId }).mapValues { it.value.toSet() }
 
     suspend fun senseCount(): Int = dao().senseCount()
 

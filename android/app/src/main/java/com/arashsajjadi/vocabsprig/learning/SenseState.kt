@@ -59,6 +59,11 @@ data class SenseState(
     val saved: Boolean = false,
     val lastEventAtMs: Long = 0,
 ) {
+    /** Words worth extra attention: repeated failure, a lapse, or two misses among the last five answers. */
+    val isDifficult: Boolean
+        get() = needsNewApproach || lifecycle == Lifecycle.LAPSED || lifecycle == Lifecycle.RELEARNING ||
+            recentResults.takeLast(5).count { !it } >= 2
+
     /** A documented initial gap that has since met every retention condition and not lapsed. */
     val isNewlyRetained: Boolean get() = origin == Origin.NEW && lifecycle == Lifecycle.RETAINED
 

@@ -1,84 +1,196 @@
 package com.arashsajjadi.vocabsprig.ui.library
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.data.content.CollectionEntity
+import com.arashsajjadi.vocabsprig.data.content.ProfileEntity
 import com.arashsajjadi.vocabsprig.data.content.Sense
+import com.arashsajjadi.vocabsprig.data.content.TopicEntity
+import com.arashsajjadi.vocabsprig.learning.Lifecycle
+import com.arashsajjadi.vocabsprig.learning.Origin
+import com.arashsajjadi.vocabsprig.learning.SenseState
+import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
+import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.common.screenMargin
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
-private const val PAGE = 50
+private enum class LibraryTab(val label: String) { VOCABULARY("Vocabulary"), COLLECTIONS("Collections"), PROFILES("Goals") }
 
-/** U17: search and browse the catalogue. */
+/** Filters follow the learner's own evidence, not the packaged difficulty. */
+private enum class StatusFilter(val label: String, val matches: (SenseState?) -> Boolean) {
+    ALL("All", { true }),
+    NEW("New", { it == null || it.instructedAtMs == null && it.origin != Origin.PREVIOUSLY_KNOWN }),
+    KNOWN("Known before", { it?.origin == Origin.PREVIOUSLY_KNOWN }),
+    LEARNING("Learning", { it != null && it.lifecycle in LEARNING_STATES }),
+    RETAINED("Retained", { it?.lifecycle == Lifecycle.RETAINED }),
+    DIFFICULT("Difficult", { it?.isDifficult == true }),
+    SAVED("Saved", { it?.saved == true }),
+}
+
+private val LEARNING_STATES = setOf(Lifecycle.LEARNING, Lifecycle.CONSOLIDATING, Lifecycle.RELEARNING)
+
+private data class LibraryData(
+    val senses: List<Sense>,
+    val topics: List<TopicEntity>,
+    val members: Map<String, Set<String>>,
+    val collections: List<Pair<CollectionEntity, List<String>>>,
+    val profiles: List<Pair<ProfileEntity, Set<String>>>,
+)
+
+/** U17: search and browse the catalogue, filtered by what you have done with each word. */
 @Composable
 fun LibraryScreen(graph: AppGraph, onOpen: (String) -> Unit) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<Sense>?>(null) }
-    val browse = remember { mutableStateListOf<Sense>() }
-    var total by remember { mutableIntStateOf(0) }
+    var status by rememberSaveable { mutableStateOf(StatusFilter.ALL) }
+    var topic by rememberSaveable { mutableStateOf<String?>(null) }
+    var collection by rememberSaveable { mutableStateOf<String?>(null) }
+    var profile by rememberSaveable { mutableStateOf<String?>(null) }
+    var matches by remember { mutableStateOf<List<String>?>(null) }
+    val voice by graph.speaker.status.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        total = graph.content.senseCount()
-        if (browse.isEmpty()) browse.addAll(graph.content.page(0, PAGE))
+    val catalogue by loadOnResume {
+        LibraryData(
+            senses = graph.content.allSenses(),
+            topics = graph.content.topics(),
+            members = graph.content.topicMembers(),
+            collections = graph.content.collections().map { it to graph.content.collectionSenseIds(it.id) },
+            profiles = graph.content.profiles().map { it to graph.content.profileSenseIds(it.id) },
+        )
     }
+    // Reloaded on return so a word saved or studied elsewhere shows its new status.
+    val states by loadOnResume { graph.store.allSenseStates() }
+    LaunchedEffect(Unit) { graph.speaker.start() }
     LaunchedEffect(query) {
-        if (query.isBlank()) {
-            results = null
+        matches = if (query.isBlank()) {
+            null
         } else {
             delay(150)
-            results = graph.content.search(query)
+            graph.content.search(query).map { it.id }
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.sm)) {
-        item {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                label = { Text("Search words and meanings") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        val found = results
-        if (found != null) {
-            item {
-                Secondary(
-                    if (found.isEmpty()) "No match. Try a shorter part of the word." else "${found.size} matches",
-                    Modifier.padding(vertical = Spacing.xs),
-                )
+    val data = catalogue ?: return LoadingState()
+    val progress = states ?: return LoadingState()
+    val speak: ((String) -> Unit)? = if (voice == VoiceStatus.READY) { text -> graph.speaker.speak(text) } else null
+
+    val byId = remember(data) { data.senses.associateBy { it.id } }
+    val inScope = remember(data, matches, topic, collection, profile) {
+        val base = matches?.mapNotNull(byId::get)
+            ?: collection?.let { id -> data.collections.first { it.first.id == id }.second.mapNotNull(byId::get) }
+            ?: data.senses
+        val topicIds = topic?.let { data.members[it].orEmpty() }
+        val profileIds = profile?.let { id -> data.profiles.firstOrNull { it.first.id == id }?.second }
+        base.filter { (topicIds == null || it.id in topicIds) && (profileIds == null || it.id in profileIds) }
+    }
+    val shown = remember(inScope, status, progress) { inScope.filter { status.matches(progress[it.id]) } }
+
+    Column(Modifier.fillMaxSize()) {
+        SecondaryTabRow(selectedTabIndex = tab) {
+            LibraryTab.entries.forEachIndexed { index, entry ->
+                Tab(selected = tab == index, onClick = { tab = index }, text = { Text(entry.label) })
             }
-            items(found, key = { it.id }) { SenseRow(it, onOpen) }
-        } else {
-            item { Secondary("$total meanings", Modifier.padding(vertical = Spacing.xs)) }
-            items(browse, key = { it.id }) { SenseRow(it, onOpen) }
-            item {
-                if (browse.size < total) {
-                    LaunchedEffect(browse.size) { browse.addAll(graph.content.page(browse.size, PAGE)) }
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.sm)) {
+            when (LibraryTab.entries[tab]) {
+                LibraryTab.VOCABULARY -> {
+                    item {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            label = { Text("Search words and meanings") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    item {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                            StatusFilter.entries.forEach { filter ->
+                                FilterChip(status == filter, { status = filter }, { Text(filter.label) })
+                            }
+                        }
+                    }
+                    item {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                            item { FilterChip(topic == null, { topic = null }, { Text("All topics") }) }
+                            items(data.topics.filter { !data.members[it.id].isNullOrEmpty() }, key = { it.id }) {
+                                FilterChip(topic == it.id, { topic = if (topic == it.id) null else it.id }, { Text(it.title) })
+                            }
+                        }
+                    }
+                    val scoped = listOfNotNull(
+                        collection?.let { id -> data.collections.firstOrNull { it.first.id == id }?.first?.title },
+                        profile?.let { id -> data.profiles.firstOrNull { it.first.id == id }?.first?.title },
+                    )
+                    if (scoped.isNotEmpty()) {
+                        item {
+                            FilterChip(true, { collection = null; profile = null }, { Text("In ${scoped.joinToString()}  ✕") })
+                        }
+                    }
+                    item {
+                        Secondary(
+                            if (shown.isEmpty()) "No match. Try another filter or a shorter part of the word." else "${shown.size} meanings",
+                            Modifier.padding(vertical = Spacing.xs),
+                        )
+                    }
+                    items(shown, key = { it.id }) { SenseRow(it, progress[it.id], speak, onOpen) }
+                }
+                LibraryTab.COLLECTIONS -> items(data.collections, key = { it.first.id }) { (entry, ids) ->
+                    val studied = ids.count { progress[it]?.instructedAtMs != null }
+                    NavRow(entry.title, detail = "${ids.size} words · $studied studied · ${entry.description}", onClick = {
+                        collection = entry.id
+                        profile = null
+                        query = ""
+                        tab = LibraryTab.VOCABULARY.ordinal
+                    })
+                }
+                LibraryTab.PROFILES -> items(data.profiles, key = { it.first.id }) { (entry, ids) ->
+                    val studied = ids.count { progress[it]?.instructedAtMs != null }
+                    NavRow(entry.title, detail = "${ids.size} words · $studied studied", onClick = {
+                        profile = entry.id
+                        collection = null
+                        query = ""
+                        tab = LibraryTab.VOCABULARY.ordinal
+                    })
                 }
             }
         }
@@ -86,18 +198,38 @@ fun LibraryScreen(graph: AppGraph, onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun SenseRow(sense: Sense, onOpen: (String) -> Unit) {
-    Column(
+private fun SenseRow(sense: Sense, state: SenseState?, speak: ((String) -> Unit)?, onOpen: (String) -> Unit) {
+    Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(sense.id) }.heightIn(min = Spacing.xxl * 2)
             .padding(vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        val label = listOfNotNull(sense.pos?.replace('_', ' '), sense.sourceLabel).joinToString(" · ")
-        Text("${sense.lemma}  ${if (label.isEmpty()) "" else "($label)"}", style = MaterialTheme.typography.bodyLarge)
-        sense.definition?.let {
-            Text(
-                it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
+        Column(Modifier.weight(1f)) {
+            val label = listOfNotNull(sense.pos?.replace('_', ' '), sense.sourceLabel).joinToString(" · ")
+            Text("${sense.lemma}  ${if (label.isEmpty()) "" else "($label)"}", style = MaterialTheme.typography.bodyLarge)
+            sense.definition?.let {
+                Text(
+                    it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            statusLabel(state)?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
+        }
+        if (speak != null) {
+            IconButton(onClick = { speak(sense.lemma) }) { Icon(Icons.Default.PlayArrow, "Play ${sense.lemma}") }
         }
     }
+}
+
+private fun statusLabel(state: SenseState?): String? {
+    if (state == null) return null
+    val status = when {
+        state.lifecycle == Lifecycle.RETAINED -> "Retained"
+        state.lifecycle in LEARNING_STATES -> "Learning"
+        state.lifecycle == Lifecycle.LAPSED -> "Needs review"
+        state.origin == Origin.PREVIOUSLY_KNOWN -> "Known before"
+        else -> null
+    }
+    return listOfNotNull(status, "Difficult".takeIf { state.isDifficult }, "Saved".takeIf { state.saved })
+        .joinToString(" · ").ifEmpty { null }
 }
