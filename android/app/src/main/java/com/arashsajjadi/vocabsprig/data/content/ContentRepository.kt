@@ -174,6 +174,15 @@ class ContentRepository(
     /** Catalogue collections keep their authored order; learner sources keep the choice made for them. */
     suspend fun originalOrder(collectionId: String): Boolean = sourceDao?.source(collectionId)?.originalOrder ?: true
 
+    /** Whether the list behind a lesson, chosen now or named by the goal, is studied in its own order. */
+    suspend fun inOwnOrder(goal: GoalSpec, collectionId: String?): Boolean {
+        val chosen = collectionId ?: goal.collectionIds.takeIf { it.isNotEmpty() }?.let { named ->
+            val existing = collections().map { it.id }.toSet()
+            named.firstOrNull { it in existing }
+        }
+        return chosen?.let { originalOrder(it) } ?: goal.originalOrder
+    }
+
     /** Candidates for a goal: its chosen collections if any, otherwise the profile's senses. */
     suspend fun candidates(goal: GoalSpec, collectionId: String? = null): List<SenseCandidate> {
         // A goal may still name a list that has since been removed; a removed list is simply ignored.

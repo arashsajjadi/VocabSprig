@@ -8,6 +8,8 @@ import com.arashsajjadi.vocabsprig.data.content.ContentRepository
 import com.arashsajjadi.vocabsprig.data.learner.AnswerInput
 import com.arashsajjadi.vocabsprig.data.learner.LearnerDatabase
 import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
+import com.arashsajjadi.vocabsprig.data.sources.SourceRepository
+import com.arashsajjadi.vocabsprig.data.sources.TrustList
 import com.arashsajjadi.vocabsprig.exercises.Exercise
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Interaction
@@ -128,6 +130,22 @@ class GoldenLessonTest {
     )
 
     private val golden = listOf("mitigate", "drainage", "allocate", "viable", "resilient")
+
+    @Test
+    fun aGoalThatNamesAListFollowsItsOrder() = runBlocking {
+        goal()
+        val sources = SourceRepository(db, store, content, calendar, { TrustList.EMPTY }, { Long.MAX_VALUE })
+        val list = sources.createCollection("My order")
+        // The list starts with its least relevant word, which the adaptive order would leave for later.
+        val last = content.candidates(store.activeGoal()!!, "starter-flood").minBy { it.relevance }.senseId
+        (listOf(last) + (senseIds() - last)).forEach { sources.addSense(list, it) }
+        store.setGoal(store.activeGoal()!!.copy(collectionIds = listOf(list)))
+        val engine = engine()
+        val id = (engine.start(SessionRequest()) as StartResult.Started).sessionId
+        calendar.tick()
+        val first = engine.view(id)!!.item as ItemView.Question
+        assertEquals(last, first.exercise.senseId)
+    }
 
     @Test
     fun retriesAndSkipsAreNotEvidence() = runBlocking {

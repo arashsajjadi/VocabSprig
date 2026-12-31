@@ -740,8 +740,7 @@ class SessionEngine(
             candidates = content.candidates(goal, request.collectionId),
             durations = durations(),
             estimatedBand = capability.estimatedBand,
-            // A chosen source keeps its own setting; otherwise the goal decides.
-            originalOrder = request.collectionId?.let { content.originalOrder(it) } ?: goal.originalOrder,
+            originalOrder = content.inOwnOrder(goal, request.collectionId),
             seed = now,
             delayedExhausted = delayedExhausted(now),
         )
