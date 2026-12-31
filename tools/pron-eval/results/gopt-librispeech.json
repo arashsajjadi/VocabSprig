@@ -1,0 +1,85 @@
+{
+  "model": "GOPT, pretrained on LibriSpeech GOP features (bed909daf8ec)",
+  "phoneInventory": 39,
+  "trainUtterances": 2500,
+  "testUtterances": 2500,
+  "testPhones": 47369,
+  "phonesDisagreeingWithAlignment": 0,
+  "phonePcc": 0.6176050563043881,
+  "phoneMse": 0.08359336853027344,
+  "threshold": 1.6967394351959229,
+  "test": {
+    "falseFlagRate": 0.0486299560529286,
+    "detectionRate": 0.7002022244691608,
+    "flaggedShare": 0.08997445586776162,
+    "flagsOnNotFullyCorrect": 0.5248709526044111,
+    "correctPhones": 41641,
+    "wrongPhones": 1978
+  },
+  "operatingPoints": [
+    {
+      "falseFlagBudget": 0.005,
+      "oneCuePerUtterance": false,
+      "cues": 1008,
+      "cuesOnWrongPhones": 0.6646825396825397,
+      "cuesOnCorrectPhones": 0.1984126984126984,
+      "wrongPhonesCaught": 0.33872598584428715
+    },
+    {
+      "falseFlagBudget": 0.005,
+      "oneCuePerUtterance": true,
+      "cues": 293,
+      "cuesOnWrongPhones": 0.5836177474402731,
+      "cuesOnCorrectPhones": 0.21843003412969283,
+      "wrongPhonesCaught": 0.08645096056622852
+    },
+    {
+      "falseFlagBudget": 0.01,
+      "oneCuePerUtterance": false,
+      "cues": 1536,
+      "cuesOnWrongPhones": 0.5755208333333334,
+      "cuesOnCorrectPhones": 0.2630208333333333,
+      "wrongPhonesCaught": 0.44691607684529827
+    },
+    {
+      "falseFlagBudget": 0.01,
+      "oneCuePerUtterance": true,
+      "cues": 391,
+      "cuesOnWrongPhones": 0.5294117647058824,
+      "cuesOnCorrectPhones": 0.2506393861892583,
+      "wrongPhonesCaught": 0.10465116279069768
+    },
+    {
+      "falseFlagBudget": 0.02,
+      "oneCuePerUtterance": false,
+      "cues": 2356,
+      "cuesOnWrongPhones": 0.46901528013582344,
+      "cuesOnCorrectPhones": 0.35568760611205436,
+      "wrongPhonesCaught": 0.5586450960566228
+    },
+    {
+      "falseFlagBudget": 0.02,
+      "oneCuePerUtterance": true,
+      "cues": 562,
+      "cuesOnWrongPhones": 0.45373665480427045,
+      "cuesOnCorrectPhones": 0.32562277580071175,
+      "wrongPhonesCaught": 0.12891809908998988
+    },
+    {
+      "falseFlagBudget": 0.05,
+      "oneCuePerUtterance": false,
+      "cues": 4262,
+      "cuesOnWrongPhones": 0.3249648052557485,
+      "cuesOnCorrectPhones": 0.4751290473955889,
+      "wrongPhonesCaught": 0.7002022244691608
+    },
+    {
+      "falseFlagBudget": 0.05,
+      "oneCuePerUtterance": true,
+      "cues": 961,
+      "cuesOnWrongPhones": 0.32466181061394384,
+      "cuesOnCorrectPhones": 0.42455775234131116,
+      "wrongPhonesCaught": 0.1577350859453994
+    }
+  ]
+}

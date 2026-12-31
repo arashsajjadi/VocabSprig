@@ -1,0 +1,140 @@
+{
+  "model": "ae45363bf3413b374fecd9dc8bc1df0e24c3b7f4",
+  "modelName": "wav2vec2-lv-60-espeak",
+  "symbols": "espeak",
+  "device": "cuda",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.27.1",
+  "machine": "Linux x86_64",
+  "testUtterances": 2500,
+  "testPhones": 47369,
+  "shareRatedWrong": 0.04175726741117609,
+  "shareRatedCorrect": 0.8790770335029239,
+  "phonePearson": 0.4898715575838078,
+  "phonePearsonOfProbability": 0.3532966158138805,
+  "wordPearson": 0.4432029277934243,
+  "oneThreshold": {
+    "threshold": -5.747427389438428,
+    "falseFlagRate": 0.0530246631925266,
+    "detectionRate": 0.6162790697674418,
+    "flaggedShare": 0.08976334733686589,
+    "flagsOnNotFullyCorrect": 0.48071495766698025,
+    "correctPhones": 41641,
+    "wrongPhones": 1978
+  },
+  "perPhoneThresholds": {
+    "thresholds": {
+      "AA": -6.203165628237558,
+      "AE": -3.9312299124611307,
+      "AH": -7.036965304355874,
+      "AO": -4.064868910176731,
+      "AW": -5.457714181938911,
+      "AY": -6.117679261798131,
+      "B": -3.8716489335972426,
+      "CH": -3.7660822861503647,
+      "D": -5.300529812135068,
+      "DH": -7.599935424656991,
+      "EH": -5.748596236984355,
+      "ER": -6.53520135334033,
+      "EY": -3.130139725105309,
+      "F": -2.762647622575969,
+      "G": -4.416876566783657,
+      "HH": -6.558794176747384,
+      "IH": -6.05374506329062,
+      "IY": -4.819419604881389,
+      "JH": -4.855926368028079,
+      "K": -2.4354821675172396,
+      "L": -7.443746792718045,
+      "M": -2.7266899692870297,
+      "N": -3.9982941481793937,
+      "NG": -4.578796489700828,
+      "OW": -3.6822237416701853,
+      "P": -2.4816472053416447,
+      "R": -6.233947237905241,
+      "S": -2.516002134501031,
+      "SH": -4.145610040560456,
+      "T": -4.7084500992476634,
+      "TH": -8.71441368465382,
+      "UH": -7.978645345590522,
+      "UW": -6.080933616557351,
+      "V": -6.085444633351649,
+      "W": -4.337528260130837,
+      "Y": -4.142065139836422,
+      "Z": -4.76614671619501
+    },
+    "falseFlagRate": 0.05381715136524099,
+    "detectionRate": 0.6188068756319515,
+    "flaggedShare": 0.09145221558403176,
+    "flagsOnNotFullyCorrect": 0.4826869806094183,
+    "correctPhones": 41641,
+    "wrongPhones": 1978
+  },
+  "operatingPoints": [
+    {
+      "falseFlagBudget": 0.005,
+      "oneCuePerUtterance": false,
+      "cues": 818,
+      "cuesOnWrongPhones": 0.5232273838630807,
+      "cuesOnCorrectPhones": 0.2982885085574572,
+      "wrongPhonesCaught": 0.21638018200202225
+    },
+    {
+      "falseFlagBudget": 0.005,
+      "oneCuePerUtterance": true,
+      "cues": 431,
+      "cuesOnWrongPhones": 0.4756380510440835,
+      "cuesOnCorrectPhones": 0.3248259860788863,
+      "wrongPhonesCaught": 0.10364004044489383
+    },
+    {
+      "falseFlagBudget": 0.01,
+      "oneCuePerUtterance": false,
+      "cues": 1289,
+      "cuesOnWrongPhones": 0.45849495733126455,
+      "cuesOnCorrectPhones": 0.352211016291699,
+      "wrongPhonesCaught": 0.2987866531850354
+    },
+    {
+      "falseFlagBudget": 0.01,
+      "oneCuePerUtterance": true,
+      "cues": 609,
+      "cuesOnWrongPhones": 0.41050903119868637,
+      "cuesOnCorrectPhones": 0.3825944170771757,
+      "wrongPhonesCaught": 0.1263902932254803
+    },
+    {
+      "falseFlagBudget": 0.02,
+      "oneCuePerUtterance": false,
+      "cues": 2161,
+      "cuesOnWrongPhones": 0.3896344285053216,
+      "cuesOnCorrectPhones": 0.42202683942619157,
+      "wrongPhonesCaught": 0.4256825075834176
+    },
+    {
+      "falseFlagBudget": 0.02,
+      "oneCuePerUtterance": true,
+      "cues": 920,
+      "cuesOnWrongPhones": 0.33695652173913043,
+      "cuesOnCorrectPhones": 0.45869565217391306,
+      "wrongPhonesCaught": 0.15672396359959556
+    },
+    {
+      "falseFlagBudget": 0.05,
+      "oneCuePerUtterance": false,
+      "cues": 4252,
+      "cuesOnWrongPhones": 0.2866886171213547,
+      "cuesOnCorrectPhones": 0.5192850423330198,
+      "wrongPhonesCaught": 0.6162790697674418
+    },
+    {
+      "falseFlagBudget": 0.05,
+      "oneCuePerUtterance": true,
+      "cues": 1431,
+      "cuesOnWrongPhones": 0.2487770789657582,
+      "cuesOnCorrectPhones": 0.543675751222921,
+      "wrongPhonesCaught": 0.17997977755308392
+    }
+  ],
+  "audioSeconds": 9688.647999999994,
+  "modelRealTimeFactor": 0.003511709247854553
+}
