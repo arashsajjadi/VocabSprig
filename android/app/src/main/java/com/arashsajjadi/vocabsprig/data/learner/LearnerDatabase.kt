@@ -123,7 +123,13 @@ interface LearnerDao {
     @Query("SELECT questionId FROM attempt WHERE senseId = :senseId")
     suspend fun seenQuestions(senseId: String): List<String>
 
-    @Query("SELECT exercise, activeMs FROM attempt WHERE activeMs > 0 ORDER BY occurredAt DESC LIMIT :limit")
+    /** Recent unhinted answer times on this device; another device may be faster or slower. */
+    @Query(
+        "SELECT attempt.exercise, attempt.activeMs FROM attempt " +
+            "JOIN event ON event.eventId = attempt.eventId " +
+            "JOIN device ON device.originId = event.originId AND device.isCurrent = 1 " +
+            "WHERE attempt.activeMs > 0 AND attempt.hintUsed = 0 ORDER BY attempt.occurredAt DESC LIMIT :limit",
+    )
     suspend fun recentDurations(limit: Int): List<ExerciseDuration>
 
     // Projections

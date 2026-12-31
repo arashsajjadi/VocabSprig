@@ -767,8 +767,12 @@ class SessionEngine(
     }
 
     private suspend fun durations(): Durations = Durations(
-        dao.recentDurations(500).groupBy { ExerciseType.of(it.exercise) }
-            .mapNotNull { (type, values) -> type?.let { it to values.map { value -> value.activeMs } } }.toMap(),
+        dao.recentDurations(500).groupBy { ExerciseType.of(it.exercise) }.mapNotNull { (type, values) ->
+            // A matching step is recorded once for each pair, so its times say nothing about the whole step.
+            if (type == null || type == ExerciseType.MATCHING) return@mapNotNull null
+            // Far longer than usual means the learner was away.
+            type to values.map { it.activeMs }.filter { it <= type.seconds * 1000L * IDLE_FACTOR }
+        }.toMap(),
     )
 
     private suspend fun topicStats(): Map<String, TopicStat> {
@@ -1182,6 +1186,7 @@ class SessionEngine(
         const val STALE_SESSION_MS = 12L * 60 * 60 * 1000
         val PRODUCED = setOf(Interaction.WRITE, Interaction.SPEAK, Interaction.DIALOGUE)
         const val SOUND_PAIRS = 3
+        const val IDLE_FACTOR = 4
         val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
         val DELAYED_SUBSTITUTES = setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
         const val PENDING = "pending"
