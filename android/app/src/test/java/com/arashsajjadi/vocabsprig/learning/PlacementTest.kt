@@ -105,4 +105,11 @@ class PlacementTest {
             assertTrue("seed $seed: ${probe.estimatedBand()} vs $ability", abs(probe.estimatedBand() - ability) <= 1)
         }
     }
+
+    @Test
+    fun oneLuckyAnswerDoesNotRaiseTheLevel() {
+        val probe = TierProbe(history = listOf(2 to true, 2 to true, 3 to true, 3 to true, 4 to true))
+        assertEquals(3, probe.estimatedBand())
+        assertEquals(1, TierProbe(history = listOf(2 to false, 1 to false)).estimatedBand())
+    }
 }

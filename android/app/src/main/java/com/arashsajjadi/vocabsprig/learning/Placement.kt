@@ -124,11 +124,16 @@ data class TierProbe(
         )
     }
 
-    /** Highest band with at least half of its answers correct; the start band without evidence. */
+    /**
+     * Highest band with at least half of its answers, and no fewer than two, correct, so one lucky choice
+     * does not set the level. Failing that, the lowest band answered correctly; the start band without answers.
+     */
     fun estimatedBand(): Int {
         val byBand = history.groupBy({ it.first }, { it.second })
-        val passed = byBand.filter { (_, results) -> results.count { it } * 2 >= results.size && results.any { it } }.keys
-        return passed.maxOrNull() ?: if (history.isEmpty()) START_BAND else MIN_BAND
+        val passed = byBand.filter { (_, results) -> results.count { it }.let { it >= 2 && it * 2 >= results.size } }.keys
+        return passed.maxOrNull()
+            ?: history.filter { it.second }.minOfOrNull { it.first }
+            ?: if (history.isEmpty()) START_BAND else MIN_BAND
     }
 
     companion object {
