@@ -157,4 +157,5 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.compose.ui.test.junit4)
 }
