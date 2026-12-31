@@ -51,6 +51,8 @@ data class SessionRequest(
     val theme: String? = null,
     val minutes: Int? = null,
     val reviewOnly: Boolean = false,
+    /** Review exactly what is due for these words, however long it takes. */
+    val senses: Set<String>? = null,
 )
 
 sealed interface StartResult {
@@ -232,12 +234,17 @@ class SessionEngine(
     /** Due work first, then checks on the words the lesson may teach. */
     private suspend fun opening(goal: GoalSpec, input: PlanInput, request: SessionRequest): Opening {
         val budget = (request.minutes ?: goal.minutesPerDay) * 60
-        val recovery = Planner.recovery(input, budget)
+        val targeted = request.senses
+        val recovery = if (targeted == null) {
+            Planner.recovery(input, budget)
+        } else {
+            Planner.recovery(input.copy(states = input.states.filterKeys(targeted::contains)), Int.MAX_VALUE)
+        }
         val spent = recovery.sumOf { input.durations.of(it.type) }
         val steps = recovery.toMutableList()
         var theme = request.theme
         var probed = emptyList<String>()
-        if (!request.reviewOnly && budget - spent >= MIN_BLOCK_SECONDS) {
+        if (!request.reviewOnly && targeted == null && budget - spent >= MIN_BLOCK_SECONDS) {
             if (theme == null && request.collectionId == null) {
                 theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), dao.recentSessions(1000).size)
             }

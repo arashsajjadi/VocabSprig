@@ -11,6 +11,7 @@ import com.arashsajjadi.vocabsprig.data.sources.ImportStaging
 import com.arashsajjadi.vocabsprig.data.sources.SourceRepository
 import com.arashsajjadi.vocabsprig.data.sources.TrustList
 import com.arashsajjadi.vocabsprig.learning.TierProbe
+import com.arashsajjadi.vocabsprig.reports.ReportService
 import com.arashsajjadi.vocabsprig.session.Capabilities
 import com.arashsajjadi.vocabsprig.session.SessionEngine
 import com.arashsajjadi.vocabsprig.speech.Speaker
@@ -30,6 +31,7 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     val content by lazy { ContentRepository(application, learnerDatabase.dao(), learnerDatabase.sources()) }
     val settings by lazy { SettingsStore(application) }
     val speaker by lazy { Speaker(application) }
+    val reports by lazy { ReportService(store, content, learnerDatabase.dao(), clock) }
     val sessions by lazy {
         SessionEngine(store, content, learnerDatabase.dao(), clock, capabilities = ::capabilities)
     }
