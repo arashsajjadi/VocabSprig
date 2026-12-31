@@ -39,7 +39,8 @@ class LexpackInstaller(
     private val sources get() = db.sources()
 
     suspend fun install(file: File, summary: PackSummary, progress: (Float) -> Unit = {}): InstallResult {
-        val needed = summary.expandedBytes * 2 + SPARE_BYTES
+        // Rows and their index take about twice the unpacked size, and the write-ahead log as much again.
+        val needed = summary.expandedBytes * 4 + SPARE_BYTES
         if (freeBytes() < needed) throw PackRejected(PackError.NO_SPACE, "about ${needed / 1_000_000} MB are needed")
         val context = currentCoroutineContext()
         return LexpackArchive.open(file, policy).use { archive ->
