@@ -162,13 +162,13 @@ fun QuestionView(
                         onSelect = { choice = it },
                     )
                     Interaction.TYPED, Interaction.DICTATION -> AnswerField(
-                        typed, { typed = it }, enabled = !answered,
+                        typed, { typed = it; model.interaction() }, enabled = !answered,
                         label = if (interaction == Interaction.DICTATION) "Type what you hear" else "Your answer",
                         singleLine = interaction == Interaction.TYPED,
                         onDone = ::check,
                     )
                     Interaction.CORRECTION -> AnswerField(
-                        typed, { typed = it }, enabled = !answered, label = "Corrected sentence", singleLine = false,
+                        typed, { typed = it; model.interaction() }, enabled = !answered, label = "Corrected sentence", singleLine = false,
                         onDone = ::check,
                     )
                     Interaction.ORDER -> OrderAnswer(

@@ -114,7 +114,12 @@ fun ProductionView(
             answer = {
                 if (dialogue) {
                     Dialogue(payload, speaking, replies, draft, { draft = it }, canSpeak && !reviewing, model)
-                    if (speaking) SpeakingPanel(graph, recorder, REPLY_SECONDS, model = null, onTypeInstead = typeInstead)
+                    if (speaking) {
+                        SpeakingPanel(
+                            graph, recorder, REPLY_SECONDS, model = null, onTypeInstead = typeInstead,
+                            onActive = model::interaction,
+                        )
+                    }
                 } else if (speaking) {
                     payload.prepSeconds?.let { Countdown("Start preparing", it, "Preparation time is over.") }
                     val seconds = payload.speakSeconds
@@ -126,7 +131,7 @@ fun ProductionView(
                     val limit = ((seconds ?: DEFAULT_SECONDS) + SPARE_SECONDS).coerceAtMost(LONGEST_SECONDS)
                     val target = item.targets.firstOrNull()
                     SpeakingPanel(
-                        graph, recorder, limit, model = null, onTypeInstead = typeInstead,
+                        graph, recorder, limit, model = null, onTypeInstead = typeInstead, onActive = model::interaction,
                         onCheck = if (reviewing && onCheckWriting != null && target != null) {
                             { words -> onCheckWriting(TutorHandoff(target.id, task = payload.prompt, attempt = words)) }
                         } else {

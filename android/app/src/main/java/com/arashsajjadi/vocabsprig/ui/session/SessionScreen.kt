@@ -33,6 +33,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -116,7 +118,16 @@ fun SessionScreen(
             }
         },
     ) { padding ->
+        // Scrolling and tapping anywhere count as studying, so only real idle time is left out.
         val body = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
+            .pointerInput(model) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        model.interaction()
+                    }
+                }
+            }
         val item = view?.item
         when {
             state.missing -> NoticeState("This session is gone", "It may have been finished already.", "Back to Today", onExit, body)

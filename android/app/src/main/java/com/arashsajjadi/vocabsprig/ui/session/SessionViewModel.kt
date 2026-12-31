@@ -115,6 +115,7 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
 
     /** Saved in order on a scope that outlives the screen, so leaving never drops the last words. */
     fun saveDraft(token: String, draft: WritingDraft) {
+        interaction()
         graph.scope.launch(draftWrites) { graph.sessions.saveDraft(sessionId, token, draft) }
     }
 

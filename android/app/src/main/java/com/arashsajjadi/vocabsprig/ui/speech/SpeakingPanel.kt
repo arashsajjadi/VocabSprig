@@ -14,6 +14,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,8 @@ fun SpeakingPanel(
     onTypeInstead: (() -> Unit)? = null,
     /** Sends the learner's corrected transcript to the sentence checker. */
     onCheck: ((String) -> Unit)? = null,
+    /** Called while recording, so that time speaking counts as studying. */
+    onActive: () -> Unit = {},
 ) {
     val state by recorder.state.collectAsStateWithLifecycle()
     val canSpeak by graph.speech.canSpeak.collectAsStateWithLifecycle(false)
@@ -84,6 +87,7 @@ fun SpeakingPanel(
                 onTypeInstead?.let { LinkButton("Type your answer instead", it) }
             }
             is RecordState.Recording -> {
+                LaunchedEffect(current.elapsedMs / 10_000) { onActive() }
                 // Announced once: reading the running time aloud would end up in the recording.
                 Text("Recording", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 Text("${clock(current.elapsedMs)} of ${clock(current.maxMs)}")
