@@ -63,7 +63,7 @@ class TutorServiceTest {
             it.copy(
                 tuning = Tuning(
                     FakeModelFiles.catalog.models.single().sha256, "fake 1", "os-1", Compute.GPU, null, 10, 10, 0,
-                    true, emptyList(),
+                    true, emptyList(), policy = TUNING_POLICY,
                 ),
             )
         }

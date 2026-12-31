@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.tutor
 
 import android.app.ActivityManager
 import android.content.Context
+import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
@@ -62,7 +63,13 @@ class AndroidConditions(private val context: Context) : DeviceConditions {
         power.isPowerSaveMode -> "Battery saver is on. Turn it off or try later."
         severeHeat() -> "The phone is warm. Let it cool down and try again."
         memory().lowMemory -> "Memory is low right now. Close other apps and try again."
+        lowBattery() -> "The battery is low. Charge the phone, then test."
         else -> null
+    }
+
+    private fun lowBattery(): Boolean {
+        val battery = context.getSystemService(BatteryManager::class.java)
+        return !battery.isCharging && battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 1 until LOW_BATTERY
     }
 
     override fun checkDeferReason(loading: Boolean): String? = when {
@@ -82,5 +89,9 @@ class AndroidConditions(private val context: Context) : DeviceConditions {
 
     private fun memory() = ActivityManager.MemoryInfo().also {
         context.getSystemService(ActivityManager::class.java).getMemoryInfo(it)
+    }
+
+    private companion object {
+        const val LOW_BATTERY = 15
     }
 }

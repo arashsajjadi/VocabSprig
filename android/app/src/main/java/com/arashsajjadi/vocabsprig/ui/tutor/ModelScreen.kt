@@ -106,8 +106,14 @@ fun ModelScreen(graph: AppGraph) {
             if (tuning == null) {
                 PrimaryButton("Optimise this device", { model.optimise(retest = false) }, enabled = !ui.busy)
                 Secondary("Tries the graphics and main processors with short test sentences and keeps what works best.")
+                if (ui.offerLonger) {
+                    SecondaryButton("Test with more time", { model.optimise(retest = false, extended = true) }, enabled = !ui.busy)
+                }
             } else {
                 Results(tuning)
+                if (!tuning.complete) {
+                    SecondaryButton("Test again with more time", { model.optimise(retest = true, extended = true) }, enabled = !ui.busy)
+                }
                 tuning.greeting?.let { greeting ->
                     Panel {
                         Text(greeting)

@@ -18,7 +18,10 @@ data class Measurement(
     val usable: Boolean get() = failure == null && medianMs != null && total > 0 && correct == total
 }
 
-/** The chosen setup, valid only for this model file, runtime and system version. */
+/** Raised whenever what a test measures or how it chooses changes, so old results are measured again. */
+const val TUNING_POLICY = 2
+
+/** The chosen setup, valid only for this model file, runtime, system version and testing policy. */
 @Serializable
 data class Tuning(
     val modelSha: String,
@@ -34,6 +37,7 @@ data class Tuning(
     val measurements: List<Measurement>,
     /** A short greeting the chosen setup really produced. */
     val greeting: String? = null,
+    val policy: Int = 0,
 )
 
 /** Device-local state. It is never synced or backed up. */
@@ -45,6 +49,8 @@ data class TutorDeviceState(
     val unsafe: Set<Compute> = emptySet(),
     /** The learner asked for the main processor, whatever the test chose. */
     val preferCpu: Boolean = false,
+    /** Tests run so far, so that their order can alternate. */
+    val sessions: Int = 0,
 )
 
 class TutorStateStore(private val file: File) {

@@ -12,6 +12,7 @@ import com.arashsajjadi.vocabsprig.tutor.InstallResult
 import com.arashsajjadi.vocabsprig.tutor.InstalledModel
 import com.arashsajjadi.vocabsprig.tutor.ModelSpec
 import com.arashsajjadi.vocabsprig.tutor.OptimiseOutcome
+import com.arashsajjadi.vocabsprig.tutor.Optimiser
 import com.arashsajjadi.vocabsprig.tutor.TutorInterrupted
 import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.tutor.Tuning
@@ -42,6 +43,8 @@ data class ModelUi(
     /** The test running now. */
     val testing: String? = null,
     val message: String? = null,
+    /** The last test ran out of time before trying everything. */
+    val offerLonger: Boolean = false,
 ) {
     val busy: Boolean get() = installing != null || testing != null
 }
@@ -105,18 +108,18 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
-    /** [retest] also retries a processor that crashed before. */
-    fun optimise(retest: Boolean) {
+    /** [retest] also retries a processor that crashed before; [extended] allows the test more time. */
+    fun optimise(retest: Boolean, extended: Boolean = false) {
         val model = _ui.value.installed.firstOrNull() ?: return
         if (_ui.value.busy) return
         job = viewModelScope.launch {
-            _ui.update { it.copy(testing = "Starting", message = null) }
+            _ui.update { it.copy(testing = "Starting", message = null, offerLonger = false) }
             // A test may choose again, but a test that never happens keeps the learner's own choice.
             val preferred = tutor.state.read().preferCpu
             fun keepChoice() = tutor.state.update { it.copy(preferCpu = preferred) }
             val message = try {
                 if (retest) tutor.state.update { it.copy(preferCpu = false) }
-                val outcome = tutor.optimiser.run(model, retest) { step -> _ui.update { it.copy(testing = step) } }
+                val outcome = tutor.optimiser.run(model, retest, extended) { step -> _ui.update { it.copy(testing = step) } }
                 when (outcome) {
                     is OptimiseOutcome.Done -> if (outcome.tuning.greeting != null) {
                         "Ready. The checker is set to use the ${processor(outcome.tuning.compute)}."
@@ -126,7 +129,12 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
                     is OptimiseOutcome.Deferred -> outcome.reason.also { keepChoice() }
                     is OptimiseOutcome.NothingWorked -> {
                         keepChoice()
-                        "No setup judged the test sentences correctly, so the checker stays on the main processor."
+                        if (outcome.measurements.any { it.failure == Optimiser.OUT_OF_TIME }) {
+                            _ui.update { it.copy(offerLonger = !extended) }
+                            "The test ran out of time on this phone."
+                        } else {
+                            "No setup judged the test sentences correctly, so the checker stays on the main processor."
+                        }
                     }
                 }
             } catch (cancelled: CancellationException) {

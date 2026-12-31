@@ -60,7 +60,8 @@ class TutorService(
         }
         val installed = models.installed()
         val saved = state.read()
-        val tuning = saved.tuning?.takeIf { it.runtime == models.catalog.runtime && it.osBuild == osBuild }
+        val tuning = saved.tuning
+            ?.takeIf { it.runtime == models.catalog.runtime && it.osBuild == osBuild && it.policy == TUNING_POLICY }
         val tuned = installed.firstOrNull { it.spec.sha256 == tuning?.modelSha }
         val status = when {
             tuned != null && tuning != null -> TutorStatus.Ready(tuned, ModelSettings(tuning.compute, tuning.threads), tuned = true)

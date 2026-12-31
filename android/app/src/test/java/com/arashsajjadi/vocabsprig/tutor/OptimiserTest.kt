@@ -129,6 +129,34 @@ class OptimiserTest {
     }
 
     @Test
+    fun aCloseCallIsTimedAgainAndGoesToTheMainProcessor() = runTest {
+        val optimiser = optimiser()
+        replyByProcessor(gpuMs = 1_000, cpuMs = 1_050)
+        val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
+        assertEquals(Compute.CPU, outcome.tuning.compute)
+        assertTrue(outcome.tuning.measurements.all { it.total == 5 })
+    }
+
+    @Test
+    fun theOrderAlternatesBetweenTests() = runTest {
+        val optimiser = optimiser()
+        replyByProcessor(gpuMs = 100, cpuMs = 900)
+        optimiser.run(model) {}
+        loader.loads.clear()
+        optimiser.run(model) {}
+        assertEquals(Compute.CPU, loader.loads.first().compute)
+    }
+
+    @Test
+    fun aLongerTestAlsoTriesAnotherThreadCount() = runTest {
+        val optimiser = optimiser(budgetMs = 1_000)
+        replyByProcessor(gpuMs = 100, cpuMs = 900)
+        val outcome = optimiser.run(model, extended = true) {} as OptimiseOutcome.Done
+        assertEquals(listOf(null, 4, 6), outcome.tuning.measurements.map { it.threads })
+        assertTrue(outcome.tuning.complete)
+    }
+
+    @Test
     fun aWarmOrSavingPhoneDefersTesting() = runTest {
         val optimiser = optimiser()
         conditions.defer = "The phone is warm."
