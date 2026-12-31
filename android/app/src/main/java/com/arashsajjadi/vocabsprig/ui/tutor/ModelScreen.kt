@@ -1,0 +1,190 @@
+package com.arashsajjadi.vocabsprig.ui.tutor
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.tutor.Compute
+import com.arashsajjadi.vocabsprig.tutor.ModelSpec
+import com.arashsajjadi.vocabsprig.tutor.Tuning
+import com.arashsajjadi.vocabsprig.ui.common.Heading
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
+import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.Panel
+import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
+import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
+import com.arashsajjadi.vocabsprig.ui.common.Secondary
+import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
+import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
+import com.arashsajjadi.vocabsprig.ui.common.ValueRow
+import java.text.DateFormat
+import java.util.Date
+
+/** U06 and U24: the optional tutor model, what it needs and how it performs on this phone. */
+@Composable
+fun ModelScreen(graph: AppGraph) {
+    val model: ModelViewModel = viewModel { ModelViewModel(graph) }
+    val ui by model.ui.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(Unit) {
+        model.refresh()
+        onPauseOrDispose {}
+    }
+    val resolver = LocalContext.current.contentResolver
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) model.install(resolver, uri)
+    }
+    if (ui.loading) return LoadingState()
+    if (ui.busy) KeepScreenOn()
+    var removing by rememberSaveable { mutableStateOf<String?>(null) }
+
+    ScreenColumn {
+        Heading("Tutor model")
+        Secondary(
+            "The tutor runs entirely on this phone, from a model file you add yourself. It is optional: lessons, " +
+                "reviews and reports work without it.",
+        )
+        if (!ui.supported) {
+            Panel { Secondary("This phone can't run the tutor model, which needs a 64-bit processor.") }
+            return@ScreenColumn
+        }
+        ui.message?.let { Secondary(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        ui.installing?.let { copied ->
+            Panel {
+                Text("Copying and checking the file", style = MaterialTheme.typography.titleMedium)
+                val size = ui.installSize
+                if (size != null && size > 0) {
+                    LinearProgressIndicator(progress = { (copied.toFloat() / size) }, modifier = Modifier.fillMaxWidth())
+                    Secondary("${ModelViewModel.gigabytes(copied)} of ${ModelViewModel.gigabytes(size)}")
+                } else {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                LinkButton("Cancel", model::cancel)
+            }
+        }
+        ui.testing?.let { step ->
+            Panel {
+                Text("Testing on this phone (up to 90 seconds)", style = MaterialTheme.typography.titleMedium)
+                Secondary("$step…")
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                LinkButton("Cancel", model::cancel)
+            }
+        }
+
+        val installed = ui.installed.firstOrNull()
+        if (installed != null) {
+            SectionTitle("Installed")
+            Panel {
+                Text(installed.spec.name, style = MaterialTheme.typography.titleMedium)
+                ValueRow("Size", ModelViewModel.gigabytes(installed.spec.bytes))
+                ValueRow("Revision", installed.spec.revision.take(8))
+                ui.compute?.let { ValueRow("Used now", ModelViewModel.processor(it).replaceFirstChar(Char::uppercase)) }
+            }
+            val tuning = ui.tuning?.takeIf { it.modelSha == installed.spec.sha256 }
+            if (tuning == null) {
+                PrimaryButton("Optimise this device", { model.optimise(retest = false) }, enabled = !ui.busy)
+                Secondary("Tries the graphics and main processors with short test questions and keeps what works best.")
+            } else {
+                Results(tuning)
+                tuning.greeting?.let { greeting ->
+                    Panel {
+                        Text(greeting)
+                        SecondaryButton("Listen", { graph.speaker.speak(greeting) })
+                    }
+                }
+                SecondaryButton("Test again", { model.optimise(retest = true) }, enabled = !ui.busy)
+            }
+            if (ui.preferCpu) {
+                LinkButton("Let the app choose the processor", { model.useCpu(false) })
+            } else if (ui.compute == Compute.GPU) {
+                LinkButton("Use the main processor instead", { model.useCpu(true) })
+            }
+            LinkButton("Remove model", { removing = installed.spec.id })
+        }
+
+        SectionTitle(if (installed == null) "Add a model" else "Replace the model")
+        Secondary("Download a file on any computer or phone, copy it here, then choose it. The app checks it is exact.")
+        ui.models.forEach { spec -> Accepted(spec, ui.totalMemoryMb) }
+        SecondaryButton("Install from file", { pick.launch(arrayOf("*/*")) }, enabled = !ui.busy)
+    }
+
+    removing?.let { id ->
+        val spec = ui.models.firstOrNull { it.id == id } ?: return@let
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text("Remove ${spec.name}?") },
+            text = { Text("The tutor stops working until a model is added again. Your progress is not affected.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    model.remove(spec)
+                    removing = null
+                }) { Text("Remove") }
+            },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text("Keep") } },
+        )
+    }
+}
+
+@Composable
+private fun Accepted(spec: ModelSpec, totalMemoryMb: Long) {
+    Panel {
+        Text(spec.name + if (spec.role == "default") " (recommended)" else "", style = MaterialTheme.typography.titleMedium)
+        ValueRow("Size", ModelViewModel.gigabytes(spec.bytes))
+        ValueRow("Licence", spec.licence)
+        if (totalMemoryMb in 1 until spec.minimumRamMb) {
+            Secondary("This phone has about ${"%.0f".format(totalMemoryMb / 1024.0)} GB of memory, which may be too little.")
+        }
+        SelectionContainer {
+            Secondary("File: ${spec.fileName}\nFrom: ${spec.source}\nSHA-256: ${spec.sha256}")
+        }
+    }
+}
+
+@Composable
+private fun Results(tuning: Tuning) {
+    Panel {
+        Text("Last test", style = MaterialTheme.typography.titleMedium)
+        ValueRow("Date", DateFormat.getDateInstance().format(Date(tuning.measuredAt)))
+        ValueRow("Chosen", ModelViewModel.processor(tuning.compute).replaceFirstChar(Char::uppercase))
+        ValueRow("First load", seconds(tuning.coldMs))
+        ValueRow("Typical answer", seconds(tuning.medianMs))
+        tuning.measurements.forEach { m ->
+            val result = m.failure ?: "${m.correct} of ${m.total} correct, ${seconds(m.medianMs ?: 0)} typical"
+            Secondary("${ModelViewModel.processor(m.compute).replaceFirstChar(Char::uppercase)}: $result")
+        }
+        if (!tuning.complete) Secondary("Testing stopped early, so not every option was tried.")
+        Secondary("Measured with short test questions; longer answers take longer.")
+    }
+}
+
+private fun seconds(ms: Long): String = "%.1f s".format(ms / 1000.0)
+
+@Composable
+private fun KeepScreenOn() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+}

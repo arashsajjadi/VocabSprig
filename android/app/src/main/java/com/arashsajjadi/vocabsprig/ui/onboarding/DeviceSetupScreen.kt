@@ -24,7 +24,7 @@ private const val SAMPLE = "The city plans to mitigate the risk of flooding."
 
 /** U06: what works on this phone, checked rather than assumed. */
 @Composable
-fun DeviceSetupScreen(graph: AppGraph, onContinue: () -> Unit) {
+fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onContinue: () -> Unit) {
     val voice by graph.speaker.status.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(Unit) { graph.speaker.start() }
@@ -65,6 +65,14 @@ fun DeviceSetupScreen(graph: AppGraph, onContinue: () -> Unit) {
         Panel {
             Text("Words and lessons", style = MaterialTheme.typography.titleMedium)
             Secondary("Everything you need to study is inside the app. Nothing is downloaded and nothing is sent.")
+        }
+        Panel {
+            Text("Tutor (optional)", style = MaterialTheme.typography.titleMedium)
+            Secondary(
+                "A tutor can answer questions on this phone if you add a model file of about 2.5 GB. " +
+                    "You can also do this later in Settings.",
+            )
+            SecondaryButton("Set up the tutor", onTutor)
         }
         PrimaryButton("Continue", onContinue)
     }

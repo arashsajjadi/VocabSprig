@@ -34,6 +34,7 @@ fun SettingsScreen(
     graph: AppGraph,
     onGoal: () -> Unit,
     onDevice: () -> Unit,
+    onTutorModel: () -> Unit,
     onAbout: () -> Unit,
     onNotices: () -> Unit,
     onDevices: () -> Unit,
@@ -91,6 +92,13 @@ fun SettingsScreen(
             Secondary("No working offline voice. Check your phone below.")
         }
         NavRow("Check your phone", onDevice, "Offline voice and storage")
+
+        SectionTitle("Tutor")
+        NavRow("Tutor model", onTutorModel, "Add, test or remove the optional on-device model")
+        SwitchRow(
+            "Keep tutor threads", settings.tutorHistory, { on -> update { it.copy(tutorHistory = on) } },
+            detail = "Off: new messages are forgotten when you leave the thread.",
+        )
 
         SectionTitle("Your day")
         TimeField("Wake-up time", settings.wakeMinute) { minute -> update { it.copy(wakeMinute = minute) } }

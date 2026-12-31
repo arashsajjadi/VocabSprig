@@ -81,6 +81,7 @@ import com.arashsajjadi.vocabsprig.ui.sync.syncDestinations
 import com.arashsajjadi.vocabsprig.ui.sync.syncTitle
 import com.arashsajjadi.vocabsprig.ui.today.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
+import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
 import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
 
@@ -216,7 +217,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                     }
                     composable<RoutineRoute> { RoutineScreen(graph) { nav.navigate(DeviceSetupRoute) } }
                     composable<DeviceSetupRoute> {
-                        DeviceSetupScreen(graph) {
+                        DeviceSetupScreen(graph, onTutor = { nav.navigate(TutorModelRoute) }) {
                             scope.launch {
                                 if (graph.settings.current().onboarded) {
                                     nav.popBackStack()
@@ -319,6 +320,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onExit = { backToToday() },
                         )
                     }
+                    composable<TutorModelRoute> { ModelScreen(graph) }
                     composable<SessionEndRoute> {
                         SessionEndScreen(
                             graph, it.toRoute<SessionEndRoute>().sessionId,
@@ -344,6 +346,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                                 }
                             },
                             onDevice = { nav.navigate(DeviceSetupRoute) },
+                            onTutorModel = { nav.navigate(TutorModelRoute) },
                             onAbout = { nav.navigate(AboutRoute) },
                             onNotices = { nav.navigate(NoticesRoute) },
                             onDevices = { nav.navigate(DevicesRoute) },
@@ -402,6 +405,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(AddSourceRoute::class) -> "Add a learning source"
         destination.hasRoute(CollectionRoute::class) -> "List"
         destination.hasRoute(EntryRoute::class) -> "Your entry"
+        destination.hasRoute(TutorModelRoute::class) -> "Tutor model"
         else -> ""
     }
     TopAppBar(
