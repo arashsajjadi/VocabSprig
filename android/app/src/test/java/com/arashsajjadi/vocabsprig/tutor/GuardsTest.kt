@@ -1,0 +1,53 @@
+package com.arashsajjadi.vocabsprig.tutor
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GuardsTest {
+    private val goOver = TargetWord("go over", listOf("goes over", "went over", "gone over", "going over"))
+    private val mitigate = TargetWord("mitigate", listOf("mitigates", "mitigated", "mitigating"))
+
+    @Test
+    fun aTargetCountsInAnyFormAndPhrasesMayBeSplit() {
+        assertTrue(mitigate.usedIn("The dam mitigated the flood."))
+        assertTrue(goOver.usedIn("We went over the plan."))
+        assertTrue(goOver.usedIn("Let's go it over again."))
+        assertFalse(goOver.usedIn("We went to the park and played all over."))
+        assertFalse(mitigate.usedIn("The dam litigated the flood."))
+        assertFalse(mitigate.usedIn(""))
+    }
+
+    @Test
+    fun aSentenceWithoutItsTargetIsCaughtBeforeTheModel() {
+        assertEquals(mitigate, InputGuard.missingTarget("The dam helped.", listOf(mitigate)))
+        assertNull(InputGuard.missingTarget("Trees mitigate heat.", listOf(mitigate, goOver)))
+        assertNull(InputGuard.missingTarget("Anything goes.", emptyList()))
+    }
+
+    @Test
+    fun messagesAreBoundedAndCleared() {
+        assertNotNull(InputGuard.problem("   "))
+        assertNotNull(InputGuard.problem("a".repeat(InputGuard.MAX_CHARS + 1)))
+        assertNull(InputGuard.problem("How is imply different from infer?"))
+        assertEquals("safe text", InputGuard.sanitise("  safe\u0007 \u202Etext  "))
+    }
+
+    @Test
+    fun aMessageThatNeedsAPersonIsRecognised() {
+        assertTrue(InputGuard.needsSupport("I want to kill myself"))
+        assertTrue(InputGuard.needsSupport("Sometimes I want to die."))
+        assertFalse(InputGuard.needsSupport("What does \"deadline\" mean?"))
+    }
+
+    @Test
+    fun modelTextWithLinksOrCodeIsNeverShownAsIs() {
+        assertNull(OutputGuard.clean("See https://example.com for more"))
+        assertNull(OutputGuard.clean("```run this```"))
+        assertEquals("Use it like this.", OutputGuard.clean("Use it\u0000 like this."))
+        assertEquals("Go to [link removed] now", OutputGuard.stream("Go to www.example.com now"))
+    }
+}

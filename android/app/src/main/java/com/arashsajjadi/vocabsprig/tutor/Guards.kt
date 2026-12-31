@@ -1,0 +1,51 @@
+package com.arashsajjadi.vocabsprig.tutor
+
+/** Simple, predictable checks on what goes into the model. They run before it and do not depend on it. */
+object InputGuard {
+    const val MAX_CHARS = 600
+
+    /** Phrases that call for a person, not a language tutor. */
+    private val crisis = listOf(
+        "kill myself", "end my life", "suicide", "suicidal", "hurt myself", "harm myself", "self-harm", "want to die",
+    )
+
+    const val SUPPORT_REPLY =
+        "It sounds like you may be going through something serious. I am only a language tutor, but you deserve " +
+            "real support: please talk to someone you trust or contact your local emergency number or a crisis line now."
+
+    /** Why the message cannot be sent, or null when it can. */
+    fun problem(message: String): String? = when {
+        message.isBlank() -> "Write a message first."
+        message.length > MAX_CHARS -> "Keep it under $MAX_CHARS characters."
+        else -> null
+    }
+
+    fun needsSupport(message: String): Boolean {
+        val text = message.lowercase()
+        return crisis.any { it in text }
+    }
+
+    /** Before judging a sentence: it must contain the word being practised. */
+    fun missingTarget(attempt: String, targets: List<TargetWord>): TargetWord? =
+        targets.takeIf { it.isNotEmpty() }?.takeIf { list -> list.none { it.usedIn(attempt) } }?.first()
+
+    /** Control characters and bidirectional overrides have no place in learner text. */
+    fun sanitise(message: String): String = message.filterNot { it.isUnsafeControl() }.trim()
+}
+
+/** Checks on what comes out of the model before it is shown. */
+object OutputGuard {
+    private val link = Regex("(?i)\\b(https?://|www\\.)\\S+")
+
+    /** The text ready to show, or null when it must not be shown. */
+    fun clean(text: String): String? {
+        if (link.containsMatchIn(text) || "```" in text) return null
+        return text.filterNot { it.isUnsafeControl() }
+    }
+
+    /** Streaming text is filtered piece by piece; links are removed rather than shown. */
+    fun stream(text: String): String = link.replace(text.filterNot { it.isUnsafeControl() }, "[link removed]")
+}
+
+private fun Char.isUnsafeControl(): Boolean =
+    (isISOControl() && this != '\n' && this != '\t') || this in '\u202A'..'\u202E' || this in '\u2066'..'\u2069'
