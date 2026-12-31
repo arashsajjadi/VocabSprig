@@ -111,28 +111,45 @@ _NEIGHBOURS = {
 class Distractors:
     """Plausible but clearly wrong alternatives: same part of speech, another theme, no synonyms."""
 
+    ENOUGH = 60  # Candidates from other themes to choose from; drawn at random, so any size of set stays fast.
+
     def __init__(self, entries: list[Entry]):
         self.by_pos: dict[str, list[Entry]] = {}
         for entry in entries:
             self.by_pos.setdefault(entry.pos, []).append(entry)
+        self.words_of: dict[int, set[str]] = {}
+
+    def _words(self, entry: Entry) -> set[str]:
+        found = self.words_of.get(id(entry))
+        if found is None:
+            found = self.words_of[id(entry)] = {lookup_key(s) for s in entry.synonyms} | entry.surfaces
+        return found
 
     def related(self, a: Entry, b: Entry) -> bool:
         if lookup_key(a.lemma) == lookup_key(b.lemma):
             return True
-        a_syn = {lookup_key(s) for s in a.synonyms} | a.surfaces
-        b_syn = {lookup_key(s) for s in b.synonyms} | b.surfaces
-        if a_syn & b_syn:
+        if self._words(a) & self._words(b):
             return True
         return any(contains_word(b.definition, s) for s in a.surfaces) or any(
             contains_word(a.definition, s) for s in b.surfaces
         )
 
     def candidates(self, entry: Entry, rng: random.Random, pos: str | None = None) -> list[Entry]:
-        pool = [e for e in self.by_pos.get(pos or entry.pos, []) if e is not entry and not self.related(entry, e)]
-        rng.shuffle(pool)
+        pool = self.by_pos.get(pos or entry.pos, [])
+        other_theme: list[Entry] = []
+        same_theme: list[Entry] = []
+        drawn: set[int] = set()
+        while len(other_theme) < self.ENOUGH and len(drawn) < len(pool):
+            index = rng.randrange(len(pool))
+            if index in drawn:
+                continue
+            drawn.add(index)
+            other = pool[index]
+            if other is entry or self.related(entry, other):
+                continue
+            (same_theme if other.topics[0] == entry.topics[0] else other_theme).append(other)
         # Different primary theme first, so the context rules them out.
-        pool.sort(key=lambda e: e.topics[0] == entry.topics[0])
-        return pool
+        return other_theme + same_theme
 
     def definitions(self, entry: Entry, rng: random.Random) -> list[str]:
         chosen: list[str] = []
