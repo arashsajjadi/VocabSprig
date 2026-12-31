@@ -314,7 +314,7 @@ class SessionEngine(
             }
             val limit = newLimit(goal, budget - spent, input.durations)
             val gaps = Planner.untaughtGaps(input.copy(theme = theme), limit)
-            val candidates = Planner.probeCandidates(input.copy(theme = theme), limit - gaps.size)
+            val candidates = Planner.probeCandidates(input.copy(theme = theme), limit - gaps.size, gaps.map { it.senseId }.toSet())
             probed = (gaps + candidates).map { it.senseId }
             if (probed.isNotEmpty()) {
                 steps += Planner.probes(candidates, input.states)

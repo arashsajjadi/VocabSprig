@@ -36,6 +36,7 @@ data class CandidateRow(val id: String, val band: Int?, val relevance: Int, val 
 data class SenseTopicRow(val senseId: String, val topicId: String, val isPrimary: Boolean)
 
 data class CefrRow(val id: String, val cefr: String)
+data class SensePairRow(val fromSense: String, val toSense: String)
 
 private const val SENSE_SELECT = """
     SELECT s.id, s.lexemeId, l.lemma, l.pos, l.kind, s.definition, s.usageNote, s.register, s.band,
@@ -87,6 +88,9 @@ interface ContentDao {
 
     @Query("SELECT * FROM relation WHERE fromSense = :senseId")
     suspend fun relations(senseId: String): List<RelationEntity>
+
+    @Query("SELECT fromSense, toSense FROM relation WHERE type = 'synonym'")
+    suspend fun synonymPairs(): List<SensePairRow>
 
     @Query("SELECT * FROM topic ORDER BY ordinal")
     suspend fun topics(): List<TopicEntity>

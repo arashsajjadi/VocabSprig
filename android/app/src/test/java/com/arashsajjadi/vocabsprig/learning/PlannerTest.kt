@@ -52,6 +52,17 @@ class PlannerTest {
     }
 
     @Test
+    fun synonymsAreTaughtInSeparateLessonsUnlessTheOrderIsTheLearners() {
+        val pool = listOf("shortage", "scarcity", "surplus").mapIndexed { index, id -> candidate(id, order = index) }
+            .map { if (it.senseId == "surplus") it else it.copy(synonyms = setOf("shortage", "scarcity") - it.senseId) }
+        assertEquals(listOf("shortage", "surplus"), Planner.probeCandidates(input(candidates = pool), 5).map { it.senseId })
+        assertEquals(listOf("surplus"), Planner.probeCandidates(input(candidates = pool), 5, setOf("shortage")).map { it.senseId })
+        val missed = listOf("shortage", "scarcity").map { SenseState(it, origin = Origin.NEW, lastEventAtMs = 1) }
+        assertEquals(listOf("shortage"), Planner.untaughtGaps(input(missed, pool), 5).map { it.senseId })
+        assertEquals(3, Planner.probeCandidates(input(candidates = pool, originalOrder = true), 5).size)
+    }
+
+    @Test
     fun recoveryPutsLapsesAndDelayedChecksBeforeOrdinaryReviews() {
         val lapsed = instructed("lapsed", 20, due = 2).copy(
             lifecycle = Lifecycle.LAPSED, lapsedDay = today - 1, lapsedChannel = Channel.RECEPTIVE,

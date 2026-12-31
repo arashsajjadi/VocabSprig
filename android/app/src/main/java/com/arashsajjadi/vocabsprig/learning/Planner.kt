@@ -15,6 +15,8 @@ data class SenseCandidate(
     /** Position in the chosen collection or catalogue order. */
     val order: Int,
     val topic: String,
+    /** Senses linked to this one as synonyms. They are taught apart, because similar words interfere. */
+    val synonyms: Set<String> = emptySet(),
 )
 
 @Serializable
@@ -180,6 +182,7 @@ object Planner {
         var stretch = 0
         for (candidate in ranked(input, eligible)) {
             if (chosen.size == count) break
+            if (tooClose(input, candidate, chosen, exclude)) continue
             val isStretch = (candidate.band ?: input.estimatedBand) > input.estimatedBand + 1
             if (isStretch && !input.originalOrder && ++stretch > 1) continue
             chosen += candidate
@@ -191,13 +194,30 @@ object Planner {
      * Words a check has shown the learner does not know but no lesson has taught yet, for example because
      * the session ended first. They are taught before anything new is checked.
      */
-    fun untaughtGaps(input: PlanInput, count: Int): List<SenseCandidate> = ranked(
-        input,
-        input.candidates.filter { candidate ->
+    fun untaughtGaps(input: PlanInput, count: Int): List<SenseCandidate> {
+        val gaps = input.candidates.filter { candidate ->
             val state = input.states[candidate.senseId]
             state != null && !state.blindCheckPending && LessonRules.isGap(state)
-        },
-    ).take(count)
+        }
+        val chosen = mutableListOf<SenseCandidate>()
+        for (candidate in ranked(input, gaps)) {
+            if (chosen.size == count) break
+            if (!tooClose(input, candidate, chosen)) chosen += candidate
+        }
+        return chosen
+    }
+
+    /**
+     * A synonym of a word already in the lesson waits for a later one. A collection studied in its own order
+     * keeps that order.
+     */
+    private fun tooClose(
+        input: PlanInput,
+        candidate: SenseCandidate,
+        chosen: List<SenseCandidate>,
+        taken: Set<String> = emptySet(),
+    ): Boolean = !input.originalOrder &&
+        candidate.synonyms.any { synonym -> synonym in taken || chosen.any { it.senseId == synonym } }
 
     /** Claims to check first, then the theme, then fit with the goal and level (or the collection's order). */
     private fun ranked(input: PlanInput, candidates: List<SenseCandidate>): List<SenseCandidate> {

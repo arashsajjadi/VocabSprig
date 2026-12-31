@@ -162,7 +162,7 @@ internal class Simulation(
                 } else {
                     Planner.untaughtGaps(input.copy(theme = theme), limit).map { it.senseId }
                 }
-                val chosen = Planner.probeCandidates(input.copy(theme = theme), limit - gaps.size).map { it.senseId }
+                val chosen = Planner.probeCandidates(input.copy(theme = theme), limit - gaps.size, gaps.toSet()).map { it.senseId }
                 if (arm == Arm.UNCHECKED) chosen else checked(gaps, chosen, theme)
             }
         }

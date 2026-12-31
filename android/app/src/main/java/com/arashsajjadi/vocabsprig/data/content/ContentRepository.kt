@@ -182,8 +182,15 @@ class ContentRepository(
         val dao = dao()
         val topics = dao.allSenseTopics().filter { it.isPrimary }.associate { it.senseId to it.topicId }
         val profile = dao.candidates(goal.profileId).associateBy { it.id }
+        val synonyms = mutableMapOf<String, MutableSet<String>>()
+        for ((from, to) in dao.synonymPairs()) {
+            synonyms.getOrPut(from) { mutableSetOf() } += to
+            synonyms.getOrPut(to) { mutableSetOf() } += from
+        }
         if (collections.isEmpty()) {
-            return profile.values.map { SenseCandidate(it.id, it.band, it.relevance, it.sortKey, topics[it.id].orEmpty()) }
+            return profile.values.map {
+                SenseCandidate(it.id, it.band, it.relevance, it.sortKey, topics[it.id].orEmpty(), synonyms[it.id].orEmpty())
+            }
                 .sortedBy { it.order }
         }
         val ordered = collections.flatMap { collectionSenseIds(it) }.distinct()
@@ -193,7 +200,10 @@ class ContentRepository(
             .associate { it.id to strings(it.topics).firstOrNull().orEmpty() }
         return ordered.mapIndexedNotNull { index, id ->
             val sense = found[id]?.takeIf { it.practisable } ?: return@mapIndexedNotNull null
-            SenseCandidate(id, sense.band, profile[id]?.relevance ?: 1, index, topics[id] ?: overlayTopics[id].orEmpty())
+            SenseCandidate(
+                id, sense.band, profile[id]?.relevance ?: 1, index, topics[id] ?: overlayTopics[id].orEmpty(),
+                synonyms[id].orEmpty(),
+            )
         }
     }
 
