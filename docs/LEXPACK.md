@@ -105,6 +105,17 @@ never practised.
 Each list is kept in original or adaptive order. Removing a list keeps study history; the learner can also
 delete their own entries that are in no other list.
 
+## Large lists on a computer
+
+```sh
+python3 dataset-builder/prepare_list.py my_list.csv --out ~/my-list
+```
+
+This matches every row against the curriculum and writes `report.csv` (one status per row),
+`collections.json` in the original order, `pack.json` and commented drafts for new words. Ambiguous words
+are listed with their candidate IDs and left for you to choose. Complete the drafts, then build the package
+with `export_lexpack.py`. Keep your own lists outside the repository.
+
 ## Making packages
 
 From authored entries (the format of `dataset-builder/content/entries`):
