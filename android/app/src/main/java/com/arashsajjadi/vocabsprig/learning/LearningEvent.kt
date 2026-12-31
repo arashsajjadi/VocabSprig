@@ -142,6 +142,11 @@ data class AnswerRecorded(
     /** The time retention rules use. */
     val evidenceAtMs: Long get() = answeredAtUtcMs?.coerceAtMost(occurredAtUtcMs) ?: occurredAtUtcMs
 
+    /** A recall that failed even with a hint still shows the word was not remembered. */
+    val isHintedFailure: Boolean
+        get() = hintUsed && attemptIndex == 1 && purpose != Purpose.PRACTICE &&
+            (result == AnswerResult.INCORRECT || result == AnswerResult.DONT_KNOW)
+
     /** Comprehension questions that test no particular sense carry an empty id and change no sense. */
     override val senseKey: String? get() = senseId.takeIf { it.isNotEmpty() }
 

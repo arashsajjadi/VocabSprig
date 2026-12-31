@@ -253,6 +253,17 @@ class RetentionRulesTest {
     }
 
     @Test
+    fun aMissAfterAHintStillCounts() {
+        val h = History()
+        h.introduce(s, h.at(1))
+        h.answer(s, h.at(1, 11), purpose = Purpose.LEARNING)
+        h.answer(s, h.at(3), correct = false, hint = true)
+        val state = h.project().sense(s)
+        assertEquals(Lifecycle.LAPSED, state.lifecycle)
+        assertEquals(1, state.lapseCount)
+    }
+
+    @Test
     fun lookingAWordUpAfterAnsweringDoesNotUndoTheAnswer() {
         val h = History()
         h.expose(s, h.at(2, 10, 1))

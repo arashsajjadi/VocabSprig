@@ -197,7 +197,9 @@ class LearnerStore(
                     skill = input.skill, responseMode = input.responseMode, attemptToken = input.attemptToken,
                     answeredAtUtcMs = input.answeredAtMs?.takeIf { it < e.atMs },
                 )
-                draft.copy(rating = ratingFor(input.result, draft.countsAsEvidence, input.learnerRating))
+                draft.copy(
+                    rating = ratingFor(input.result, draft.countsAsEvidence, input.learnerRating, draft.isHintedFailure),
+                )
             }
             AnswerOutcome(before, senseState(input.senseId), duplicate = false)
         }

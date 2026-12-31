@@ -65,7 +65,8 @@ object SenseReducer {
         val freshStem = stem !in state.seenStems
         var next = state.copy(seenStems = state.seenStems + stem)
 
-        if (!event.countsAsEvidence) {
+        val hintedMiss = event.isHintedFailure && event.rating == Rating.Again
+        if (!event.countsAsEvidence && !hintedMiss) {
             val relearning = event.purpose == Purpose.PRACTICE && state.lifecycle == Lifecycle.LAPSED
             return if (relearning) next.copy(lifecycle = Lifecycle.RELEARNING) else next
         }
