@@ -119,6 +119,12 @@ object Planner {
             if (delayedReady && Channel.PRODUCTIVE !in channels && state.lastEventAtMs < input.todayStartMs) {
                 due += Due(state.senseId, Channel.PRODUCTIVE, 0, false, true)
             }
+            // Taught but not yet recalled in a way that schedules, for example after a lesson stopped early or a
+            // miss that turned the rest into practice: its first typed recall is due from the next day.
+            val introduced = state.introducedDay
+            if (!delayedReady && Channel.PRODUCTIVE !in state.memory && introduced != null && introduced < input.today) {
+                due += Due(state.senseId, Channel.PRODUCTIVE, input.today - introduced - 1, false, false)
+            }
         }
         val ordered = due.sortedWith(
             compareByDescending<Due> { it.lapsed }.thenByDescending { it.delayed }

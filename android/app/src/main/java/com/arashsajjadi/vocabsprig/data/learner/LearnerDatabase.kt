@@ -101,6 +101,13 @@ interface LearnerDao {
     @Insert
     suspend fun insertAttempt(attempt: AttemptEntity)
 
+    /** Misses since [since] that showed the learner the answer; checks before teaching don't count. */
+    @Query(
+        "SELECT COUNT(*) FROM attempt WHERE senseId = :senseId AND occurredAt >= :since " +
+            "AND result IN ('INCORRECT', 'DONT_KNOW') AND purpose NOT IN ('DIAGNOSTIC', 'AUDIT')",
+    )
+    suspend fun missesSince(senseId: String, since: Long): Int
+
     @Query("SELECT * FROM attempt WHERE attemptToken = :token")
     suspend fun attemptByToken(token: String): AttemptEntity?
 

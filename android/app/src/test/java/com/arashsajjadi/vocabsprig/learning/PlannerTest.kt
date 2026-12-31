@@ -177,4 +177,13 @@ class PlannerTest {
         assertTrue(planner * 3 < fixed)
         assertTrue(planner * 3 < frequency)
     }
+
+    @Test
+    fun aTaughtWordNeverRecalledInAScheduledWayIsReviewedFromTheNextDay() {
+        val taughtYesterday = instructed("yesterday", 1, due = null).copy(introducedDay = today - 1)
+        val taughtToday = instructed("today", 0, due = null).copy(introducedDay = today)
+        val steps = Planner.recovery(input(listOf(taughtYesterday, taughtToday)), budgetSeconds = 600)
+        assertEquals(listOf("yesterday"), steps.map { it.senseId })
+        assertEquals(Purpose.SCHEDULED_REVIEW, steps.single().purpose)
+    }
 }

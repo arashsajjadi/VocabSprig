@@ -469,6 +469,39 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun recallingAWordAfterFeedbackShowedItIsPracticeAndItComesBackTheNextDay() = runBlocking<Unit> {
+        goal()
+        val engine = engine()
+        val session = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        var missed: String? = null
+        repeat(200) {
+            calendar.tick()
+            when (val item = engine.view(session)!!.item ?: return@repeat) {
+                is ItemView.Study -> engine.studied(session)
+                is ItemView.Production -> engine.productionDone(session, spoken = false, activeMs = 60_000)
+                is ItemView.Question -> {
+                    val step = item.state.step
+                    val senseId = item.exercise.senseId ?: step.senseId
+                    when {
+                        item.feedback != null -> engine.proceed(session)
+                        step.kind == StepKind.PROBE -> engine.answer(session, Response.DontKnow, 5_000)
+                        missed == null && step.purpose == Purpose.LEARNING && senseId != null -> {
+                            missed = senseId
+                            engine.answer(session, Response.DontKnow, 5_000)
+                        }
+                        else -> engine.answer(session, correct(item.exercise), 5_000)
+                    }
+                }
+            }
+        }
+        val senseId = checkNotNull(missed)
+        assertNull("recall straight after the answer was shown proves little", store.senseState(senseId).acquiredAtMs)
+        calendar.at(2)
+        val next = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        assertTrue(db.dao().items(next).any { it.senseId == senseId && it.kind == StepKind.EXERCISE.name })
+    }
+
+    @Test
     fun aCorrectAnswerIsDatedWhenItWasGivenNotWhenContinueWasTapped() = runBlocking<Unit> {
         goal()
         val engine = engine()

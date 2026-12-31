@@ -877,6 +877,7 @@ class SessionEngine(
         if (exercise.type == ExerciseType.MATCHING) return recordPairs(item, state, exercise)
         val senseId = exercise.senseId ?: state.step.senseId ?: ""
         val token = if (state.attemptIndex == 1) item.attemptToken else "${item.attemptToken}#${state.attemptIndex}"
+        val restudy = state.step.purpose in SCHEDULING && senseId.isNotEmpty() && missedToday(item.sessionId, senseId)
         store.recordAnswer(
             AnswerInput(
                 senseId = senseId,
@@ -890,11 +891,11 @@ class SessionEngine(
                     LISTENING_PASSAGE -> if (state.readAsText) Skill.READING else Skill.LISTENING
                     else -> exercise.type.skill
                 },
-                purpose = if (state.attemptIndex > 1) Purpose.PRACTICE else state.step.purpose,
+                purpose = if (state.attemptIndex > 1 || restudy) Purpose.PRACTICE else state.step.purpose,
                 result = state.result ?: AnswerResult.SKIPPED,
                 hintUsed = state.hintUsed,
                 attemptIndex = state.attemptIndex,
-                independent = !state.hintUsed && state.attemptIndex == 1,
+                independent = !state.hintUsed && state.attemptIndex == 1 && !restudy,
                 activeMs = state.activeMs,
                 answeredAtMs = state.answeredAtMs,
                 stemId = exercise.family,
@@ -904,6 +905,14 @@ class SessionEngine(
             ),
         )
         return state.copy(recorded = true)
+    }
+
+    /** A miss earlier in this session, today, showed the answer: recalling it now proves little. */
+    private suspend fun missedToday(sessionId: String, senseId: String): Boolean {
+        val started = dao.session(sessionId)?.startedAt ?: return false
+        val zone = StudyDay.zoneOf(store.learner().zone)
+        val today = StudyDay.startMillis(StudyDay.of(clock.nowMs(), zone), zone)
+        return dao.missesSince(senseId, maxOf(started, today)) > 0
     }
 
     /** Elimination can give a pair away, so matching is practice and never schedules a review. */
@@ -1008,6 +1017,7 @@ class SessionEngine(
         const val PLACEMENT = "placement"
         const val PRACTICE = "practice"
         const val STALE_SESSION_MS = 12L * 60 * 60 * 1000
+        val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
         const val PENDING = "pending"
         const val ANSWERED = "answered"
         const val DONE = "done"
