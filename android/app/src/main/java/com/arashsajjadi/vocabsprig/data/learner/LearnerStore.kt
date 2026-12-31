@@ -1,0 +1,443 @@
+package com.arashsajjadi.vocabsprig.data.learner
+
+import androidx.room.withTransaction
+import com.arashsajjadi.vocabsprig.data.AppClock
+import com.arashsajjadi.vocabsprig.data.IdSource
+import com.arashsajjadi.vocabsprig.learning.AnswerRecorded
+import com.arashsajjadi.vocabsprig.learning.AnswerResult
+import com.arashsajjadi.vocabsprig.learning.Channel
+import com.arashsajjadi.vocabsprig.learning.DataErased
+import com.arashsajjadi.vocabsprig.learning.EventCodec
+import com.arashsajjadi.vocabsprig.learning.Fsrs6
+import com.arashsajjadi.vocabsprig.learning.GoalMetric
+import com.arashsajjadi.vocabsprig.learning.GoalSet
+import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.ItemInvalidated
+import com.arashsajjadi.vocabsprig.learning.KnowledgeClaimed
+import com.arashsajjadi.vocabsprig.learning.LearningEvent
+import com.arashsajjadi.vocabsprig.learning.MembershipAdded
+import com.arashsajjadi.vocabsprig.learning.MembershipRemoved
+import com.arashsajjadi.vocabsprig.learning.ProductionRecorded
+import com.arashsajjadi.vocabsprig.learning.Projection
+import com.arashsajjadi.vocabsprig.learning.Projector
+import com.arashsajjadi.vocabsprig.learning.Purpose
+import com.arashsajjadi.vocabsprig.learning.QuestionKey
+import com.arashsajjadi.vocabsprig.learning.Rating
+import com.arashsajjadi.vocabsprig.learning.SchedulerConfig
+import com.arashsajjadi.vocabsprig.learning.SenseExposed
+import com.arashsajjadi.vocabsprig.learning.SenseIntroduced
+import com.arashsajjadi.vocabsprig.learning.SenseReducer
+import com.arashsajjadi.vocabsprig.learning.SenseSaved
+import com.arashsajjadi.vocabsprig.learning.SenseState
+import com.arashsajjadi.vocabsprig.learning.Skill
+import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.learning.StudyInterval
+import com.arashsajjadi.vocabsprig.learning.ratingFor
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import java.time.Instant
+
+/** One submitted answer. [attemptToken] is fixed when the item is planned, so repeats are ignored. */
+data class AnswerInput(
+    val senseId: String,
+    val senseRevision: Int,
+    val questionId: String,
+    val questionRevision: Int,
+    val exercise: String,
+    val channel: Channel?,
+    val skill: Skill?,
+    val purpose: Purpose,
+    val result: AnswerResult,
+    val hintUsed: Boolean,
+    val attemptIndex: Int,
+    val independent: Boolean,
+    val activeMs: Long,
+    val stemId: String?,
+    val responseMode: String?,
+    val attemptToken: String,
+    val learnerRating: Rating? = null,
+)
+
+data class AnswerOutcome(val before: SenseState, val after: SenseState, val duplicate: Boolean)
+
+/**
+ * The single writer of learner history. Each call appends one event and updates every projection in one
+ * transaction; a merge or an out-of-order event rebuilds them from the full history with the same rules.
+ */
+class LearnerStore(
+    private val db: LearnerDatabase,
+    private val clock: AppClock,
+    private val ids: IdSource = IdSource.RANDOM,
+    private val fsrs: Fsrs6 = Fsrs6(),
+) {
+    private val dao = db.dao()
+    private val writes = Mutex()
+
+    suspend fun learner(): LearnerEntity = writes.withLock { db.withTransaction { ensureLearner() } }
+
+    suspend fun senseState(senseId: String): SenseState =
+        dao.senseState(senseId)?.let { decodeState(it) } ?: SenseState(senseId)
+
+    suspend fun allSenseStates(): Map<String, SenseState> =
+        dao.senseStates().associate { it.senseId to decodeState(it) }
+
+    fun activeGoalFlow(): Flow<GoalSpec?> = dao.activeGoalFlow().map { it?.let(::decodeGoal) }
+
+    suspend fun activeGoal(): GoalSpec? = dao.activeGoal()?.let(::decodeGoal)
+
+    suspend fun today(): Long = StudyDay.of(clock.nowMs(), learner().zone)
+
+    suspend fun setGoal(goal: GoalSpec) {
+        append { envelope ->
+            val heads = dao.eventJsonOfTypes(listOf(GOAL_TYPE)).map(EventCodec::decode)
+            val current = Projector.project(heads, fsrs).goals[goal.goalId]
+            val supersedes = current?.let { listOf(it.activeEventId) + it.concurrent.map { pair -> pair.first } }
+            GoalSet(
+                eventId = envelope.eventId, learnerId = envelope.learnerId, originId = envelope.originId,
+                originSeq = envelope.originSeq, occurredAtUtcMs = envelope.atMs, studyZone = envelope.zone,
+                offsetMinutes = envelope.offsetMinutes,
+                goal = goal.copy(revision = (current?.active?.revision ?: 0) + 1),
+                supersedes = supersedes.orEmpty(),
+            )
+        }
+    }
+
+    suspend fun introduce(senseId: String, revision: Int) {
+        append { e ->
+            SenseIntroduced(
+                eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
+                occurredAtUtcMs = e.atMs, studyZone = e.zone, offsetMinutes = e.offsetMinutes,
+                senseId = senseId, senseRevision = revision,
+            )
+        }
+    }
+
+    suspend fun expose(senseId: String) {
+        append { e ->
+            SenseExposed(
+                eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
+                occurredAtUtcMs = e.atMs, studyZone = e.zone, offsetMinutes = e.offsetMinutes, senseId = senseId,
+            )
+        }
+    }
+
+    suspend fun claimKnown(senseId: String) {
+        append { e ->
+            KnowledgeClaimed(
+                eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
+                occurredAtUtcMs = e.atMs, studyZone = e.zone, offsetMinutes = e.offsetMinutes, senseId = senseId,
+            )
+        }
+    }
+
+    suspend fun setSaved(senseId: String, saved: Boolean) {
+        append { e ->
+            SenseSaved(
+                eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
+                occurredAtUtcMs = e.atMs, studyZone = e.zone, offsetMinutes = e.offsetMinutes,
+                senseId = senseId, saved = saved,
+            )
+        }
+    }
+
+    /** Records an answer once; a repeated token returns the current state without a second event. */
+    suspend fun recordAnswer(input: AnswerInput): AnswerOutcome = writes.withLock {
+        db.withTransaction {
+            val before = senseState(input.senseId)
+            if (dao.attemptByToken(input.attemptToken) != null) {
+                return@withTransaction AnswerOutcome(before, before, duplicate = true)
+            }
+            val goalRetention = activeGoal()?.retention ?: SchedulerConfig.DEFAULT_RETENTION
+            appendLocked { e ->
+                val draft = AnswerRecorded(
+                    eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
+                    occurredAtUtcMs = e.atMs, studyZone = e.zone, offsetMinutes = e.offsetMinutes,
+                    senseId = input.senseId, senseRevision = input.senseRevision,
+                    questionId = input.questionId, questionRevision = input.questionRevision,
+                    opportunityId = input.channel?.let { before.opportunityId(it) },
+                    attemptIndex = input.attemptIndex, channel = input.channel, exercise = input.exercise,
+                    purpose = input.purpose, hintUsed = input.hintUsed, independent = input.independent,
+                    activeMs = input.activeMs.coerceAtLeast(0), result = input.result,
+                    schedulerConfig = SchedulerConfig.idFor(goalRetention), stemId = input.stemId,
+                    skill = input.skill, responseMode = input.responseMode, attemptToken = input.attemptToken,
+                )
+                draft.copy(rating = ratingFor(input.result, draft.countsAsEvidence, input.learnerRating))
+            }
+            AnswerOutcome(before, senseState(input.senseId), duplicate = false)
+        }
+    }
+
+    suspend fun recordProduction(questionId: String, exercise: String, senseIds: List<String>, spoken: Boolean, activeMs: Long) {
+        append { e ->
+            ProductionRecorded(
+                eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
+                occurredAtUtcMs = e.atMs, studyZone = e.zone, offsetMinutes = e.offsetMinutes,
+                questionId = questionId, exercise = exercise, senseIds = senseIds, spoken = spoken,
+                activeMs = activeMs,
+            )
+        }
+    }
+
+    suspend fun recordStudyInterval(startUtcMs: Long, endUtcMs: Long) {
+        if (endUtcMs <= startUtcMs) return
+        append { e ->
+            StudyInterval(
+                eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
+                occurredAtUtcMs = e.atMs, studyZone = e.zone, offsetMinutes = e.offsetMinutes,
+                startUtcMs = startUtcMs, endUtcMs = endUtcMs,
+            )
+        }
+    }
+
+    /** A reported or defective question stops counting, including earlier attempts on it. */
+    suspend fun invalidate(questionId: String, revision: Int, reason: String) {
+        append { e ->
+            ItemInvalidated(
+                eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
+                occurredAtUtcMs = e.atMs, studyZone = e.zone, offsetMinutes = e.offsetMinutes,
+                questionId = questionId, questionRevision = revision, reason = reason,
+            )
+        }
+    }
+
+    /** Foreground study time between two instants; overlapping segments from any device count once. */
+    suspend fun studyMillis(fromUtcMs: Long, toUtcMs: Long = Long.MAX_VALUE): Long {
+        val segments = dao.eventJsonOfTypes(listOf(STUDY_TYPE)).map(EventCodec::decode)
+            .filterIsInstance<StudyInterval>()
+            .map { maxOf(it.startUtcMs, fromUtcMs) to minOf(it.endUtcMs, toUtcMs) }
+            .filter { it.second > it.first }
+            .sortedBy { it.first }
+        var total = 0L
+        var coveredUntil = Long.MIN_VALUE
+        for ((start, end) in segments) {
+            total += (end - maxOf(start, coveredUntil)).coerceAtLeast(0)
+            coveredUntil = maxOf(coveredUntil, end)
+        }
+        return total
+    }
+
+    /** Replaces every projection with the result of replaying all stored events. */
+    suspend fun rebuild() = writes.withLock { db.withTransaction { rebuildLocked() } }
+
+    suspend fun events(): List<LearningEvent> = dao.allEventJson().map(EventCodec::decode)
+
+    private data class Envelope(
+        val eventId: String,
+        val learnerId: String,
+        val originId: String,
+        val originSeq: Long,
+        val atMs: Long,
+        val zone: String,
+        val offsetMinutes: Int,
+    )
+
+    private suspend fun <E : LearningEvent> append(build: suspend (Envelope) -> E): E =
+        writes.withLock { db.withTransaction { appendLocked(build) } }
+
+    private suspend fun <E : LearningEvent> appendLocked(build: suspend (Envelope) -> E): E {
+        val learner = ensureLearner()
+        val device = checkNotNull(dao.currentDevice())
+        val now = clock.nowMs()
+        val event = build(
+            Envelope(
+                eventId = ids.next(),
+                learnerId = learner.id,
+                originId = device.originId,
+                originSeq = device.nextSeq,
+                atMs = now,
+                zone = learner.zone,
+                offsetMinutes = clock.zone().rules.getOffset(Instant.ofEpochMilli(now)).totalSeconds / 60,
+            ),
+        )
+        store(event)
+        dao.saveDevice(device.copy(nextSeq = device.nextSeq + 1))
+        return event
+    }
+
+    private suspend fun ensureLearner(): LearnerEntity {
+        val learner = dao.learner() ?: LearnerEntity(ids.next(), null, clock.nowMs(), clock.zone().id)
+            .also { dao.insertLearner(it) }
+        if (dao.currentDevice() == null) {
+            dao.saveDevice(DeviceEntity(ids.next(), "This device", clock.nowMs(), isCurrent = true, nextSeq = 1))
+        }
+        return learner
+    }
+
+    private suspend fun store(event: LearningEvent) {
+        val previousLocal = dao.latestEventAtFrom(event.originId)
+        val previousForSense = event.senseKey?.let { dao.latestEventAt(it) }
+        dao.insertEvent(
+            EventEntity(
+                eventId = event.eventId,
+                learnerId = event.learnerId,
+                originId = event.originId,
+                originSeq = event.originSeq,
+                type = EventCodec.typeOf(event),
+                occurredAt = event.occurredAtUtcMs,
+                senseId = event.senseKey,
+                json = EventCodec.encode(event),
+                digest = EventCodec.digest(event),
+            ),
+        )
+        if (event is AnswerRecorded) dao.insertAttempt(attemptOf(event))
+
+        val outOfOrder = previousForSense != null && event.occurredAtUtcMs < previousForSense
+        if (event is ItemInvalidated || event is DataErased || outOfOrder) {
+            rebuildLocked()
+            return
+        }
+        val suspect = previousLocal != null &&
+            event.occurredAtUtcMs < previousLocal - Projector.REGRESSION_TOLERANCE_MS
+        apply(event, suspect)
+    }
+
+    private suspend fun apply(event: LearningEvent, suspect: Boolean) {
+        when (event) {
+            is GoalSet -> saveGoals(projectionOf(listOf(GOAL_TYPE)))
+            is MembershipAdded, is MembershipRemoved -> saveMemberships(projectionOf(MEMBERSHIP_TYPES))
+            else -> Unit
+        }
+        val senseId = event.senseKey ?: return
+        val before = senseState(senseId)
+        val after = SenseReducer.apply(
+            before, event, fsrs, invalidations(), if (suspect) setOf(event.eventId) else emptySet(),
+        )
+        writeState(after)
+        recordMilestones(before, after, event.occurredAtUtcMs)
+    }
+
+    private suspend fun rebuildLocked() {
+        val projection = Projector.project(dao.allEventJson().map(EventCodec::decode), fsrs)
+        dao.clearSenseStates()
+        dao.clearAllMemory()
+        projection.senses.values.forEach { writeState(it) }
+        dao.clearGoals()
+        saveGoals(projection)
+        saveMemberships(projection)
+        dao.addMilestones(projection.milestones.map { MilestoneEntity(it.key, it.value, seen = false) })
+    }
+
+    private suspend fun projectionOf(types: List<String>): Projection =
+        Projector.project(dao.eventJsonOfTypes(types).map(EventCodec::decode), fsrs)
+
+    private suspend fun invalidations(): Set<QuestionKey> =
+        Projector.invalidations(dao.eventJsonOfTypes(listOf("item_invalidated")).map(EventCodec::decode))
+
+    private suspend fun saveGoals(projection: Projection) {
+        dao.deactivateGoals()
+        projection.goals.forEach { (goalId, heads) ->
+            val conflict = heads.concurrent.takeIf { it.isNotEmpty() }?.let { concurrent ->
+                Json.encodeToString(
+                    ListSerializer(kotlinx.serialization.builtins.PairSerializer(String.serializer(), GoalSpec.serializer())),
+                    concurrent,
+                )
+            }
+            dao.saveGoal(
+                GoalEntity(
+                    goalId = goalId,
+                    revision = heads.active.revision,
+                    active = goalId == projection.activeGoalId,
+                    json = Json.encodeToString(GoalSpec.serializer(), heads.active),
+                    eventId = heads.activeEventId,
+                    conflictJson = conflict,
+                ),
+            )
+        }
+    }
+
+    private suspend fun saveMemberships(projection: Projection) {
+        dao.clearMemberships()
+        dao.saveMemberships(
+            projection.memberships.map {
+                MembershipEntity(it.additionId, it.collectionId, it.collectionTitle, it.ref, it.position, it.chapter, it.originalLine)
+            },
+        )
+    }
+
+    private suspend fun writeState(state: SenseState) {
+        dao.saveSenseState(
+            SenseStateEntity(
+                senseId = state.senseId,
+                origin = state.origin.name,
+                lifecycle = state.lifecycle.name,
+                instructedAt = state.instructedAtMs,
+                retainedAt = state.retainedAtMs,
+                firstRetainedAt = state.firstRetainedAtMs,
+                recoveredAt = state.recoveredAtMs,
+                saved = state.saved,
+                needsNewApproach = state.needsNewApproach,
+                json = stateJson.encodeToString(SenseState.serializer(), state),
+            ),
+        )
+        dao.clearMemory(state.senseId)
+        dao.saveMemory(
+            state.memory.map { (channel, memory) ->
+                MemoryEntity(
+                    senseId = state.senseId,
+                    channel = channel.name,
+                    stability = memory.stability,
+                    difficulty = memory.difficulty,
+                    dueDay = memory.dueDay,
+                    lastReviewDay = memory.lastReviewDay,
+                    lastReviewAt = memory.lastReviewAtMs,
+                    reps = memory.reps,
+                    lapses = memory.lapses,
+                    lastEventId = memory.lastEventId,
+                )
+            },
+        )
+    }
+
+    private suspend fun recordMilestones(before: SenseState, after: SenseState, atMs: Long) {
+        val reached = mutableListOf<MilestoneEntity>()
+        if (after.isNewlyRetained && !before.isNewlyRetained) {
+            val count = dao.everNewlyRetained()
+            val target = activeGoal()?.takeIf { it.metric == GoalMetric.RETAINED }?.target
+            if (count in Projector.MILESTONE_STEPS || count == target) {
+                reached += MilestoneEntity("retained.$count", atMs, seen = false)
+            }
+        }
+        if (after.recoveredAtMs != null && before.recoveredAtMs == null && dao.everRecovered() == RECOVERY_STEP) {
+            reached += MilestoneEntity("recovered.$RECOVERY_STEP", atMs, seen = false)
+        }
+        if (reached.isNotEmpty()) dao.addMilestones(reached)
+    }
+
+    private fun attemptOf(event: AnswerRecorded) = AttemptEntity(
+        eventId = event.eventId,
+        attemptToken = event.attemptToken ?: event.eventId,
+        senseId = event.senseId,
+        questionId = event.questionId,
+        questionRevision = event.questionRevision,
+        exercise = event.exercise,
+        channel = event.channel?.name,
+        skill = event.skill?.name,
+        purpose = event.purpose.name,
+        result = event.result.name,
+        rating = event.rating?.name,
+        independent = event.independent,
+        hintUsed = event.hintUsed,
+        attemptIndex = event.attemptIndex,
+        activeMs = event.activeMs,
+        occurredAt = event.occurredAtUtcMs,
+        studyDay = StudyDay.of(event.occurredAtUtcMs, event.studyZone),
+    )
+
+    private fun decodeState(entity: SenseStateEntity): SenseState =
+        stateJson.decodeFromString(SenseState.serializer(), entity.json)
+
+    private fun decodeGoal(entity: GoalEntity): GoalSpec = Json.decodeFromString(GoalSpec.serializer(), entity.json)
+
+    private companion object {
+        const val GOAL_TYPE = "goal_set"
+        const val STUDY_TYPE = "study_interval"
+        const val RECOVERY_STEP = 10
+        val MEMBERSHIP_TYPES = listOf("membership_added", "membership_removed", "data_erased")
+        val stateJson = Json { ignoreUnknownKeys = true }
+    }
+}

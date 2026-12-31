@@ -137,7 +137,8 @@ data class AnswerRecorded(
     val responseMode: String? = null,
     val attemptToken: String? = null,
 ) : LearningEvent() {
-    override val senseKey: String get() = senseId
+    /** Comprehension questions that test no particular sense carry an empty id and change no sense. */
+    override val senseKey: String? get() = senseId.takeIf { it.isNotEmpty() }
 
     /** Only an unaided first response outside practice counts as evidence. */
     val countsAsEvidence: Boolean

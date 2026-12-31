@@ -66,6 +66,16 @@ interface LearnerDao {
     @Query("SELECT COUNT(*) FROM event")
     suspend fun eventCount(): Int
 
+    @Query("SELECT MAX(occurredAt) FROM event WHERE originId = :originId")
+    suspend fun latestEventAtFrom(originId: String): Long?
+
+    /** Senses that have ever met retention after a documented gap; milestones count these once. */
+    @Query("SELECT COUNT(*) FROM sense_state WHERE origin = 'NEW' AND firstRetainedAt IS NOT NULL")
+    suspend fun everNewlyRetained(): Int
+
+    @Query("SELECT COUNT(*) FROM sense_state WHERE recoveredAt IS NOT NULL")
+    suspend fun everRecovered(): Int
+
     // Attempts
 
     @Insert
@@ -121,7 +131,8 @@ interface LearnerDao {
     @Query("SELECT * FROM memory")
     suspend fun allMemory(): List<MemoryEntity>
 
-    @Query("SELECT COUNT(*) FROM memory WHERE dueDay <= :day")
+    /** Words with at least one channel due; a word due in both counts once. */
+    @Query("SELECT COUNT(DISTINCT senseId) FROM memory WHERE dueDay <= :day")
     suspend fun dueCount(day: Long): Int
 
     // Goals

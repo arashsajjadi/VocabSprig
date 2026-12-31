@@ -42,6 +42,11 @@ android {
         compose = true
         buildConfig = true
     }
+
+    testOptions {
+        // Robolectric tests open the real packaged content through Room.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 ksp {
@@ -141,5 +146,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
 }

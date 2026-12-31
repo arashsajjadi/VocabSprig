@@ -32,7 +32,7 @@ data class Projection(
 
 object Projector {
     /** A clock that jumps back further than this within one device's history is not trusted. */
-    private const val REGRESSION_TOLERANCE_MS = 10L * 60 * 1000
+    const val REGRESSION_TOLERANCE_MS = 10L * 60 * 1000
 
     val MILESTONE_STEPS = listOf(10, 25, 50, 100, 250, 500, 750, 1000)
     private const val RECOVERY_STEP = 10

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "01b72002cc0e73c6b5dfc11c2e129d3f",
+    "identityHash": "38a0381a3535ef4140ae3f4bfaf5481d",
     "entities": [
       {
         "tableName": "learner",
@@ -337,7 +337,7 @@
       },
       {
         "tableName": "sense_state",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`senseId` TEXT NOT NULL, `origin` TEXT NOT NULL, `lifecycle` TEXT NOT NULL, `instructedAt` INTEGER, `retainedAt` INTEGER, `firstRetainedAt` INTEGER, `saved` INTEGER NOT NULL, `needsNewApproach` INTEGER NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`senseId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`senseId` TEXT NOT NULL, `origin` TEXT NOT NULL, `lifecycle` TEXT NOT NULL, `instructedAt` INTEGER, `retainedAt` INTEGER, `firstRetainedAt` INTEGER, `recoveredAt` INTEGER, `saved` INTEGER NOT NULL, `needsNewApproach` INTEGER NOT NULL, `json` TEXT NOT NULL, PRIMARY KEY(`senseId`))",
         "fields": [
           {
             "fieldPath": "senseId",
@@ -370,6 +370,11 @@
           {
             "fieldPath": "firstRetainedAt",
             "columnName": "firstRetainedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "recoveredAt",
+            "columnName": "recoveredAt",
             "affinity": "INTEGER"
           },
           {
@@ -1432,7 +1437,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '01b72002cc0e73c6b5dfc11c2e129d3f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '38a0381a3535ef4140ae3f4bfaf5481d')"
     ]
   }
 }

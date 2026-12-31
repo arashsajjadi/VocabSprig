@@ -85,6 +85,7 @@ data class SenseStateEntity(
     val instructedAt: Long?,
     val retainedAt: Long?,
     val firstRetainedAt: Long?,
+    val recoveredAt: Long?,
     val saved: Boolean,
     val needsNewApproach: Boolean,
     val json: String,
