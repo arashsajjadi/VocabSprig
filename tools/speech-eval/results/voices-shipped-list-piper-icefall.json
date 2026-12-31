@@ -1,0 +1,120 @@
+{
+  "sherpaOnnx": "2.0.4",
+  "threads": 2,
+  "results": [
+    {
+      "voice": "piper-ljspeech-medium-int8",
+      "sentences": 60,
+      "words": 636,
+      "passes": 3,
+      "wer": {
+        "moonshine-base": {
+          "mean": 0.22274633123689727,
+          "lowest": 0.19968553459119498,
+          "highest": 0.24213836477987422
+        },
+        "whisper-base.en": {
+          "mean": 0.2038784067085954,
+          "lowest": 0.18238993710691823,
+          "highest": 0.21855345911949686
+        }
+      },
+      "medianRealTimeFactor": 0.10414229869899427
+    },
+    {
+      "voice": "piper-kristin-medium-int8",
+      "sentences": 60,
+      "words": 636,
+      "passes": 3,
+      "wer": {
+        "moonshine-base": {
+          "mean": 0.19129979035639413,
+          "lowest": 0.18553459119496854,
+          "highest": 0.20125786163522014
+        },
+        "whisper-base.en": {
+          "mean": 0.1792452830188679,
+          "lowest": 0.1761006289308176,
+          "highest": 0.18238993710691823
+        }
+      },
+      "medianRealTimeFactor": 0.10141279357148775
+    },
+    {
+      "voice": "piper-john-medium-int8",
+      "sentences": 60,
+      "words": 636,
+      "passes": 3,
+      "wer": {
+        "moonshine-base": {
+          "mean": 0.21436058700209645,
+          "lowest": 0.2059748427672956,
+          "highest": 0.22955974842767296
+        },
+        "whisper-base.en": {
+          "mean": 0.20859538784067086,
+          "lowest": 0.19811320754716982,
+          "highest": 0.21855345911949686
+        }
+      },
+      "medianRealTimeFactor": 0.10147815129284779
+    },
+    {
+      "voice": "piper-libritts_r-medium-int8",
+      "sentences": 60,
+      "words": 636,
+      "passes": 3,
+      "wer": {
+        "moonshine-base": {
+          "mean": 0.08490566037735849,
+          "lowest": 0.07547169811320754,
+          "highest": 0.09905660377358491
+        },
+        "whisper-base.en": {
+          "mean": 0.05870020964360587,
+          "lowest": 0.050314465408805034,
+          "highest": 0.06918238993710692
+        }
+      },
+      "medianRealTimeFactor": 0.09862259675446114
+    },
+    {
+      "voice": "icefall-ljspeech-low",
+      "sentences": 60,
+      "words": 636,
+      "passes": 3,
+      "wer": {
+        "moonshine-base": {
+          "mean": 0.11740041928721175,
+          "lowest": 0.09433962264150944,
+          "highest": 0.14622641509433962
+        },
+        "whisper-base.en": {
+          "mean": 0.09696016771488469,
+          "lowest": 0.0770440251572327,
+          "highest": 0.11477987421383648
+        }
+      },
+      "medianRealTimeFactor": 0.03973493573783257
+    },
+    {
+      "voice": "icefall-ljspeech-medium",
+      "sentences": 60,
+      "words": 636,
+      "passes": 3,
+      "wer": {
+        "moonshine-base": {
+          "mean": 0.08333333333333333,
+          "lowest": 0.06132075471698113,
+          "highest": 0.10220125786163523
+        },
+        "whisper-base.en": {
+          "mean": 0.07756813417190776,
+          "lowest": 0.06289308176100629,
+          "highest": 0.0959119496855346
+        }
+      },
+      "medianRealTimeFactor": 0.049447797872101545
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "sherpaOnnx": "2.0.4",
+  "threads": 2,
+  "seed": "vocabsprig-asr-1",
+  "machine": "Linux x86_64",
+  "results": [
+    {
+      "set": "librispeech-test-clean",
+      "model": "whisper-tiny.en",
+      "utterances": 300,
+      "words": 5695,
+      "wer": 0.05970149253731343,
+      "sentencesExact": 0.49666666666666665,
+      "realTimeFactor": 0.033799704187694,
+      "medianRealTimeFactor": 0.03460955396934916,
+      "loadSeconds": 0.22232913970947266
+    },
+    {
+      "set": "speechocean762-test",
+      "model": "whisper-tiny.en",
+      "utterances": 300,
+      "words": 1898,
+      "wer": 0.37565858798735513,
+      "sentencesExact": 0.27666666666666667,
+      "realTimeFactor": 0.02749353463217815,
+      "medianRealTimeFactor": 0.02841895554840666,
+      "loadSeconds": 0.20000052452087402
+    },
+    {
+      "set": "librispeech-test-clean",
+      "model": "whisper-base.en",
+      "utterances": 300,
+      "words": 5695,
+      "wer": 0.04038630377524144,
+      "sentencesExact": 0.5866666666666667,
+      "realTimeFactor": 0.06360487069620027,
+      "medianRealTimeFactor": 0.0646873193684249,
+      "loadSeconds": 0.3326261043548584
+    },
+    {
+      "set": "speechocean762-test",
+      "model": "whisper-base.en",
+      "utterances": 300,
+      "words": 1898,
+      "wer": 0.33456269757639623,
+      "sentencesExact": 0.35333333333333333,
+      "realTimeFactor": 0.04974982489295244,
+      "medianRealTimeFactor": 0.05067451903380221,
+      "loadSeconds": 0.4962623119354248
+    }
+  ]
+}

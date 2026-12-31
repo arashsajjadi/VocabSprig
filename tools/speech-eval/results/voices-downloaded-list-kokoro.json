@@ -1,0 +1,44 @@
+{
+  "sherpaOnnx": "2.0.4",
+  "threads": 2,
+  "results": [
+    {
+      "voice": "kokoro-v0_19-int8-af_bella",
+      "sentences": 60,
+      "words": 636,
+      "passes": 1,
+      "wer": {
+        "moonshine-base": {
+          "mean": 0.018867924528301886,
+          "lowest": 0.018867924528301886,
+          "highest": 0.018867924528301886
+        },
+        "whisper-base.en": {
+          "mean": 0.01729559748427673,
+          "lowest": 0.01729559748427673,
+          "highest": 0.01729559748427673
+        }
+      },
+      "medianRealTimeFactor": 0.6308568811782822
+    },
+    {
+      "voice": "kokoro-v0_19-int8-am_adam",
+      "sentences": 60,
+      "words": 636,
+      "passes": 1,
+      "wer": {
+        "moonshine-base": {
+          "mean": 0.015723270440251572,
+          "lowest": 0.015723270440251572,
+          "highest": 0.015723270440251572
+        },
+        "whisper-base.en": {
+          "mean": 0.0110062893081761,
+          "lowest": 0.0110062893081761,
+          "highest": 0.0110062893081761
+        }
+      },
+      "medianRealTimeFactor": 0.6369312617126139
+    }
+  ]
+}
