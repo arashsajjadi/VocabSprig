@@ -68,6 +68,11 @@ class Exporter(unittest.TestCase):
         self.assertLessEqual({"meaning_in_context", "definition_recall", "delayed_recall"},
                              {x["type"] for x in exercises})
 
+    def test_the_same_sources_give_the_same_bytes(self):
+        for name in ("a.lexpack", "b.lexpack"):
+            export_lexpack.export(SOURCE, self.out / name, curriculum_distractors=False)
+        self.assertEqual((self.out / "a.lexpack").read_bytes(), (self.out / "b.lexpack").read_bytes())
+
     def test_leaves_out_and_reports_entries_that_fail_a_gate(self):
         source = self.out / "source"
         shutil.copytree(SOURCE, source)
