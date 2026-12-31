@@ -539,7 +539,26 @@ class SessionEngine(
         }
         if (grade.result != AnswerResult.CORRECT) next = record(item, next, exercise, null)
         save(item, next, ANSWERED)
+        requeue(item, next, exercise)
         feedback(exercise, next)
+    }
+
+    /**
+     * A missed recall comes back later in the session, on a different card, until one unaided success.
+     * It is practice, so it never changes a review date.
+     */
+    private suspend fun requeue(item: SessionItemEntity, state: ItemState, exercise: Exercise) {
+        val senseId = exercise.senseId ?: state.step.senseId ?: return
+        if (state.result != AnswerResult.INCORRECT && state.result != AnswerResult.DONT_KNOW) return
+        if (state.attemptIndex > 1 || exercise.type == ExerciseType.MATCHING) return
+        if (state.step.purpose !in SCHEDULING && state.step.reason != Reason.RELEARN) return
+        val items = dao.items(item.sessionId)
+        if (items.count { it.senseId == senseId && decode(it.payload).step.reason == Reason.RELEARN } >= MAX_RELEARN) return
+        val type = if (exercise.type == ExerciseType.CLOZE) ExerciseType.DEFINITION_RECALL else ExerciseType.CLOZE
+        append(
+            item.sessionId, items.size,
+            listOf(PlannedStep(StepKind.EXERCISE, Reason.RELEARN, Purpose.PRACTICE, senseId = senseId, type = type)),
+        )
     }
 
     /** Leaves the feedback screen, recording a correct answer with the learner's optional rating. */
@@ -951,7 +970,9 @@ class SessionEngine(
         if (exercise.type == ExerciseType.MATCHING) return recordPairs(item, state, exercise)
         val senseId = exercise.senseId ?: state.step.senseId ?: ""
         val token = if (state.attemptIndex == 1) item.attemptToken else "${item.attemptToken}#${state.attemptIndex}"
-        val restudy = state.step.purpose in SCHEDULING && senseId.isNotEmpty() && missedToday(item.sessionId, senseId)
+        // After a miss today the answer has been seen, so neither a review nor a second try counts as recall.
+        val again = state.step.purpose in SCHEDULING || state.step.reason == Reason.RELEARN
+        val restudy = again && senseId.isNotEmpty() && missedToday(item.sessionId, senseId)
         store.recordAnswer(
             AnswerInput(
                 senseId = senseId,
@@ -1093,6 +1114,7 @@ class SessionEngine(
         val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
         val DELAYED_SUBSTITUTES = setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
         const val PENDING = "pending"
+        const val MAX_RELEARN = 2
         const val ANSWERED = "answered"
         const val DONE = "done"
         const val SKIPPED = "skipped"

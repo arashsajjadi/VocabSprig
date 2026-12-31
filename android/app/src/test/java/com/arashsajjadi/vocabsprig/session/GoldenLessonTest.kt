@@ -154,6 +154,40 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun aMissedRecallComesBackOnAnotherCardAsPracticeAtMostTwice() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        var missed: Pair<String, String>? = null
+        val again = mutableListOf<ItemView.Question>()
+        repeat(200) {
+            calendar.tick()
+            when (val item = engine.view(id)!!.item ?: return@repeat) {
+                is ItemView.Study -> engine.studied(id)
+                is ItemView.Production -> engine.productionDone(id, spoken = false, activeMs = 60_000)
+                is ItemView.Question -> if (item.feedback != null) {
+                    engine.proceed(id)
+                } else {
+                    val step = item.state.step
+                    if (step.reason == Reason.RELEARN && step.senseId == missed?.first) again += item
+                    val miss = step.kind == StepKind.PROBE || step.reason == Reason.RELEARN ||
+                        missed == null && step.purpose == Purpose.LEARNING && step.senseId != null
+                    if (miss && step.kind != StepKind.PROBE && missed == null) {
+                        missed = step.senseId!! to item.exercise.id
+                    }
+                    engine.answer(id, if (miss) Response.DontKnow else correct(item.exercise), 5_000, true)
+                }
+            }
+        }
+        val (sense, card) = missed!!
+        assertEquals(2, again.size)
+        assertTrue(again.none { it.exercise.id == card })
+        assertTrue(again.all { it.state.step.purpose == Purpose.PRACTICE })
+        val tries = db.dao().allAttempts().filter { it.senseId == sense && it.questionId == again.first().exercise.id }
+        assertTrue(tries.all { it.purpose == Purpose.PRACTICE.name && !it.independent })
+    }
+
+    @Test
     fun aCheckOffersNoHint() = runBlocking {
         goal()
         val engine = engine()
