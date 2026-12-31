@@ -176,7 +176,7 @@ private fun ProgressLine(today: TodayData, goal: GoalSpec) {
     Secondary("${count(today.consolidating)} consolidating · $reviews")
 }
 
-private fun lessonFacts(next: LessonPreview): String = listOfNotNull(
+internal fun lessonFacts(next: LessonPreview): String = listOfNotNull(
     "${next.newWords} new ${plural(next.newWords, "word")}".takeIf { next.newWords > 0 },
     "${next.reviews} ${plural(next.reviews, "review")}".takeIf { next.reviews > 0 },
     "about ${next.minutes} min",
@@ -191,7 +191,10 @@ private suspend fun load(graph: AppGraph): TodayData {
     val due = dao.dueCount(today)
     val introduced = states.values.count { it.instructedAtMs != null }
     val firstLesson = introduced == 0 && graph.content.collections().any { it.id == STARTER_COLLECTION }
-    val last = dao.recentSessions(1).firstOrNull()
+    // Placement and extra practice do not finish the day.
+    val studiedToday = dao.recentSessions(20).any {
+        it.studyDay == today && it.status == "completed" && (it.kind == "lesson" || it.kind == "review")
+    }
     return TodayData(
         name = dao.learner()?.displayName,
         goal = goal,
@@ -203,8 +206,7 @@ private suspend fun load(graph: AppGraph): TodayData {
         introduced = introduced,
         coverage = goal?.takeIf { it.metric == GoalMetric.COLLECTION_COVERAGE }?.let { coverage(graph, it, states) },
         today = today,
-        finishedToday = due == 0 && last != null && last.studyDay == today && last.status == "completed" &&
-            last.kind != "placement",
+        finishedToday = due == 0 && studiedToday,
         firstLesson = firstLesson,
         next = if (goal == null || open != null) {
             null

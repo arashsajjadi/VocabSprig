@@ -29,6 +29,8 @@ import com.arashsajjadi.vocabsprig.learning.Origin
 import com.arashsajjadi.vocabsprig.learning.PlanInput
 import com.arashsajjadi.vocabsprig.learning.PlannedStep
 import com.arashsajjadi.vocabsprig.learning.Planner
+import com.arashsajjadi.vocabsprig.learning.Practice
+import com.arashsajjadi.vocabsprig.learning.PracticePlan
 import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.Rating
@@ -56,6 +58,8 @@ data class SessionRequest(
     val senses: Set<String>? = null,
     /** With [senses], only the prompts on this memory channel. */
     val channel: Channel? = null,
+    /** Extra practice outside the review schedule; the other choices are then ignored. */
+    val practice: Practice? = null,
 )
 
 sealed interface StartResult {
@@ -188,7 +192,11 @@ class SessionEngine(
         val now = clock.nowMs()
         val session = SessionEntity(
             id = ids.next(),
-            kind = if (opening.steps.any { it.kind == StepKind.PROBE }) "lesson" else "review",
+            kind = when {
+                request.practice != null -> PRACTICE
+                opening.steps.any { it.kind == StepKind.PROBE } -> "lesson"
+                else -> "review"
+            },
             startedAt = now,
             endedAt = null,
             studyDay = input.today,
@@ -237,6 +245,7 @@ class SessionEngine(
     /** Due work first, then checks on the words the lesson may teach. */
     private suspend fun opening(goal: GoalSpec, input: PlanInput, request: SessionRequest): Opening {
         val budget = (request.minutes ?: goal.minutesPerDay) * 60
+        request.practice?.let { return Opening(practiceSteps(input, it), theme = null, probed = emptyList()) }
         val targeted = request.senses
         val recovery = if (targeted == null) {
             Planner.recovery(input, budget)
@@ -260,6 +269,28 @@ class SessionEngine(
             }
         }
         return Opening(steps, theme, probed)
+    }
+
+    private suspend fun practiceSteps(input: PlanInput, practice: Practice): List<PlannedStep> {
+        val canSpeak = capabilities().canSpeak
+        val reason = when (practice) {
+            Practice.Difficult -> Reason.PRACTISE_DIFFICULT
+            is Practice.OneSkill -> Reason.PRACTISE_SKILL
+            is Practice.Words -> Reason.PRACTISE_CHOSEN
+        }
+        val steps = mutableListOf<PlannedStep>()
+        var taken = 0
+        for (state in PracticePlan.words(input.states.values, practice)) {
+            if (taken == PracticePlan.wordLimit(practice)) break
+            val available = content.exercisesFor(state.senseId)
+                .filter { it.partition != "assessment" && (canSpeak || it.type !in AUDIO_REQUIRED) }
+                .mapTo(mutableSetOf()) { it.type }
+            val types = PracticePlan.types(practice, available, taken)
+            if (types.isEmpty()) continue
+            taken++
+            steps += types.map { PlannedStep(StepKind.EXERCISE, reason, Purpose.PRACTICE, state.senseId, it) }
+        }
+        return PracticePlan.order(steps)
     }
 
     private fun seconds(step: PlannedStep, input: PlanInput): Int = when (step.kind) {
@@ -873,9 +904,23 @@ class SessionEngine(
     }
 
     private suspend fun title(request: SessionRequest, theme: String?, steps: List<PlannedStep>): String {
+        request.practice?.let { return practiceTitle(it) }
         request.collectionId?.let { id -> content.collections().firstOrNull { it.id == id }?.let { return it.title } }
         theme?.let { id -> content.topics().firstOrNull { it.id == id }?.let { return it.title } }
         return if (steps.all { it.kind == StepKind.EXERCISE }) "Review" else "Lesson"
+    }
+
+    private fun practiceTitle(practice: Practice): String = when (practice) {
+        Practice.Difficult -> "Difficult words"
+        is Practice.Words -> "Extra practice"
+        is Practice.OneSkill -> when (practice.skill) {
+            Skill.LISTENING -> "Listening practice"
+            Skill.SPELLING -> "Spelling practice"
+            Skill.USAGE -> "Usage practice"
+            Skill.COLLOCATION -> "Collocation practice"
+            Skill.WORD_FORMATION -> "Word form practice"
+            else -> "Extra practice"
+        }
     }
 
     private fun encode(state: ItemState): String = json.encodeToString(ItemState.serializer(), state)
@@ -883,6 +928,7 @@ class SessionEngine(
 
     private companion object {
         const val PLACEMENT = "placement"
+        const val PRACTICE = "practice"
         const val PENDING = "pending"
         const val ANSWERED = "answered"
         const val DONE = "done"

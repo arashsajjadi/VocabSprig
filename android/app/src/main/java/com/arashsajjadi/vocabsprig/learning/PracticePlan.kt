@@ -1,0 +1,71 @@
+package com.arashsajjadi.vocabsprig.learning
+
+import com.arashsajjadi.vocabsprig.exercises.ExerciseType
+
+/**
+ * Extra practice the learner asks for. It is practice only: it never moves a review date or counts as
+ * evidence, so it cannot inflate progress.
+ */
+sealed interface Practice {
+    /** Words the learner keeps missing. */
+    data object Difficult : Practice
+
+    /** One skill, on words already learned, weakest first. */
+    data class OneSkill(val skill: Skill) : Practice
+
+    /** Words the learner picked. */
+    data class Words(val senses: Set<String>) : Practice
+}
+
+object PracticePlan {
+    /** Recognise, then recall: two steps for each difficult or chosen word. */
+    private val RECALL_TYPES = listOf(ExerciseType.MEANING_IN_CONTEXT, ExerciseType.CLOZE)
+
+    val SKILL_TYPES: Map<Skill, List<ExerciseType>> = mapOf(
+        Skill.LISTENING to listOf(ExerciseType.LISTEN_AND_CHOOSE, ExerciseType.LISTEN_AND_COMPLETE),
+        Skill.SPELLING to listOf(ExerciseType.DICTATION),
+        Skill.USAGE to listOf(ExerciseType.SENTENCE_BUILDING, ExerciseType.ERROR_CORRECTION),
+        Skill.COLLOCATION to listOf(ExerciseType.COLLOCATION),
+        Skill.WORD_FORMATION to listOf(ExerciseType.WORD_FORMATION),
+    )
+
+    private const val RECALL_WORDS = 6
+    private const val SKILL_WORDS = 10
+
+    /** Untried words rank between weak and strong ones. */
+    private const val UNTRIED = 0.5
+
+    fun wordLimit(practice: Practice): Int = if (practice is Practice.OneSkill) SKILL_WORDS else RECALL_WORDS
+
+    /** Learned words the practice may use, the most useful first. */
+    fun words(states: Collection<SenseState>, practice: Practice): List<SenseState> {
+        val learned = states.filter { it.instructedAtMs != null }
+        return when (practice) {
+            Practice.Difficult -> learned.filter { it.isDifficult }.sortedWith(
+                compareByDescending<SenseState> { it.lapseCount }
+                    .thenByDescending { state -> state.recentResults.count { !it } }
+                    .thenBy { it.senseId },
+            )
+            is Practice.OneSkill -> learned.sortedWith(
+                compareBy<SenseState> { state ->
+                    state.skills[practice.skill]?.takeIf { it.attempts > 0 }?.let { it.successes.toDouble() / it.attempts }
+                        ?: UNTRIED
+                }.thenBy { it.skills[practice.skill]?.lastAtMs ?: 0 }.thenBy { it.senseId },
+            )
+            is Practice.Words -> learned.filter { it.senseId in practice.senses }.sortedBy { it.senseId }
+        }
+    }
+
+    /**
+     * The exercise types to ask for one word, given the types it has; empty when it has none that fit.
+     * [index] counts the words already taken, so a skill with two formats alternates between them.
+     */
+    fun types(practice: Practice, available: Set<ExerciseType>, index: Int): List<ExerciseType> = when (practice) {
+        is Practice.OneSkill -> SKILL_TYPES[practice.skill].orEmpty().filter { it in available }
+            .let { usable -> if (usable.isEmpty()) emptyList() else listOf(usable[index % usable.size]) }
+        else -> RECALL_TYPES.filter { it in available }
+    }
+
+    /** All the recognition steps first, then the recall steps, so words do not come back at once. */
+    fun order(steps: List<PlannedStep>): List<PlannedStep> = steps.sortedBy { RECALL_TYPES.indexOf(it.type) }
+}

@@ -18,6 +18,9 @@ fun Reason.label(): String = when (this) {
     Reason.PRODUCE -> "Your turn"
     Reason.VERIFY -> "Final check"
     Reason.PLACEMENT -> "Placement"
+    Reason.PRACTISE_DIFFICULT -> "A word to strengthen"
+    Reason.PRACTISE_SKILL -> "Skill practice"
+    Reason.PRACTISE_CHOSEN -> "Extra practice"
 }
 
 /** Answer to "Why this item?". */
@@ -36,4 +39,7 @@ fun Reason.explain(): String = when (this) {
     Reason.PRODUCE -> "Using new words in your own message is the real goal. This is practice and is not marked."
     Reason.VERIFY -> "One last recall before you finish."
     Reason.PLACEMENT -> "Placement finds a sensible starting level. It is not a test score."
+    Reason.PRACTISE_DIFFICULT -> "You have missed this word more than once. Extra practice does not change its review date."
+    Reason.PRACTISE_SKILL -> "Practice of one skill with a word you have learned. It does not count towards progress."
+    Reason.PRACTISE_CHOSEN -> "You chose this word. Extra practice does not change its review date."
 }

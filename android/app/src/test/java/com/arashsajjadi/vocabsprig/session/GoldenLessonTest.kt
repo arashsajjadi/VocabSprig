@@ -5,17 +5,22 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.arashsajjadi.vocabsprig.data.AppClock
 import com.arashsajjadi.vocabsprig.data.content.ContentRepository
+import com.arashsajjadi.vocabsprig.data.learner.AnswerInput
 import com.arashsajjadi.vocabsprig.data.learner.LearnerDatabase
 import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
 import com.arashsajjadi.vocabsprig.exercises.Exercise
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.exercises.Response
+import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.Origin
+import com.arashsajjadi.vocabsprig.learning.Practice
+import com.arashsajjadi.vocabsprig.learning.Purpose
+import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import kotlinx.coroutines.runBlocking
@@ -119,6 +124,43 @@ class GoldenLessonTest {
     private val golden = listOf("mitigate", "drainage", "allocate", "viable", "resilient")
 
     private suspend fun senseIds() = content.collectionSenseIds("starter-flood").take(5)
+
+    @Test
+    fun focusedPracticeRepeatsWordsWithoutMovingTheirDates() = runBlocking {
+        goal()
+        val engine = engine()
+        play(engine, (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId)
+            .also { engine.finish(db.dao().recentSessions(1).single().id) }
+        calendar.at(2)
+        assertEquals(StartResult.NothingToLearn, engine.start(SessionRequest(practice = Practice.Difficult)))
+
+        val before = store.allSenseStates().mapValues { it.value.memory }
+        val skill = engine.start(SessionRequest(practice = Practice.OneSkill(Skill.COLLOCATION))) as StartResult.Started
+        val practised = play(engine, skill.sessionId)
+        engine.finish(skill.sessionId)
+        assertEquals(List(5) { "EXERCISE:E10" }, practised)
+        assertEquals("practice", db.dao().session(skill.sessionId)!!.kind)
+        assertEquals("Collocation practice", db.dao().session(skill.sessionId)!!.title)
+        assertEquals(before, store.allSenseStates().mapValues { it.value.memory })
+
+        // Two misses in review make a word difficult; practising it asks for recognition, then recall.
+        val word = senseIds()[2]
+        repeat(2) { miss ->
+            calendar.tick()
+            store.recordAnswer(
+                AnswerInput(
+                    senseId = word, senseRevision = 1, questionId = "miss$miss", questionRevision = 1, exercise = "E03",
+                    channel = Channel.PRODUCTIVE, skill = null, purpose = Purpose.SCHEDULED_REVIEW,
+                    result = AnswerResult.INCORRECT, hintUsed = false, attemptIndex = 1, independent = true,
+                    activeMs = 4_000, stemId = "stem$miss", responseMode = "typed", attemptToken = "miss$miss",
+                ),
+            )
+        }
+        val afterMisses = store.allSenseStates().mapValues { it.value.memory }
+        val difficult = engine.start(SessionRequest(practice = Practice.Difficult)) as StartResult.Started
+        assertEquals(listOf("EXERCISE:E02", "EXERCISE:E06"), play(engine, difficult.sessionId))
+        assertEquals(afterMisses, store.allSenseStates().mapValues { it.value.memory })
+    }
 
     @Test
     fun theFirstLessonChecksTeachesPractisesAndSchedules() = runBlocking {
