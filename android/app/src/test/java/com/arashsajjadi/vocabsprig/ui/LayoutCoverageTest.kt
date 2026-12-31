@@ -1,0 +1,253 @@
+package com.arashsajjadi.vocabsprig.ui
+
+import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.testing.WorkManagerTestInitHelper
+import com.arashsajjadi.vocabsprig.MainActivity
+import com.arashsajjadi.vocabsprig.VocabSprigApp
+import com.arashsajjadi.vocabsprig.data.Settings
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * The main journey at the sizes and font scales of section 17.1. Fails on controls that overlap or are
+ * smaller than 48 dp, clipped or ellipsised text, words broken across lines, and content wider than the screen. With the environment
+ * variable LAYOUT_SCREENSHOTS set, writes every screen to build/reports/layout for review.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class LayoutCoverageTest(private val name: String, private val qualifiers: String, private val fontScale: Float) {
+    @get:Rule
+    val rule = createEmptyComposeRule()
+
+    private val app = ApplicationProvider.getApplicationContext<VocabSprigApp>()
+    private val problems = mutableListOf<String>()
+    private var shot = 0
+    private var activity: MainActivity? = null
+
+    @Before
+    fun firstRun() {
+        RuntimeEnvironment.setQualifiers(qualifiers)
+        RuntimeEnvironment.setFontScale(fontScale)
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        runBlocking { app.graph.settings.update { Settings() } }
+    }
+
+    private fun exists(matcher: SemanticsMatcher) = rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+
+    private fun await(text: String) = rule.waitUntil("“$text” is shown", TIMEOUT_MS) { exists(hasText(text)) }
+
+    private fun click(text: String) {
+        await(text)
+        val node = rule.onAllNodes(hasText(text) and hasClickAction()).onFirst()
+        runCatching { node.performScrollTo() }
+        node.performClick()
+        rule.waitForIdle()
+    }
+
+    private fun back() {
+        checkNotNull(activity).onBackPressedDispatcher.onBackPressed()
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun theMainJourneyFits() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity = it }
+            await("Get started")
+            check("welcome")
+            click("Get started")
+            await("Search goals")
+            check("goals")
+            click("IELTS Academic")
+            await("Continue")
+            check("goal chosen")
+            click("Continue")
+            await("Save plan")
+            check("plan")
+            click("Save plan")
+            await("Set up later")
+            check("routine")
+            click("Set up later")
+            await("Continue")
+            check("this phone")
+            click("Continue")
+
+            await("Start the first lesson")
+            check("today")
+            click("Start the first lesson")
+            rule.waitUntil("the lesson", TIMEOUT_MS) { exists(hasText("Start lesson")) || exists(hasText("I don't know")) }
+            if (exists(hasText("Start lesson") and hasClickAction())) {
+                check("first lesson")
+                click("Start lesson")
+            }
+            rule.waitUntil("a question", TIMEOUT_MS) { exists(hasText("I don't know")) }
+            check("question")
+            click("I don't know")
+            await("Continue")
+            check("feedback")
+            back()
+            await("Stop for today?")
+            check("stop dialog")
+            click("Pause")
+
+            await("Library")
+            click("Library")
+            await("Search words and meanings")
+            rule.waitUntil("the words are loaded", TIMEOUT_MS) { !exists(hasText("Loading your words…")) }
+            check("library")
+            rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("vacancy")
+            rule.onAllNodes(hasSetTextAction()).onFirst().performImeAction()
+            val result = hasText("vacancy", substring = true) and hasClickAction() and !hasSetTextAction()
+            rule.waitUntil("search finds vacancy", TIMEOUT_MS) {
+                runCatching { rule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(result) }.isSuccess
+            }
+            check("search results")
+            rule.onAllNodes(result).onFirst().performClick()
+            await("Practise this word")
+            check("word")
+            back()
+
+            click("Progress")
+            await("Retained words")
+            check("progress")
+            click("Today")
+            rule.waitUntil("the settings button", TIMEOUT_MS) { exists(hasContentDescription("Settings")) }
+            rule.onAllNodes(hasContentDescription("Settings") and hasClickAction()).onFirst().performClick()
+            await("About VocabSprig")
+            check("settings")
+        }
+        assertTrue("$name:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    private fun check(screen: String) {
+        rule.waitForIdle()
+        val density = app.resources.displayMetrics.density
+        val minimum = 48 * density - 1
+        val roots = rule.onAllNodes(isRoot()).fetchSemanticsNodes()
+        val width = roots.maxOf { it.size.width }
+        fun report(problem: String) {
+            problems += "$screen: $problem"
+        }
+
+        // Controls: large enough and not on top of each other. Ones partly scrolled away are skipped.
+        val controls = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.fullyShown() }
+        controls.forEach { node ->
+            val touch = node.touchBoundsInRoot
+            if (touch.width < minimum || touch.height < minimum) {
+                report("small control ${node.label()} ${(touch.width / density).toInt()}×${(touch.height / density).toInt()} dp")
+            }
+        }
+        controls.forEachIndexed { index, first ->
+            controls.drop(index + 1).forEach { second ->
+                if (!first.isAncestorOf(second) && !second.isAncestorOf(first) && first.root == second.root) {
+                    val overlap = first.boundsInRoot.intersect(second.boundsInRoot)
+                    if (overlap.width > 1 && overlap.height > 1) report("${first.label()} overlaps ${second.label()}")
+                }
+            }
+        }
+
+        // Text: nothing cut off, and nothing wider than the screen outside a sideways-scrolling row.
+        val texts = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .filterNot { it.isInside(SemanticsActions.SetText) }
+        texts.forEach { node ->
+            val results = mutableListOf<TextLayoutResult>()
+            node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+            val result = results.firstOrNull() ?: return@forEach
+            // The layout is measured at the widest it may be, so compare each line with the node, not the paragraph.
+            // Text laid out without a width limit can't be cut sideways; past-the-edge is checked below.
+            val bounded = result.layoutInput.constraints.hasBoundedWidth
+            val cut = result.size.height < result.multiParagraph.height - 1 || bounded &&
+                (0 until result.lineCount).any { result.getLineRight(it) - result.getLineLeft(it) > node.size.width + 1 }
+            val truncated = result.multiParagraph.didExceedMaxLines ||
+                (0 until result.lineCount).any { result.isLineEllipsized(it) }
+            // A two-line preview in a row that opens the full text may stop short.
+            val preview = result.layoutInput.maxLines >= 2 && node.isInside(SemanticsActions.OnClick)
+            if (cut || (truncated && !preview)) report("clipped text “${result.layoutInput.text.text.take(60)}”")
+            val text = result.layoutInput.text.text
+            val broken = (0 until result.lineCount - 1).map { result.getLineEnd(it) }.any { end ->
+                end in 1 until text.length && text[end - 1].isLetter() && text[end].isLetter()
+            }
+            if (broken) report("word broken across lines in “${text.take(60)}”")
+            val right = node.positionInRoot.x + node.size.width
+            if (right > width + 1 && !node.scrollsSideways()) report("text past the edge “${result.layoutInput.text.text.take(60)}”")
+        }
+
+        if (System.getenv("LAYOUT_SCREENSHOTS") != null) {
+            val folder = File("build/reports/layout/$name").apply { mkdirs() }
+            val image = rule.onAllNodes(isRoot()).let { it[roots.lastIndex] }.captureToImage().asAndroidBitmap()
+            File(folder, "%02d-%s.png".format(++shot, screen.replace(' ', '-'))).outputStream()
+                .use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    private fun SemanticsNode.fullyShown(): Boolean {
+        val bounds: Rect = boundsInRoot
+        return bounds.width >= size.width - 1 && bounds.height >= size.height - 1 && size.width > 0 && size.height > 0
+    }
+
+    private fun SemanticsNode.label(): String {
+        val text = config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
+        val description = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")
+        return "“${(text ?: description ?: "?").take(40)}”"
+    }
+
+    private fun SemanticsNode.isAncestorOf(other: SemanticsNode): Boolean =
+        generateSequence(other.parent) { it.parent }.any { it.id == id }
+
+    private fun SemanticsNode.isInside(key: androidx.compose.ui.semantics.SemanticsPropertyKey<*>): Boolean =
+        generateSequence(this) { it.parent }.any { key in it.config }
+
+    private fun SemanticsNode.scrollsSideways(): Boolean =
+        generateSequence(this) { it.parent }.any { SemanticsProperties.HorizontalScrollAxisRange in it.config }
+
+    companion object {
+        private const val TIMEOUT_MS = 30_000L
+
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun configurations(): List<Array<Any>> = listOf(
+            arrayOf("320x480", "w320dp-h480dp-port-mdpi", 1.0f),
+            arrayOf("360x640-font200", "w360dp-h640dp-port-xhdpi", 2.0f),
+            arrayOf("390x844", "w390dp-h844dp-port-xxhdpi", 1.0f),
+            arrayOf("412x915-font150", "w412dp-h915dp-port-xxhdpi", 1.5f),
+            arrayOf("412x915-dark", "w412dp-h915dp-port-night-xxhdpi", 1.0f),
+            arrayOf("600x960", "w600dp-h960dp-port-xhdpi", 1.0f),
+            arrayOf("840x1200", "w840dp-h1200dp-port-xhdpi", 1.0f),
+            arrayOf("844x390-landscape", "w844dp-h390dp-land-xxhdpi", 1.0f),
+            arrayOf("1280x800-landscape-font150", "w1280dp-h800dp-land-mdpi", 1.5f),
+        )
+    }
+}
