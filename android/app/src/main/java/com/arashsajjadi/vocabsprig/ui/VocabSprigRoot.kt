@@ -34,7 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -51,6 +51,7 @@ import com.arashsajjadi.vocabsprig.session.StartResult
 import com.arashsajjadi.vocabsprig.ui.about.AboutScreen
 import com.arashsajjadi.vocabsprig.ui.about.NoticesScreen
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.windowWidth
 import com.arashsajjadi.vocabsprig.ui.learn.LearnScreen
 import com.arashsajjadi.vocabsprig.ui.library.LibraryScreen
 import com.arashsajjadi.vocabsprig.ui.library.SenseScreen
@@ -88,7 +89,7 @@ fun VocabSprigRoot(graph: AppGraph) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val tab = entry?.let { current -> Tab.entries.firstOrNull { current.destination.hasRoute(it.type) } }
-    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val wide = windowWidth() >= 600.dp
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var profile by rememberSaveable { mutableStateOf<String?>(null) }

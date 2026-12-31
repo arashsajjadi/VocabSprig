@@ -31,7 +31,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -43,14 +44,18 @@ import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 /** Phones get 20 dp side margins, very narrow screens 16 dp, larger windows 24–32 dp. */
 @Composable
 fun screenMargin(): Dp {
-    val width = LocalConfiguration.current.screenWidthDp
+    val width = windowWidth()
     return when {
-        width < 360 -> 16.dp
-        width < 600 -> 20.dp
-        width < 840 -> 24.dp
+        width < 360.dp -> 16.dp
+        width < 600.dp -> 20.dp
+        width < 840.dp -> 24.dp
         else -> 32.dp
     }
 }
+
+/** The width this window actually has, which differs from the screen in split-screen and on foldables. */
+@Composable
+fun windowWidth(): Dp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
 
 /** A scrollable screen body with adaptive margins and a readable line length. */
 @Composable
