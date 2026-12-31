@@ -30,7 +30,21 @@ sealed interface Choice {
 data class RowEdit(val term: String, val pos: String? = null, val hint: String? = null)
 
 /** A meaning a row could refer to, with its gloss so the learner can tell them apart. */
-data class Candidate(val senseId: String, val lemma: String, val pos: String?, val gloss: String?, val from: String)
+data class Candidate(
+    val senseId: String,
+    val lemma: String,
+    val pos: String?,
+    val gloss: String?,
+    val from: String,
+    /** False for reference meanings, which can be looked up but are never tested. */
+    val practisable: Boolean = true,
+) {
+    companion object {
+        fun of(sense: Sense) = Candidate(
+            sense.id, sense.lemma, sense.pos, sense.definition, sense.sourceLabel ?: "Curriculum", sense.practisable,
+        )
+    }
+}
 
 data class PreviewRow(
     val line: Int,
@@ -157,7 +171,7 @@ object ImportPlanner {
             val candidates = matches(draft.term)
                 .filter { sameClass(draft.pos, it.pos) }
                 .distinctBy { it.id }
-                .map { Candidate(it.id, it.lemma, it.pos, it.definition, it.sourceLabel ?: "Curriculum") }
+                .map(Candidate::of)
             when (candidates.size) {
                 0 -> row(RowStatus.NEW)
                 1 -> {
@@ -169,11 +183,12 @@ object ImportPlanner {
         }.also { progress(1f) }
     }
 
-    /** Lists often mark phrasal verbs as verbs, and blur phrases, idioms and expressions. */
+    /** Lists and sources disagree on phrasal verbs versus verbs, and blur phrases, idioms and expressions. */
     private fun sameClass(row: String?, sense: String?): Boolean =
-        row == null || sense == null || row == sense || (row == "verb" && sense == "phrasal verb") ||
+        row == null || sense == null || row == sense || (row in VERBS && sense in VERBS) ||
             (row in PHRASES && sense in PHRASES)
 
+    private val VERBS = setOf("verb", "phrasal verb")
     private val PHRASES = setOf("phrase", "expression", "idiom")
     private const val PROGRESS_STEP = 25
 }

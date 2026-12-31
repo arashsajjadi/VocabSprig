@@ -198,6 +198,7 @@ fun CandidateRow(candidate: Candidate, checked: Boolean, onChange: (Boolean) -> 
         Column {
             Text(listOfNotNull(candidate.lemma, candidate.pos, candidate.from).joinToString(" · "))
             candidate.gloss?.let { Secondary(it) }
+            if (!candidate.practisable) Secondary(LOOKUP_ONLY)
         }
     }
 }
@@ -241,6 +242,7 @@ private fun MatchedRow(row: PreviewRow, choice: Choice, onChange: () -> Unit) {
                     else -> candidate.gloss ?: candidate.lemma
                 },
             )
+            if (choice is Choice.Use && !candidate.practisable) Secondary(LOOKUP_ONLY)
         }
         LinkButton("Change", onClick = onChange)
     }
@@ -263,3 +265,5 @@ private fun EditRowDialog(row: PreviewRow, onDismiss: () -> Unit, onSave: (RowEd
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
+
+private const val LOOKUP_ONLY = "Reference meaning: you can look it up, but lessons do not test it."

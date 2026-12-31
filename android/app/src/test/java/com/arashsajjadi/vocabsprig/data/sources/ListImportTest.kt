@@ -184,6 +184,20 @@ class ListImportTest {
     }
 
     @Test
+    fun aVerbRowAndAPhrasalVerbSenseMatchEitherWay() = runBlocking {
+        suspend fun status(line: String, pos: String) = ImportPlanner.plan(
+            WordLists.parse("word,pos\n$line\n".toByteArray(), ListFormat.CSV),
+            emptyMap(),
+            { term -> listOf(Sense("x", 1, term, pos, "phrase", "meaning", null, null, null, null, null, emptyList(), emptyList(), true, "Pack", false)) },
+        ).single()
+
+        assertEquals(RowStatus.MATCHED, status("carry out,phrasal verb", "verb").status)
+        assertEquals(RowStatus.MATCHED, status("carry out,verb", "phrasal verb").status)
+        assertEquals(RowStatus.NEW, status("carry out,noun", "verb").status)
+        assertEquals(false, status("carry out,verb", "verb").candidates.single().practisable)
+    }
+
+    @Test
     fun editsDuplicatesAndDeferredRowsBehaveAsShown() = runBlocking {
         val list = "word,meaning\nmitigate,\nmitigates,\nbad<b>row</b>,\naddress,\nquorvex,a made-up tool\n"
         var preview = repository.preview(list.toByteArray(), ListFormat.CSV)

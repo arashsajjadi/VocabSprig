@@ -218,7 +218,7 @@ private fun WordRow(sense: Sense, onOpen: () -> Unit, onEdit: (() -> Unit)?, onR
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
-            if (!sense.practisable) Secondary("Not tested yet")
+            if (!sense.practisable) Secondary("Not tested in lessons")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             if (onEdit != null) LinkButton("Edit", onClick = onEdit)
@@ -266,8 +266,7 @@ private fun AddWordDialog(graph: AppGraph, onDismiss: () -> Unit, onSense: (Stri
 @Composable
 private fun DecideDialog(graph: AppGraph, row: DeferredRowEntity, onDismiss: () -> Unit, onDecide: (Choice) -> Unit) {
     val candidates by produceState<List<Candidate>?>(null, row) {
-        value = graph.content.matches(row.term)
-            .map { Candidate(it.id, it.lemma, it.pos, it.definition, it.sourceLabel ?: "Curriculum") }
+        value = graph.content.matches(row.term).map(Candidate::of)
     }
     var chosen by remember { mutableStateOf(emptyList<String>()) }
     AlertDialog(
