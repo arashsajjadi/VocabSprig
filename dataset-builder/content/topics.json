@@ -1,0 +1,122 @@
+[
+ {
+  "id": "communication",
+  "title": "Communication",
+  "ordinal": 0
+ },
+ {
+  "id": "housing",
+  "title": "Housing",
+  "ordinal": 1
+ },
+ {
+  "id": "employment",
+  "title": "Employment",
+  "ordinal": 2
+ },
+ {
+  "id": "education",
+  "title": "Education",
+  "ordinal": 3
+ },
+ {
+  "id": "technology",
+  "title": "Technology",
+  "ordinal": 4
+ },
+ {
+  "id": "science",
+  "title": "Science",
+  "ordinal": 5
+ },
+ {
+  "id": "environment",
+  "title": "Environment",
+  "ordinal": 6
+ },
+ {
+  "id": "nature",
+  "title": "Nature and wildlife",
+  "ordinal": 7
+ },
+ {
+  "id": "health",
+  "title": "Health",
+  "ordinal": 8
+ },
+ {
+  "id": "emotions",
+  "title": "Emotions",
+  "ordinal": 9
+ },
+ {
+  "id": "finance",
+  "title": "Finance and insurance",
+  "ordinal": 10
+ },
+ {
+  "id": "services",
+  "title": "Shopping and services",
+  "ordinal": 11
+ },
+ {
+  "id": "transport",
+  "title": "Transport",
+  "ordinal": 12
+ },
+ {
+  "id": "travel",
+  "title": "Travel",
+  "ordinal": 13
+ },
+ {
+  "id": "government",
+  "title": "Government and regulations",
+  "ordinal": 14
+ },
+ {
+  "id": "society",
+  "title": "Society and culture",
+  "ordinal": 15
+ },
+ {
+  "id": "relationships",
+  "title": "Relationships",
+  "ordinal": 16
+ },
+ {
+  "id": "media",
+  "title": "Media",
+  "ordinal": 17
+ },
+ {
+  "id": "food",
+  "title": "Food and nutrition",
+  "ordinal": 18
+ },
+ {
+  "id": "arts",
+  "title": "Arts and leisure",
+  "ordinal": 19
+ },
+ {
+  "id": "problems",
+  "title": "Problems and solutions",
+  "ordinal": 20
+ },
+ {
+  "id": "argumentation",
+  "title": "Argumentation",
+  "ordinal": 21
+ },
+ {
+  "id": "description",
+  "title": "Description and narration",
+  "ordinal": 22
+ },
+ {
+  "id": "academic",
+  "title": "Academic English",
+  "ordinal": 23
+ }
+]
