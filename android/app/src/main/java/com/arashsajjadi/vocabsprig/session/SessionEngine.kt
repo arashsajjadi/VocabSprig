@@ -98,8 +98,6 @@ data class ItemState(
     val matched: Map<Int, Int> = emptyMap(),
     /** The study card has shown the meaning. */
     val revealed: Boolean = false,
-    /** The study step a blind check replaced, after the learner said they know the word. */
-    val claimed: PlannedStep? = null,
     /** When the answer was given; a correct one is recorded later, after the optional rating. */
     val answeredAtMs: Long? = null,
     /** A listening passage was shown as text because no voice could read it. */
@@ -437,7 +435,7 @@ class SessionEngine(
             val revision = content.sense(senseId)?.revision ?: 1
             store.introduce(senseId, revision)
         }
-        finishItem(item, state.copy(activeMs = state.activeMs))
+        save(item, state.copy(activeMs = state.activeMs), DONE)
     }
 
     /** The meaning is now on screen, so a check of this word must wait. */
@@ -450,30 +448,36 @@ class SessionEngine(
     }
 
     /**
-     * The learner says they know a word on its study card. Before the meaning is shown, a blind check follows at
-     * once; afterwards the check waits for a later session and the word is left out of this one.
+     * The learner says they know a word on its study card. The word is on screen, so asking now would prove
+     * nothing: it leaves this lesson and a later one checks it blind.
      */
     suspend fun claimKnown(sessionId: String): Unit = lock.withLock {
         val (item, state) = current(sessionId) ?: return
         val senseId = state.step.senseId ?: return
         if (state.step.kind != StepKind.STUDY) return
+        store.expose(senseId)
         store.claimKnown(senseId)
-        if (state.revealed) {
-            dao.saveItems(listOf(item.copy(status = SKIPPED)))
-            skipRest(sessionId, senseId)
-        } else {
-            val check = state.step.copy(
-                kind = StepKind.PROBE, reason = Reason.CHECK_YOUR_CLAIM, purpose = Purpose.DIAGNOSTIC,
-                type = ExerciseType.DEFINITION_RECALL,
-            )
-            val payload = encode(ItemState(check, claimed = state.step))
-            dao.saveItems(listOf(item.copy(kind = check.kind.name, status = PENDING, payload = payload)))
-        }
+        dao.saveItems(listOf(item.copy(status = SKIPPED)))
+        skipRest(sessionId, senseId)
     }
 
+    /** Nothing later in this session asks about the word, including tasks that use several words at once. */
     private suspend fun skipRest(sessionId: String, senseId: String) {
-        dao.items(sessionId).filter { it.senseId == senseId && it.status == PENDING }
-            .let { later -> dao.saveItems(later.map { it.copy(status = SKIPPED) }) }
+        val changed = dao.items(sessionId).filter { it.status == PENDING }.mapNotNull { item ->
+            val state = decode(item.payload)
+            val own = item.senseId == senseId || item.exerciseId?.let { content.exercise(it)?.senseId } == senseId
+            if (own) return@mapNotNull item.copy(status = SKIPPED)
+            if (senseId !in state.step.targets) return@mapNotNull null
+            val targets = state.step.targets - senseId
+            val tooFew = targets.isEmpty() ||
+                state.step.type == ExerciseType.MATCHING && targets.size < Planner.MIN_MATCH
+            if (tooFew) {
+                item.copy(status = SKIPPED)
+            } else {
+                item.copy(payload = encode(state.copy(step = state.step.copy(targets = targets))))
+            }
+        }
+        if (changed.isNotEmpty()) dao.saveItems(changed)
     }
 
     suspend fun hint(sessionId: String): Unit = lock.withLock {
@@ -502,7 +506,7 @@ class SessionEngine(
         )
         if (state.step.reason == Reason.PLACEMENT) {
             // Placement measures and does not teach, so no answer is revealed.
-            finishItem(item, record(item, next, exercise, null))
+            save(item, record(item, next, exercise, null), DONE)
             return null
         }
         if (grade.result != AnswerResult.CORRECT) next = record(item, next, exercise, null)
@@ -516,7 +520,7 @@ class SessionEngine(
         val exercise = exerciseOf(state)
         var next = state
         if (exercise != null && state.result != null && !state.recorded) next = record(item, state, exercise, rating)
-        finishItem(item, next)
+        save(item, next, DONE)
     }
 
     /** Another go at a missed item. Retries are practice and never count as evidence. */
@@ -540,7 +544,7 @@ class SessionEngine(
         ) {
             next = record(item, state.copy(result = AnswerResult.SKIPPED), exercise, null)
         }
-        if (next.claimed != null) finishItem(item, next) else save(item, next, SKIPPED)
+        save(item, next, SKIPPED)
     }
 
     suspend fun productionDone(sessionId: String, spoken: Boolean, activeMs: Long): Unit = lock.withLock {
@@ -548,7 +552,7 @@ class SessionEngine(
         val exercise = state.exerciseId?.let { content.exercise(it) } ?: return
         store.recordProduction(exercise.id, exercise.type.code, state.step.targets.ifEmpty { exercise.payload.targets },
             spoken, activeMs.coerceIn(0, MAX_ITEM_MS * 4))
-        finishItem(item, state.copy(activeMs = activeMs))
+        save(item, state.copy(activeMs = activeMs), DONE)
     }
 
     /** A disputed question stops counting and is kept in the local report list. */
@@ -565,7 +569,7 @@ class SessionEngine(
             dao.insertFlag(FlagEntity(ids.next(), "question", source.id, source.revision, category, note, clock.nowMs()))
             store.invalidate(source.id, source.revision, category)
         }
-        finishItem(item, state.copy(recorded = true))
+        save(item, state.copy(recorded = true), DONE)
     }
 
     suspend fun interrupt(sessionId: String): Unit = lock.withLock {
@@ -974,21 +978,6 @@ class SessionEngine(
     private suspend fun save(item: SessionItemEntity, state: ItemState, status: String? = null) {
         val fresh = dao.items(item.sessionId).firstOrNull { it.position == item.position } ?: item
         dao.saveItems(listOf(fresh.copy(exerciseId = state.exerciseId ?: fresh.exerciseId, status = status ?: fresh.status, payload = encode(state))))
-    }
-
-    /** A claim check either confirms the word, so it is not taught, or brings back its study card. */
-    private suspend fun finishItem(item: SessionItemEntity, state: ItemState) {
-        val study = state.claimed ?: return save(item, state, DONE)
-        val senseId = study.senseId ?: return save(item, state, DONE)
-        if (state.result == AnswerResult.CORRECT && state.attemptIndex == 1 && !state.hintUsed) {
-            save(item, state, DONE)
-            skipRest(item.sessionId, senseId)
-        } else {
-            // The check showed the answer, so the card opens with its meaning.
-            store.expose(senseId)
-            val payload = encode(ItemState(study, revealed = true))
-            dao.saveItems(listOf(item.copy(kind = study.kind.name, status = PENDING, payload = payload)))
-        }
     }
 
     private suspend fun title(request: SessionRequest, theme: String?, steps: List<PlannedStep>): String {

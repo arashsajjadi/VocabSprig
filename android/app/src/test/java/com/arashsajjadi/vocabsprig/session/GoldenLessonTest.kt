@@ -21,12 +21,15 @@ import com.arashsajjadi.vocabsprig.learning.Origin
 import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.Skill
+import com.arashsajjadi.vocabsprig.learning.Reason
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -406,37 +409,63 @@ class GoldenLessonTest {
         error("no study card")
     }
 
-    @Test
-    fun aClaimBeforeTheMeaningIsShownIsCheckedAtOnce() = runBlocking<Unit> {
+    /** Answers everything correctly until the blind check of a claimed word appears. */
+    private suspend fun untilClaimCheck(engine: SessionEngine, sessionId: String): ItemView.Question {
+        repeat(100) {
+            calendar.tick()
+            when (val item = engine.view(sessionId)!!.item) {
+                is ItemView.Study -> engine.studied(sessionId)
+                is ItemView.Production -> engine.productionDone(sessionId, spoken = false, activeMs = 60_000)
+                is ItemView.Question -> when {
+                    item.feedback != null -> engine.proceed(sessionId)
+                    item.state.step.reason == Reason.CHECK_YOUR_CLAIM -> return item
+                    else -> engine.answer(sessionId, correct(item.exercise), 5_000)
+                }
+                null -> error("the session ended without a claim check")
+            }
+        }
+        error("no claim check")
+    }
+
+    /** Claims the first study card's word, then comes back a day later. */
+    private suspend fun claimThenReturn(engine: SessionEngine): Pair<String, String> {
         goal()
-        val engine = engine()
-        val session = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        val card = untilStudy(engine, session)
-        engine.claimKnown(session)
-        val check = engine.view(session)!!.item as ItemView.Question
-        assertEquals(StepKind.PROBE, check.state.step.kind)
-        engine.answer(session, correct(check.exercise), 5_000)
-        engine.proceed(session)
-        val senseId = card.detail.sense.id
-        assertEquals(Origin.PREVIOUSLY_KNOWN, store.senseState(senseId).origin)
-        val later = engine.view(session)!!.item
-        assertTrue("the word is not taught", later !is ItemView.Study || later.detail.sense.id != senseId)
-        assertTrue(db.dao().items(session).none { it.senseId == senseId && it.status == "pending" })
+        val first = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val senseId = untilStudy(engine, first).detail.sense.id
+        val claimedAt = calendar.now
+        engine.claimKnown(first)
+        play(engine, first)
+        val asked = db.dao().attemptsBetween(claimedAt, Long.MAX_VALUE).filter { it.senseId == senseId }
+        assertTrue("the card showed the word, so nothing is asked about it now: $asked", asked.isEmpty())
+        assertTrue(db.dao().items(first).none { it.senseId == senseId && it.status == "pending" })
+        calendar.at(3)
+        val second = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        return senseId to second
     }
 
     @Test
-    fun aFailedClaimCheckBringsBackTheStudyCard() = runBlocking<Unit> {
-        goal()
+    fun aClaimIsCheckedBlindOnALaterDayNotWhileTheWordIsOnScreen() = runBlocking<Unit> {
         val engine = engine()
-        val session = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        val card = untilStudy(engine, session)
-        engine.claimKnown(session)
-        engine.answer(session, Response.DontKnow, 5_000)
-        engine.proceed(session)
-        val again = engine.view(session)!!.item as ItemView.Study
-        assertEquals(card.detail.sense.id, again.detail.sense.id)
-        assertTrue(again.revealed)
-        assertEquals(Origin.NEW, store.senseState(card.detail.sense.id).origin)
+        val (senseId, second) = claimThenReturn(engine)
+        val check = untilClaimCheck(engine, second)
+        assertEquals(senseId, check.exercise.senseId)
+        engine.answer(second, correct(check.exercise), 5_000)
+        engine.proceed(second)
+        assertEquals(Origin.PREVIOUSLY_KNOWN, store.senseState(senseId).origin)
+        play(engine, second)
+        assertNull("a confirmed word is not taught", store.senseState(senseId).instructedAtMs)
+    }
+
+    @Test
+    fun aFailedClaimCheckTeachesTheWord() = runBlocking<Unit> {
+        val engine = engine()
+        val (senseId, second) = claimThenReturn(engine)
+        assertEquals(senseId, untilClaimCheck(engine, second).exercise.senseId)
+        engine.answer(second, Response.DontKnow, 5_000)
+        engine.proceed(second)
+        play(engine, second)
+        assertEquals(Origin.NEW, store.senseState(senseId).origin)
+        assertNotNull(store.senseState(senseId).instructedAtMs)
     }
 
     @Test
