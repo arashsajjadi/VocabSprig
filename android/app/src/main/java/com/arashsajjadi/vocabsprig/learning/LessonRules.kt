@@ -2,6 +2,9 @@ package com.arashsajjadi.vocabsprig.learning
 
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 
+/** An unaided first recall of a word, used to judge how well its topic is known. */
+data class TopicAnswer(val senseId: String, val topic: String, val correct: Boolean, val atMs: Long)
+
 /**
  * How a lesson is put together around the [Planner]: whether to open a new block, how many words to check
  * and teach in the time there is, and when to stop checking. The session engine and the planner simulation
@@ -33,6 +36,24 @@ object LessonRules {
         val returning = daysSinceLast != null && daysSinceLast > RETURN_GAP_DAYS
         val wanted = if (daysSinceLast == null || returning || metric == GoalMetric.OPEN_PRACTICE) Planner.MIN_NEW else byTime
         return minOf(wanted, wordsThatFit(seconds, newWordSeconds(durations)))
+    }
+
+    /**
+     * Whether an answer measures what the learner knows: an unaided, scored first recall in a check or a
+     * review, not practice, a choice between options or a word taught a moment ago.
+     */
+    fun measuresKnowledge(channel: Channel?, purpose: Purpose, result: AnswerResult, independent: Boolean, attemptIndex: Int): Boolean =
+        channel == Channel.PRODUCTIVE && result.isScored && independent && attemptIndex == 1 &&
+            (purpose == Purpose.DIAGNOSTIC || purpose == Purpose.SCHEDULED_REVIEW || purpose == Purpose.DELAYED_CHECK)
+
+    /** Per topic, each word's latest answer of each day (repeats within a day add no weight) and the words taught. */
+    fun topicStats(answers: List<TopicAnswer>, taughtTopics: List<String>): Map<String, TopicStat> {
+        val latest = answers.sortedBy { it.atMs }.associateBy { it.senseId to it.atMs / 86_400_000 }.values.groupBy { it.topic }
+        val taught = taughtTopics.groupingBy { it }.eachCount()
+        return (latest.keys + taught.keys).associateWith { topic ->
+            val mine = latest[topic].orEmpty()
+            TopicStat(attempts = mine.size, correct = mine.count { it.correct }, introduced = taught[topic] ?: 0)
+        }
     }
 
     /** A checked word the learner does not know yet, so it is taught. */

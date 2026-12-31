@@ -7,6 +7,23 @@ class LessonRulesTest {
     private val durations = Durations()
 
     @Test
+    fun topicsAreJudgedByUnaidedRecallCountingEachWordOnceADay() {
+        val productive = Channel.PRODUCTIVE
+        val right = AnswerResult.CORRECT
+        assertEquals(true, LessonRules.measuresKnowledge(productive, Purpose.DIAGNOSTIC, right, true, 1))
+        assertEquals(false, LessonRules.measuresKnowledge(Channel.RECEPTIVE, Purpose.DIAGNOSTIC, right, true, 1))
+        assertEquals(false, LessonRules.measuresKnowledge(productive, Purpose.LEARNING, right, true, 1))
+        assertEquals(false, LessonRules.measuresKnowledge(productive, Purpose.SCHEDULED_REVIEW, AnswerResult.SKIPPED, true, 1))
+        val answers = listOf(
+            TopicAnswer("a", "water", correct = false, atMs = 1),
+            TopicAnswer("a", "water", correct = true, atMs = 2),
+            TopicAnswer("b", "water", correct = false, atMs = 3),
+            TopicAnswer("a", "water", correct = false, atMs = 86_400_000),
+        )
+        assertEquals(mapOf("water" to TopicStat(3, 1, 1), "law" to TopicStat(0, 0, 1)), LessonRules.topicStats(answers, listOf("water", "law")))
+    }
+
+    @Test
     fun blocksShrinkWithTheTimeThereIs() {
         assertEquals(10, LessonRules.newLimit(GoalMetric.RETAINED, 3600, 1, durations))
         assertEquals(5, LessonRules.newLimit(GoalMetric.RETAINED, 3600, null, durations))

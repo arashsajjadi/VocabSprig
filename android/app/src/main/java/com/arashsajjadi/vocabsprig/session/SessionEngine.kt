@@ -38,6 +38,7 @@ import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.learning.TierProbe
+import com.arashsajjadi.vocabsprig.learning.TopicAnswer
 import com.arashsajjadi.vocabsprig.learning.TopicStat
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -574,18 +575,20 @@ class SessionEngine(
 
     private suspend fun topicStats(): Map<String, TopicStat> {
         val since = clock.nowMs() - 30L * 24 * 60 * 60 * 1000
-        val attempts = dao.attemptsBetween(since, clock.nowMs() + 1).filter { it.attemptIndex == 1 && it.independent }
-        val states = dao.senseStates()
-        val ids = (attempts.map { it.senseId } + states.map { it.senseId }).filter { it.isNotEmpty() }.distinct()
-        val topics = ids.associateWith { content.detail(it)?.topics?.firstOrNull()?.id }
-        return (topics.values.filterNotNull()).distinct().associateWith { topic ->
-            val mine = attempts.filter { topics[it.senseId] == topic }
-            TopicStat(
-                attempts = mine.size,
-                correct = mine.count { it.result == AnswerResult.CORRECT.name },
-                introduced = states.count { it.instructedAt != null && topics[it.senseId] == topic },
-            )
+        val attempts = dao.attemptsBetween(since, clock.nowMs() + 1).filter {
+            val channel = it.channel?.let(Channel::valueOf)
+            LessonRules.measuresKnowledge(channel, Purpose.valueOf(it.purpose), AnswerResult.valueOf(it.result), it.independent, it.attemptIndex)
         }
+        val taught = dao.senseStates().filter { it.instructedAt != null }.map { it.senseId }
+        val topics = (attempts.map { it.senseId } + taught).filter { it.isNotEmpty() }.distinct()
+            .associateWith { content.detail(it)?.topics?.firstOrNull()?.id }
+        return LessonRules.topicStats(
+            attempts.mapNotNull { attempt ->
+                val topic = topics[attempt.senseId] ?: return@mapNotNull null
+                TopicAnswer(attempt.senseId, topic, attempt.result == AnswerResult.CORRECT.name, attempt.occurredAt)
+            },
+            taught.mapNotNull { topics[it] },
+        )
     }
 
     private suspend fun newLimit(goal: GoalSpec, seconds: Int, durations: Durations): Int {
