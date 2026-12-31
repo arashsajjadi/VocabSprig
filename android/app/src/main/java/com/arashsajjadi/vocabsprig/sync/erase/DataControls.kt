@@ -47,12 +47,12 @@ class DataControls(
 
     /**
      * Deletes everything this app stored on the device, installed packs included. Files already shared and
-     * other devices keep their copies.
+     * other devices keep their copies. False means learner data is gone but Android refused to clear the rest.
      */
-    suspend fun eraseEverything() {
+    suspend fun eraseEverything(): Boolean {
         store.writes.withLock { withContext(Dispatchers.IO) { database.clearAllTables() } }
         wipeOutside()
-        clearAppData()
+        return clearAppData()
     }
 
     private suspend fun eraseSelected(kind: String, ids: List<String>) = store.erase(kind, ids) {

@@ -73,6 +73,12 @@ import com.arashsajjadi.vocabsprig.ui.sources.AddSourceScreen
 import com.arashsajjadi.vocabsprig.ui.sources.CollectionScreen
 import com.arashsajjadi.vocabsprig.ui.sources.EntryScreen
 import com.arashsajjadi.vocabsprig.ui.sources.SourcesScreen
+import com.arashsajjadi.vocabsprig.ui.sync.DataRoute
+import com.arashsajjadi.vocabsprig.ui.sync.DevicesRoute
+import com.arashsajjadi.vocabsprig.ui.sync.JoinRoute
+import com.arashsajjadi.vocabsprig.ui.sync.SyncEffects
+import com.arashsajjadi.vocabsprig.ui.sync.syncDestinations
+import com.arashsajjadi.vocabsprig.ui.sync.syncTitle
 import com.arashsajjadi.vocabsprig.ui.today.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
 import kotlin.reflect.KClass
@@ -95,6 +101,7 @@ fun VocabSprigRoot(graph: AppGraph) {
     val start = rememberSaveable { loaded.onboarded }
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
+    SyncEffects(graph, nav, entry)
     val tab = entry?.let { current -> Tab.entries.firstOrNull { current.destination.hasRoute(it.type) } }
     val wide = windowWidth() >= 600.dp
     val snackbar = remember { SnackbarHostState() }
@@ -181,7 +188,9 @@ fun VocabSprigRoot(graph: AppGraph) {
             val inSession = entry?.destination?.hasRoute(SessionRoute::class) == true
             Box(if (inSession) Modifier.fillMaxSize() else Modifier.padding(padding)) {
                 NavHost(nav, startDestination = if (start) TodayRoute else WelcomeRoute) {
-                    composable<WelcomeRoute> { WelcomeScreen(onStart = { nav.navigate(GoalRoute) }) }
+                    composable<WelcomeRoute> {
+                        WelcomeScreen(onStart = { nav.navigate(GoalRoute) }, onRestore = { nav.navigate(JoinRoute) })
+                    }
                     composable<GoalRoute> {
                         GoalScreen(
                             graph, profile, onSelect = { profile = it }, dialect, onDialect = { dialect = it },
@@ -337,10 +346,13 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onDevice = { nav.navigate(DeviceSetupRoute) },
                             onAbout = { nav.navigate(AboutRoute) },
                             onNotices = { nav.navigate(NoticesRoute) },
+                            onDevices = { nav.navigate(DevicesRoute) },
+                            onData = { nav.navigate(DataRoute) },
                         )
                     }
                     composable<AboutRoute> { AboutScreen(graph) { nav.navigate(NoticesRoute) } }
                     composable<NoticesRoute> { NoticesScreen() }
+                    syncDestinations(graph, nav, scope)
                 }
             }
         }
@@ -373,7 +385,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
     ) {
         return
     }
-    val title = tab?.label ?: when {
+    val title = tab?.label ?: syncTitle(destination) ?: when {
         destination.hasRoute(GoalRoute::class) -> "Goal"
         destination.hasRoute(PlanRoute::class) -> "Plan"
         destination.hasRoute(RoutineRoute::class) -> "Routine"

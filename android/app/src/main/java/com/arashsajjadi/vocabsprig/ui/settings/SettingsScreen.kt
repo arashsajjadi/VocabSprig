@@ -36,6 +36,8 @@ fun SettingsScreen(
     onDevice: () -> Unit,
     onAbout: () -> Unit,
     onNotices: () -> Unit,
+    onDevices: () -> Unit,
+    onData: () -> Unit,
 ) {
     val settings by graph.settings.flow.collectAsStateWithLifecycle(Settings())
     val voice by graph.speaker.status.collectAsStateWithLifecycle()
@@ -48,6 +50,10 @@ fun SettingsScreen(
     ScreenColumn {
         SectionTitle("Goal")
         NavRow("Goal and plan", onGoal, "Target, date, daily minutes and study days")
+
+        SectionTitle("Devices and data")
+        NavRow("Devices and sync", onDevices, "Use more than one device, and share progress")
+        NavRow("Backup and erase", onData, "Back up, restore or delete your data")
 
         SectionTitle("Appearance")
         ChoiceRow("Follow system", settings.theme == ThemeMode.SYSTEM, { update { it.copy(theme = ThemeMode.SYSTEM) } })

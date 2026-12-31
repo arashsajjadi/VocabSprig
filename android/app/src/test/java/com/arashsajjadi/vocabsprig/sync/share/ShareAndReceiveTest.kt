@@ -6,12 +6,14 @@ import androidx.test.core.app.ApplicationProvider
 import com.arashsajjadi.vocabsprig.MainActivity
 import com.arashsajjadi.vocabsprig.VocabSprigApp
 import com.arashsajjadi.vocabsprig.sync.TestClock
+import com.arashsajjadi.vocabsprig.sync.forgetFileProviderPaths
 import com.arashsajjadi.vocabsprig.sync.format.TransferKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -24,6 +26,9 @@ class ShareAndReceiveTest {
     private val app: VocabSprigApp = ApplicationProvider.getApplicationContext()
     private val clock = TestClock(ZoneId.of("UTC")).apply { at(1) }
     private val files = TransferFiles(app, clock)
+
+    @Before
+    fun setUp() = forgetFileProviderPaths()
 
     @Test
     fun titlesBecomeSafeFileNames() {

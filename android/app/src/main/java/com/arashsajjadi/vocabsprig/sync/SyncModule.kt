@@ -16,6 +16,7 @@ import com.arashsajjadi.vocabsprig.sync.share.TransferFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Moving, protecting and deleting learner data, created on first use like the rest of the graph. */
 class SyncModule(private val graph: AppGraph) {
@@ -59,8 +60,14 @@ class SyncModule(private val graph: AppGraph) {
         )
     }
 
-    /** Leftovers of interrupted transfers and expired safety copies. */
+    private val cleaned = AtomicBoolean()
+
+    /**
+     * Leftovers of interrupted transfers and expired safety copies. Once per process: later, a file being
+     * reviewed may be staged there.
+     */
     suspend fun cleanUp() = withContext(Dispatchers.IO) {
+        if (!cleaned.compareAndSet(false, true)) return@withContext
         File(privateDirectory, "nearby").deleteRecursively()
         backups.cleanUp()
         files.cleanUp()

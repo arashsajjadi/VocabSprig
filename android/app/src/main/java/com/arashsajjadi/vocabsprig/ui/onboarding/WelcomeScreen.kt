@@ -25,12 +25,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.arashsajjadi.vocabsprig.R
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 @Composable
-fun WelcomeScreen(onStart: () -> Unit, modifier: Modifier = Modifier) {
+fun WelcomeScreen(onStart: () -> Unit, onRestore: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().padding(Spacing.xl), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 420.dp),
@@ -55,6 +56,8 @@ fun WelcomeScreen(onStart: () -> Unit, modifier: Modifier = Modifier) {
             Secondary("Offline. Private. No ads.", textAlign = TextAlign.Center)
             Spacer(Modifier.height(Spacing.xxl))
             PrimaryButton("Get started", onStart)
+            Spacer(Modifier.height(Spacing.xs))
+            LinkButton("Restore or join a device", onRestore)
         }
     }
 }
