@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui.about
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,7 +28,11 @@ fun DocumentScreen(file: String) {
         value = withContext(Dispatchers.IO) { readable(assets.open("docs/$file").bufferedReader().use { it.readText() }) }
     }
     val loaded = blocks ?: return LoadingState()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.md)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
         items(loaded) { block ->
             if (block.heading) {
                 SectionTitle(block.text)
