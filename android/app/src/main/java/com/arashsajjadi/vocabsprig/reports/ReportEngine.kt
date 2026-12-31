@@ -24,6 +24,10 @@ object ReportEngine {
 
     private val reviewPurposes = setOf(Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
 
+    /** Every prompt a review would ask at [ReportContext.nowMs]. */
+    fun duePrompts(history: History, context: ReportContext): List<DuePrompt> =
+        due(history, context, View(context, ReportFilter()), StudyDay.of(context.nowMs, history.zone))
+
     fun report(history: History, context: ReportContext, range: ReportRange, filter: ReportFilter = ReportFilter()): Report {
         val zone = history.zone
         val today = StudyDay.of(context.nowMs, zone)
