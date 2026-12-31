@@ -124,6 +124,6 @@ private fun Summary(summary: SessionSummary, onDone: () -> Unit, onMore: () -> U
             Secondary("Next: nothing is scheduled for tomorrow yet.")
         }
         PrimaryButton("Finish session", onDone)
-        LinkButton("Practise a little more", onMore)
+        LinkButton("Study a little more", onMore)
     }
 }

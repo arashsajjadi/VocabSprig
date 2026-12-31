@@ -7,6 +7,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,6 +22,7 @@ import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
+import com.arashsajjadi.vocabsprig.ui.tutor.ModelViewModel
 
 private const val SAMPLE = "The city plans to mitigate the risk of flooding."
 
@@ -29,7 +33,9 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
     val context = LocalContext.current
     LaunchedEffect(Unit) { graph.speaker.start() }
     // Coming back from the voice settings checks again.
+    var freeBytes by remember { mutableLongStateOf(context.filesDir.usableSpace) }
     LifecycleResumeEffect(Unit) {
+        freeBytes = context.filesDir.usableSpace
         val status = graph.speaker.status.value
         if (status != VoiceStatus.READY && status != VoiceStatus.STARTING) graph.speaker.retry()
         onPauseOrDispose {}
@@ -78,6 +84,10 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
                     "You can also do this later in Settings.",
             )
             SecondaryButton("Set up the tutor", onTutor)
+        }
+        Panel {
+            Text("Storage", style = MaterialTheme.typography.titleMedium)
+            Secondary("${ModelViewModel.gigabytes(freeBytes)} free on this phone.")
         }
         PrimaryButton("Continue", onContinue)
     }

@@ -72,6 +72,7 @@ fun TodayScreen(
     onPlacement: () -> Unit,
     onAudit: () -> Unit,
     onEditGoal: () -> Unit,
+    onBrowse: () -> Unit,
 ) {
     val data by loadOnResume { load(graph) }
     val activity = LocalActivity.current
@@ -112,7 +113,7 @@ fun TodayScreen(
                 PrimaryButton("Finish for today", onClick = { activity?.moveTaskToBack(true) })
                 LinkButton("Study a little more", onClick = { onStartLesson(null) })
             }
-            else -> NextLesson(today, goal, onStartLesson, onFirstLesson)
+            else -> NextLesson(today, goal, onStartLesson, onFirstLesson, onBrowse)
         }
 
         if (open == null) {
@@ -142,13 +143,15 @@ private fun NextLesson(
     goal: GoalSpec,
     onStartLesson: (collectionId: String?) -> Unit,
     onFirstLesson: () -> Unit,
+    onBrowse: () -> Unit,
 ) {
     val next = today.next
     if (next == null) {
         Panel {
             Text("Nothing to study right now", style = MaterialTheme.typography.titleMedium)
-            Secondary("No reviews are due and this goal has no new words left. Try a topic under Learn.")
+            Secondary("No reviews are due and this goal has no new words left.")
         }
+        PrimaryButton("Browse topics", onClick = onBrowse)
         return
     }
     Panel {

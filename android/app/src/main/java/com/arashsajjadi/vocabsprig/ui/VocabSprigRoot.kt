@@ -280,6 +280,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onPlacement = { nav.navigate(PlacementRoute) },
                             onAudit = { startSession(SessionRequest(audit = true)) },
                             onEditGoal = { nav.navigate(GoalRoute) },
+                            onBrowse = { nav.switchTo(Tab.LEARN) },
                         )
                     }
                     composable<PlacementRoute> {
