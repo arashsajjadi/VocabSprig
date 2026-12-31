@@ -76,6 +76,7 @@ import com.arashsajjadi.vocabsprig.ui.sources.AddSourceScreen
 import com.arashsajjadi.vocabsprig.ui.sources.CollectionScreen
 import com.arashsajjadi.vocabsprig.ui.sources.EntryScreen
 import com.arashsajjadi.vocabsprig.ui.sources.SourcesScreen
+import com.arashsajjadi.vocabsprig.ui.speech.SpeechPacksScreen
 import com.arashsajjadi.vocabsprig.ui.sync.DataRoute
 import com.arashsajjadi.vocabsprig.ui.sync.DevicesRoute
 import com.arashsajjadi.vocabsprig.ui.sync.JoinRoute
@@ -226,7 +227,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                     }
                     composable<RoutineRoute> { RoutineScreen(graph) { nav.navigate(DeviceSetupRoute) } }
                     composable<DeviceSetupRoute> {
-                        DeviceSetupScreen(graph, onTutor = { nav.navigate(TutorModelRoute) }) {
+                        DeviceSetupScreen(graph, onTutor = { nav.navigate(TutorModelRoute) }, onSpeech = { nav.navigate(SpeechPacksRoute) }) {
                             scope.launch {
                                 if (graph.settings.current().onboarded) {
                                     nav.popBackStack()
@@ -336,6 +337,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                         TutorScreen(graph, it.toRoute<TutorRoute>().senseId) { nav.navigate(TutorModelRoute) }
                     }
                     composable<TutorModelRoute> { ModelScreen(graph) }
+                    composable<SpeechPacksRoute> { SpeechPacksScreen(graph) }
                     composable<SessionEndRoute> {
                         SessionEndScreen(
                             graph, it.toRoute<SessionEndRoute>().sessionId,
@@ -362,6 +364,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             },
                             onDevice = { nav.navigate(DeviceSetupRoute) },
                             onTutorModel = { nav.navigate(TutorModelRoute) },
+                            onSpeech = { nav.navigate(SpeechPacksRoute) },
                             onAbout = { nav.navigate(AboutRoute) },
                             onNotices = { nav.navigate(NoticesRoute) },
                             onDevices = { nav.navigate(DevicesRoute) },
@@ -422,6 +425,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(EntryRoute::class) -> "Your entry"
         destination.hasRoute(TutorRoute::class) -> "Tutor"
         destination.hasRoute(TutorModelRoute::class) -> "Tutor model"
+        destination.hasRoute(SpeechPacksRoute::class) -> "Voices and speech"
         else -> ""
     }
     TopAppBar(

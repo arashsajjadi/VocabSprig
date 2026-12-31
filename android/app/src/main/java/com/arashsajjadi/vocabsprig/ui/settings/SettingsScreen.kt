@@ -35,6 +35,7 @@ fun SettingsScreen(
     onGoal: () -> Unit,
     onDevice: () -> Unit,
     onTutorModel: () -> Unit,
+    onSpeech: () -> Unit,
     onAbout: () -> Unit,
     onNotices: () -> Unit,
     onDevices: () -> Unit,
@@ -75,13 +76,17 @@ fun SettingsScreen(
         SwitchRow("Play audio automatically", settings.autoPlayAudio, { on -> update { it.copy(autoPlayAudio = on) } })
         if (voice == VoiceStatus.READY) {
             val voices = graph.speaker.offlineVoices().take(MAX_VOICES_SHOWN)
-            ChoiceRow("Best voice for your dialect", settings.voiceName == null, { update { it.copy(voiceName = null) } })
+            val phone = settings.neuralVoice == null
+            ChoiceRow(
+                "Best voice for your dialect", phone && settings.voiceName == null,
+                { update { it.copy(voiceName = null, neuralVoice = null) } },
+            )
             voices.forEach { option ->
                 ChoiceRow(
                     "${option.locale.displayName} · ${option.name.substringAfter('-')}",
-                    settings.voiceName == option.name,
+                    phone && settings.voiceName == option.name,
                     {
-                        update { it.copy(voiceName = option.name) }
+                        update { it.copy(voiceName = option.name, neuralVoice = null) }
                         graph.speaker.selectVoice(option.name)
                         graph.speaker.speak("This is how I sound.", settings.speechRate)
                     },
@@ -91,6 +96,8 @@ fun SettingsScreen(
         if (voice != VoiceStatus.READY && voice != VoiceStatus.STARTING) {
             Secondary("No working offline voice. Check your phone below.")
         }
+        if (settings.neuralVoice != null) Secondary("Lessons use a voice you added. Change it under Voices and speech.")
+        NavRow("Voices and speech", onSpeech, "Optional embedded voices and offline recognition")
         NavRow("Check your phone", onDevice, "Offline voice and storage")
 
         SectionTitle("Tutor")

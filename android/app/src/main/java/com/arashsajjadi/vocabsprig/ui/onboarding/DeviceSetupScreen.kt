@@ -24,7 +24,7 @@ private const val SAMPLE = "The city plans to mitigate the risk of flooding."
 
 /** U06: what works on this phone, checked rather than assumed. */
 @Composable
-fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onContinue: () -> Unit) {
+fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit, onContinue: () -> Unit) {
     val voice by graph.speaker.status.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(Unit) { graph.speaker.start() }
@@ -61,6 +61,11 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onContinue: () -> Un
                 VoiceStatus.NO_ENGINE ->
                     Secondary("This phone has no speech engine. Lessons still work; listening parts show text instead.")
             }
+        }
+        Panel {
+            Text("Voices and speech (optional)", style = MaterialTheme.typography.titleMedium)
+            Secondary("Add a more natural offline voice, from about 20 MB. You can also do this later in Settings.")
+            SecondaryButton("Add speech packs", onSpeech)
         }
         Panel {
             Text("Words and lessons", style = MaterialTheme.typography.titleMedium)

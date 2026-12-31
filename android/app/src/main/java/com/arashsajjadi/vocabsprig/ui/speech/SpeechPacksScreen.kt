@@ -1,0 +1,143 @@
+package com.arashsajjadi.vocabsprig.ui.speech
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.speech.PackKind
+import com.arashsajjadi.vocabsprig.speech.SpeechPack
+import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
+import com.arashsajjadi.vocabsprig.ui.common.Heading
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
+import com.arashsajjadi.vocabsprig.ui.common.Panel
+import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
+import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
+import com.arashsajjadi.vocabsprig.ui.common.Secondary
+import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
+import com.arashsajjadi.vocabsprig.ui.common.ValueRow
+
+/** Optional embedded voices and offline recognisers, installed from files the learner adds. */
+@Composable
+fun SpeechPacksScreen(graph: AppGraph) {
+    val model: SpeechPacksViewModel = viewModel { SpeechPacksViewModel(graph) }
+    val ui by model.ui.collectAsStateWithLifecycle()
+    val phoneVoice by graph.speaker.status.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { graph.speaker.start() }
+    val resolver = LocalContext.current.contentResolver
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) model.install(resolver, uris)
+    }
+    var removing by rememberSaveable { mutableStateOf<String?>(null) }
+
+    ScreenColumn {
+        Heading("Voices and speech")
+        Secondary(
+            "Optional. A speech pack is a set of files you download once from the sherpa-onnx project and add " +
+                "here; the app checks they are exact. Everything then runs on this phone.",
+        )
+        ui.message?.let { Secondary(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        ui.installing?.let { name ->
+            Panel {
+                Text("Copying and checking $name", style = MaterialTheme.typography.titleMedium)
+                LinearProgressIndicator()
+            }
+        }
+        PrimaryButton("Add files", { pick.launch(arrayOf("*/*")) }, enabled = ui.installing == null)
+
+        if (ui.voices.isNotEmpty()) {
+            SectionTitle("Voice for lessons")
+            val phoneReady = phoneVoice == VoiceStatus.READY
+            if (phoneReady) ChoiceRow("The phone's voice", ui.settings.neuralVoice == null, { model.useVoice(null) })
+            ui.voices.forEach { choice ->
+                ChoiceRow(
+                    "${choice.speaker.name} (${choice.pack.pack.name})",
+                    ui.settings.neuralVoice == choice.key || !phoneReady && choice == ui.voices.first() && ui.settings.neuralVoice == null,
+                    { model.useVoice(choice) },
+                )
+            }
+        }
+
+        SectionTitle("Voices")
+        ui.rows.filter { it.pack.kind == PackKind.VOICE }.forEach { row ->
+            PackPanel(row, onRemove = { removing = row.pack.id }, extra = {
+                if (row.installed) LinkButton("Play a sample", { model.sample(row.pack) })
+            })
+        }
+        val recognisers = ui.rows.filter { it.pack.kind == PackKind.RECOGNISER }
+        if (recognisers.isNotEmpty()) {
+            SectionTitle("Speech recognition")
+            Secondary("Shows the words heard in your recording. It does not score pronunciation.")
+            val active = graph.speech.recogniser(ui.settings)?.pack?.id
+            recognisers.forEach { row ->
+                PackPanel(row, onRemove = { removing = row.pack.id }, extra = {
+                    if (row.installed) ChoiceRow("Use this one", row.pack.id == active, { model.useRecogniser(row.pack) })
+                })
+            }
+        }
+    }
+
+    removing?.let { id ->
+        val pack: SpeechPack = ui.rows.firstOrNull { it.pack.id == id }?.pack ?: return@let
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text("Remove ${pack.name}?") },
+            text = { Text("Lessons keep working. You can add the files again later.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    model.remove(pack)
+                    removing = null
+                }) { Text("Remove") }
+            },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text("Keep") } },
+        )
+    }
+}
+
+@Composable
+private fun PackPanel(row: PackRow, onRemove: () -> Unit, extra: @Composable () -> Unit) {
+    val pack = row.pack
+    Panel {
+        Text(pack.name, style = MaterialTheme.typography.titleMedium)
+        Secondary(pack.summary)
+        ValueRow("Licence", pack.licence)
+        ValueRow("Space when installed", SpeechPacksViewModel.megabytes(pack.installedBytes))
+        ValueRow(
+            "Status",
+            when {
+                row.installed -> "Installed"
+                row.missing.size < pack.files.size -> "Needs ${row.missing.joinToString()}"
+                else -> "Not installed"
+            },
+        )
+        if (!row.installed) {
+            SelectionContainer {
+                Secondary(
+                    pack.files.filter { it.name in row.missing }.joinToString("\n\n") {
+                        "${it.name} (${SpeechPacksViewModel.megabytes(it.bytes)})\n${it.source}"
+                    },
+                )
+            }
+        }
+        extra()
+        if (row.installed || row.missing.size < pack.files.size) LinkButton("Remove", onRemove)
+    }
+}
