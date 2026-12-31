@@ -134,6 +134,8 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
 
     sense_ids: dict[str, str] = {}
     lexemes: dict[tuple[str, str], str] = {}
+    lexeme_rows: dict[tuple[str, str], dict] = {}
+    seen_forms: dict[tuple[str, str], set[str]] = {}
     eligible: list[tuple[content.Entry, str, int | None]] = []
     quarantined: list[dict] = []
     missing_pronunciation, missing_band = [], []
@@ -166,20 +168,25 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
         sort_key = len(order)
         order[entry.key] = sort_key
 
-        if lexemes.get((lookup_key(entry.lemma), entry.pos)) is None:
-            lexemes[(lookup_key(entry.lemma), entry.pos)] = lexeme.id
-            rows["lexeme"].append({
-                "id": lexeme.id, "lemma": entry.lemma, "lookup": lookup_key(entry.lemma), "pos": entry.pos,
-                "kind": entry.kind, "dialect": entry.dialect, "variants": json.dumps(entry.variants),
-                "forms": json.dumps(entry.forms), "arpabet": arpabet,
+        key = (lookup_key(entry.lemma), entry.pos)
+        if key not in lexemes:
+            lexemes[key] = lexeme.id
+            lexeme_rows[key] = {
+                "id": lexeme.id, "lemma": entry.lemma, "lookup": key[0], "pos": entry.pos,
+                "kind": entry.kind, "dialect": entry.dialect, "variants": [], "forms": [], "arpabet": arpabet,
                 "ipa": phonetics.to_ipa(arpabet) if arpabet else None,
                 "pronunciationSource": "cmudict" if arpabet else None,
-            })
-            seen_forms = set()
-            for form in [entry.lemma, *entry.forms, *entry.variants]:
-                if lookup_key(form) not in seen_forms:
-                    seen_forms.add(lookup_key(form))
-                    rows["word_form"].append({"lexemeId": lexeme.id, "lookup": lookup_key(form), "form": form})
+            }
+            rows["lexeme"].append(lexeme_rows[key])
+            seen_forms[key] = set()
+        # Senses of one word share its lexeme, so their spellings are merged.
+        for field, values in (("variants", entry.variants), ("forms", entry.forms)):
+            known = lexeme_rows[key][field]
+            known.extend(v for v in values if v not in known)
+        for form in [entry.lemma, *entry.forms, *entry.variants]:
+            if lookup_key(form) not in seen_forms[key]:
+                seen_forms[key].add(lookup_key(form))
+                rows["word_form"].append({"lexemeId": lexeme.id, "lookup": lookup_key(form), "form": form})
 
         rows["sense"].append({
             "id": sense.id, "lexemeId": lexemes[(lookup_key(entry.lemma), entry.pos)], "revision": sense.revision,
@@ -264,6 +271,9 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
     rows["exercise"] = exercise_rows
 
     out = assets / "content" / "content.db"
+    for row in rows["lexeme"]:
+        row["variants"], row["forms"] = json.dumps(row["variants"]), json.dumps(row["forms"])
+
     db, _ = database.create(out, schema)
     for table, table_rows in rows.items():
         database.insert(db, table, table_rows)

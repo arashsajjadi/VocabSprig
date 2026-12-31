@@ -140,7 +140,7 @@ class Distractors:
             for other in self.candidates(entry, rng, pos):
                 if len(chosen) == CHOICES - 1:
                     return chosen
-                if not any(contains_word(other.definition, s) for s in entry.surfaces):
+                if other.definition not in chosen and not any(contains_word(other.definition, s) for s in entry.surfaces):
                     chosen.append(other.definition)
         return chosen
 
@@ -155,6 +155,9 @@ class Distractors:
                 continue
             if sentence.target[:1].isupper():
                 form = form[:1].upper() + form[1:]
+            # Two senses of one word would otherwise offer it twice.
+            if lookup_key(form) in {lookup_key(sentence.target), *map(lookup_key, chosen)}:
+                continue
             chosen.append(form)
             if len(chosen) == CHOICES - 1:
                 break
