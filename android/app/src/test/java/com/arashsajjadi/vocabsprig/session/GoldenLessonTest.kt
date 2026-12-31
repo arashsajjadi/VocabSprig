@@ -219,7 +219,10 @@ class GoldenLessonTest {
                     engine.proceed(id)
                 } else {
                     val step = item.state.step
-                    if (step.reason == Reason.RELEARN && step.senseId == sense) reAsked++
+                    if (step.reason == Reason.RELEARN && step.senseId == sense) {
+                        reAsked++
+                        assertEquals(ExerciseType.LISTEN_AND_CHOOSE, item.exercise.type)
+                    }
                     val miss = step.kind == StepKind.PROBE || step.senseId == sense
                     val feedback = engine.answer(id, if (miss) Response.DontKnow else correct(item.exercise), 5_000, true)
                     if (step.senseId == sense && closerLook == null) closerLook = feedback!!.closerLook

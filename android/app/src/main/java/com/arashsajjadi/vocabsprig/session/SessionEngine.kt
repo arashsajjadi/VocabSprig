@@ -129,8 +129,9 @@ data class Feedback(
     /** Hard and Easy are offered only for correct unaided answers that feed the scheduler. */
     val canRate: Boolean,
     val canRetry: Boolean,
-    /** For a word that keeps being missed: how it is used, shown with the answer. */
+    /** After a miss: another example of the word, and for one that keeps slipping how it is used. */
     val closerLook: List<String> = emptyList(),
+    val keepsSlipping: Boolean = false,
 )
 
 sealed interface ItemView {
@@ -566,10 +567,16 @@ class SessionEngine(
         if (state.attemptIndex > 1 || exercise.type == ExerciseType.MATCHING) return
         if (state.step.purpose !in SCHEDULING && state.step.reason != Reason.RELEARN) return
         val items = dao.items(item.sessionId)
-        // A word that keeps being missed is studied with its feedback and asked once more, not drilled.
-        val limit = if (store.senseState(senseId).needsNewApproach) 1 else MAX_RELEARN
+        // A word that keeps being missed is studied with its feedback and asked once more, by ear where the
+        // device can speak, not drilled.
+        val flagged = store.senseState(senseId).needsNewApproach
+        val limit = if (flagged) 1 else MAX_RELEARN
         if (items.count { it.senseId == senseId && decode(it.payload).step.reason == Reason.RELEARN } >= limit) return
-        val type = if (exercise.type == ExerciseType.CLOZE) ExerciseType.DEFINITION_RECALL else ExerciseType.CLOZE
+        val type = when {
+            flagged && capabilities().canSpeak -> ExerciseType.LISTEN_AND_CHOOSE
+            exercise.type == ExerciseType.CLOZE -> ExerciseType.DEFINITION_RECALL
+            else -> ExerciseType.CLOZE
+        }
         append(
             item.sessionId, items.size,
             listOf(PlannedStep(StepKind.EXERCISE, Reason.RELEARN, Purpose.PRACTICE, senseId = senseId, type = type)),
@@ -1077,6 +1084,9 @@ class SessionEngine(
             (state.step.purpose == Purpose.LEARNING || state.step.purpose == Purpose.SCHEDULED_REVIEW ||
                 state.step.purpose == Purpose.DELAYED_CHECK) && exercise.channel != null
         val typedLike = exercise.type.interaction != Interaction.CHOICE && exercise.type.interaction != Interaction.MATCH
+        val missedWord = (exercise.senseId ?: state.step.senseId)
+            ?.takeIf { result != AnswerResult.CORRECT && result != AnswerResult.SKIPPED }
+        val keepsSlipping = missedWord != null && store.senseState(missedWord).needsNewApproach
         return Feedback(
             result = result,
             closeness = state.closeness,
@@ -1086,15 +1096,17 @@ class SessionEngine(
             canRate = result == AnswerResult.CORRECT && evidence && !state.recorded && exercise.type != ExerciseType.MATCHING,
             canRetry = result != AnswerResult.CORRECT && result != AnswerResult.SKIPPED && typedLike &&
                 state.attemptIndex < 3 && state.step.purpose != Purpose.AUDIT,
-            closerLook = closerLook(exercise.senseId ?: state.step.senseId, result),
+            closerLook = missedWord?.let { closerLook(it, payload.explanation, keepsSlipping) }.orEmpty(),
+            keepsSlipping = keepsSlipping,
         )
     }
 
-    private suspend fun closerLook(senseId: String?, result: AnswerResult): List<String> {
-        if (senseId == null || result == AnswerResult.CORRECT || !store.senseState(senseId).needsNewApproach) return emptyList()
+    private suspend fun closerLook(senseId: String, shown: String?, keepsSlipping: Boolean): List<String> {
         val detail = content.detail(senseId) ?: return emptyList()
+        val example = detail.studyExamples.firstOrNull { shown == null || it !in shown }
+        if (!keepsSlipping) return listOfNotNull(example)
         return listOfNotNull(
-            detail.studyExamples.firstOrNull(),
+            example,
             detail.collocations.take(3).takeIf { it.isNotEmpty() }?.let { "Goes with: ${it.joinToString()}" },
             detail.sense.usageNote,
         )
