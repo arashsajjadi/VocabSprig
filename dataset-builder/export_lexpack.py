@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT))
 from build import entry_hash  # noqa: E402
 from vsbuild import content, exercises, lexpack  # noqa: E402
 from vsbuild.registry import Registry  # noqa: E402
+from vsbuild.spellings import Spellings  # noqa: E402
 from vsbuild.text import lookup_key  # noqa: E402
 
 PACK_FIELDS = {"package_id", "revision", "title", "locale", "rights_record", "sources", "licenses"}
@@ -99,6 +100,7 @@ def export(source: pathlib.Path, out: pathlib.Path, *, curriculum_distractors: b
     if curriculum_distractors:
         pool += [e for e in content.read_entries(ROOT / "content/entries")[0] if not e.problems]
     distractors = exercises.Distractors(pool)
+    spellings = Spellings.read(ROOT / "evidence" / "spelling.tsv")
     registry = Registry(registry_path or ROOT / "registry" / "ids.tsv")
     primary = meta["rights_record"]
 
@@ -110,7 +112,7 @@ def export(source: pathlib.Path, out: pathlib.Path, *, curriculum_distractors: b
         sense_id = record.id if registered else entry.key
         lexeme = registry.get("lexeme", f"{lookup_key(entry.lemma)}|{entry.pos}") if registered else None
         lexeme_id = lexeme.id if lexeme else f"{_slug(lookup_key(entry.lemma))}.{_slug(entry.pos)}"
-        generated = exercises.generate(entry, sense_id, distractors)
+        generated = exercises.generate(entry, sense_id, distractors, spellings)
         types = {g["type"] for g in generated}
         if not {"E02", "E03", "E27"} <= types:
             rejected.append({"key": entry.key, "where": entry.origin,

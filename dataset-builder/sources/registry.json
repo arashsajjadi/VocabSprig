@@ -12,6 +12,17 @@
       "changes": "Authored for this project with AI assistance. Checked by automated rules; see docs/CONTENT.md for the review record."
     },
     {
+      "id": "scowl",
+      "title": "SCOWL word lists (Debian wamerican and wbritish)",
+      "revision": "2020.12.07",
+      "url": "http://wordlist.aspell.net/",
+      "accessed": "2026-12-31",
+      "license": "SCOWL permissive licence",
+      "classification": "bundle",
+      "permittedUses": "Use, modification and distribution with the copyright and permission notice.",
+      "changes": "Reduced to pairs of American and British spellings of one word."
+    },
+    {
       "id": "cmudict",
       "title": "The CMU Pronouncing Dictionary",
       "revision": "74790861f652b15e4ac49015a90074ad62a27690",

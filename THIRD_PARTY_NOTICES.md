@@ -146,6 +146,20 @@ The bands were checked against word levels from two profiles, which are not dist
 - Octanove Vocabulary Profile C1/C2 1.0, Octanove Labs, CC BY-SA 4.0
   (<https://github.com/openlanguageprofiles/olp-en-cefrj>).
 
+### SCOWL word lists
+
+The American and British spelling pairs in `dataset-builder/evidence/spelling.tsv`, and the alternative
+spellings accepted by typed exercises, are derived from the [SCOWL](http://wordlist.aspell.net/) lists in the
+Debian packages `wamerican` and `wbritish` 2020.12.07.
+
+> Copyright 2000-2011 by Kevin Atkinson
+>
+> Permission to use, copy, modify, distribute and sell these word lists, the associated scripts, the output
+> created from the scripts, and its documentation for any purpose is hereby granted without fee, provided
+> that the above copyright notice appears in all copies and that both that copyright notice and this
+> permission notice appear in supporting documentation. Kevin Atkinson makes no representations about the
+> suitability of this array for any purpose. It is provided "as is" without express or implied warranty.
+
 ### Speech check sentence
 
 `android/app/src/main/assets/speech/check.wav` is one sentence synthesised for this project with the Kokoro

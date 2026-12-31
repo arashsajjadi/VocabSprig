@@ -9,6 +9,7 @@ from __future__ import annotations
 import random
 
 from .content import Entry, Sentence, collocation_gap
+from .spellings import Spellings
 from .text import blank, contains_word, lookup_key, spelling_key, tokens
 
 PAYLOAD_VERSION = 1
@@ -198,11 +199,11 @@ def _hint(answer: str) -> str:
     return " ".join(word[0] + "_" * (len(word) - 1) for word in answer.split())
 
 
-def generate(entry: Entry, sense_id: str, distractors: Distractors) -> list[dict]:
-    """All sense-specific exercises for one eligible entry."""
+def generate(entry: Entry, sense_id: str, distractors: Distractors, spellings: Spellings) -> list[dict]:
+    """All sense-specific exercises for one eligible entry. Typed answers accept either regional spelling."""
     out: list[dict] = []
     base = entry.lemma
-    accepted = [base, *sorted(set(entry.variants) - {base})]
+    accepted = spellings.every([base, *sorted(set(entry.variants) - {base})])
 
     def add(kind: str, variant: str, channel: str | None, family: str, payload: dict, *,
             partition: str = "practice", modality: str = "text", skill: str | None = None) -> None:
@@ -223,7 +224,7 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors) -> list[dict
         answer = sentence.target
         return {
             "text": blank(sentence.text, sentence.start, sentence.end),
-            "accepted": _spellings(entry, answer),
+            "accepted": spellings.every(_spellings(entry, answer)),
             "hint": _hint(answer),
             "explanation": sentence.text,
         }
@@ -294,7 +295,9 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors) -> list[dict
         add("E08", "", None, "error", {
             "prompt": "Correct the sentence. If it is already correct, choose No change.",
             "text": right_text if show_correct else wrong_text,
-            "accepted": [right_text], "unchanged": show_correct, "explanation": right_text,
+            # A correction can be about British or American usage, so its error is never an accepted spelling.
+            "accepted": [a for a in spellings.accepted(right_text) if lookup_key(a) != lookup_key(wrong_text)],
+            "unchanged": show_correct, "explanation": right_text,
         }, skill="usage")
 
     gap = collocation_gap(entry)
@@ -312,20 +315,20 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors) -> list[dict
 
     add("E11", "", None, "ex2", {
         "prompt": "Listen and type the sentence.", "audio": other_study.text,
-        "accepted": [other_study.text], "explanation": other_study.text,
+        "accepted": spellings.accepted(other_study.text), "explanation": other_study.text,
     }, modality="audio", skill="spelling")
 
     add("E13", "", None, "prac", {
         "prompt": "Listen and complete the sentence.", "audio": entry.practice.text,
         "text": blank(entry.practice.text, entry.practice.start, entry.practice.end),
-        "accepted": [entry.practice.target], "explanation": entry.practice.text,
+        "accepted": spellings.accepted(entry.practice.target), "explanation": entry.practice.text,
     }, modality="audio", skill="listening")
 
     if entry.word_formation:
         item = entry.word_formation
         add("E05", "", None, "wf", {
             "prompt": f"Use the correct form of “{base}”.", "text": blank(item.text, item.start, item.end),
-            "accepted": [item.target], "explanation": item.text,
+            "accepted": spellings.accepted(item.target), "explanation": item.text,
         }, skill="word_formation")
 
     add("E09", "", None, "paraphrase", {

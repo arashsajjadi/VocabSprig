@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from vsbuild import content, database, exercises, materials, phonetics, speech_lexicon  # noqa: E402
 from vsbuild.registry import Registry, content_hash  # noqa: E402
+from vsbuild.spellings import Spellings  # noqa: E402
 from vsbuild.text import lookup_key, tokens  # noqa: E402
 
 BANDS = ((5.0, 1), (4.3, 2), (3.6, 3), (2.9, 4), (0.0, 5))
@@ -82,6 +83,7 @@ class Content:
             k: (float(v[2]), "subtitles") if len(v) > 2 and v[2] else (float(v[1]), "books")
             for k, v in read_tsv(evidence / "frequency.tsv").items()
         }
+        self.spellings = Spellings.read(evidence / "spelling.tsv")
         self.pseudowords = [
             line for line in (evidence / "pseudowords.txt").read_text(encoding="utf-8").splitlines()
             if line and not line.startswith("#")
@@ -160,7 +162,7 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
         lexeme_key = f"{lookup_key(entry.lemma)}|{entry.pos}"
         lexeme = registry.require("lexeme", lexeme_key, content_hash(lexeme_key))
         sense_ids[entry.key] = sense.id
-        generated = exercises.generate(entry, sense.id, distractors)
+        generated = exercises.generate(entry, sense.id, distractors, data.spellings)
         types = {g["type"] for g in generated}
         if not {"E02", "E03", "E27"} <= types:
             quarantined.append({"key": entry.key, "where": entry.origin,
