@@ -43,6 +43,11 @@ android {
         buildConfig = true
     }
 
+    packaging {
+        // The tutor runtime has no 32-bit build, so its support libraries would be dead weight there.
+        jniLibs.excludes += setOf("**/armeabi-v7a/libLiteRt*.so", "**/armeabi-v7a/liblitert_jni.so")
+    }
+
     testOptions {
         // Robolectric tests open the real packaged content through Room.
         unitTests.isIncludeAndroidResources = true
@@ -148,6 +153,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     testImplementation(libs.androidx.work.testing)
     implementation(libs.tink.android)
+    implementation(libs.litertlm)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 
@@ -156,7 +162,6 @@ dependencies {
     // On-device probes of speech output and local inference; not part of the release app.
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.litertlm)
     androidTestImplementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
