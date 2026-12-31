@@ -185,9 +185,16 @@ data class OverlaySenseEntity(
     val topics: String,
     val sourceLabel: String,
     val packageId: String?,
-    /** provisional (unreviewed) or package. */
+    /** provisional (unreviewed), reviewed (own entry), package (practisable) or reference (lookup only). */
     val status: String,
     val updatedAt: Long,
+    val revision: Int = 1,
+    val kind: String = "word",
+    /** JSON arrays of inflected forms and accepted spellings. */
+    val forms: String = "[]",
+    val variants: String = "[]",
+    val register: String? = null,
+    val usageNote: String? = null,
 )
 
 @Entity(tableName = "overlay_exercise", indices = [Index("senseId"), Index("packageId")])
@@ -199,6 +206,8 @@ data class OverlayExerciseEntity(
     val channel: String?,
     val payload: String,
     val packageId: String,
+    val partition: String = "practice",
+    val contentFamily: String = "",
 )
 
 @Entity(tableName = "installed_package")
@@ -210,6 +219,9 @@ data class InstalledPackageEntity(
     val manifest: String,
     /** True only when the manifest matched the bundled trust list. */
     val official: Boolean,
+    val manifestSha256: String = "",
+    /** Titles, licences and attributions of the package's sources, one per line. */
+    val credits: String = "",
 )
 
 @Entity(tableName = "conversation", indices = [Index("senseId")])

@@ -334,6 +334,10 @@ data class PersonalEntrySaved(
     val gloss: String? = null,
     val example: String? = null,
     val source: String? = null,
+    /** A second sentence kept back for the delayed check. */
+    val checkExample: String? = null,
+    /** The learner checked the meaning, so questions about it may be scored. */
+    val reviewed: Boolean = false,
 ) : LearningEvent()
 
 /** Tombstone for deleted personal data, so an old transfer cannot resurrect it. */

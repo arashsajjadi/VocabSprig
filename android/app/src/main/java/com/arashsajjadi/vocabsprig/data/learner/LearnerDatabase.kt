@@ -344,12 +344,15 @@ data class ExerciseDuration(val exercise: String, val activeMs: Long)
         OverlaySenseEntity::class, OverlayExerciseEntity::class, InstalledPackageEntity::class,
         ConversationEntity::class, MessageEntity::class, FlagEntity::class, PeerEntity::class,
         SyncReceiptEntity::class, QuarantineEntity::class, DeviceConfigEntity::class,
+        LearningSourceEntity::class, PackageItemEntity::class, DeferredRowEntity::class, OverlaySearchEntity::class,
     ],
     version = LearnerDatabase.SCHEMA_VERSION,
     exportSchema = true,
 )
 abstract class LearnerDatabase : RoomDatabase() {
     abstract fun dao(): LearnerDao
+
+    abstract fun sources(): SourceDao
 
     companion object {
         const val SCHEMA_VERSION = 1

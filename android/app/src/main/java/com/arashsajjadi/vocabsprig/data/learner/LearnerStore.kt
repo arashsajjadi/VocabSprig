@@ -17,6 +17,7 @@ import com.arashsajjadi.vocabsprig.learning.KnowledgeClaimed
 import com.arashsajjadi.vocabsprig.learning.LearningEvent
 import com.arashsajjadi.vocabsprig.learning.MembershipAdded
 import com.arashsajjadi.vocabsprig.learning.MembershipRemoved
+import com.arashsajjadi.vocabsprig.learning.PersonalEntrySaved
 import com.arashsajjadi.vocabsprig.learning.ProductionRecorded
 import com.arashsajjadi.vocabsprig.learning.Projection
 import com.arashsajjadi.vocabsprig.learning.Projector
@@ -65,6 +66,17 @@ data class AnswerInput(
 
 data class AnswerOutcome(val before: SenseState, val after: SenseState, val duplicate: Boolean)
 
+/** The identity, order and time every new event on this device carries. */
+data class EventStamp(
+    val eventId: String,
+    val learnerId: String,
+    val originId: String,
+    val originSeq: Long,
+    val atMs: Long,
+    val zone: String,
+    val offsetMinutes: Int,
+)
+
 /**
  * The single writer of learner history. Each call appends one event and updates every projection in one
  * transaction; a merge or an out-of-order event rebuilds them from the full history with the same rules.
@@ -77,6 +89,7 @@ class LearnerStore(
 ) {
     private val dao = db.dao()
     private val writes = Mutex()
+    private val personal = PersonalProjection(db)
 
     suspend fun learner(): LearnerEntity = writes.withLock { db.withTransaction { ensureLearner() } }
 
@@ -221,30 +234,51 @@ class LearnerStore(
         return total
     }
 
+    /**
+     * Appends several events in one transaction and projects them once, so large imports stay quick.
+     * [alongside] runs in the same transaction, for rows that must appear together with these events.
+     */
+    suspend fun appendAll(
+        drafts: List<(EventStamp) -> LearningEvent>,
+        alongside: suspend () -> Unit = {},
+    ): List<LearningEvent> = writes.withLock {
+        db.withTransaction {
+            val events = drafts.map { draft -> appendRaw { draft(it) } }
+            if (events.any { it.senseKey != null || it is GoalSet || it is ItemInvalidated || it is DataErased }) {
+                rebuildLocked()
+            } else {
+                if (events.any { it is MembershipAdded || it is MembershipRemoved }) {
+                    saveMemberships(projectionOf(MEMBERSHIP_TYPES))
+                }
+                events.filterIsInstance<PersonalEntrySaved>().forEach { personal.save(it) }
+            }
+            alongside()
+            events
+        }
+    }
+
     /** Replaces every projection with the result of replaying all stored events. */
     suspend fun rebuild() = writes.withLock { db.withTransaction { rebuildLocked() } }
 
     suspend fun events(): List<LearningEvent> = dao.allEventJson().map(EventCodec::decode)
 
-    private data class Envelope(
-        val eventId: String,
-        val learnerId: String,
-        val originId: String,
-        val originSeq: Long,
-        val atMs: Long,
-        val zone: String,
-        val offsetMinutes: Int,
-    )
-
-    private suspend fun <E : LearningEvent> append(build: suspend (Envelope) -> E): E =
+    private suspend fun <E : LearningEvent> append(build: suspend (EventStamp) -> E): E =
         writes.withLock { db.withTransaction { appendLocked(build) } }
 
-    private suspend fun <E : LearningEvent> appendLocked(build: suspend (Envelope) -> E): E {
+    private suspend fun <E : LearningEvent> appendLocked(build: suspend (EventStamp) -> E): E {
+        val previous = dao.currentDevice()?.let { dao.latestEventAtFrom(it.originId) }
+        val event = appendRaw(build)
+        project(event, previous)
+        return event
+    }
+
+    /** Stores one new event without updating projections. */
+    private suspend fun <E : LearningEvent> appendRaw(build: suspend (EventStamp) -> E): E {
         val learner = ensureLearner()
         val device = checkNotNull(dao.currentDevice())
         val now = clock.nowMs()
         val event = build(
-            Envelope(
+            EventStamp(
                 eventId = ids.next(),
                 learnerId = learner.id,
                 originId = device.originId,
@@ -254,7 +288,7 @@ class LearnerStore(
                 offsetMinutes = clock.zone().rules.getOffset(Instant.ofEpochMilli(now)).totalSeconds / 60,
             ),
         )
-        store(event)
+        insert(event)
         dao.saveDevice(device.copy(nextSeq = device.nextSeq + 1))
         return event
     }
@@ -268,9 +302,7 @@ class LearnerStore(
         return learner
     }
 
-    private suspend fun store(event: LearningEvent) {
-        val previousLocal = dao.latestEventAtFrom(event.originId)
-        val previousForSense = event.senseKey?.let { dao.latestEventAt(it) }
+    private suspend fun insert(event: LearningEvent) {
         dao.insertEvent(
             EventEntity(
                 eventId = event.eventId,
@@ -285,7 +317,11 @@ class LearnerStore(
             ),
         )
         if (event is AnswerRecorded) dao.insertAttempt(attemptOf(event))
+    }
 
+    private suspend fun project(event: LearningEvent, previousLocal: Long?) {
+        // The event is already stored, so a later time for its sense means it arrived out of order.
+        val previousForSense = event.senseKey?.let { dao.latestEventAt(it) }
         val outOfOrder = previousForSense != null && event.occurredAtUtcMs < previousForSense
         if (event is ItemInvalidated || event is DataErased || outOfOrder) {
             rebuildLocked()
@@ -300,6 +336,7 @@ class LearnerStore(
         when (event) {
             is GoalSet -> saveGoals(projectionOf(listOf(GOAL_TYPE)))
             is MembershipAdded, is MembershipRemoved -> saveMemberships(projectionOf(MEMBERSHIP_TYPES))
+            is PersonalEntrySaved -> personal.save(event)
             else -> Unit
         }
         val senseId = event.senseKey ?: return
@@ -319,6 +356,7 @@ class LearnerStore(
         dao.clearGoals()
         saveGoals(projection)
         saveMemberships(projection)
+        personal.replaceAll(projection.personalEntries)
         dao.addMilestones(projection.milestones.map { MilestoneEntity(it.key, it.value, seen = false) })
     }
 
