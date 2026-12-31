@@ -636,6 +636,206 @@ lexeme	counterproductive|adjective	vs.l.000634	9fcc0ebfb9159f60	1
 lexeme	detrimental|adjective	vs.l.000635	53c40bfa303d99db	1
 lexeme	inevitable|adjective	vs.l.000636	0fecdd645e04971a	1
 lexeme	feasible|adjective	vs.l.000637	d6b516208fca2022	1
+lexeme	vacancy|noun	vs.l.000638	3a3701118a2e653e	1
+lexeme	probation|noun	vs.l.000639	2402e49261bc07f8	1
+lexeme	seniority|noun	vs.l.000640	09238c32245d731a	1
+lexeme	severance|noun	vs.l.000641	30fdfa3cbf703087	1
+lexeme	turnover|noun	vs.l.000642	63c7ef18f60f260e	1
+lexeme	apprenticeship|noun	vs.l.000643	4f8b76acec7158b9	1
+lexeme	credential|noun	vs.l.000644	c3648259d42e3ac1	1
+lexeme	onboarding|noun	vs.l.000645	5f26b9713add565d	1
+lexeme	aptitude|noun	vs.l.000646	124e69845003b0ee	1
+lexeme	proficiency|noun	vs.l.000647	6eedb1aecd7f739c	1
+lexeme	tenure|noun	vs.l.000648	7585d43b5fbdea24	1
+lexeme	perk|noun	vs.l.000649	c762961574a34730	1
+lexeme	grievance|noun	vs.l.000650	d10fadc1ecd88c4a	1
+lexeme	workforce|noun	vs.l.000651	6200c487ce4a4ac9	1
+lexeme	remuneration|noun	vs.l.000652	b6b0ee3489962dfc	1
+lexeme	leave of absence|noun	vs.l.000653	425f4f2ea4585703	1
+lexeme	shortlist|verb	vs.l.000654	11669c31d1807dc7	1
+lexeme	recruit|verb	vs.l.000655	e92475ffc181a6e2	1
+lexeme	screen|verb	vs.l.000656	69496153a4eb4dcf	1
+lexeme	resign|verb	vs.l.000657	c381805c2fb25a06	1
+lexeme	terminate|verb	vs.l.000658	2df7362e18580364	1
+lexeme	reinstate|verb	vs.l.000659	1cfe81a5c93d2e19	1
+lexeme	accommodate|verb	vs.l.000660	dfddafd89bf5cb89	1
+lexeme	relocate|verb	vs.l.000661	3d827f3923810713	1
+lexeme	downsize|verb	vs.l.000662	4b3843960160d9cf	1
+lexeme	dismissal|noun	vs.l.000663	ea2fb1102b8574e9	1
+lexeme	entry-level|adjective	vs.l.000664	85797279de9bbfcd	1
+lexeme	statutory holiday|noun	vs.l.000665	f4ac36b14a9f83f0	1
+lexeme	collective agreement|noun	vs.l.000666	569fdb8ed18ffd7f	1
+lexeme	versatile|adjective	vs.l.000667	e85b7da7fbeb6804	1
+lexeme	diligent|adjective	vs.l.000668	9b81b21df9445f80	1
+lexeme	proactive|adjective	vs.l.000669	d05d9faeb457ef13	1
+lexeme	precarious|adjective	vs.l.000670	abf9248a22ff5cd1	1
+lexeme	lucrative|adjective	vs.l.000671	e47d2982528ac101	1
+lexeme	eligible|adjective	vs.l.000672	6133d713aa9ac242	1
+lexeme	hit the ground running|idiom	vs.l.000673	980557ddf3a9eb7d	1
+lexeme	learn the ropes|idiom	vs.l.000674	cc531847d7dab412	1
+lexeme	a foot in the door|idiom	vs.l.000675	223a3ec39c36d5b7	1
+lexeme	climb the corporate ladder|idiom	vs.l.000676	5d163bc4e44f3533	1
+lexeme	transferable skills|phrase	vs.l.000677	9ac7ffcee7ac2441	1
+lexeme	agenda|noun	vs.l.000678	17d3f589e476651a	1
+lexeme	minutes|noun	vs.l.000679	fa89c5bc116d1e6d	1
+lexeme	quorum|noun	vs.l.000680	9f6b012d75021fbe	1
+lexeme	stakeholder|noun	vs.l.000681	8fd9bdf586e16caf	1
+lexeme	consensus|noun	vs.l.000682	2c08ab7e7f7c05d3	1
+lexeme	deliverable|noun	vs.l.000683	55a8b65a0ff9420a	1
+lexeme	milestone|noun	vs.l.000684	f4eddcfc9f53f208	1
+lexeme	bottleneck|noun	vs.l.000685	620d8c551abe211f	1
+lexeme	roster|noun	vs.l.000686	3cb43348a7127849	1
+lexeme	oversight|noun	vs.l.000687	66133b5c0acda708	1
+lexeme	morale|noun	vs.l.000688	0af31c47e4a68261	1
+lexeme	workload|noun	vs.l.000689	6db0ac0f683039fc	1
+lexeme	incentive|noun	vs.l.000690	5152a8ca6b558c86	1
+lexeme	benchmark|noun	vs.l.000691	d5cd63911cf06bf4	1
+lexeme	delegate|verb	vs.l.000692	5842572896c6a592	1
+lexeme	adjourn|verb	vs.l.000693	417e6ea5aaeef791	1
+lexeme	convene|verb	vs.l.000694	83bc64a78c3a72ef	1
+lexeme	facilitate|verb	vs.l.000695	ba3a7097447f0325	1
+lexeme	spearhead|verb	vs.l.000696	78ba743ee678d49d	1
+lexeme	oversee|verb	vs.l.000697	51db46fb1238a438	1
+lexeme	empower|verb	vs.l.000698	5565d6adb518a4f9	1
+lexeme	streamline|verb	vs.l.000699	c55f1f5a3b4a4ab3	1
+lexeme	implement|verb	vs.l.000700	5e8005a655ebc960	1
+lexeme	micromanage|verb	vs.l.000701	113f6f215a5e0ccd	1
+lexeme	backlog|noun	vs.l.000702	1b928e8dae7ab1d4	1
+lexeme	liaise|verb	vs.l.000703	b19b2200ee4dc9bc	1
+lexeme	defer|verb	vs.l.000704	bf6af1504c7cbe14	1
+lexeme	wrap up|phrasal verb	vs.l.000705	f89a870924e9b6a0	1
+lexeme	go the extra mile|idiom	vs.l.000706	55eb61a588f57772	1
+lexeme	weigh in|phrasal verb	vs.l.000707	c0b62dbbb249d14e	1
+lexeme	tentative|adjective	vs.l.000708	4576cc401e079cd7	1
+lexeme	actionable|adjective	vs.l.000709	fce101d60edde8f9	1
+lexeme	hands-on|adjective	vs.l.000710	89bb86d7ea50c6ee	1
+lexeme	collectively|adverb	vs.l.000711	7c71cf0db6d7a8c7	1
+lexeme	on the same page|idiom	vs.l.000712	048dac853968b725	1
+lexeme	get the ball rolling|idiom	vs.l.000713	975a77d22d82f4fa	1
+lexeme	in the loop|idiom	vs.l.000714	0b171fcb649d0b49	1
+lexeme	touch base|idiom	vs.l.000715	12425ad174d01ea9	1
+lexeme	in lieu of|preposition	vs.l.000716	f38cc1c205f9b3c8	1
+lexeme	take the lead|idiom	vs.l.000717	b64579f6f06ed5f9	1
+lexeme	overdraft|noun	vs.l.000718	daf9fe5f599179f2	1
+lexeme	collateral|noun	vs.l.000719	a67b80533dda767a	1
+lexeme	equity|noun	vs.l.000720	4f4c30163b375c2b	1
+lexeme	liquidity|noun	vs.l.000721	5a90c00d18881f11	1
+lexeme	asset|noun	vs.l.000722	472abef2b2f99eb3	1
+lexeme	dividend|noun	vs.l.000723	139074b95bf25703	1
+lexeme	revenue|noun	vs.l.000724	9e47901c19080a87	1
+lexeme	expenditure|noun	vs.l.000725	9d73f34a3d649a85	1
+lexeme	deficit|noun	vs.l.000726	a7769f465bdb0ccc	1
+lexeme	surplus|noun	vs.l.000727	009ae6150b2072bb	1
+lexeme	instalment|noun	vs.l.000728	26f2aad904ef17af	1
+lexeme	down payment|noun	vs.l.000729	7696a2cb37fb8ef1	1
+lexeme	creditor|noun	vs.l.000730	f48cce19182fa8f6	1
+lexeme	invoice|noun	vs.l.000731	446e00c6f6388097	1
+lexeme	windfall|noun	vs.l.000732	73d1a45aaa9f81ca	1
+lexeme	portfolio|noun	vs.l.000733	4168ec0287adb190	1
+lexeme	recession|noun	vs.l.000734	a8a6d24c7e652b9c	1
+lexeme	overhead|noun	vs.l.000735	4acecf3c8458eda7	1
+lexeme	reimburse|verb	vs.l.000736	24fa389ba4d31aec	1
+lexeme	accrue|verb	vs.l.000737	0ffd807c100b47b6	1
+lexeme	recoup|verb	vs.l.000738	7912a725605392d6	1
+lexeme	squander|verb	vs.l.000739	88d0bf3ef5c7859b	1
+lexeme	fluctuate|verb	vs.l.000740	4d8102134c8a4b7c	1
+lexeme	default|verb	vs.l.000741	c0eb7d06f33c4651	1
+lexeme	pay off|phrasal verb	vs.l.000742	1478efa8fd36a1fc	1
+lexeme	set aside|phrasal verb	vs.l.000743	463f1793ad30a57b	1
+lexeme	cash flow|noun	vs.l.000744	1d4e1f5ee257da68	1
+lexeme	dip into|phrasal verb	vs.l.000745	cc29ffe0091409ed	1
+lexeme	run up|phrasal verb	vs.l.000746	9fc578121e61f6c4	1
+lexeme	foot the bill|idiom	vs.l.000747	c009bfac7b12ea19	1
+lexeme	frugal|adjective	vs.l.000748	002f421b8472b966	1
+lexeme	volatile|adjective	vs.l.000749	104285d36d24794e	1
+lexeme	prudent|adjective	vs.l.000750	d54989249caf0187	1
+lexeme	insolvent|adjective	vs.l.000751	d945ac00ae86e33e	1
+lexeme	outstanding|adjective	vs.l.000752	55506ccff2486ff9	1
+lexeme	nominal|adjective	vs.l.000753	50e8eb0f33ad74a0	1
+lexeme	make ends meet|idiom	vs.l.000754	40cb1fb848144f23	1
+lexeme	in the red|idiom	vs.l.000755	b59fe6a7c38c44b8	1
+lexeme	break the bank|idiom	vs.l.000756	69fc4235feb23467	1
+lexeme	tighten your belt|idiom	vs.l.000757	2e9ff5a862990e14	1
+lexeme	premium|noun	vs.l.000758	072bac1434852e14	1
+lexeme	deductible|noun	vs.l.000759	5b0dfa6f2787d089	1
+lexeme	coverage|noun	vs.l.000760	83a42522c0b067e5	1
+lexeme	policyholder|noun	vs.l.000761	2b815d87c50a8841	1
+lexeme	claim|noun	vs.l.000762	48062d55119d6864	1
+lexeme	liability|noun	vs.l.000763	b8c85525d1bc2be1	1
+lexeme	beneficiary|noun	vs.l.000764	9c1270f6fe43dada	1
+lexeme	underwrite|verb	vs.l.000765	004c9142b7aac60c	1
+lexeme	exclusion|noun	vs.l.000766	0a4e114d271f2515	1
+lexeme	grace period|noun	vs.l.000767	41ca2bb7e4fa09e2	1
+lexeme	lapse|verb	vs.l.000768	cd4667b2664a089f	1
+lexeme	payout|noun	vs.l.000769	c865495dfe94c064	1
+lexeme	depreciate|verb	vs.l.000770	c2b96e37c64c278d	1
+lexeme	negligence|noun	vs.l.000771	25779701fe11421f	1
+lexeme	compensate|verb	vs.l.000772	54fdd6b1453b6b10	1
+lexeme	void|adjective	vs.l.000773	c927355781a2e2bd	1
+lexeme	appraisal|noun	vs.l.000774	8479e5dee76b5bb8	1
+lexeme	retroactive|adjective	vs.l.000775	a938a034d4734d39	1
+lexeme	tax credit|noun	vs.l.000776	eeb7845292f740d5	1
+lexeme	adjuster|noun	vs.l.000777	f52d881ed36e777e	1
+lexeme	levy|noun	vs.l.000778	f83b7b227a45a6ff	1
+lexeme	deduction|noun	vs.l.000779	984cec42602f6b36	1
+lexeme	tax bracket|noun	vs.l.000780	6f2d92e3d59adba5	1
+lexeme	out-of-pocket|adjective	vs.l.000781	96fb01448e703932	1
+lexeme	exempt|adjective	vs.l.000782	8bcd5749198997f5	1
+lexeme	rebate|noun	vs.l.000783	057dc2789cec9c3b	1
+lexeme	tax return|noun	vs.l.000784	a595ad446a6a76dd	1
+lexeme	taxable|adjective	vs.l.000785	94454ce4825dc6f3	1
+lexeme	gross|adjective	vs.l.000786	a086736d81330306	1
+lexeme	net|adjective	vs.l.000787	a561d8194467d389	1
+lexeme	remit|verb	vs.l.000788	f9619e3509bc4d2f	1
+lexeme	evade|verb	vs.l.000789	2e2281c08d31c288	1
+lexeme	prorate|verb	vs.l.000790	b9906c6c2ce3a5e4	1
+lexeme	disclose|verb	vs.l.000791	5bf00866441da4e1	1
+lexeme	forfeit|verb	vs.l.000792	999c8c34b476cdd8	1
+lexeme	subsidy|noun	vs.l.000793	0381f33cd13b9dbd	1
+lexeme	audit|noun	vs.l.000794	83a9d4d2ecae34d9	1
+lexeme	payroll|noun	vs.l.000795	50d0a96cb6af35d9	1
+lexeme	write off|phrasal verb	vs.l.000796	3e5ce07a12a794a2	1
+lexeme	fraudulent|adjective	vs.l.000797	97b077c0f8040b69	1
+lexeme	further to|preposition	vs.l.000798	e5e54372b8e19232	1
+lexeme	at your earliest convenience|expression	vs.l.000799	1aadde7d5302784f	1
+lexeme	keep me posted|expression	vs.l.000800	6f924c3871f23ee2	1
+lexeme	correspondence|noun	vs.l.000801	24f0dc5428dbabae	1
+lexeme	enclosed|adjective	vs.l.000802	23d00009d87d9c1d	1
+lexeme	please find attached|expression	vs.l.000803	4a60857d7064eea2	1
+lexeme	i would appreciate it if|frame	vs.l.000804	e0980e2303457191	1
+lexeme	negotiate|verb	vs.l.000805	eec523910fc27269	1
+lexeme	compromise|noun	vs.l.000806	8a6cbb493a95c953	1
+lexeme	concession|noun	vs.l.000807	d0fcb20bf6c633b0	1
+lexeme	leverage|noun	vs.l.000808	315025258b69941e	1
+lexeme	impasse|noun	vs.l.000809	87b12bc378ce5dac	1
+lexeme	counteroffer|noun	vs.l.000810	48eb011c8e2a821c	1
+lexeme	mutually|adverb	vs.l.000811	f9f330b3790bed26	1
+lexeme	binding|adjective	vs.l.000812	ecc4f6aa6791159d	1
+lexeme	bargaining chip|idiom	vs.l.000813	93bf5da59f737b0a	1
+lexeme	meet halfway|idiom	vs.l.000814	018ed3454998f93d	1
+lexeme	drive a hard bargain|idiom	vs.l.000815	4e466f206aad20d1	1
+lexeme	on the table|idiom	vs.l.000816	66aed16c5b00fe3c	1
+lexeme	constructive|adjective	vs.l.000817	9cf6d4090ab49aa3	1
+lexeme	candid|adjective	vs.l.000818	f26bea789c4cf832	1
+lexeme	commend|verb	vs.l.000819	54b217746f53f22b	1
+lexeme	critique|noun	vs.l.000820	61e53cf465292cde	1
+lexeme	shortcoming|noun	vs.l.000821	e14be75168c0c9b0	1
+lexeme	rapport|noun	vs.l.000822	32734d6db00055b1	1
+lexeme	tactful|adjective	vs.l.000823	04ca2b4cd3c5b688	1
+lexeme	sugarcoat|verb	vs.l.000824	ee74a512dd3c81d5	1
+lexeme	reiterate|verb	vs.l.000825	b79a53ee826b80eb	1
+lexeme	on behalf of|preposition	vs.l.000826	c4916f5bd5ae4383	1
+lexeme	beat around the bush|idiom	vs.l.000827	dee0ab97005d9671	1
+lexeme	see eye to eye|idiom	vs.l.000828	96f577c18e1fb72b	1
+lexeme	clarify|verb	vs.l.000829	e1688ede153d4802	1
+lexeme	wording|noun	vs.l.000830	64b27380f8328399	1
+lexeme	receptive|adjective	vs.l.000831	46425a72a69c1984	1
+lexeme	defuse|verb	vs.l.000832	04ddf536dc14dee7	1
+lexeme	clear the air|idiom	vs.l.000833	3b81d8455badb99f	1
+lexeme	please do not hesitate to|frame	vs.l.000834	2431dc6ac2b50442	1
+lexeme	as per|preposition	vs.l.000835	2cfe8c93257984c2	1
+lexeme	elaborate|verb	vs.l.000836	d474e995941715d0	1
+lexeme	assertive|adjective	vs.l.000837	3d8e16e6807bdbb4	1
 passage	flood-notice	vs.p.000001	cb09f3faf2914c55	1
 passage	flood-radio	vs.p.000002	43f9d7642c54adef	1
 sense	mitigate.verb.1	vs.s.000001	321223759a7e4a3d	1
@@ -1275,5 +1475,205 @@ sense	counterproductive.adjective.1	vs.s.000634	72c0de26fed7a94e	1
 sense	detrimental.adjective.1	vs.s.000635	99d02f27ec0f2699	1
 sense	inevitable.adjective.1	vs.s.000636	cdb898de8801b497	1
 sense	feasible.adjective.1	vs.s.000637	f886a24aebcf9722	1
+sense	vacancy.noun.1	vs.s.000638	1266d2fa2627637c	1
+sense	probation.noun.1	vs.s.000639	1abe847fc119e5a9	1
+sense	seniority.noun.1	vs.s.000640	54b330098355a1f9	1
+sense	severance.noun.1	vs.s.000641	6b6567cf4beee36d	1
+sense	turnover.noun.1	vs.s.000642	91b321a7741353c3	1
+sense	apprenticeship.noun.1	vs.s.000643	aa94ba27f1eaba5d	1
+sense	credential.noun.1	vs.s.000644	457c44601303f284	1
+sense	onboarding.noun.1	vs.s.000645	914e67260076299c	1
+sense	aptitude.noun.1	vs.s.000646	b1233dcdbe675f42	1
+sense	proficiency.noun.1	vs.s.000647	e979ceee72a54091	1
+sense	tenure.noun.1	vs.s.000648	b25c754580e5249a	1
+sense	perk.noun.1	vs.s.000649	fff8e0576808d719	1
+sense	grievance.noun.1	vs.s.000650	0e5bb5f52eb9f7ba	1
+sense	workforce.noun.1	vs.s.000651	e7000887ccfba1c0	1
+sense	remuneration.noun.1	vs.s.000652	f0221d5eef1b7c45	1
+sense	leave_of_absence.noun.1	vs.s.000653	90489e3c60d6eb02	1
+sense	shortlist.verb.1	vs.s.000654	79f43f4208fce4fa	1
+sense	recruit.verb.1	vs.s.000655	8cd554e7206d3188	1
+sense	screen.verb.1	vs.s.000656	d9f235912be91a4d	1
+sense	resign.verb.1	vs.s.000657	e49596943f3dc4c4	1
+sense	terminate.verb.1	vs.s.000658	263826b29ace13c6	1
+sense	reinstate.verb.1	vs.s.000659	e2645cdb96f85ed9	1
+sense	accommodate.verb.1	vs.s.000660	740d3deb39c92020	1
+sense	relocate.verb.1	vs.s.000661	10307938918992ff	1
+sense	downsize.verb.1	vs.s.000662	d1578da32ef08f4f	1
+sense	dismissal.noun.1	vs.s.000663	53a13c1ca772961c	1
+sense	entry_level.adjective.1	vs.s.000664	93908b11436bbd4f	1
+sense	statutory_holiday.noun.1	vs.s.000665	90f68fc0ea36443f	1
+sense	collective_agreement.noun.1	vs.s.000666	c7a8a125e862dff9	1
+sense	versatile.adjective.1	vs.s.000667	e5f01e6d6a71d8b6	1
+sense	diligent.adjective.1	vs.s.000668	b5e00fdea60094dd	1
+sense	proactive.adjective.1	vs.s.000669	c646c08a480c4503	1
+sense	precarious.adjective.1	vs.s.000670	89dcdaf9a4e5b3d2	1
+sense	lucrative.adjective.1	vs.s.000671	ef8f9e956e6b89c0	1
+sense	eligible.adjective.1	vs.s.000672	85a00e504414ca37	1
+sense	hit_the_ground_running.idiom.1	vs.s.000673	ea85188adf1e07c1	1
+sense	learn_the_ropes.idiom.1	vs.s.000674	e271977249c8dc0d	1
+sense	a_foot_in_the_door.idiom.1	vs.s.000675	602deb180d3662cb	1
+sense	climb_the_corporate_ladder.idiom.1	vs.s.000676	7b4b68badf701af7	1
+sense	transferable_skills.phrase.1	vs.s.000677	bb6977857b598bd3	1
+sense	agenda.noun.1	vs.s.000678	535a883fa792449b	1
+sense	minutes.noun.1	vs.s.000679	8c0a7d5d8ef46a47	1
+sense	quorum.noun.1	vs.s.000680	378155e6b6cf1a42	1
+sense	stakeholder.noun.1	vs.s.000681	c74eef8c7ef93296	1
+sense	consensus.noun.1	vs.s.000682	9df5d141ef2d0d9b	1
+sense	deliverable.noun.1	vs.s.000683	13b93bde086f71d4	1
+sense	milestone.noun.1	vs.s.000684	9050328b57124b15	1
+sense	bottleneck.noun.1	vs.s.000685	299295233f50357f	1
+sense	roster.noun.1	vs.s.000686	aaa5202176679199	1
+sense	oversight.noun.1	vs.s.000687	4198d9694778fed1	1
+sense	morale.noun.1	vs.s.000688	de044d8bdda0af47	1
+sense	workload.noun.1	vs.s.000689	2f77584bc714c781	1
+sense	incentive.noun.1	vs.s.000690	7923f06cb1062462	1
+sense	benchmark.noun.1	vs.s.000691	3a3bff1797945faf	1
+sense	delegate.verb.1	vs.s.000692	5d94df94d908249d	1
+sense	adjourn.verb.1	vs.s.000693	69613e5a54c134cc	1
+sense	convene.verb.1	vs.s.000694	23d2f2e094179adc	1
+sense	facilitate.verb.1	vs.s.000695	306e499b7d8d68a3	1
+sense	spearhead.verb.1	vs.s.000696	86f692c854a0e313	1
+sense	oversee.verb.1	vs.s.000697	1995c8cec261c974	1
+sense	empower.verb.1	vs.s.000698	471ed3fc1f0e73c1	1
+sense	streamline.verb.1	vs.s.000699	d1a6008050b62523	1
+sense	implement.verb.1	vs.s.000700	0eef881b5870545c	1
+sense	micromanage.verb.1	vs.s.000701	a677336ed0675d33	1
+sense	backlog.noun.1	vs.s.000702	66950f0719dcffe8	1
+sense	liaise.verb.1	vs.s.000703	45462a9aec0b5b95	1
+sense	defer.verb.1	vs.s.000704	6ce687d9bf642335	1
+sense	wrap_up.phrasal_verb.1	vs.s.000705	52b10b1203ebcba4	1
+sense	go_the_extra_mile.idiom.1	vs.s.000706	a639f43c80b33b63	1
+sense	weigh_in.phrasal_verb.1	vs.s.000707	2a513a41d332edcd	1
+sense	tentative.adjective.1	vs.s.000708	919a71b1a853a5c8	1
+sense	actionable.adjective.1	vs.s.000709	d80b2332aad062ad	1
+sense	hands_on.adjective.1	vs.s.000710	235c837cc635aa50	1
+sense	collectively.adverb.1	vs.s.000711	6664387655672fdf	1
+sense	on_the_same_page.idiom.1	vs.s.000712	003b4395ac329c75	1
+sense	get_the_ball_rolling.idiom.1	vs.s.000713	02ad6ec903af44db	1
+sense	in_the_loop.idiom.1	vs.s.000714	cdc2d4218cd752c5	1
+sense	touch_base.idiom.1	vs.s.000715	35e460e329ec7611	1
+sense	in_lieu_of.preposition.1	vs.s.000716	be8164f3338ffc41	1
+sense	take_the_lead.idiom.1	vs.s.000717	38f295c1298caa52	1
+sense	overdraft.noun.1	vs.s.000718	538d2c9aa370b930	1
+sense	collateral.noun.1	vs.s.000719	0fc9a410e746ea9d	1
+sense	equity.noun.1	vs.s.000720	0cd3fc41d7e5922d	1
+sense	liquidity.noun.1	vs.s.000721	e64d9edf897b10ea	1
+sense	asset.noun.1	vs.s.000722	e01c429efbe6121a	1
+sense	dividend.noun.1	vs.s.000723	607e7b6db1030dfa	1
+sense	revenue.noun.1	vs.s.000724	afad6847dc1241c7	1
+sense	expenditure.noun.1	vs.s.000725	a469c2f6c75c651c	1
+sense	deficit.noun.1	vs.s.000726	f5e35acf369fdbf3	1
+sense	surplus.noun.1	vs.s.000727	ca7ef7c8dd63bc94	1
+sense	instalment.noun.1	vs.s.000728	94864b2db7932ff4	1
+sense	down_payment.noun.1	vs.s.000729	113d0a84389b1a06	1
+sense	creditor.noun.1	vs.s.000730	be3356d20f007489	1
+sense	invoice.noun.1	vs.s.000731	d0ebb85932fa410f	1
+sense	windfall.noun.1	vs.s.000732	663fc086c88a8abe	1
+sense	portfolio.noun.1	vs.s.000733	ce62d000cbe6c82d	1
+sense	recession.noun.1	vs.s.000734	2eed78c92d302176	1
+sense	overhead.noun.1	vs.s.000735	aa98e5edf9a5f982	1
+sense	reimburse.verb.1	vs.s.000736	e4fdfd185f05bb58	1
+sense	accrue.verb.1	vs.s.000737	5375c4f87a856e27	1
+sense	recoup.verb.1	vs.s.000738	696164dbae7ad5d8	1
+sense	squander.verb.1	vs.s.000739	b7516ebf8ef02c28	1
+sense	fluctuate.verb.1	vs.s.000740	a4a31e506968e491	1
+sense	default.verb.1	vs.s.000741	70a5187bb8e51100	1
+sense	pay_off.phrasal_verb.1	vs.s.000742	9de5c9ef99ad0a72	1
+sense	set_aside.phrasal_verb.1	vs.s.000743	c3cf207fd5a71f05	1
+sense	cash_flow.noun.1	vs.s.000744	3942b6f2747c62ad	1
+sense	dip_into.phrasal_verb.1	vs.s.000745	a131542bd695854f	1
+sense	run_up.phrasal_verb.1	vs.s.000746	19c6b8a0fcfb4552	1
+sense	foot_the_bill.idiom.1	vs.s.000747	94fbc1ccc07b3cbf	1
+sense	frugal.adjective.1	vs.s.000748	a76ec148c4fe5b4f	1
+sense	volatile.adjective.1	vs.s.000749	26d0628c11b1c230	1
+sense	prudent.adjective.1	vs.s.000750	dd720ababb9c31cd	1
+sense	insolvent.adjective.1	vs.s.000751	a84ab3fdbfcc7c2a	1
+sense	outstanding.adjective.1	vs.s.000752	54a2195931e8491e	1
+sense	nominal.adjective.1	vs.s.000753	56b1066d463ffb85	1
+sense	make_ends_meet.idiom.1	vs.s.000754	2592b1bc2490b3de	1
+sense	in_the_red.idiom.1	vs.s.000755	18f81e96835908d5	1
+sense	break_the_bank.idiom.1	vs.s.000756	d2020de616d3001a	1
+sense	tighten_your_belt.idiom.1	vs.s.000757	cf631fed116b6bef	1
+sense	premium.noun.1	vs.s.000758	e30f83401445c4f7	1
+sense	deductible.noun.1	vs.s.000759	2389fffc83e74673	1
+sense	coverage.noun.1	vs.s.000760	8793497ad9449322	1
+sense	policyholder.noun.1	vs.s.000761	a5e644d992787012	1
+sense	claim.noun.1	vs.s.000762	662637b284ff852c	1
+sense	liability.noun.1	vs.s.000763	ea0ed0209afc4bef	1
+sense	beneficiary.noun.1	vs.s.000764	dc192b0f5f000b44	1
+sense	underwrite.verb.1	vs.s.000765	e9854e5cd10b9911	1
+sense	exclusion.noun.1	vs.s.000766	51bd14027ae66a16	1
+sense	grace_period.noun.1	vs.s.000767	5a01abb4bc48b9e3	1
+sense	lapse.verb.1	vs.s.000768	a0ec3379e673e423	1
+sense	payout.noun.1	vs.s.000769	e7ec6581f3800f0e	1
+sense	depreciate.verb.1	vs.s.000770	d9188d2d0f382572	1
+sense	negligence.noun.1	vs.s.000771	79d6c8d8fb7b03e4	1
+sense	compensate.verb.1	vs.s.000772	33be0ab87d60597f	1
+sense	void.adjective.1	vs.s.000773	0e42d995c856495c	1
+sense	appraisal.noun.1	vs.s.000774	d89ed876f1551921	1
+sense	retroactive.adjective.1	vs.s.000775	6e33af6009e392d9	1
+sense	tax_credit.noun.1	vs.s.000776	a11c7f33fb5e1df9	1
+sense	adjuster.noun.1	vs.s.000777	4ca7ccdc3233aa69	1
+sense	levy.noun.1	vs.s.000778	54076201ac4fb90a	1
+sense	deduction.noun.1	vs.s.000779	2e9f1607c9e33dcd	1
+sense	tax_bracket.noun.1	vs.s.000780	82ea981d2b46e0c3	1
+sense	out_of_pocket.adjective.1	vs.s.000781	5588c37cfd6fc8e8	1
+sense	exempt.adjective.1	vs.s.000782	7b5c82f4fe5d47d0	1
+sense	rebate.noun.1	vs.s.000783	e9c8187ce4f85166	1
+sense	tax_return.noun.1	vs.s.000784	4e6c73d49a774f75	1
+sense	taxable.adjective.1	vs.s.000785	1ecb557b7652577d	1
+sense	gross.adjective.1	vs.s.000786	3092e4711e80c13a	1
+sense	net.adjective.1	vs.s.000787	020fedcd0bb62547	1
+sense	remit.verb.1	vs.s.000788	5961354487e81a01	1
+sense	evade.verb.1	vs.s.000789	e495694768fbb966	1
+sense	prorate.verb.1	vs.s.000790	5004efe55ffe631a	1
+sense	disclose.verb.1	vs.s.000791	b1bc6c50103638e4	1
+sense	forfeit.verb.1	vs.s.000792	1b2b6504448c9bb9	1
+sense	subsidy.noun.1	vs.s.000793	4325c2977cb292fa	1
+sense	audit.noun.1	vs.s.000794	748b1f0a45f10216	1
+sense	payroll.noun.1	vs.s.000795	684efe12f137de9e	1
+sense	write_off.phrasal_verb.1	vs.s.000796	08417e00aa69815c	1
+sense	fraudulent.adjective.1	vs.s.000797	78ce6e8b76adff0e	1
+sense	further_to.preposition.1	vs.s.000798	a99cebe3fed662dc	1
+sense	at_your_earliest_convenience.expression.1	vs.s.000799	b5f696a1e88fad4c	1
+sense	keep_me_posted.expression.1	vs.s.000800	179186a05bf69089	1
+sense	correspondence.noun.1	vs.s.000801	e5f125cfb673be8d	1
+sense	enclosed.adjective.1	vs.s.000802	495fd74e67994db6	1
+sense	please_find_attached.expression.1	vs.s.000803	be20e1252ced6829	1
+sense	i_would_appreciate_it_if.frame.1	vs.s.000804	ba8798f9bc8cab11	1
+sense	negotiate.verb.1	vs.s.000805	c453a2ee5fec8314	1
+sense	compromise.noun.1	vs.s.000806	3533e1c62a0c281d	1
+sense	concession.noun.1	vs.s.000807	c5d7833f91d901bd	1
+sense	leverage.noun.1	vs.s.000808	4bea2792b13188dc	1
+sense	impasse.noun.1	vs.s.000809	fd0abea24e34401d	1
+sense	counteroffer.noun.1	vs.s.000810	27bbe0933fddb39d	1
+sense	mutually.adverb.1	vs.s.000811	e45f0ae80cdd1bc4	1
+sense	binding.adjective.1	vs.s.000812	5e24032ec1d720a2	1
+sense	bargaining_chip.idiom.1	vs.s.000813	52aabb4feba7235f	1
+sense	meet_halfway.idiom.1	vs.s.000814	f5be403300ad6f46	1
+sense	drive_a_hard_bargain.idiom.1	vs.s.000815	03095aa8252f85f1	1
+sense	on_the_table.idiom.1	vs.s.000816	b446b7bfe360d2bc	1
+sense	constructive.adjective.1	vs.s.000817	432444e5763351f5	1
+sense	candid.adjective.1	vs.s.000818	e5883a613c932b10	1
+sense	commend.verb.1	vs.s.000819	63d5e7996c78c29e	1
+sense	critique.noun.1	vs.s.000820	fc0f6d9e7b4c5fd2	1
+sense	shortcoming.noun.1	vs.s.000821	f4f19c05c6878b91	1
+sense	rapport.noun.1	vs.s.000822	2b2f19624031f315	1
+sense	tactful.adjective.1	vs.s.000823	8ab25de3faabbba5	1
+sense	sugarcoat.verb.1	vs.s.000824	6a2ef8ad4627a5b3	1
+sense	reiterate.verb.1	vs.s.000825	5673eca024bdd99e	1
+sense	on_behalf_of.preposition.1	vs.s.000826	feb7d03f5c721301	1
+sense	beat_around_the_bush.idiom.1	vs.s.000827	02791a850b0a8810	1
+sense	see_eye_to_eye.idiom.1	vs.s.000828	8376976b2b74f255	1
+sense	clarify.verb.1	vs.s.000829	2e0bde2bf9f6f641	1
+sense	wording.noun.1	vs.s.000830	03955954db4fb69e	1
+sense	receptive.adjective.1	vs.s.000831	e74f86377109a0fd	1
+sense	defuse.verb.1	vs.s.000832	0fbfc70e59ebc700	1
+sense	clear_the_air.idiom.1	vs.s.000833	6b327db9284245a5	1
+sense	please_do_not_hesitate_to.frame.1	vs.s.000834	33650404d81c87be	1
+sense	as_per.preposition.1	vs.s.000835	e0897b0825fa83a4	1
+sense	elaborate.verb.1	vs.s.000836	00f57d7a4629cfb2	1
+sense	assertive.adjective.1	vs.s.000837	e3b8312ab0d6b48b	1
 task	flood-recommend	vs.t.000001	7c53eaa40d565997	1
 task	flood-transfer-safety	vs.t.000002	f66c2957a4fc4f73	1
