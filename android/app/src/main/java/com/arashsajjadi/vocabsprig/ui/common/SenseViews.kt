@@ -1,0 +1,45 @@
+package com.arashsajjadi.vocabsprig.ui.common
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.arashsajjadi.vocabsprig.data.content.Sense
+import com.arashsajjadi.vocabsprig.data.content.SenseDetail
+import com.arashsajjadi.vocabsprig.ui.theme.Spacing
+import com.arashsajjadi.vocabsprig.ui.theme.WordStyle
+
+/** The headword, pronunciation and grammar labels used on study cards and sense pages. */
+@Composable
+fun SenseHeader(sense: Sense) {
+    Text(sense.lemma, Modifier.semantics { heading() }, style = WordStyle)
+    val labels = listOfNotNull(sense.ipa?.let { "/$it/" }, sense.pos, sense.register, sense.sourceLabel)
+    if (labels.isNotEmpty()) Secondary(labels.joinToString("  ·  "))
+}
+
+@Composable
+fun SenseBody(detail: SenseDetail, onSpeak: ((String) -> Unit)?) {
+    val sense = detail.sense
+    Text(sense.definition ?: "No definition yet", style = MaterialTheme.typography.titleMedium)
+    if (onSpeak != null) SecondaryButton("Play the word", onClick = { onSpeak(sense.lemma) })
+    sense.usageNote?.let { Secondary(it) }
+    detail.studyExamples.forEach { example ->
+        Panel(onClick = onSpeak?.let { speak -> { speak(example) } }) {
+            Text(example, style = MaterialTheme.typography.bodyLarge)
+            if (onSpeak != null) Secondary("Tap to hear")
+        }
+    }
+    if (detail.collocations.isNotEmpty()) {
+        SectionTitle("Goes with")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            detail.collocations.forEach { AssistChip(onClick = { onSpeak?.invoke(it) }, label = { Text(it) }) }
+        }
+    }
+    // Authored synonym lists include loose neighbours, so the label does not promise equivalence.
+    if (detail.synonyms.isNotEmpty()) Secondary("Related: ${detail.synonyms.joinToString()}")
+}
