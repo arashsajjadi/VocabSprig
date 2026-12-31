@@ -41,6 +41,24 @@ class TutorRoutingTest {
     }
 
     @Test
+    fun `requests made during a task are not judged as the sentence`() {
+        val imply = TargetWord("imply", listOf("implies", "implied", "implying"))
+        assertFalse(TutorRouting.isAttempt("Please explain it in detail.", awaitingAnswer = true, target = imply))
+        assertFalse(TutorRouting.isAttempt("Give me a different example.", awaitingAnswer = true, target = imply))
+        assertTrue(TutorRouting.isAttempt("Please stop implying that I am late.", awaitingAnswer = true, target = imply))
+        assertTrue(TutorRouting.isAttempt("Her silence implied agreement.", awaitingAnswer = true, target = imply))
+    }
+
+    @Test
+    fun `help keeps the task open until it is attempted or skipped`() {
+        assertTrue(TutorRouting.stillAwaiting(false, TutorTask.PRACTICE, "Test me."))
+        assertTrue(TutorRouting.stillAwaiting(true, TutorTask.FOLLOW_UP, "What does incentive mean?"))
+        assertTrue(TutorRouting.stillAwaiting(true, TutorTask.SIMPLIFY, "I don't know."))
+        assertFalse(TutorRouting.stillAwaiting(true, TutorTask.SIMPLIFY, "Skip."))
+        assertFalse(TutorRouting.stillAwaiting(false, TutorTask.FOLLOW_UP, "What does incentive mean?"))
+    }
+
+    @Test
     fun `two or more sentences are checked as a paragraph`() {
         assertEquals(TutorTask.EVALUATE_SENTENCE, TutorRouting.checkTask("We live at 3.5 King Street."))
         assertEquals(TutorTask.EVALUATE_PARAGRAPH, TutorRouting.checkTask("We moved. It was hard! Now we are fine."))

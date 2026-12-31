@@ -109,6 +109,21 @@ class TutorConversationTest {
     }
 
     @Test
+    fun aQuestionDuringATaskDoesNotDropIt() {
+        val thread = open(senseId("imply"))
+        loader.answer("Write one sentence using imply.")
+        thread.say("Test me")
+        loader.answer("To suggest something without saying it.")
+        thread.say("What does imply mean?")
+        assertTrue(thread.ui.value.awaitingAnswer)
+
+        loader.answer(record())
+        thread.say("His tone implied that the answer was no.")
+        assertEquals("Correct.", thread.ui.value.messages.last().text)
+        assertTrue(!thread.ui.value.awaitingAnswer)
+    }
+
+    @Test
     fun aSentenceWithoutTheWordIsReturnedWithoutTheModel() {
         val thread = open(senseId("imply"))
         loader.answer("Write one sentence using imply.")

@@ -112,7 +112,7 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
             return
         }
         if (_ui.value.model != ModelState.READY) return notice("Add a tutor model to ask questions.")
-        if (TutorRouting.isAttempt(message, _ui.value.awaitingAnswer)) {
+        if (TutorRouting.isAttempt(message, _ui.value.awaitingAnswer, _ui.value.word?.target)) {
             check(message)
         } else {
             val task = TutorRouting.taskFor(message, _ui.value.messages.isNotEmpty(), _ui.value.word != null)
@@ -206,7 +206,7 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
                     show(reply, OutputGuard.stream(text.toString()))
                 }
                 finish(reply, text.toString(), model)
-                _ui.update { it.copy(awaitingAnswer = task == TutorTask.PRACTICE || task == TutorTask.CHECK_UNDERSTANDING) }
+                _ui.update { it.copy(awaitingAnswer = TutorRouting.stillAwaiting(it.awaitingAnswer, task, message)) }
             } catch (cancelled: CancellationException) {
                 withContext(NonCancellable) { finish(reply, text.toString(), model, stopped = true) }
                 throw cancelled
