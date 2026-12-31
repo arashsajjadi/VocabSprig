@@ -551,4 +551,27 @@ class GoldenLessonTest {
         assertTrue(asked.isNotEmpty())
         assertTrue(probe.exercise.id !in asked)
     }
+
+    @Test
+    fun aWordWhoseTypedPromptsAreAllUsedGetsNoFurtherDelayedCheck() = runBlocking<Unit> {
+        goal()
+        val engine = engine()
+        val senseId = senseIds().first()
+        store.introduce(senseId, 1)
+        content.exercisesFor(senseId).filter { it.channel == Channel.PRODUCTIVE }.forEachIndexed { index, exercise ->
+            calendar.tick()
+            store.recordAnswer(
+                AnswerInput(
+                    senseId = senseId, senseRevision = 1, questionId = exercise.id, questionRevision = exercise.revision,
+                    exercise = exercise.type.code, channel = exercise.channel, skill = null, purpose = Purpose.PRACTICE,
+                    result = AnswerResult.INCORRECT, hintUsed = false, attemptIndex = 1, independent = true,
+                    activeMs = 5_000, stemId = exercise.family, responseMode = null, attemptToken = "seen-$index",
+                ),
+            )
+        }
+        calendar.at(10)
+        val session = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val planned = db.dao().items(session).filter { it.senseId == senseId }
+        assertTrue(planned.none { "DELAYED_RECALL" in it.payload })
+    }
 }

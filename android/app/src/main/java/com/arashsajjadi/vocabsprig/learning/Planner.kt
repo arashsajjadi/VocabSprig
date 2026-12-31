@@ -78,6 +78,8 @@ data class PlanInput(
     val theme: String? = null,
     val originalOrder: Boolean = false,
     val seed: Long = 0,
+    /** Words owed a week-later check with no unseen prompt left, so none is planned for them. */
+    val delayedExhausted: Set<String> = emptySet(),
 )
 
 /**
@@ -101,7 +103,8 @@ object Planner {
         val due = mutableListOf<Due>()
         for (state in input.states.values) {
             val instructedAt = state.instructedAtMs ?: continue
-            val delayedReady = !state.delayedFreshSuccess && input.nowMs - instructedAt >= SenseReducer.DELAY_MS
+            val delayedReady = !state.delayedFreshSuccess && input.nowMs - instructedAt >= SenseReducer.DELAY_MS &&
+                state.senseId !in input.delayedExhausted
             val lapsed = state.lifecycle == Lifecycle.LAPSED || state.lifecycle == Lifecycle.RELEARNING
             if (lapsed) {
                 val channel = state.lapsedChannel ?: Channel.PRODUCTIVE

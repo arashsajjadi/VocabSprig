@@ -38,6 +38,7 @@ import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.Rating
 import com.arashsajjadi.vocabsprig.learning.Reason
+import com.arashsajjadi.vocabsprig.learning.SenseReducer
 import com.arashsajjadi.vocabsprig.learning.QuestionKey
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StepKind
@@ -645,12 +646,27 @@ class SessionEngine(
             // A chosen source keeps its own setting; otherwise the goal decides.
             originalOrder = request.collectionId?.let { content.originalOrder(it) } ?: goal.originalOrder,
             seed = now,
+            delayedExhausted = delayedExhausted(now),
         )
     }
 
     private suspend fun usableMaterials(senses: Set<String>, profileId: String): List<Material> {
         val disputed = store.invalidations().mapTo(HashSet()) { it.questionId }
         return content.materials(senses, profileId).filter { material -> material.exerciseIds.none { it in disputed } }
+    }
+
+    /** Words owed a week-later check for which every unseen typed prompt is used up. */
+    private suspend fun delayedExhausted(now: Long): Set<String> {
+        val disputed = store.invalidations()
+        return store.allSenseStates().values.filter { state ->
+            val instructed = state.instructedAtMs ?: return@filter false
+            !state.delayedFreshSuccess && now - instructed >= SenseReducer.DELAY_MS &&
+                content.exercisesFor(state.senseId).none {
+                    it.family !in state.seenStems && QuestionKey(it.id, it.revision) !in disputed &&
+                        (it.type == ExerciseType.DELAYED_RECALL ||
+                            it.type in DELAYED_SUBSTITUTES && it.partition != "assessment")
+                }
+        }.mapTo(mutableSetOf()) { it.senseId }
     }
 
     private suspend fun durations(): Durations = Durations(
@@ -1030,6 +1046,7 @@ class SessionEngine(
         const val PRACTICE = "practice"
         const val STALE_SESSION_MS = 12L * 60 * 60 * 1000
         val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
+        val DELAYED_SUBSTITUTES = setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
         const val PENDING = "pending"
         const val ANSWERED = "answered"
         const val DONE = "done"

@@ -179,6 +179,13 @@ class PlannerTest {
     }
 
     @Test
+    fun aDelayedCheckWithNoUnseenPromptIsNotPlanned() {
+        val states = listOf(instructed("used-up", 8, due = 4), instructed("fresh", 8, due = 4))
+        val steps = Planner.recovery(input(states).copy(delayedExhausted = setOf("used-up")), budgetSeconds = 600)
+        assertEquals(listOf("fresh"), steps.map { it.senseId })
+    }
+
+    @Test
     fun aTaughtWordNeverRecalledInAScheduledWayIsReviewedFromTheNextDay() {
         val taughtYesterday = instructed("yesterday", 1, due = null).copy(introducedDay = today - 1)
         val taughtToday = instructed("today", 0, due = null).copy(introducedDay = today)
