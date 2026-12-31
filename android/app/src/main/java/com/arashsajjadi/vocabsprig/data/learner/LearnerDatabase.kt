@@ -365,6 +365,9 @@ interface LearnerDao {
     @Query("SELECT * FROM message WHERE id = :id")
     suspend fun message(id: String): MessageEntity?
 
+    @Query("DELETE FROM flag WHERE targetId IN (SELECT id FROM message WHERE conversationId = :conversationId)")
+    suspend fun deleteMessageFlags(conversationId: String)
+
     // Device configuration
 
     @Upsert

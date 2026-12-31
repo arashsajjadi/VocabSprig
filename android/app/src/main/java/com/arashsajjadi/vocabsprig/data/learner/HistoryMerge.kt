@@ -135,6 +135,7 @@ internal suspend fun LearnerStore.reapplyDeletions(deletions: List<DataErased>) 
 internal suspend fun LearnerDao.deleteErasedCopies(erasures: Erasures) {
     erasures.personalEntries.chunked(500).forEach { deleteOverlaySenses(it) }
     erasures.conversations.forEach {
+        deleteMessageFlags(it)
         deleteMessages(it)
         deleteConversation(it)
     }
