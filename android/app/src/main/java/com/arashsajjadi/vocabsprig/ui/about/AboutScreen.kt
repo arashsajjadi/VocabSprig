@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.BuildConfig
 import com.arashsajjadi.vocabsprig.data.content.ContentDatabase
@@ -17,6 +18,7 @@ import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import com.arashsajjadi.vocabsprig.tutor.Compute
 import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.LogoTile
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
@@ -48,6 +50,7 @@ fun AboutScreen(graph: AppGraph, onNotices: () -> Unit) {
     fun open(url: String) = runCatching { uri.openUri(url) }
 
     ScreenColumn {
+        LogoTile(72.dp)
         Text("VocabSprig", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         Text("Learn. Recall. Speak.")
         Text("Created by Arash Sajjadi")

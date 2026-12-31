@@ -1,6 +1,8 @@
 package com.arashsajjadi.vocabsprig.ui.common
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,10 +15,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -31,6 +36,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
@@ -39,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.arashsajjadi.vocabsprig.R
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 /** Phones get 20 dp side margins, very narrow screens 16 dp, larger windows 24–32 dp. */
@@ -70,6 +79,18 @@ fun ScreenColumn(modifier: Modifier = Modifier, spacing: Dp = Spacing.sm, conten
             verticalArrangement = Arrangement.spacedBy(spacing),
             content = content,
         )
+    }
+}
+
+/** The logo on its green ground, as the launcher shows it. Decorative: the name is always written beside it. */
+@Composable
+fun LogoTile(size: Dp) {
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(colorResource(R.color.vs_launcher_background)),
+        contentAlignment = Alignment.Center,
+    ) {
+        // The launcher crops its 108 dp foreground to the middle 72 dp.
+        Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, Modifier.requiredSize(size * 1.5f))
     }
 }
 

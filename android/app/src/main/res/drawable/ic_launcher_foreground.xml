@@ -1,21 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from brand/vocabsprig.svg by brand/export.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M54,74 C48,69 40,67 31,68 L31,52 C40,51 48,53 54,58 Z M54,74 C60,69 68,67 77,68 L77,52 C68,51 60,53 54,58 Z"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3" />
-    <path
-        android:pathData="M54,58 C54,51 54,44 55.5,37"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="3" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,48 C47,48 42,43 42,36 C49,36 54,41 54,48 Z M55.5,40 C55.5,33 60.5,28 68,28 C68,35 62.5,40 55.5,40 Z" />
+    <group
+        android:scaleX="0.034961"
+        android:scaleY="0.034961"
+        android:translateX="17.081"
+        android:translateY="20.315">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M360 1514 L596 845 H768 L1006 1514 H857 L803 1359 H555 L502 1514 Z M588 1245 H771 L678 957 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M1046 1161 C1050 1057 1136 999 1254 999 C1287 999 1317 1003 1344 1011 C1343 955 1332 913 1297 865 C1238 884 1175 876 1126 836 C1066 787 1062 709 999 650 C1121 621 1225 631 1280 690 C1324 736 1335 801 1321 851 C1333 865 1343 880 1352 895 C1359 849 1370 811 1389 768 C1351 668 1374 561 1464 495 C1536 441 1644 416 1752 413 C1694 519 1720 662 1629 747 C1577 797 1497 819 1415 805 C1392 886 1392 973 1423 1050 C1453 1084 1467 1127 1467 1179 V1392 Q1467 1474 1476 1514 H1344 L1339 1462 C1314 1504 1267 1525 1199 1525 C1095 1525 1025 1462 1025 1366 C1025 1253 1118 1202 1274 1202 H1334 V1175 C1334 1122 1306 1098 1252 1098 C1204 1098 1178 1121 1173 1161 Z M1334 1288 C1223 1281 1160 1293 1160 1361 C1160 1403 1189 1428 1236 1428 C1300 1428 1334 1388 1334 1314 Z" />
+    </group>
 </vector>

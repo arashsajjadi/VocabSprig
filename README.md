@@ -1,3 +1,5 @@
+<p align="center"><img src="brand/feature-graphic.svg" alt="VocabSprig. Learn. Recall. Speak." width="640"></p>
+
 # VocabSprig
 
 **Learn. Recall. Speak.** An offline English vocabulary course for Android: practise what you actually
