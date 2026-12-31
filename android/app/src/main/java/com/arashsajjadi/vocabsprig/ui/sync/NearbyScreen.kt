@@ -120,10 +120,13 @@ private fun ConfirmPairing(request: PairingRequest, onAnswer: (Boolean) -> Unit)
             androidx.compose.foundation.layout.Column {
                 if (request.newDevice) {
                     Text("Check that both screens show the same two numbers.")
-                    Secondary(request.thisName)
-                    Text(request.thisDigits, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
-                    Secondary(request.peerName)
-                    Text(request.peerDigits, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
+                    // Listed in the same order on both screens, so they compare line by line.
+                    listOf("This device" to request.thisDigits, request.peerName to request.peerDigits)
+                        .sortedBy { it.second }
+                        .forEach { (name, digits) ->
+                            Secondary(name)
+                            Text(digits, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
+                        }
                 }
                 if (request.combinesHistories) {
                     Text(
