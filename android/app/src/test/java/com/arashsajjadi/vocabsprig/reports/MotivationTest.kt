@@ -89,6 +89,14 @@ class MotivationTest {
     }
 
     @Test
+    fun daysBeforeTheFirstStudyAreNotCountedAsPlanned() {
+        block(5) // A Thursday.
+        val view = motivation(5)!!
+        assertEquals(1, view.doneThisWeek)
+        assertEquals(4, view.plannedThisWeek)
+    }
+
+    @Test
     fun aLongAbsenceInvitesAReturnAndKeepsWhatWasEarned() {
         (2..6).forEach { block(it) }
         val view = motivation(20)!!

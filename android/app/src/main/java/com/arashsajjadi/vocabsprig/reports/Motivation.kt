@@ -152,7 +152,8 @@ object MotivationEngine {
         val qualified = Consistency.qualifyingDays(history, completedSessionDays)
         val firstDay = history.firstEventAtMs?.let { StudyDay.of(it, zone) }
         val week = Consistency.week(today, daysMask, qualified, firstDay)
-        val planned = week.filter { Feasibility.isStudyDay(it.first, daysMask) }
+        // Days before the learner began were never planned for them.
+        val planned = week.filter { Feasibility.isStudyDay(it.first, daysMask) && it.second != DayState.BEFORE_START }
         val everRetained = history.states.values.count { history.isNew(it.senseId) && it.firstRetainedAtMs != null }
         val goalTarget = context.goal?.takeIf { it.metric == GoalMetric.RETAINED }?.target
         val improved = improvements(history, context.topicOf)
