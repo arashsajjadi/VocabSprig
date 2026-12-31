@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "runtime": "sherpa-onnx 2.0.4",
+  "packs": [
+    {
+      "id": "voice-ljspeech",
+      "kind": "VOICE",
+      "engine": "vits",
+      "name": "Light voice (LJSpeech)",
+      "summary": "One American woman's voice. Small and fast, but some words come out less clearly than with the natural voices.",
+      "licence": "Public-domain recordings (LJ Speech); Piper model MIT",
+      "installedBytes": 27000000,
+      "files": [
+        {
+          "name": "vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
+          "bytes": 21090429,
+          "sha256": "24dc3bd77dd48c291e52c297878d3437c9492f245d823d7f6a06c4bbb67f4b6b",
+          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
+          "extract": ["en_US-ljspeech-medium.onnx", "tokens.txt", "MODEL_CARD"]
+        },
+        {
+          "name": "lexicon-en-us.txt",
+          "bytes": 6305773,
+          "sha256": "8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a",
+          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt"
+        }
+      ],
+      "parts": {"model": "en_US-ljspeech-medium.onnx", "tokens": "tokens.txt", "lexicon": "lexicon-en-us.txt"},
+      "speakers": [{"id": 0, "name": "American woman"}]
+    },
+    {
+      "id": "voice-kokoro",
+      "kind": "VOICE",
+      "engine": "kokoro",
+      "name": "Natural voices (Kokoro)",
+      "summary": "Four American voices that sound more natural. Needs a faster phone.",
+      "licence": "Apache-2.0",
+      "installedBytes": 147000000,
+      "files": [
+        {
+          "name": "kokoro-int8-en-v0_19.tar.bz2",
+          "bytes": 103248205,
+          "sha256": "c9f0dd393615805b0bab050c340834d5e684e732aec91c0e860cd30e982c08bd",
+          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2",
+          "extract": ["model.int8.onnx", "voices.bin", "tokens.txt", "LICENSE"]
+        },
+        {
+          "name": "lexicon-en-us.txt",
+          "bytes": 6305773,
+          "sha256": "8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a",
+          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt"
+        }
+      ],
+      "parts": {"model": "model.int8.onnx", "voices": "voices.bin", "tokens": "tokens.txt", "lexicon": "lexicon-en-us.txt"},
+      "speakers": [
+        {"id": 0, "name": "American woman"},
+        {"id": 1, "name": "American woman, Bella"},
+        {"id": 5, "name": "American man, Adam"},
+        {"id": 6, "name": "American man, Michael"}
+      ]
+    },
+    {
+      "id": "asr-moonshine-base",
+      "kind": "RECOGNISER",
+      "engine": "moonshine",
+      "name": "Recogniser: Moonshine base",
+      "summary": "Fast. In a desktop test it got about 1 word in 30 wrong on clear native speech and 1 in 3 on Mandarin-accented speech.",
+      "licence": "MIT",
+      "installedBytes": 141300000,
+      "files": [
+        {
+          "name": "sherpa-onnx-moonshine-base-en-quantized-2026-02-27.tar.bz2",
+          "bytes": 111266225,
+          "sha256": "43232c1d13013d37317163baec3135bd771a186a4356f28c889bab453bb0e891",
+          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-base-en-quantized-2026-02-27.tar.bz2",
+          "extract": ["encoder_model.ort", "decoder_model_merged.ort", "tokens.txt", "LICENSE"]
+        }
+      ],
+      "parts": {"encoder": "encoder_model.ort", "decoder": "decoder_model_merged.ort", "tokens": "tokens.txt"}
+    },
+    {
+      "id": "asr-moonshine-tiny",
+      "kind": "RECOGNISER",
+      "engine": "moonshine",
+      "name": "Recogniser: Moonshine tiny",
+      "summary": "Small and fastest, for modest phones. About 1 word in 20 wrong on clear native speech and 2 in 5 on Mandarin-accented speech.",
+      "licence": "MIT",
+      "installedBytes": 44300000,
+      "files": [
+        {
+          "name": "sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27.tar.bz2",
+          "bytes": 29858559,
+          "sha256": "9ec31b342d8fa3240c3b81b8f82e1cf7e3ac467c93ca5a999b741d5887164f8d",
+          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27.tar.bz2",
+          "extract": ["encoder_model.ort", "decoder_model_merged.ort", "tokens.txt", "LICENSE"]
+        }
+      ],
+      "parts": {"encoder": "encoder_model.ort", "decoder": "decoder_model_merged.ort", "tokens": "tokens.txt"}
+    },
+    {
+      "id": "asr-whisper-base",
+      "kind": "RECOGNISER",
+      "engine": "whisper",
+      "name": "Recogniser: Whisper base.en",
+      "summary": "Best of the three with accents (about 3 words in 10 wrong on Mandarin-accented speech), but the largest and slowest.",
+      "licence": "MIT",
+      "installedBytes": 160600000,
+      "files": [
+        {
+          "name": "sherpa-onnx-whisper-base.en.tar.bz2",
+          "bytes": 208576005,
+          "sha256": "475bc7052ce299c007f6d5d5407ba8601f819a2867f6eecee510ed17df581542",
+          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.en.tar.bz2",
+          "extract": ["base.en-encoder.int8.onnx", "base.en-decoder.int8.onnx", "base.en-tokens.txt"]
+        }
+      ],
+      "parts": {"encoder": "base.en-encoder.int8.onnx", "decoder": "base.en-decoder.int8.onnx", "tokens": "base.en-tokens.txt"}
+    }
+  ]
+}
