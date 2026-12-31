@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from vsbuild import content, database, exercises, materials, phonetics  # noqa: E402
+from vsbuild import content, database, exercises, materials, phonetics, speech_lexicon  # noqa: E402
 from vsbuild.registry import Registry, content_hash  # noqa: E402
 from vsbuild.text import lookup_key, tokens  # noqa: E402
 
@@ -283,6 +283,10 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
     database.insert(db, "meta", [{"key": "content_digest", "value": digest}])
     database.finish(db)
     (out.parent / "version.txt").write_text(digest + "\n", encoding="utf-8")
+    spoken = {word: values[0] for word, values in read_tsv(ROOT / "evidence/speech.tsv").items()}
+    voice = assets / "speech" / "lexicon-supplement.txt"
+    voice.parent.mkdir(parents=True, exist_ok=True)
+    voice.write_text(speech_lexicon.lexicon(spoken), encoding="utf-8")
 
     by_type: dict[str, int] = {}
     for row in exercise_rows:

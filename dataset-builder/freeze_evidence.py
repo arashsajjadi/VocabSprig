@@ -23,7 +23,11 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from vsbuild import content  # noqa: E402
+from vsbuild.speech_lexicon import Derivations  # noqa: E402
 from vsbuild.text import lookup_key, tokens  # noqa: E402
+
+# Words as spoken aloud: letters with inner apostrophes, so "café" and "children's" stay whole.
+SPOKEN = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
 
 CMUDICT_REVISION = "74790861f652b15e4ac49015a90074ad62a27690"
 ONSETS = "b bl br d dr f fl fr g gl gr k kl kr m n p pl pr s sl sm sn sp st str t tr th v w ch sh".split()
@@ -56,6 +60,27 @@ def words_needed() -> tuple[set[str], set[str]]:
     for pair in json.loads((ROOT / "content/minimal_pairs.json").read_text()):
         words.update(pair)
     return words, {lemma for lemma in lemmas if " " not in lemma}
+
+
+def spoken_words() -> set[str]:
+    """Every word of the authored content, any of which a voice may be asked to say."""
+
+    def strings(value):
+        if isinstance(value, str):
+            yield value
+        elif isinstance(value, (list, dict)):
+            for item in value.values() if isinstance(value, dict) else value:
+                yield from strings(item)
+
+    words: set[str] = set()
+    for path in sorted((ROOT / "content").rglob("*.json*")):
+        text = path.read_text(encoding="utf-8")
+        lines = [l for l in text.splitlines() if l.strip()] if path.suffix == ".jsonl" else [text]
+        for line in lines:
+            for value in strings(json.loads(line)):
+                plain = value.replace("{", "").replace("}", "")  # "{busker}'s" is one word.
+                words.update(lookup_key(w) for w in SPOKEN.findall(plain))
+    return words
 
 
 def pseudoword_candidates(count: int, cmudict: dict, frequency) -> list[str]:
@@ -102,6 +127,16 @@ def main() -> int:
     ], [[w, f"{wordfreq.zipf_frequency(w, 'en'):.2f}"] for w in sorted(lemmas) if wordfreq.zipf_frequency(w, "en") > 0])
     missing = sorted(w for w in words if w not in cmudict)
     print(f"{len(words)} words, {len(missing)} without pronunciation: {missing[:20]}")
+
+    derivations = Derivations(cmudict)
+    spoken = {w: derivations.pronounce(w) for w in sorted(spoken_words())}
+    write_tsv(ROOT / "evidence/speech.tsv", [
+        f"Pronunciations for the embedded voice, from CMUdict {CMUDICT_REVISION} and project additions",
+        "Copyright (C) 1993-2015 Carnegie Mellon University. BSD-2-Clause, see THIRD_PARTY_NOTICES.md",
+        "word<TAB>ARPAbet<TAB>how it was found",
+    ], [[w, *found] for w, found in spoken.items() if found])
+    unknown = [w for w, found in spoken.items() if not found]
+    print(f"{len(spoken)} spoken words, {len(unknown)} unknown: {unknown[:40]}")
     return 0
 
 
