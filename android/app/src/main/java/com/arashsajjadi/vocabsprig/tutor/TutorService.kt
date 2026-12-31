@@ -1,0 +1,127 @@
+package com.arashsajjadi.vocabsprig.tutor
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.fold
+
+sealed interface TutorStatus {
+    /** The phone's processor cannot run the runtime. */
+    data object Unsupported : TutorStatus
+
+    /** No accepted model file is installed. */
+    data object NoModel : TutorStatus
+
+    data class Ready(val model: InstalledModel, val settings: ModelSettings, val tuned: Boolean) : TutorStatus
+}
+
+sealed interface Assessment {
+    data class Judged(val evaluation: Evaluation, val model: String, val promptVersion: String) : Assessment
+    data class MissingTarget(val word: TargetWord) : Assessment
+
+    /** The model's answer could not be checked, so no verdict is shown. */
+    data class Unresolved(val reason: String) : Assessment
+    data object Unavailable : Assessment
+}
+
+class TutorUnavailable : IllegalStateException("No tutor model is ready.")
+
+/** Answers and checks with the one installed model. Nothing here changes learning records. */
+class TutorService(
+    val models: ModelStore,
+    private val loader: ModelLoader,
+    private val coordinator: ResourceCoordinator,
+    private val prompts: PromptRegistry,
+    private val context: ContextBuilder,
+    private val state: TutorStateStore,
+    private val osBuild: String,
+    private val supported: () -> Boolean,
+) {
+    private var recovered = false
+
+    val promptVersion: String get() = prompts.version
+
+    fun status(): TutorStatus {
+        if (!supported()) return TutorStatus.Unsupported
+        if (!recovered) {
+            recovered = true
+            state.recover()
+        }
+        val installed = models.installed()
+        val saved = state.read()
+        val tuning = saved.tuning?.takeIf { it.runtime == models.catalog.runtime && it.osBuild == osBuild }
+        val tuned = installed.firstOrNull { it.spec.sha256 == tuning?.modelSha }
+        val status = when {
+            tuned != null && tuning != null -> TutorStatus.Ready(tuned, ModelSettings(tuning.compute, tuning.threads), tuned = true)
+            installed.isEmpty() -> return TutorStatus.NoModel
+            // Untuned: the main processor is the safe choice.
+            else -> TutorStatus.Ready(installed.first(), ModelSettings(Compute.CPU), tuned = false)
+        }
+        return if (saved.preferCpu && status.settings.compute != Compute.CPU) {
+            status.copy(settings = ModelSettings(Compute.CPU))
+        } else {
+            status
+        }
+    }
+
+    /** Streams an answer. Cancelling the collector stops generation. */
+    fun reply(request: TutorRequest): Flow<String> = channelFlow {
+        val ready = status() as? TutorStatus.Ready ?: throw TutorUnavailable()
+        val prompt = context.build(request)
+        use(ready) { model -> model.generate(prompt, temperature = EXPLAIN_TEMPERATURE).collect { send(it) } }
+    }
+
+    /**
+     * Judges one sentence or paragraph. A missing target is found without the model; a model answer that
+     * fails validation gets one retry and is otherwise left unresolved.
+     */
+    suspend fun assess(request: TutorRequest, targets: List<TargetWord>): Assessment {
+        val attempt = InputGuard.sanitise(request.attempt.orEmpty())
+        InputGuard.missingTarget(attempt, targets)?.let { return Assessment.MissingTarget(it) }
+        val ready = status() as? TutorStatus.Ready ?: return Assessment.Unavailable
+        var reason = "no answer"
+        var constrained = true
+        repeat(ATTEMPTS) { round ->
+            val ask = if (round == 0) CHECK else "$CHECK Keep every value short."
+            val prompt = context.build(request.copy(attempt = attempt, message = ask, history = emptyList()))
+            val raw = try {
+                use(ready) { model ->
+                    model.generate(prompt, EvaluationParser.schema.takeIf { constrained }, CHECK_TEMPERATURE)
+                        .fold(StringBuilder()) { text, piece -> text.append(piece) }.toString()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (interrupted: TutorInterrupted) {
+                throw interrupted
+            } catch (failure: Exception) {
+                // Some runtimes cannot constrain decoding; the retry then asks without it, with a new engine.
+                constrained = false
+                coordinator.closeWhenFree()
+                reason = failure.message ?: "the model failed"
+                return@repeat
+            }
+            when (val parsed = EvaluationParser.parse(raw, attempt, targets)) {
+                is Parsed.Valid -> return Assessment.Judged(parsed.evaluation, ready.model.spec.id, prompts.version)
+                is Parsed.Invalid -> reason = parsed.reason
+            }
+        }
+        return Assessment.Unresolved(reason)
+    }
+
+    private suspend fun <T> use(ready: TutorStatus.Ready, work: suspend (LoadedModel) -> T): T =
+        coordinator.withResource(ModelKey(ready.model.spec.sha256, ready.settings), load = {
+            state.update { it.copy(loading = ready.settings.compute) }
+            try {
+                loader.load(ready.model.file, ready.settings)
+            } finally {
+                state.update { it.copy(loading = null) }
+            }
+        }, work = work)
+
+    private companion object {
+        const val ATTEMPTS = 2
+        const val EXPLAIN_TEMPERATURE = 0.3
+        const val CHECK_TEMPERATURE = 0.0
+        const val CHECK = "Check the learner's text. Reply with the JSON record only."
+    }
+}

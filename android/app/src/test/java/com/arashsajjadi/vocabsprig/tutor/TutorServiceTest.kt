@@ -1,0 +1,114 @@
+package com.arashsajjadi.vocabsprig.tutor
+
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayInputStream
+import java.io.File
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TutorServiceTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val loader = FakeLoader()
+    private val target = listOf(TargetWord("mitigate", listOf("mitigates", "mitigated")))
+    private val state by lazy { TutorStateStore(File(folder.root, "state.json")) }
+    private val models by lazy { ModelStore(File(folder.root, "models"), FakeModelFiles.catalog) { Long.MAX_VALUE / 2 } }
+
+    private fun install() = runBlocking { models.install(ByteArrayInputStream(FakeModelFiles.bytes), null) }
+
+    private fun TestScope.service(supported: Boolean = true): TutorService {
+        val prompts = PromptRegistry(File("src/main/assets/tutor/prompts.json").readText())
+        val coordinator = ResourceCoordinator(backgroundScope, closing = StandardTestDispatcher(testScheduler))
+        return TutorService(models, loader, coordinator, prompts, ContextBuilder(prompts), state, "os-1", { supported })
+    }
+
+    private fun request(attempt: String) =
+        TutorRequest(TutorTask.EVALUATE_SENTENCE, "Check.", attempt = attempt)
+
+    @Test
+    fun withoutASupportedProcessorOrModelNothingIsLoaded() = runTest {
+        assertEquals(TutorStatus.Unsupported, service(supported = false).status())
+        val service = service()
+        assertEquals(TutorStatus.NoModel, service.status())
+        assertEquals(Assessment.Unavailable, service.assess(request("Trees mitigate heat."), target))
+        assertTrue(runCatching { service.reply(TutorRequest(TutorTask.CHAT, "Hi")).toList() }.exceptionOrNull() is TutorUnavailable)
+        assertTrue(loader.loads.isEmpty())
+    }
+
+    @Test
+    fun anUntunedModelUsesTheMainProcessorAndATunedOneItsChoice() = runTest {
+        install()
+        val service = service()
+        assertEquals(ModelSettings(Compute.CPU), (service.status() as TutorStatus.Ready).settings)
+        state.update {
+            it.copy(
+                tuning = Tuning(
+                    FakeModelFiles.catalog.models.single().sha256, "fake 1", "os-1", Compute.GPU, null, 10, 10, 0,
+                    true, emptyList(),
+                ),
+            )
+        }
+        assertEquals(Compute.GPU, (service.status() as TutorStatus.Ready).settings.compute)
+        state.update { it.copy(preferCpu = true) }
+        assertEquals(Compute.CPU, (service.status() as TutorStatus.Ready).settings.compute)
+    }
+
+    @Test
+    fun aMissingTargetIsFoundWithoutTheModel() = runTest {
+        install()
+        val result = service().assess(request("The dam helped."), target)
+        assertEquals(Assessment.MissingTarget(target.single()), result)
+        assertTrue(loader.loads.isEmpty())
+    }
+
+    @Test
+    fun anAnswerThatFailsValidationIsRetriedOnce() = runTest {
+        install()
+        var calls = 0
+        loader.reply = { _, _, _ -> flow { emit(if (calls++ == 0) "{ nonsense" else record()) } }
+        val judged = service().assess(request("Trees mitigate heat."), target) as Assessment.Judged
+        assertEquals(2, calls)
+        assertEquals("fake", judged.model)
+        assertNotNull(loader.prompts.first().second)
+        assertEquals(listOf(Compute.CPU), loader.loads.map { it.compute })
+    }
+
+    @Test
+    fun twoBadAnswersLeaveTheSentenceUnresolved() = runTest {
+        install()
+        loader.answer("I think it is good.")
+        val result = service().assess(request("Trees mitigate heat."), target)
+        assertTrue("$result", result is Assessment.Unresolved)
+        assertEquals(2, loader.prompts.size)
+    }
+
+    @Test
+    fun aRuntimeThatCannotConstrainOutputIsAskedWithoutTheSchema() = runTest {
+        install()
+        loader.reply = { _, _, schema -> flow { if (schema != null) error("no constraint support") else emit(record()) } }
+        assertTrue(service().assess(request("Trees mitigate heat."), target) is Assessment.Judged)
+        assertNull(loader.prompts.last().second)
+    }
+
+    @Test
+    fun repliesStreamPieceByPiece() = runTest {
+        install()
+        loader.answer("Imply ", "means suggest.")
+        val pieces = service().reply(TutorRequest(TutorTask.EXPLAIN_WORD, "What does imply mean?")).toList()
+        assertEquals(listOf("Imply ", "means suggest."), pieces)
+        assertNull(state.read().loading)
+    }
+}
