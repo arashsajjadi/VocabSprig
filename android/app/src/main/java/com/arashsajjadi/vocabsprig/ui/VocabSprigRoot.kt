@@ -1,0 +1,295 @@
+package com.arashsajjadi.vocabsprig.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.data.Settings
+import com.arashsajjadi.vocabsprig.session.SessionRequest
+import com.arashsajjadi.vocabsprig.session.StartResult
+import com.arashsajjadi.vocabsprig.ui.about.AboutScreen
+import com.arashsajjadi.vocabsprig.ui.about.NoticesScreen
+import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.learn.LearnScreen
+import com.arashsajjadi.vocabsprig.ui.library.LibraryScreen
+import com.arashsajjadi.vocabsprig.ui.library.SenseScreen
+import com.arashsajjadi.vocabsprig.ui.onboarding.DeviceSetupScreen
+import com.arashsajjadi.vocabsprig.ui.onboarding.GoalScreen
+import com.arashsajjadi.vocabsprig.ui.onboarding.PlanScreen
+import com.arashsajjadi.vocabsprig.ui.onboarding.RoutineScreen
+import com.arashsajjadi.vocabsprig.ui.onboarding.WelcomeScreen
+import com.arashsajjadi.vocabsprig.ui.progress.ProgressScreen
+import com.arashsajjadi.vocabsprig.ui.session.SessionEndScreen
+import com.arashsajjadi.vocabsprig.ui.session.SessionScreen
+import com.arashsajjadi.vocabsprig.ui.settings.SettingsScreen
+import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
+import kotlin.reflect.KClass
+import kotlinx.coroutines.launch
+
+private enum class Tab(val label: String, val route: Any, val type: KClass<*>, val icon: @Composable () -> ImageVector) {
+    TODAY("Today", TodayRoute, TodayRoute::class, { Icons.Default.Home }),
+    LEARN("Learn", LearnRoute, LearnRoute::class, { Icons.Default.PlayArrow }),
+    LIBRARY("Library", LibraryRoute, LibraryRoute::class, { Icons.Default.Search }),
+    PROGRESS("Progress", ProgressRoute, ProgressRoute::class, { Icons.Default.DateRange }),
+}
+
+@Composable
+fun VocabSprigRoot(graph: AppGraph) {
+    val settings by graph.settings.flow.collectAsStateWithLifecycle<Settings?>(null)
+    // Checking a voice takes a moment, so it starts before the first lesson needs it.
+    LaunchedEffect(Unit) { graph.speaker.start() }
+    val loaded = settings ?: return LoadingState("Opening")
+    // Fixed for the life of the screen so finishing onboarding does not rebuild the graph underneath.
+    val start = rememberSaveable { loaded.onboarded }
+    val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    val tab = entry?.let { current -> Tab.entries.firstOrNull { current.destination.hasRoute(it.type) } }
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var profile by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun message(text: String) {
+        scope.launch { snackbar.showSnackbar(text) }
+    }
+
+    fun startSession(request: SessionRequest) {
+        scope.launch {
+            when (val result = graph.sessions.start(request)) {
+                is StartResult.Started -> nav.navigate(SessionRoute(result.sessionId))
+                StartResult.NothingToLearn -> message("Nothing is due and there are no new words here. Try another topic.")
+                StartResult.NoGoal -> nav.navigate(GoalRoute)
+            }
+        }
+    }
+
+    fun startPlacement() {
+        scope.launch {
+            when (val result = graph.sessions.startPlacement()) {
+                is StartResult.Started -> nav.navigate(SessionRoute(result.sessionId))
+                StartResult.NothingToLearn -> message("There are no new words left to check.")
+                StartResult.NoGoal -> nav.navigate(GoalRoute)
+            }
+        }
+    }
+
+    Row(Modifier.fillMaxSize()) {
+        if (wide && tab != null) {
+            NavigationRail {
+                Tab.entries.forEach { item ->
+                    NavigationRailItem(
+                        selected = item == tab,
+                        onClick = { nav.switchTo(item) },
+                        icon = { Icon(item.icon(), contentDescription = null) },
+                        label = { Text(item.label) },
+                    )
+                }
+            }
+        }
+        Scaffold(
+            modifier = Modifier.weight(1f),
+            topBar = { TopBar(nav, entry, tab) },
+            bottomBar = {
+                if (!wide && tab != null) {
+                    NavigationBar {
+                        Tab.entries.forEach { item ->
+                            NavigationBarItem(
+                                selected = item == tab,
+                                onClick = { nav.switchTo(item) },
+                                icon = { Icon(item.icon(), contentDescription = null) },
+                                label = { Text(item.label) },
+                            )
+                        }
+                    }
+                }
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+        ) { padding ->
+            // The session screen draws its own bar and insets.
+            val inSession = entry?.destination?.hasRoute(SessionRoute::class) == true
+            Box(if (inSession) Modifier.fillMaxSize() else Modifier.padding(padding)) {
+                NavHost(nav, startDestination = if (start) TodayRoute else WelcomeRoute) {
+                    composable<WelcomeRoute> { WelcomeScreen(onStart = { nav.navigate(GoalRoute) }) }
+                    composable<GoalRoute> {
+                        GoalScreen(graph, profile, onSelect = { profile = it }, onContinue = { nav.navigate(PlanRoute) })
+                    }
+                    composable<PlanRoute> {
+                        val chosen = profile
+                        val current = chosen ?: rememberGoalProfile(graph)
+                        if (current == null) {
+                            LoadingState()
+                        } else {
+                            PlanScreen(graph, current, onSaved = {
+                                scope.launch {
+                                    if (graph.settings.current().onboarded) {
+                                        nav.popBackStack(TodayRoute, inclusive = false)
+                                    } else {
+                                        nav.navigate(RoutineRoute)
+                                    }
+                                }
+                            })
+                        }
+                    }
+                    composable<RoutineRoute> { RoutineScreen(graph) { nav.navigate(DeviceSetupRoute) } }
+                    composable<DeviceSetupRoute> {
+                        DeviceSetupScreen(graph) {
+                            scope.launch {
+                                if (graph.settings.current().onboarded) {
+                                    nav.popBackStack()
+                                } else {
+                                    graph.settings.update { it.copy(onboarded = true) }
+                                    nav.navigate(TodayRoute) { popUpTo(0) }
+                                }
+                            }
+                        }
+                    }
+                    composable<TodayRoute> {
+                        TodayScreen(
+                            graph,
+                            onStartLesson = { startSession(SessionRequest(collectionId = it)) },
+                            onReview = { startSession(SessionRequest(reviewOnly = true)) },
+                            onContinue = { nav.navigate(SessionRoute(it)) },
+                            onPlacement = ::startPlacement,
+                            onEditGoal = { nav.navigate(GoalRoute) },
+                        )
+                    }
+                    composable<LearnRoute> {
+                        LearnScreen(
+                            graph,
+                            onStartLesson = { collection, theme -> startSession(SessionRequest(collection, theme)) },
+                            onReview = { startSession(SessionRequest(reviewOnly = true)) },
+                            onPlacement = ::startPlacement,
+                        )
+                    }
+                    composable<LibraryRoute> { LibraryScreen(graph) { nav.navigate(SenseRoute(it)) } }
+                    composable<ProgressRoute> { ProgressScreen(graph) }
+                    composable<SenseRoute> { SenseScreen(graph, it.toRoute<SenseRoute>().senseId) { nav.popBackStack() } }
+                    composable<SessionRoute> { backStack ->
+                        val id = backStack.toRoute<SessionRoute>().sessionId
+                        SessionScreen(
+                            graph, id,
+                            onFinished = {
+                                nav.navigate(SessionEndRoute(id)) { popUpTo<SessionRoute> { inclusive = true } }
+                            },
+                            onExit = { nav.popBackStack() },
+                        )
+                    }
+                    composable<SessionEndRoute> {
+                        SessionEndScreen(graph, it.toRoute<SessionEndRoute>().sessionId) {
+                            if (!nav.popBackStack(TodayRoute, inclusive = false)) nav.navigate(TodayRoute) { popUpTo(0) }
+                        }
+                    }
+                    composable<SettingsRoute> {
+                        SettingsScreen(
+                            graph,
+                            onGoal = {
+                                scope.launch {
+                                    profile = graph.store.activeGoal()?.profileId
+                                    nav.navigate(GoalRoute)
+                                }
+                            },
+                            onDevice = { nav.navigate(DeviceSetupRoute) },
+                            onAbout = { nav.navigate(AboutRoute) },
+                            onNotices = { nav.navigate(NoticesRoute) },
+                        )
+                    }
+                    composable<AboutRoute> { AboutScreen(graph) { nav.navigate(NoticesRoute) } }
+                    composable<NoticesRoute> { NoticesScreen() }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberGoalProfile(graph: AppGraph): String? {
+    val profile by androidx.compose.runtime.produceState<String?>(null) {
+        value = graph.store.activeGoal()?.profileId ?: "general"
+    }
+    return profile
+}
+
+private fun NavHostController.switchTo(tab: Tab) {
+    navigate(tab.route) {
+        popUpTo(TodayRoute) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?) {
+    val destination = entry?.destination ?: return
+    // Onboarding start and sessions have their own layout.
+    if (destination.hasRoute(WelcomeRoute::class) || destination.hasRoute(SessionRoute::class) ||
+        destination.hasRoute(SessionEndRoute::class)
+    ) {
+        return
+    }
+    val title = tab?.label ?: when {
+        destination.hasRoute(GoalRoute::class) -> "Goal"
+        destination.hasRoute(PlanRoute::class) -> "Plan"
+        destination.hasRoute(RoutineRoute::class) -> "Routine"
+        destination.hasRoute(DeviceSetupRoute::class) -> "Device setup"
+        destination.hasRoute(SenseRoute::class) -> "Word"
+        destination.hasRoute(SettingsRoute::class) -> "Settings"
+        destination.hasRoute(AboutRoute::class) -> "About"
+        destination.hasRoute(NoticesRoute::class) -> "Third-party notices"
+        else -> ""
+    }
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = {
+            if (tab == null && nav.previousBackStackEntry != null) {
+                IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+            }
+        },
+        actions = {
+            if (tab != null) {
+                IconButton(onClick = { nav.navigate(SettingsRoute) }) { Icon(Icons.Default.Settings, "Settings") }
+            }
+        },
+    )
+}
