@@ -85,7 +85,7 @@ the app checks each file's exact size and SHA-256.
 | File | Publisher and licence |
 |---|---|
 | Gemma 4 E2B or E4B (tutor) | Google, converted by the LiteRT community; Apache-2.0 |
-| LJSpeech voice (Piper) | sherpa-onnx release; LJ Speech recordings are public domain, Piper model MIT |
+| Kristin voice (Piper) | sherpa-onnx release; public domain, trained on public-domain LibriVox recordings (brycebeattie.com/files/tts) |
 | Kokoro voices 0.19 | sherpa-onnx release; Apache-2.0 |
 | Moonshine tiny and base English recognisers | Moonshine AI, sherpa-onnx release; MIT |
 | Whisper base.en recogniser | OpenAI, sherpa-onnx release; MIT |

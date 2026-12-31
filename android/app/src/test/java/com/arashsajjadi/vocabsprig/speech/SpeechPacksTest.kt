@@ -120,7 +120,7 @@ class SpeechPacksTest {
     @Test
     fun theShippedCatalogueIsReadable() {
         val catalog = SpeechCatalog(File("src/main/assets/speech/packs.json").readText())
-        assertNotNull(catalog.pack("voice-ljspeech"))
+        assertNotNull(catalog.pack("voice-kristin"))
         catalog.packs.forEach { pack ->
             pack.files.forEach { assertEquals(64, it.sha256.length) }
             val names = pack.files.flatMap { it.extract.ifEmpty { listOf(it.name) } }

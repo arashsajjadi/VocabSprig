@@ -3,23 +3,23 @@
   "runtime": "sherpa-onnx 2.0.4",
   "packs": [
     {
-      "id": "voice-ljspeech",
+      "id": "voice-kristin",
       "kind": "VOICE",
       "engine": "vits",
-      "name": "Light voice (LJSpeech)",
+      "name": "Light voice (Kristin)",
       "summary": "One American woman's voice. Small and fast, but some words come out less clearly than with the natural voices.",
-      "licence": "Public-domain recordings (LJ Speech); Piper model MIT",
+      "licence": "Public domain (voice trained on public-domain LibriVox recordings)",
       "installedBytes": 20000000,
       "files": [
         {
-          "name": "vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
-          "bytes": 21090429,
-          "sha256": "24dc3bd77dd48c291e52c297878d3437c9492f245d823d7f6a06c4bbb67f4b6b",
-          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
-          "extract": ["en_US-ljspeech-medium.onnx", "tokens.txt", "MODEL_CARD"]
+          "name": "vits-piper-en_US-kristin-medium-int8.tar.bz2",
+          "bytes": 20882061,
+          "sha256": "16289d7ee8e6b2311a0a0af6531a55f498f82499644a1bb6fddb991fe6fa950c",
+          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-kristin-medium-int8.tar.bz2",
+          "extract": ["en_US-kristin-medium.onnx", "tokens.txt", "MODEL_CARD"]
         }
       ],
-      "parts": {"model": "en_US-ljspeech-medium.onnx", "tokens": "tokens.txt"},
+      "parts": {"model": "en_US-kristin-medium.onnx", "tokens": "tokens.txt"},
       "speakers": [{"id": 0, "name": "American woman"}]
     },
     {
