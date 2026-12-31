@@ -1,7 +1,9 @@
 package com.arashsajjadi.vocabsprig.data.content
 
 import android.content.Context
+import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.arashsajjadi.vocabsprig.data.learner.LearnerDatabase
 import com.arashsajjadi.vocabsprig.exercises.ExercisePayload
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import kotlinx.coroutines.runBlocking
@@ -59,5 +61,14 @@ class ContentInstallTest {
         }
         assertTrue(checked > 0)
         db.close()
+    }
+
+    @Test
+    fun examTasksListTheWordsTheyPractiseInProfileOrder() = runBlocking {
+        val content = ContentRepository(context, Room.inMemoryDatabaseBuilder(context, LearnerDatabase::class.java).build().dao())
+        val tasks = content.taskWords("celpip-general")
+        assertEquals("W1 email", tasks.keys.first())
+        val survey = tasks.getValue("W2 survey response")
+        assertTrue(content.collectionSenseIds("starter-flood").take(5).all { it in survey })
     }
 }

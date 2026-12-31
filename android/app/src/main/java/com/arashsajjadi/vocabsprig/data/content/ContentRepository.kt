@@ -227,6 +227,16 @@ class ContentRepository(
         return (passages + tasks).filter { material -> material.targets.any(senseIds::contains) && material.exerciseIds.isNotEmpty() }
     }
 
+    /** The words each exam or communication task of [profileId] practises, in the profile's task order. */
+    suspend fun taskWords(profileId: String): Map<String, Set<String>> {
+        val words = dao().productionTasks(profileId).mapNotNull { it.toExercise() }
+            .mapNotNull { exercise -> exercise.payload.task?.let { it to exercise.payload.targets } }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, targets) -> targets.flatten().toSet() }
+        val order = dao().profile(profileId)?.tasks?.let(::strings).orEmpty()
+        return words.filterValues { it.isNotEmpty() }.toSortedMap(compareBy<String> { order.indexOf(it) }.thenBy { it })
+    }
+
     /** Full-text search over catalogue and overlay. Every word must match as a prefix. */
     suspend fun search(query: String, limit: Int = 100): List<Sense> {
         val words = Regex("[\\p{L}\\p{N}]+").findAll(query.lowercase()).map { it.value }.toList()

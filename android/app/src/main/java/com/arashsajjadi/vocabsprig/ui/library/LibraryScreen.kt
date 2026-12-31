@@ -47,6 +47,7 @@ import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
+import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
 import com.arashsajjadi.vocabsprig.ui.common.screenMargin
@@ -74,6 +75,8 @@ private data class LibraryData(
     val members: Map<String, Set<String>>,
     val collections: List<Pair<CollectionEntity, List<String>>>,
     val profiles: List<Pair<ProfileEntity, Set<String>>>,
+    val packages: Map<String, String>,
+    val goalProfile: String?,
 )
 
 /** U17: search and browse the catalogue, filtered by what you have done with each word. */
@@ -85,6 +88,9 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     var topic by rememberSaveable { mutableStateOf<String?>(null) }
     var collection by rememberSaveable { mutableStateOf<String?>(null) }
     var profile by rememberSaveable { mutableStateOf<String?>(null) }
+    var task by rememberSaveable { mutableStateOf<String?>(null) }
+    var source by rememberSaveable { mutableStateOf<String?>(null) }
+    var moreFilters by rememberSaveable { mutableStateOf(false) }
     var matches by remember { mutableStateOf<List<Sense>?>(null) }
 
     val catalogue by loadOnResume {
@@ -94,6 +100,8 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
             members = graph.content.topicMembers(),
             collections = graph.content.collections().map { it to graph.content.collectionSenseIds(it.id) },
             profiles = graph.content.profiles().map { it to graph.content.profileSenseIds(it.id) },
+            packages = graph.sources.packages().associate { it.packageId to it.title },
+            goalProfile = graph.store.activeGoal()?.profileId,
         )
     }
     // Reloaded on return so a word saved or studied elsewhere shows its new status.
@@ -119,11 +127,22 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     val progress = states
     val speak = rememberSpeak(graph)
 
-    val inScope = remember(data, matches, scopedWords, topic, collection, profile) {
+    // Exam tasks follow the profile filter, or else the goal.
+    val taskProfile = profile ?: data?.goalProfile
+    val tasks by produceState(emptyMap<String, Set<String>>(), taskProfile) {
+        value = taskProfile?.let { graph.content.taskWords(it) }.orEmpty()
+    }
+    val activeTask = task?.takeIf { it in tasks }
+
+    val inScope = remember(data, matches, scopedWords, topic, collection, profile, activeTask, tasks, source) {
         val base = matches ?: if (collection != null) scopedWords.orEmpty() else data?.senses.orEmpty()
         val topicIds = topic?.let { data?.members?.get(it).orEmpty() }
         val profileIds = profile?.let { id -> data?.profiles?.firstOrNull { it.first.id == id }?.second }
-        base.filter { (topicIds == null || it.id in topicIds) && (profileIds == null || it.id in profileIds) }
+        val taskIds = activeTask?.let { tasks[it] }
+        base.filter {
+            (topicIds == null || it.id in topicIds) && (profileIds == null || it.id in profileIds) &&
+                (taskIds == null || it.id in taskIds) && (source == null || WordSource.of(it) == source)
+        }
     }
     val shown = remember(inScope, status, progress) { inScope.filter { status.matches(progress?.get(it.id)) } }
 
@@ -169,6 +188,16 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                             }
                         }
                     }
+                    item {
+                        val active = listOfNotNull(activeTask, source).size
+                        FilterChip(moreFilters || active > 0, { moreFilters = !moreFilters }, {
+                            Text(if (active > 0) "More filters ($active)" else "More filters")
+                        })
+                    }
+                    if (moreFilters) {
+                        item { TaskFilter(tasks.keys.toList(), activeTask) { task = it } }
+                        item { SourceFilter(data, source) { source = it } }
+                    }
                     val scoped = listOfNotNull(
                         collection?.let { id -> data.collections.firstOrNull { it.first.id == id }?.first?.title },
                         profile?.let { id -> data.profiles.firstOrNull { it.first.id == id }?.first?.title },
@@ -205,6 +234,36 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                     })
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TaskFilter(tasks: List<String>, selected: String?, onSelect: (String?) -> Unit) {
+    if (tasks.isEmpty()) return Secondary("No exam tasks for this profile yet.")
+    SectionTitle("Practised in")
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        item { FilterChip(selected == null, { onSelect(null) }, { Text("Any task") }) }
+        items(tasks, key = { it }) { name ->
+            FilterChip(selected == name, { onSelect(if (selected == name) null else name) }, { Text(name) })
+        }
+    }
+}
+
+@Composable
+private fun SourceFilter(data: LibraryData, selected: String?, onSelect: (String?) -> Unit) {
+    val sources = remember(data) { data.senses.mapTo(linkedSetOf(WordSource.BUILT_IN), WordSource::of).toList() }
+    if (sources.size < 2) return Secondary("All your words come from VocabSprig so far.")
+    SectionTitle("Source")
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        item { FilterChip(selected == null, { onSelect(null) }, { Text("Any source") }) }
+        items(sources, key = { it }) { id ->
+            val label = when (id) {
+                WordSource.BUILT_IN -> "VocabSprig"
+                WordSource.OWN -> "Your entries"
+                else -> data.packages[id] ?: "Added package"
+            }
+            FilterChip(selected == id, { onSelect(if (selected == id) null else id) }, { Text(label) })
         }
     }
 }

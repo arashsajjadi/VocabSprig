@@ -28,6 +28,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.arashsajjadi.vocabsprig.ui.library.WordSource
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
@@ -77,6 +78,15 @@ class LexpackInstallTest {
     }
 
     private fun id(packageId: String, local: String) = SourceIds.packaged(packageId, local)
+
+    @Test
+    fun theSourceFilterTellsPackageWordsFromBuiltInOnes() = runBlocking {
+        install("valid/garden.lexpack")
+        val packaged = content.search("trell").first()
+        val builtIn = content.search("mitigate").first()
+        assertEquals(garden, WordSource.of(packaged))
+        assertEquals(WordSource.BUILT_IN, WordSource.of(builtIn))
+    }
 
     @Test
     fun installedWordsAppearInSearchAndCollectionsAndCanBeStudied() = runBlocking {
