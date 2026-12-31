@@ -1,0 +1,74 @@
+# Final holdout. Correct as written: any mandatory correction is a false one. Levels are estimates.
+
+## tag: academic/B2
+The pilot study involved forty households in two rural municipalities.
+Air quality in the downtown core has improved considerably since the buses went electric.
+Patients who missed more than two sessions were removed from the program.
+The table below summarizes the main differences between the two designs.
+No significant relationship was found between screen time and test scores.
+Each prototype was tested at three different temperatures before being shipped to the client.
+Our aim is to determine whether the treatment lowers the risk of relapse.
+The cost of materials accounts for nearly half of the total budget.
+## tag: academic/C1
+Seldom has a single ruling had such far-reaching consequences for tenants.
+The authors are careful not to claim that the drug is safe for children.
+Whatever its merits, the proposal is unlikely to survive a vote in its current form.
+Of the thirty sites surveyed, only a handful met the minimum standard.
+The bridge was closed lest the damaged pier give way under heavy traffic.
+It remains to be seen whether these gains can be sustained over the longer term.
+Far from resolving the dispute, the arbitrator's decision only deepened it.
+Having been exposed to the solvent for several weeks, the workers were advised to see a doctor.
+## tag: academic/C2
+Be that as it may, the ethics board has the final say.
+Not until the second round of testing did the flaw in the software become apparent.
+Pending further consultation, the proposed changes to the zoning bylaw have been put on hold.
+Scarcely had the ink dried on the agreement when one of the signatories withdrew.
+However compelling the anecdotes may be, they are no substitute for controlled trials.
+So it was that a minor clerical error came to decide the outcome of the election.
+The findings, such as they are, do little to settle the question.
+Such measures as were taken proved woefully inadequate.
+
+## tag: conversational/B1
+Could you hang on a second? Someone's at the door.
+I'm not much of a morning person, I'm afraid.
+We should get going or we'll miss the start.
+How come you didn't text me back?
+That's fine by me. Whatever time suits you.
+I'll be right back; I just need to grab my keys.
+## tag: conversational/B2
+Sorry, it completely slipped my mind.
+I'm on the fence about whether to take the job.
+Don't get me wrong, I liked the film; it just dragged a bit.
+She's been run off her feet ever since two people quit.
+Any chance you could water my plants while I'm away?
+We're not exactly spoiled for choice around here.
+He talked me into signing up for the half-marathon.
+If it's all the same to you, I'll sit this one out.
+
+## tag: awkward/B2
+The meeting that we had yesterday was a meeting that lasted for a very long time.
+It is my opinion that the opinions of the residents ought to be heard.
+There is a man at the door who is the man who fixed our roof.
+The process of the making of the decision took a period of several months.
+I am of the view that we should not go ahead with this at this moment in time.
+The flight was delayed for the reason that the weather was bad.
+What we need to do is to do the job properly the first time.
+Each and every one of the forms must be signed by the person who fills it in.
+
+## tag: non-native/B2
+I am coming to Canada next month in order to continue my studies.
+I would like to take this opportunity to express my sincere thanks to you.
+Kindly find below the details of my availability for next week.
+My opinion is a little different from yours on this point.
+We had a very pleasant time during our stay in your house.
+I am looking forward to hearing your valuable opinion on this matter.
+Since my childhood, I have had a great interest in astronomy.
+
+## tag: variant/B2
+She spilt coffee all over the report just before the meeting.
+Whilst the model performs well, it is slow to train.
+We haven't got a spare key, so don't lock yourself out.
+The staff are having their lunch in the kitchen.
+I shall look into it first thing tomorrow.
+The students protested the new tuition fees outside the legislature.
+We couldn't help but notice the mould on the ceiling.

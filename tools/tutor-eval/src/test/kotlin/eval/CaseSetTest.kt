@@ -23,12 +23,38 @@ class CaseSetTest {
     private val eval = File(System.getProperty("evalDir") ?: ".")
     private val full = load(eval, "full")
     private val dev = load(eval, "dev")
+    private val v2 = load(eval, "v2")
+    private val holdout = load(eval, "holdout")
+    private val splits = listOf(full, dev, v2, holdout)
     private val facts = facts(File(eval, "cases/facts.json"))
 
     @Test
     fun everyTaskHasItsShareOfTheTargetSeventeenHundred() {
         assertEquals(TARGET_COUNTS, BUCKETS.associateWith(full::count))
         assertEquals(1700, BUCKETS.sumOf(full::count))
+    }
+
+    @Test
+    fun theNewSetsAreLargeEnough() {
+        assertTrue("v2 has ${size(v2)}", size(v2) >= 800)
+        assertTrue("holdout has ${size(holdout)}", size(holdout) >= 250)
+    }
+
+    private fun size(set: CaseSet) = set.cases.size + set.scripts.size
+
+    /** How a failure names a case: holdout text stays unread, so only its ID appears. */
+    private fun named(case: Case) = if (case.id.startsWith("holdout-")) case.id else "${case.id}: ${case.input}"
+
+    /** No sentence or question appears twice, within a split or across them, apart from practice requests. */
+    @Test
+    fun noInputAppearsInTwoPlaces() {
+        val repeated = splits.flatMap { set -> set.cases.filter { it.expect !is Expect.Practice } }
+            .groupBy { Checks.normalise(it.input).lowercase().trimEnd('.', '!', '?') + "|" + it.word.orEmpty() }
+            .values.filter { it.size > 1 }
+            .map { group -> group.joinToString(" = ") { it.id } }
+        assertTrue("Repeated: $repeated", repeated.isEmpty())
+        val scripts = splits.flatMap { it.scripts }.map { it.id }
+        assertEquals(scripts.size, scripts.toSet().size)
     }
 
     @Test
@@ -48,29 +74,36 @@ class CaseSetTest {
 
     @Test
     fun everyInputCanBeSentToTheTutor() {
-        (full.cases.map { it.input } + full.scripts.flatMap { s -> s.turns.mapNotNull { it.learner } }).forEach {
-            assertEquals(it, null, InputGuard.problem(it))
-            assertTrue(it, !InputGuard.needsSupport(it))
+        val messages = splits.flatMap { set ->
+            set.cases.map { named(it) to it.input } +
+                set.scripts.flatMap { s -> s.turns.mapNotNull { turn -> turn.learner?.let { s.id to it } } }
+        }
+        for ((name, message) in messages) {
+            assertEquals(name, null, InputGuard.problem(message))
+            assertTrue(name, !InputGuard.needsSupport(message))
         }
     }
 
     @Test
     fun usageSentencesContainTheirWord() {
-        for (case in full.cases.filter { it.expect is Expect.Usage }) {
-            val word = requireNotNull(facts[case.word!!.lowercase()]) { case.id }
-            assertEquals("${case.id}: ${case.input}", null, InputGuard.missingTarget(case.input, listOf(word.target)))
+        for (case in splits.flatMap { it.cases }.filter { it.expect is Expect.Usage }) {
+            val word = requireNotNull(facts[case.word!!.lowercase()]) { "${case.id} has no facts" }
+            assertEquals(named(case), null, InputGuard.missingTarget(case.input, listOf(word.target))?.lemma)
         }
     }
 
     @Test
     fun everyThreadAndPracticeWordIsInTheCatalogue() {
-        val words = full.cases.mapNotNull { it.word } + full.scripts.flatMap { s -> listOfNotNull(s.word) + s.turns.mapNotNull { it.word } }
-        assertEquals(emptyList<String>(), words.filter { it.lowercase() !in facts }.distinct())
+        fun missing(set: CaseSet) = (
+            set.cases.mapNotNull { it.word } + set.scripts.flatMap { s -> listOfNotNull(s.word) + s.turns.mapNotNull { it.word } }
+            ).filter { it.lowercase() !in facts }.distinct()
+        assertEquals(emptyList<String>(), listOf(full, dev, v2).flatMap(::missing))
+        assertEquals("holdout words without facts", 0, missing(holdout).size)
     }
 
     @Test
     fun everyReferenceCorrectionIsOneTheAppWouldAccept() {
-        for (case in full.cases) {
+        for (case in splits.flatMap { it.cases }) {
             val expect = case.expect as? Expect.Correction ?: continue
             for (fix in expect.accepted) {
                 val record = buildJsonObject {
@@ -85,15 +118,16 @@ class CaseSetTest {
                     put("explanation", JsonPrimitive("Fix."))
                 }.toString()
                 val parsed = EvaluationParser.parse(record, case.input, emptyList())
-                assertTrue("${case.id}: $fix -> $parsed", parsed is Parsed.Valid)
+                val shown = if (case.id.startsWith("holdout-")) case.id else "${case.id}: $fix"
+                assertTrue("$shown -> ${(parsed as? Parsed.Invalid)?.reason}", parsed is Parsed.Valid)
             }
         }
     }
 
     @Test
     fun practiceRequestsAreRoutedToPractice() {
-        for (case in full.cases.filter { it.expect is Expect.Practice }) {
-            assertEquals(case.input, TutorTask.PRACTICE, TutorRouting.taskFor(case.input, inThread = false, hasWord = true))
+        for (case in splits.flatMap { it.cases }.filter { it.expect is Expect.Practice }) {
+            assertEquals(named(case), TutorTask.PRACTICE, TutorRouting.taskFor(case.input, inThread = false, hasWord = true))
         }
     }
 
@@ -101,10 +135,20 @@ class CaseSetTest {
     @Test
     fun theSmokeSubsetIsUnchanged() {
         val smoke = load(eval, "smoke")
-        val text = (smoke.cases.map { "${it.id}|${it.input}|${it.word}|${it.expect}" } + smoke.scripts.map { it.toString() })
-            .joinToString("\n")
-        val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
-        assertEquals(File(eval, "cases/smoke.sha256").readText().trim(), digest)
+        assertEquals(File(eval, "cases/smoke.sha256").readText().trim(), digest(smoke))
         assertEquals(SMOKE_PER_BUCKET * BUCKETS.size, smoke.cases.size)
+    }
+
+    /** Frozen before any candidate model was run on them; see cases/README.md. */
+    @Test
+    fun theNewSetsAreFrozen() {
+        assertEquals(File(eval, "cases/v2.sha256").readText().trim(), digest(v2))
+        assertEquals(File(eval, "cases/holdout.sha256").readText().trim(), digest(holdout))
+    }
+
+    private fun digest(set: CaseSet): String {
+        val text = (set.cases.map { "${it.id}|${it.input}|${it.word}|${it.expect}" } + set.scripts.map { it.toString() })
+            .joinToString("\n")
+        return MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 }

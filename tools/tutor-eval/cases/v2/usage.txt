@@ -1,0 +1,145 @@
+# Is the word used correctly in the catalogue sense? word ~ sentence ~ correct|incorrect
+
+## tag: semantics/B2
+abide by ~ All tenants must abide by the building's rules about noise. ~ correct
+abide by ~ We will abide by the new restaurant for dinner tonight. ~ incorrect
+accrue ~ Interest will accrue on the unpaid balance every month. ~ correct
+accrue ~ Please accrue the door when you leave the room. ~ incorrect
+acquit ~ The jury voted to acquit the driver of all charges. ~ correct
+acquit ~ She decided to acquit her job and travel for a year. ~ incorrect
+adjacent ~ The clinic is adjacent to the hospital's main entrance. ~ correct
+adjacent ~ Their opinions are very adjacent; they never agree. ~ incorrect
+adjourn ~ The judge decided to adjourn the hearing until Monday. ~ correct
+adjourn ~ We adjourned a new member to our team last week. ~ incorrect
+amenity ~ The new condo's amenities include a gym and a rooftop garden. ~ correct
+amenity ~ He showed great amenity towards his critics by shouting at them. ~ incorrect
+amnesty ~ The library offered an amnesty on overdue fines for one week. ~ correct
+amnesty ~ After the accident, he suffered from amnesty and forgot his name. ~ incorrect
+annotate ~ Students should annotate the article as they read it. ~ correct
+annotate ~ The company will annotate its annual profit next quarter. ~ incorrect
+arbitrary ~ The deadline seemed arbitrary, since nothing depended on it. ~ correct
+arbitrary ~ We need an arbitrary to settle the dispute between the two firms. ~ incorrect
+assert ~ The report asserts that the dam is safe. ~ correct
+assert ~ Could you assert me with my luggage, please? ~ incorrect
+assimilate ~ Newcomers often feel pressure to assimilate into the dominant culture. ~ correct
+assimilate ~ The two files assimilate each other exactly. ~ incorrect
+bias ~ The study was criticized for bias in how participants were chosen. ~ correct
+bias ~ The bias of the ticket was twenty dollars. ~ incorrect
+bland ~ The soup was so bland that we added salt and herbs. ~ correct
+bland ~ The bland wind made the night feel even colder than usual. ~ incorrect
+calibrate ~ The technician will calibrate the scale before the experiment. ~ correct
+calibrate ~ We calibrated our anniversary with a nice dinner. ~ incorrect
+catalyst ~ The enzyme acts as a catalyst in the reaction. ~ correct
+catalyst ~ The catalyst on his desk listed every product for sale. ~ incorrect
+caveat ~ The results are encouraging, with one caveat: the sample was small. ~ correct
+caveat ~ We explored a deep caveat in the mountains last summer. ~ incorrect
+chronic ~ She manages chronic back pain with daily exercise. ~ correct
+chronic ~ He had a chronic accident on his way to work this morning. ~ incorrect
+circulate ~ Rumours about the merger began to circulate on Monday. ~ correct
+circulate ~ I need to circulate my library books before Friday. ~ incorrect
+cite ~ Be sure to cite every source in your thesis. ~ correct
+cite ~ The construction cite was closed for safety reasons. ~ incorrect
+coalition ~ A coalition of farmers and scientists lobbied for the change. ~ correct
+coalition ~ The coalition of the two cars damaged both bumpers. ~ incorrect
+coherent ~ Her argument was coherent and easy to follow. ~ correct
+coherent ~ The glue is so coherent that the pieces never come apart. ~ incorrect
+commence ~ The ceremony will commence at ten o'clock. ~ correct
+commence ~ He commenced that the food was delicious. ~ incorrect
+compatible ~ This charger is not compatible with older phones. ~ correct
+compatible ~ She is very compatible of other people's feelings. ~ incorrect
+compelling ~ The lawyer presented compelling evidence of fraud. ~ correct
+compelling ~ I was compelling to leave the meeting early. ~ incorrect
+concession ~ To reach a deal, the union made a concession on overtime. ~ correct
+concession ~ His concession was poor, so he missed half of the lecture. ~ incorrect
+conclusive ~ The blood test was not conclusive, so they ordered another one. ~ correct
+conclusive ~ Please write a conclusive of the report in five lines. ~ incorrect
+## tag: collocation-grammar/B2
+configure ~ You need to configure the router before you can go online. ~ correct
+configure ~ I cannot configure out why the program keeps crashing. ~ incorrect
+congestion ~ A new bus lane reduced congestion on College Drive. ~ correct
+congestion ~ Thank you for your congestions on my promotion. ~ incorrect
+contend ~ Critics contend that the plan will raise costs. ~ correct
+contend ~ The box contends three books and a letter. ~ incorrect
+contingency ~ We set aside a contingency fund for unexpected repairs. ~ correct
+contingency ~ The meeting will be held in contingency with the deadline. ~ incorrect
+culminate ~ Years of research culminated in a new treatment. ~ correct
+culminate ~ We need to culminate more data before we decide. ~ incorrect
+curfew ~ The town imposed a curfew after the riots. ~ correct
+curfew ~ The doctor gave me a curfew to take twice a day. ~ incorrect
+debunk ~ The article debunks the myth that we use only ten percent of our brains. ~ correct
+debunk ~ After the flight, we debunked from the plane. ~ incorrect
+defer ~ The university allowed her to defer admission for a year. ~ correct
+defer ~ The two methods defer in several ways. ~ incorrect
+delegate ~ Good managers delegate routine tasks to their team. ~ correct
+delegate ~ Please delegate this letter to the post office. ~ incorrect
+disclose ~ Banks must disclose all fees before you sign. ~ correct
+disclose ~ Please disclose the window; it is getting cold. ~ incorrect
+dilapidated ~ They bought a dilapidated farmhouse and repaired it. ~ correct
+dilapidated ~ I felt dilapidated after running the marathon. ~ incorrect
+elated ~ The team was elated when the grant was approved. ~ correct
+elated ~ The prices elated sharply during the winter. ~ incorrect
+elaborate ~ Could you elaborate on your second point? ~ correct
+elaborate ~ Could you elaborate me the second point? ~ incorrect
+empirical ~ The theory still lacks empirical support. ~ correct
+empirical ~ The empirical of Rome lasted for centuries. ~ incorrect
+enact ~ Parliament is expected to enact the bill this spring. ~ correct
+enact ~ The actors will enact the printer to work again. ~ incorrect
+evade ~ He was fined for trying to evade taxes. ~ correct
+evade ~ Water evades quickly on hot days. ~ incorrect
+explicit ~ The instructions are explicit: do not open the case. ~ correct
+explicit ~ She explicit the problem to the whole class. ~ incorrect
+fatigue ~ Driver fatigue causes many accidents on long highways. ~ correct
+fatigue ~ I am very fatigue after the night shift. ~ incorrect
+hypothetical ~ Let's consider a hypothetical case in which prices double. ~ correct
+hypothetical ~ The scientist proposed a hypothetical and tested it. ~ incorrect
+implicit ~ There was an implicit threat in his calm reply. ~ correct
+implicit ~ The committee implicit that the deadline would move. ~ incorrect
+impose ~ The city may impose a fee on plastic bags. ~ correct
+impose ~ I was very imposed by the size of the cathedral. ~ incorrect
+## tag: polysemy/C1
+indefinitely ~ The museum has been closed indefinitely for repairs. ~ correct
+indefinitely ~ He is indefinitely the best student in the class. ~ incorrect
+jurisdiction ~ Water management falls under provincial jurisdiction. ~ correct
+jurisdiction ~ The jurisdiction of the meeting was moved to Room 12. ~ incorrect
+lapse ~ Her insurance policy lapsed because she missed two payments. ~ correct
+lapse ~ The runner lapsed the other competitors twice. ~ incorrect
+liable ~ The owner is liable for damage caused by the dog. ~ correct
+liable ~ This source is not very liable, so check another one. ~ incorrect
+loophole ~ The company used a loophole to avoid the new tax. ~ correct
+loophole ~ The dog squeezed through a loophole in the fence. ~ incorrect
+nominal ~ Members pay a nominal fee of five dollars a year. ~ correct
+nominal ~ She was nominal for the best teacher award. ~ incorrect
+overturn ~ The appeals court may overturn the original ruling. ~ correct
+overturn ~ Please overturn the music; it's too loud. ~ incorrect
+perishable ~ Keep perishable food in the refrigerator. ~ correct
+perishable ~ Glass is very perishable, so handle it carefully. ~ incorrect
+pervasive ~ Smartphones have become pervasive in daily life. ~ correct
+pervasive ~ He was so pervasive that I finally agreed to go. ~ incorrect
+plummet ~ Oil prices plummeted after the announcement. ~ correct
+plummet ~ The temperature will plummet slightly by one degree. ~ incorrect
+precarious ~ Many contract workers are in a precarious financial position. ~ correct
+precarious ~ She is very precarious with money and saves every cent. ~ incorrect
+procrastinate ~ I tend to procrastinate when a task feels dull. ~ correct
+procrastinate ~ We will procrastinate the meeting to next week. ~ incorrect
+retroactive ~ The pay raise is retroactive to January. ~ correct
+retroactive ~ The museum has a retroactive style from the 1950s. ~ incorrect
+revoke ~ The province can revoke a licence for serious violations. ~ correct
+revoke ~ He revoked his childhood memories when he saw the photo. ~ incorrect
+speculate ~ Analysts speculate that rates will fall next year. ~ correct
+speculate ~ Please speculate me the price of this house. ~ incorrect
+squander ~ Don't squander your scholarship on things you don't need. ~ correct
+squander ~ We squandered the whole city looking for a pharmacy. ~ incorrect
+stipulate ~ The contract stipulates that rent is due on the first. ~ correct
+stipulate ~ The coffee helped to stipulate my memory. ~ incorrect
+tangible ~ The new policy brought tangible benefits to patients. ~ correct
+tangible ~ The orange was sweet and very tangible. ~ incorrect
+tenuous ~ The link between the two events is tenuous at best. ~ correct
+tenuous ~ He is a tenuous worker who never gives up. ~ incorrect
+uphold ~ The Supreme Court upheld the lower court's decision. ~ correct
+uphold ~ Please uphold the box; it is too heavy for me. ~ incorrect
+void ~ Any signature obtained under threat is void. ~ correct
+void ~ Please void walking on the wet floor. ~ incorrect
+volatile ~ Housing markets can be volatile in resource towns. ~ correct
+volatile ~ She works as a volatile at the food bank. ~ incorrect
+windfall ~ The charity received an unexpected windfall from an estate. ~ correct
+windfall ~ The windfall knocked down several trees last night. ~ incorrect

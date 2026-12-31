@@ -24,6 +24,10 @@ measured on Android hardware.
 
 `threads.json` holds the multi-turn threads, including the mandatory imply/infer regression.
 
+`cases/v2/` (855 reviewed cases for intermediate-to-advanced learners) and `cases/holdout/` (a sealed
+set for the final choice) are described, with how their references were checked, in
+[cases/README.md](cases/README.md).
+
 * The cases were written for this project. No BEA GEC, ERRANT or BLiMP data is used. They have
   **not** been reviewed by a second person, so a reference may itself be wrong or too narrow.
 * Key-idea and form checks are proxies. They do not judge the quality of an explanation; read the

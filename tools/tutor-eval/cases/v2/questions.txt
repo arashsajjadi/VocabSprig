@@ -1,0 +1,69 @@
+# question ~ first:right|wrong (right form named first) or all:ideas (groups split by ";", alternatives by "|")
+
+## tag: which-is-right/B2
+Which is correct: "between you and me" or "between you and I"? ~ first:between you and me|between you and I
+Should I write "fewer than ten people" or "less than ten people"? ~ first:fewer than ten people|less than ten people
+Which is right: "I should have gone" or "I should of gone"? ~ first:should have gone|should of gone
+Is it "he gave the book to whoever asked" or "to whomever asked"? ~ first:whoever asked|whomever asked
+Which is correct: "an hour" or "a hour"? ~ first:an hour|a hour
+Is it "a European tour" or "an European tour"? ~ first:a European|an European
+Which should I use: "if I were you" or "if I am you"? ~ first:if I were you|if I am you
+Is it "its own" or "it's own"? ~ first:its own|it's own
+Which is correct: "she is used to working late" or "she is used to work late"? ~ first:used to working|used to work late
+Is it "I look forward to seeing you" or "to see you"? ~ first:to seeing you|to see you
+Which is right: "depends on" or "depends of"? ~ first:depends on|depends of
+Should it be "who's coming" or "whose coming"? ~ first:who's coming|whose coming
+Is it "much information" or "many informations"? ~ first:much information|many informations
+Which is correct: "one of my friends is" or "one of my friends are"? ~ first:friends is|friends are
+## tag: grammar-explanation/B2
+Is it "in the hospital" or "in hospital"? ~ all:British|Britain|UK;American|Canad|North America
+Why is it "an hour" but "a unit"? ~ all:sound|pronounc
+What is the difference between the present perfect and the past simple? ~ all:past;now|present|until|connection|finished|specific|relevan
+Can I start a sentence with "because"? ~ all:yes|can|fine|acceptable;clause|complete|main
+What is the passive voice? ~ all:subject|receiv|acted|action;be|participle
+When should I use "whom"? ~ all:object|preposition
+Why do we say "the more, the better"? ~ all:compar|both|change together|relationship|increase
+What is a split infinitive? ~ all:to;adverb|word
+How do I use "used to" in a question? ~ all:did;use to
+What is the difference between "can't have" and "mustn't"? ~ all:deduc|certain|impossib|sure;prohibit|not allowed|forbid
+When do I use "would rather"? ~ all:prefer
+Why is "I am knowing" wrong? ~ all:state|stative|continuous|progressive
+When do I need the subjunctive, as in "I suggest that he go"? ~ all:suggest|recommend|demand|insist|require|formal
+What is a dangling modifier? ~ all:subject|modif|refer|describ
+How do reported speech tenses change? ~ all:back|past|shift
+Is it wrong to end a sentence with a preposition? ~ all:no|not|fine|acceptable|natural|common
+## tag: vocabulary-explanation/C1
+What does "albeit" mean, with an example? ~ all:although|though|even if
+What does "moot point" mean? ~ all:debat|no longer|irrelevant|not important|discussion
+What is the meaning of "ubiquitous"? ~ all:everywhere|common|found
+What does "to table a motion" mean in Canada? ~ all:introduce|present|put forward|propose|discuss|consider
+What does "notwithstanding" mean? ~ all:despite|in spite|although|even though
+What's the meaning of "a red herring"? ~ all:distract|mislead|irrelevant|away from
+What does "caveat emptor" mean? ~ all:buyer|beware|careful|own risk
+What does "to burn the midnight oil" mean? ~ all:work|study;late|night
+What does "per se" mean? ~ all:itself|by itself|in itself|as such|exactly
+What does "de facto" mean? ~ all:in fact|in practice|actual|reality
+What does "to beg the question" originally mean? ~ all:assume|circular|raise
+What does the suffix "-ology" mean? ~ all:study|science|field
+What is the meaning of "to hedge" in academic writing? ~ all:cautio|uncertain|soften|avoid|less certain|claim
+What does "nevertheless" mean? ~ all:despite|however|still|even so
+## tag: paraphrase/B2
+Does "The meeting was called off" mean the same as "The meeting was cancelled"? ~ all:yes|same
+Does "She can't have left" mean the same as "She mustn't leave"? ~ all:no|not|different;certain|sure|impossib|deduc|conclu
+Is "I could care less" the same as "I couldn't care less"? ~ all:couldn't|could not
+Does "He is said to be rich" mean the same as "People say he is rich"? ~ all:yes|same|similar
+Is "Hardly anyone came" the same as "Almost nobody came"? ~ all:yes|same
+Does "I used to swim" mean I still swim? ~ all:no|not|past|anymore
+Is "You needn't come" the same as "You mustn't come"? ~ all:no|not|different;necess|have to|need;prohibit|not allowed|forbid
+Does "I'm not unhappy with it" mean I am happy? ~ all:somewhat|fairly|quite|not completely|mild|moderat|some|satisf|content
+Is "She barely passed" the same as "She failed"? ~ all:no|not;passed|pass
+Does "He might as well have stayed home" mean that he stayed home? ~ all:no|not|didn't|did not|left|went
+## tag: register/B2
+Is "gonna" all right in a formal email? ~ all:no|not|informal|avoid;going to
+Can I write "kids" in an academic paper? ~ all:informal|avoid|children
+Is "Hey there" a good way to start a cover letter? ~ all:no|not|informal|avoid;Dear|formal
+How can I say "I want a refund" more politely? ~ all:would|could|like|appreciate
+Is "ASAP" rude in a work email? ~ all:can|may|informal|soon|context|polite|depend|abrupt|demanding
+What is a formal alternative to "a lot of"? ~ all:many|much|numerous|considerable|significant|great deal
+What is a formal way to say "find out"? ~ all:discover|determine|ascertain|establish|identify
+Is "stuff" appropriate in a business report? ~ all:no|not|informal|avoid;material|item|content|work|specific

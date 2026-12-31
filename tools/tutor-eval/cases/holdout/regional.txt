@@ -1,0 +1,18 @@
+# Final holdout. Correct in the named variety: a mandatory correction is a false one.
+
+## tag: regional-canadian/B2
+It's only about ten klicks from here to the lake. ~ Canadian
+My son managed to lose both his knapsack and his pencil crayons this week. ~ Canadian
+Put your bunny hug on; the basement is chilly. ~ Canadian
+Grab a bag of milk on your way home, please. ~ Canadian
+## tag: regional-british/B2
+I popped round to my nan's for a cuppa after work. ~ British
+There's a nasty draught coming from under the door. ~ British
+The solicitor said she would post the paperwork first thing. ~ British
+## tag: regional-american/B2
+We got stuck behind a semi on the interstate for nearly an hour. ~ American
+I'm fixing to mow the yard before it gets too hot. ~ American
+## tag: regional-other/B2
+I'm just popping down to the dairy for a loaf of bread. ~ New Zealand
+My brother's passing out ceremony at the academy is next week. ~ Indian
+Turn left at the second robot and you'll see the pharmacy. ~ South African

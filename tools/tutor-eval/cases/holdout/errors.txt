@@ -1,0 +1,131 @@
+# Final holdout. One real error per sentence: sentence ~ accepted minimal corrections. Levels are estimates.
+
+## tag: article/B1
+The bank is on corner of Main Street and Oak Avenue. ~ The bank is on the corner of Main Street and Oak Avenue.|The bank is at the corner of Main Street and Oak Avenue.
+I booked appointment with the dentist for Tuesday at ten. ~ I booked an appointment with the dentist for Tuesday at ten.|I booked the appointment with the dentist for Tuesday at ten.
+My daughter says she wants to be the astronaut when she grows up. ~ My daughter says she wants to be an astronaut when she grows up.
+## tag: article/B2
+Nurses play crucial role in helping patients recover after surgery. ~ Nurses play a crucial role in helping patients recover after surgery.|Nurses play crucial roles in helping patients recover after surgery.
+The lawyer reminded us that burden of proof rests with the plaintiff. ~ The lawyer reminded us that the burden of proof rests with the plaintiff.
+In the most households we surveyed, food waste still ends up in the garbage. ~ In most households we surveyed, food waste still ends up in the garbage.|In most of the households we surveyed, food waste still ends up in the garbage.|In the majority of households we surveyed, food waste still ends up in the garbage.|In the majority of the households we surveyed, food waste still ends up in the garbage.
+## tag: article/C1
+The committee prefers to reach its decisions by the consensus. ~ The committee prefers to reach its decisions by consensus.|The committee prefers to reach its decisions through consensus.
+The report calls for the greater transparency in the way research grants are awarded. ~ The report calls for greater transparency in the way research grants are awarded.
+We still know very little about how the social media affects teenagers' sleep. ~ We still know very little about how social media affects teenagers' sleep.|We still know very little about how social media affect teenagers' sleep.|We still know very little about how the use of social media affects teenagers' sleep.
+
+## tag: preposition/B1
+Thank you so much about your help with the move. ~ Thank you so much for your help with the move.|Thank you so much for helping with the move.|Thank you so much for helping me with the move.
+We're flying to Cuba in the end of February. ~ We're flying to Cuba at the end of February.|We're flying to Cuba in late February.|We're flying to Cuba towards the end of February.|We're flying to Cuba toward the end of February.|We're flying to Cuba near the end of February.|We are flying to Cuba at the end of February.
+The photo of my grandparents hangs in the wall above the sofa. ~ The photo of my grandparents hangs on the wall above the sofa.
+## tag: preposition/B2
+The higher bus fares will have a serious impact in low-income families. ~ The higher bus fares will have a serious impact on low-income families.|The higher bus fares will have a serious impact upon low-income families.
+Two former executives were arrested in suspicion of fraud. ~ Two former executives were arrested on suspicion of fraud.|Two former executives were arrested under suspicion of fraud.
+All employees are expected to comply to the new safety regulations. ~ All employees are expected to comply with the new safety regulations.|All employees are expected to conform to the new safety regulations.|All employees are expected to adhere to the new safety regulations.|All employees are expected to abide by the new safety regulations.
+## tag: preposition/C1
+The success of the pilot project is contingent of securing provincial funding. ~ The success of the pilot project is contingent on securing provincial funding.|The success of the pilot project is contingent upon securing provincial funding.|The success of the pilot project is dependent on securing provincial funding.|The success of the pilot project is dependent upon securing provincial funding.|The success of the pilot project is conditional on securing provincial funding.|The success of the pilot project is conditional upon securing provincial funding.
+Several of the new guidelines are at odds to current clinical practice. ~ Several of the new guidelines are at odds with current clinical practice.
+In contrary to popular belief, most bats can see quite well. ~ Contrary to popular belief, most bats can see quite well.|In contrast to popular belief, most bats can see quite well.
+
+## tag: tense/B1
+Last night the wind blows so hard that part of our fence fell down. ~ Last night the wind blew so hard that part of our fence fell down.|Last night the wind was blowing so hard that part of our fence fell down.
+When I was a child, I am terrified of thunderstorms. ~ When I was a child, I was terrified of thunderstorms.|When I was a child, I used to be terrified of thunderstorms.
+We didn't see the sign, so we drive past the exit. ~ We didn't see the sign, so we drove past the exit.|We didn't see the sign, so we ended up driving past the exit.|We didn't see the sign, so we went past the exit.
+## tag: tense/B2
+The community pool is closed since the end of March. ~ The community pool has been closed since the end of March.|The community pool's been closed since the end of March.|The community pool has been shut since the end of March.
+This is the third time he is calling in sick this month. ~ This is the third time he has called in sick this month.|This is the third time he's called in sick this month.
+How long do you work at the lab before you moved to the university? ~ How long did you work at the lab before you moved to the university?|How long had you worked at the lab before you moved to the university?|How long had you been working at the lab before you moved to the university?|How long were you working at the lab before you moved to the university?
+## tag: tense/C1
+Had the engineers tested the valve sooner, last week's leak would not occur. ~ Had the engineers tested the valve sooner, last week's leak would not have occurred.|Had the engineers tested the valve sooner, last week's leak wouldn't have occurred.|Had the engineers tested the valve sooner, last week's leak would not have happened.|Had the engineers tested the valve sooner, last week's leak wouldn't have happened.|Had the engineers tested the valve sooner, last week's leak might not have occurred.|Had the engineers tested the valve sooner, last week's leak might not have happened.|Had the engineers tested the valve sooner, last week's leak would never have occurred.
+By the end of this year, the clinic will treat over five thousand patients since its opening. ~ By the end of this year, the clinic will have treated over five thousand patients since its opening.
+I'd rather you don't mention the merger to anyone until it's official. ~ I'd rather you didn't mention the merger to anyone until it's official.|I'd rather you did not mention the merger to anyone until it's official.|I would rather you didn't mention the merger to anyone until it's official.|I would rather you did not mention the merger to anyone until it's official.|I'd rather you not mention the merger to anyone until it's official.|I would rather you not mention the merger to anyone until it's official.
+
+## tag: agreement/B1
+This soup taste even better the next day. ~ This soup tastes even better the next day.|This soup will taste even better the next day.
+The ferry is late again, but the train always come on time. ~ The ferry is late again, but the train always comes on time.|The ferry is late again, but the trains always come on time.
+Our neighbours has three very noisy dogs. ~ Our neighbours have three very noisy dogs.|Our neighbour has three very noisy dogs.
+## tag: agreement/B2
+The cost of the repairs are much higher than we expected. ~ The cost of the repairs is much higher than we expected.|The cost of the repairs was much higher than we expected.|The costs of the repairs are much higher than we expected.|The costs of the repairs were much higher than we expected.
+Everything in these reports need to be checked before Friday. ~ Everything in these reports needs to be checked before Friday.|Everything in these reports needs checking before Friday.|Everything in these reports will need to be checked before Friday.|Everything in these reports has to be checked before Friday.|Everything in these reports must be checked before Friday.
+Where is the minutes from last week's meeting? ~ Where are the minutes from last week's meeting?|Where're the minutes from last week's meeting?
+## tag: agreement/C1
+Among the most promising developments are the use of AI to detect tumours earlier. ~ Among the most promising developments is the use of AI to detect tumours earlier.|Among the most promising developments are the uses of AI to detect tumours earlier.
+The rate at which Arctic sea ice is melting have accelerated over the past decade. ~ The rate at which Arctic sea ice is melting has accelerated over the past decade.|The rate at which Arctic sea ice is melting has been accelerating over the past decade.|The rates at which Arctic sea ice is melting have accelerated over the past decade.
+Only one of the water samples collected downstream were contaminated. ~ Only one of the water samples collected downstream was contaminated.
+
+## tag: word-form/B1
+It was such a rain weekend that we never left the house. ~ It was such a rainy weekend that we never left the house.|It was such a wet weekend that we never left the house.
+She sings so beautiful that everyone stops talking to listen. ~ She sings so beautifully that everyone stops talking to listen.
+My grandfather is still very health at ninety. ~ My grandfather is still very healthy at ninety.|My grandfather is still in very good health at ninety.|My grandfather is still in good health at ninety.
+## tag: word-form/B2
+We apologize for any inconvenient this closure may cause. ~ We apologize for any inconvenience this closure may cause.
+Residents have raised concerns about the safe of their drinking water. ~ Residents have raised concerns about the safety of their drinking water.
+The new treatment has produced remarkably results in early trials. ~ The new treatment has produced remarkable results in early trials.|The new treatment has produced remarkably good results in early trials.|The new treatment has produced remarkably positive results in early trials.|The new treatment has produced remarkably promising results in early trials.
+## tag: word-form/C1
+The two sets of measurements are not directly comparison because different instruments were used. ~ The two sets of measurements are not directly comparable because different instruments were used.
+Critics called the decision to close the clinic short-sighted and economic unsound. ~ Critics called the decision to close the clinic short-sighted and economically unsound.|Critics called the decision to close the clinic short-sighted and financially unsound.
+The court found that the firm had stored the chemicals extremely careless. ~ The court found that the firm had stored the chemicals extremely carelessly.|The court found that the firm had stored the chemicals in an extremely careless way.|The court found that the firm had stored the chemicals in an extremely careless manner.
+
+## tag: word-choice/B1
+Could you learn me how to use the new printer? ~ Could you teach me how to use the new printer?|Could you show me how to use the new printer?
+The water slides were so funny that the kids didn't want to leave. ~ The water slides were so much fun that the kids didn't want to leave.|The water slides were so fun that the kids didn't want to leave.|The water slides were such fun that the kids didn't want to leave.|The water slides were such great fun that the kids didn't want to leave.|The water slides were so enjoyable that the kids didn't want to leave.
+My brother is a very good cooker, and he makes dinner every night. ~ My brother is a very good cook, and he makes dinner every night.|My brother is a very good chef, and he makes dinner every night.|My brother is very good at cooking, and he makes dinner every night.
+## tag: word-choice/B2
+The brothers look so alike that even their teachers can't differ them. ~ The brothers look so alike that even their teachers can't tell them apart.|The brothers look so alike that even their teachers cannot tell them apart.|The brothers look so alike that even their teachers can't differentiate them.|The brothers look so alike that even their teachers can't distinguish them.|The brothers look so alike that even their teachers can't differentiate between them.|The brothers look so alike that even their teachers can't distinguish between them.|The brothers look so alike that even their teachers can't tell the difference between them.
+The new overpass will economize commuters about twenty minutes each morning. ~ The new overpass will save commuters about twenty minutes each morning.
+The witness kept changing his story, so the jury did not find him very reliant. ~ The witness kept changing his story, so the jury did not find him very reliable.|The witness kept changing his story, so the jury did not find him very credible.|The witness kept changing his story, so the jury did not find him very believable.|The witness kept changing his story, so the jury did not find him very trustworthy.
+## tag: word-choice/C1
+The discovery of a second species in the cave has peaked the curiosity of biologists. ~ The discovery of a second species in the cave has piqued the curiosity of biologists.|The discovery of a second species in the cave has sparked the curiosity of biologists.|The discovery of a second species in the cave has aroused the curiosity of biologists.|The discovery of a second species in the cave has stirred the curiosity of biologists.|The discovery of a second species in the cave has excited the curiosity of biologists.
+Her lawyer advised her not to wave her right to a jury trial. ~ Her lawyer advised her not to waive her right to a jury trial.|Her lawyer advised her not to give up her right to a jury trial.|Her lawyer advised her not to forgo her right to a jury trial.|Her lawyer advised her not to forego her right to a jury trial.|Her lawyer advised her not to relinquish her right to a jury trial.
+Analysts spent the weekend pouring over the leaked financial records. ~ Analysts spent the weekend poring over the leaked financial records.|Analysts spent the weekend poring through the leaked financial records.|Analysts spent the weekend going over the leaked financial records.|Analysts spent the weekend going through the leaked financial records.|Analysts spent the weekend combing through the leaked financial records.|Analysts spent the weekend examining the leaked financial records.|Analysts spent the weekend studying the leaked financial records.
+
+## tag: collocation/B1
+Every morning I drink two pills with a glass of orange juice. ~ Every morning I take two pills with a glass of orange juice.|Every morning I swallow two pills with a glass of orange juice.
+My uncle always says jokes at the dinner table. ~ My uncle always tells jokes at the dinner table.|My uncle always cracks jokes at the dinner table.|My uncle always makes jokes at the dinner table.
+We did friends with the family next door very quickly. ~ We made friends with the family next door very quickly.|We became friends with the family next door very quickly.
+## tag: collocation/B2
+Walking for half an hour a day can do a huge difference to your health. ~ Walking for half an hour a day can make a huge difference to your health.
+A team at our university has done an important discovery about how salmon navigate. ~ A team at our university has made an important discovery about how salmon navigate.|A team at our university made an important discovery about how salmon navigate.
+The city must do more measures to reduce noise from the construction site. ~ The city must take more measures to reduce noise from the construction site.|The city must implement more measures to reduce noise from the construction site.|The city must adopt more measures to reduce noise from the construction site.|The city must introduce more measures to reduce noise from the construction site.|The city must put more measures in place to reduce noise from the construction site.|The city must do more to reduce noise from the construction site.
+## tag: collocation/C1
+The charity has been doing great strides in reducing child poverty. ~ The charity has been making great strides in reducing child poverty.|The charity has been taking great strides in reducing child poverty.
+Critics say the company's commitment to safety is nothing more than lip attention. ~ Critics say the company's commitment to safety is nothing more than lip service.
+Critics accused the regulator of turning a deaf eye to repeated safety violations. ~ Critics accused the regulator of turning a blind eye to repeated safety violations.|Critics accused the regulator of turning a deaf ear to repeated safety violations.
+
+## tag: phrasal-verb/B1
+Please take out your boots before you come inside. ~ Please take off your boots before you come inside.|Please take your boots off before you come inside.|Please remove your boots before you come inside.
+Can you pick out the phone while my hands are covered in flour? ~ Can you pick up the phone while my hands are covered in flour?|Can you pick the phone up while my hands are covered in flour?|Can you answer the phone while my hands are covered in flour?|Can you get the phone while my hands are covered in flour?
+On weekdays I wake on at six without an alarm. ~ On weekdays I wake up at six without an alarm.|On weekdays I get up at six without an alarm.|On weekdays I wake at six without an alarm.
+## tag: phrasal-verb/B2
+Could you turn out the radio a little so the baby can sleep? ~ Could you turn down the radio a little so the baby can sleep?|Could you turn the radio down a little so the baby can sleep?|Could you lower the radio a little so the baby can sleep?
+The talk was so dull that half the audience dozed out. ~ The talk was so dull that half the audience dozed off.|The talk was so dull that half the audience nodded off.|The talk was so dull that half the audience drifted off.|The talk was so dull that half the audience fell asleep.|The talk was so dull that half the audience dozed.|The talk was so dull that half the audience zoned out.
+It took the team weeks to get about the disappointment of losing the final. ~ It took the team weeks to get over the disappointment of losing the final.|It took the team weeks to recover from the disappointment of losing the final.|It took the team weeks to shake off the disappointment of losing the final.
+## tag: phrasal-verb/C1
+The negotiations broke out when the union rejected the final offer, and both sides went home. ~ The negotiations broke down when the union rejected the final offer, and both sides went home.|The negotiations broke off when the union rejected the final offer, and both sides went home.|The negotiations collapsed when the union rejected the final offer, and both sides went home.
+The report glosses away the environmental risks of the proposed pipeline. ~ The report glosses over the environmental risks of the proposed pipeline.|The report skims over the environmental risks of the proposed pipeline.|The report plays down the environmental risks of the proposed pipeline.|The report brushes aside the environmental risks of the proposed pipeline.|The report brushes off the environmental risks of the proposed pipeline.
+The new director intends to do away the annual performance reviews. ~ The new director intends to do away with the annual performance reviews.|The new director intends to get rid of the annual performance reviews.|The new director intends to abolish the annual performance reviews.|The new director intends to scrap the annual performance reviews.
+
+## tag: structure/B1
+Is very windy in Regina, especially in spring. ~ It is very windy in Regina, especially in spring.|It's very windy in Regina, especially in spring.|It gets very windy in Regina, especially in spring.|Regina is very windy, especially in spring.
+In my neighbourhood have three small cafés. ~ In my neighbourhood there are three small cafés.|In my neighbourhood, there are three small cafés.|My neighbourhood has three small cafés.|In my neighbourhood we have three small cafés.|In my neighbourhood, we have three small cafés.
+We couldn't go skating on the lake because was too warm. ~ We couldn't go skating on the lake because it was too warm.|We couldn't go skating on the lake because the weather was too warm.
+## tag: structure/B2
+The nurse asked me that did I have any allergies. ~ The nurse asked me if I had any allergies.|The nurse asked me whether I had any allergies.|The nurse asked me if I have any allergies.|The nurse asked me whether I have any allergies.
+No matter how much will it cost, the roof has to be repaired before winter. ~ No matter how much it will cost, the roof has to be repaired before winter.|No matter how much it costs, the roof has to be repaired before winter.|No matter how much it may cost, the roof has to be repaired before winter.
+This is the grant that we applied for it last spring. ~ This is the grant that we applied for last spring.|This is the grant which we applied for last spring.|This is the grant we applied for last spring.|This is the grant for which we applied last spring.
+## tag: structure/C1
+No sooner had the new bylaw taken effect when residents began to complain. ~ No sooner had the new bylaw taken effect than residents began to complain.|Hardly had the new bylaw taken effect when residents began to complain.|Scarcely had the new bylaw taken effect when residents began to complain.|Barely had the new bylaw taken effect when residents began to complain.|As soon as the new bylaw took effect, residents began to complain.
+Under no circumstances patients should be left alone during the scan. ~ Under no circumstances should patients be left alone during the scan.|Patients should under no circumstances be left alone during the scan.
+Not until the results came back the doctors knew what was wrong. ~ Not until the results came back did the doctors know what was wrong.
+
+## tag: pronoun/B1
+The blue umbrella is mine, and the red one is her. ~ The blue umbrella is mine, and the red one is hers.|The blue umbrella is mine, and the red one belongs to her.
+Could you help we carry these boxes upstairs? ~ Could you help us carry these boxes upstairs?|Could you help carry these boxes upstairs?
+My parents sold theirs house and moved into a condo. ~ My parents sold their house and moved into a condo.|My parents sold the house and moved into a condo.
+## tag: pronoun/B2
+The two sisters phone each others every Sunday evening. ~ The two sisters phone each other every Sunday evening.|The two sisters phone one another every Sunday evening.
+We need to hire someone whom can translate the patient forms. ~ We need to hire someone who can translate the patient forms.|We need to hire someone that can translate the patient forms.|We need to hire someone to translate the patient forms.
+Let's keep this between we two for now. ~ Let's keep this between us two for now.|Let's keep this between the two of us for now.|Let's keep this between us for now.
+## tag: pronoun/C1
+Several applicants, many of who had years of experience, were turned down. ~ Several applicants, many of whom had years of experience, were turned down.|Several applicants, many of them with years of experience, were turned down.
+Please forward the report to whomever is responsible for safety on the site. ~ Please forward the report to whoever is responsible for safety on the site.|Please forward the report to whoever's responsible for safety on the site.|Please forward the report to the person who is responsible for safety on the site.|Please forward the report to anyone who is responsible for safety on the site.|Please forward the report to the person responsible for safety on the site.
+The colleague to who I sent the draft hasn't replied yet. ~ The colleague to whom I sent the draft hasn't replied yet.|The colleague who I sent the draft to hasn't replied yet.|The colleague whom I sent the draft to hasn't replied yet.|The colleague that I sent the draft to hasn't replied yet.|The colleague I sent the draft to hasn't replied yet.

@@ -1,0 +1,51 @@
+# Final holdout. Is the word used correctly in the catalogue sense? word ~ sentence ~ correct|incorrect
+
+## tag: semantics/B2
+accountable ~ Elected officials should be held accountable for how they spend public money. ~ correct
+accountable ~ My sister works as an accountable for a construction company. ~ incorrect
+backlog ~ After the strike, postal workers faced a huge backlog of undelivered parcels. ~ correct
+backlog ~ She hurt her backlog while lifting a heavy box. ~ incorrect
+barren ~ North of the treeline, the land becomes barren and rocky. ~ correct
+barren ~ Our garden is so barren that you can hardly walk between all the flowers. ~ incorrect
+counterfeit ~ The store was fined for selling counterfeit sneakers. ~ correct
+counterfeit ~ Could you counterfeit my pulse again, just to make sure? ~ incorrect
+evaporate ~ Simmer the sauce without a lid so that some of the water can evaporate. ~ correct
+evaporate ~ Firefighters had to evaporate everyone from the building. ~ incorrect
+forfeit ~ Anyone caught cheating will forfeit the prize money. ~ correct
+forfeit ~ Could you forfeit me that email when you get a chance? ~ incorrect
+habitat ~ Draining the marsh would destroy the habitat of several bird species. ~ correct
+habitat ~ Biting my nails is a bad habitat that I can't break. ~ incorrect
+lethargic ~ The heat left everyone feeling lethargic all afternoon. ~ correct
+lethargic ~ He is lethargic to peanuts, so check the label carefully. ~ incorrect
+## tag: collocation-grammar/B2
+outnumber ~ In this nursing program, women outnumber men by about eight to one. ~ correct
+outnumber ~ Please outnumber the pages before you print the report. ~ incorrect
+proofread ~ I asked a colleague to proofread the grant proposal before the deadline. ~ correct
+proofread ~ The scientists finally proofread that the new drug was safe. ~ incorrect
+reimburse ~ The company will reimburse you for parking if you keep the receipt. ~ correct
+reimburse ~ These old photos reimburse me of our trip to Banff. ~ incorrect
+trespass ~ Anyone who trespasses in the rail yard may be fined. ~ correct
+trespass ~ Please trespass this message on to the rest of the team. ~ incorrect
+gridlock ~ A stalled truck on the bridge caused gridlock across the whole downtown. ~ correct
+gridlock ~ Don't forget to gridlock your bike before you go into the library. ~ incorrect
+impasse ~ Talks over the new contract have reached an impasse, with neither side willing to budge. ~ correct
+impasse ~ You have to show your impasse at the gate to get into the stadium. ~ incorrect
+sedentary ~ A sedentary job can raise your risk of heart disease. ~ correct
+sedentary ~ He is so sedentary that he runs ten kilometres every morning and never sits down. ~ incorrect
+unanimously ~ The board voted unanimously to approve the new budget. ~ correct
+unanimously ~ He sat unanimously at the back of the room, with no one else near him. ~ incorrect
+## tag: polysemy/C1
+dilemma ~ The manager faced a dilemma: raise prices and lose customers, or lay off staff. ~ correct
+dilemma ~ I've had a sharp dilemma in my left knee since the hike. ~ incorrect
+disparity ~ There is still a large disparity between what the two regions spend on each student. ~ correct
+disparity ~ After losing the final, the players were filled with disparity. ~ incorrect
+pristine ~ The canoe trip took us to a pristine lake with no sign of human activity. ~ correct
+pristine ~ The kitchen was pristine, with greasy pans and crumbs all over the counter. ~ incorrect
+ratify ~ Union members still have to ratify the agreement before it takes effect. ~ correct
+ratify ~ We hired a company to ratify the mice in our basement. ~ incorrect
+recede ~ Once the floodwaters recede, crews will inspect the bridge. ~ correct
+recede ~ You should recede a confirmation email within an hour. ~ incorrect
+reputable ~ Buy supplements only from a reputable pharmacy. ~ correct
+reputable ~ The drumming next door is so reputable: the same three beats over and over. ~ incorrect
+secluded ~ They rented a secluded cabin, far from the nearest neighbour. ~ correct
+secluded ~ Breakfast is secluded in the price of the room. ~ incorrect

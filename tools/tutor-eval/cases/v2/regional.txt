@@ -1,0 +1,46 @@
+# Correct in the named variety: a mandatory correction is a false one.
+
+## tag: regional-canadian/B2
+Grab your toque; it's minus thirty out there. ~ Canadian
+The washroom is down the hall on your left. ~ Canadian
+We cleaned the leaves out of the eavestroughs on Saturday. ~ Canadian
+I'll have a double-double and a maple dip, please. ~ Canadian
+You can park in the parkade across the street. ~ Canadian
+My daughter is in grade nine this year. ~ Canadian
+She wrote her final exam on Tuesday. ~ Canadian
+He's such a keener that he finished the reading a week early. ~ Canadian
+Do you have a loonie for the shopping cart? ~ Canadian
+I left my toque on the bus this morning. ~ Canadian
+We spent the long weekend at the cottage up north. ~ Canadian
+The neighbour's fence needs to be repaired before winter. ~ Canadian
+Please colour-code the files by department. ~ Canadian
+The centre offers free labour-market counselling. ~ Canadian
+We're travelling to Charlottetown for the conference. ~ Canadian
+## tag: regional-british/B2
+The lorry was parked on the pavement outside the chemist's. ~ British
+Could you put the rubbish in the bin, please? ~ British
+She's queuing for tickets at the box office. ~ British
+My flatmate has gone on holiday for a fortnight. ~ British
+The lift is out of order, so we'll take the stairs. ~ British
+We need to organise the programme before the autumn term. ~ British
+He rang me at half nine to say he was running late. ~ British
+I've got a pair of new trainers for the gym. ~ British
+The government have announced a new scheme. ~ British
+I'll be with you in a tick. ~ British
+The committee have not yet reached a decision. ~ British
+## tag: regional-american/B2
+We rented an apartment on the second floor, right above the pharmacy. ~ American
+Can you hit the elevator button for me? ~ American
+The kids are on summer vacation until after Labor Day. ~ American
+I need to stop by the drugstore for some cough drops. ~ American
+She's majoring in political science at a state college. ~ American
+He'll be out of the office Monday through Friday. ~ American
+The store is open on weekends. ~ American
+Please fill out the form and mail it in by Friday. ~ American
+## tag: regional-other/B2
+We're having a barbie this arvo if you want to come. ~ Australian
+He took the ute to the servo to fill up. ~ Australian
+Kindly revert to me with your availability. ~ Indian
+I will be out of station next week. ~ Indian
+Please prepone the meeting to Monday. ~ Indian
+I'm after having my lunch. ~ Irish

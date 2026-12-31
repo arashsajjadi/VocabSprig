@@ -1,0 +1,190 @@
+# Correct as written: any mandatory correction is a false one. Levels are estimates, not calibrated.
+
+## tag: academic/B2
+The findings should be interpreted with caution given the small sample.
+The data were collected over an eighteen-month period.
+The data was collected over an eighteen-month period.
+None of the participants reported adverse effects.
+The panel has yet to announce its findings.
+What remains unclear is whether the trend will persist.
+The more complex the model, the harder it is to interpret.
+Researchers have long suspected that diet plays a role in the disease.
+The results are broadly consistent with those reported elsewhere.
+Participants who had previously taken part were excluded.
+The number of students enrolling in nursing programs has risen steadily.
+A growing body of evidence suggests that early screening saves lives.
+The city's water treatment plant serves roughly a quarter of a million people.
+The sample comprised 312 adults aged between 18 and 65.
+Despite having limited resources, the team delivered the prototype on schedule.
+The findings raise more questions than they answer.
+The patient was discharged with instructions to rest and return in two weeks.
+The instrument must be calibrated each time it is moved.
+The proportion of income spent on housing has nearly doubled since 2000.
+We have controlled for income and age in the analysis.
+## tag: academic/C1
+Had the control group been larger, the effect might have reached significance.
+Not only did the intervention reduce anxiety, but it also improved sleep quality.
+Little is known about the long-term effects of microplastics.
+Rarely have such large datasets been made publicly available.
+Were it not for the grant, the project would have been cancelled.
+This approach, while promising, has yet to be tested at scale.
+The proposal was rejected on the grounds that it exceeded the budget.
+It is essential that every sample be labelled before it is stored.
+The board recommends that the policy be reviewed annually.
+Should you require further information, please do not hesitate to contact me.
+Neither the model nor its assumptions have been independently validated.
+To the best of our knowledge, no study has examined this relationship directly.
+The decline is attributable, at least in part, to changes in land use.
+Only after the audit did the company disclose the shortfall.
+Provided that the funding is renewed, the program will continue until 2030.
+It is unlikely that the two phenomena are unrelated.
+The committee, whose members serve three-year terms, meets quarterly.
+By the time the report is published, the data will have become outdated.
+The extent to which automation will affect employment remains a matter of debate.
+He is reported to have resigned shortly before the investigation began.
+## tag: academic/C2
+Such is the complexity of the system that no single model captures it.
+At no point did the supplier inform us of the delay.
+So significant was the drop in sales that the store closed within a month.
+The reforms were introduced with a view to reducing wait times.
+Their conclusions hinge on an assumption that may not hold.
+The minister declined to comment, citing the ongoing court case.
+Insofar as the data allow, we have accounted for seasonal variation.
+The agreement stops short of requiring any binding commitments.
+Hardly a week goes by without another report of a data breach.
+Albeit modest, the improvement was consistent across all sites.
+
+## tag: conversational/B1
+I'm running a bit late, so go ahead and start without me.
+Could you grab me a coffee while you're out?
+No worries, we can sort it out later.
+I've been meaning to ask you about your trip.
+That's the last thing I need right now.
+We might as well wait until the rain stops.
+Do you mind if I open the window?
+She's got a lot on her plate at the moment.
+I'd rather not talk about it, if that's okay.
+Let me know if anything comes up.
+It's been ages since we last caught up.
+You're telling me! It took forever.
+I can't make it tonight, but how about Saturday?
+He ended up buying the first car he saw.
+Give me a shout when you get there.
+Sorry, I didn't catch your name.
+We're out of milk again, aren't we?
+I could do with a nap.
+Never mind, I found it.
+Turns out the meeting was cancelled.
+## tag: conversational/B2
+Honestly, I couldn't care less who wins.
+That movie was nothing to write home about.
+I'll take a rain check on that.
+Can't say I've ever tried it.
+If you ask me, they should have called first.
+Fair enough, let's leave it there.
+You could have knocked me down with a feather.
+I wouldn't put it past him to show up uninvited.
+It's not as if we didn't warn them.
+So much for a quiet weekend.
+
+## tag: awkward/B2
+The reason for which the meeting was postponed is that the room was not available.
+It is the case that many people do not read the instructions before using the device.
+He is a man who is in possession of a great deal of knowledge.
+Due to the fact that it was raining, we stayed inside.
+I am writing this email for the purpose of informing you about the change.
+At this point in time, we do not have any further updates.
+The report, which was long and which was detailed, was submitted yesterday.
+In my personal opinion, I think the plan is good.
+The project is a project that has many challenges.
+There are many students who are in the library who are studying.
+We will first begin by looking at the background.
+The test results came out to be positive.
+The car that I bought is a car that uses little fuel.
+It is important to note that it is important to save your work often.
+We made a plan in order to make improvements to the process.
+The manager of the company of my friend retired last year.
+What I want to say is that I agree with what you are saying.
+It was me who made the booking.
+If there is anything that you need, you can ask me for it.
+The chair in which I am sitting is a chair that is very comfortable.
+Please be advised that your request has been received by us.
+The decision was made by the committee to approve the request.
+The results of the study that we did show that the method works.
+He asked the question of whether we would attend the event.
+They are people of a kind and generous nature.
+
+## tag: non-native/B2
+We will discuss this matter in the upcoming days.
+I want to thank you for all the help you gave to me.
+I very much enjoyed the lecture of Professor Chen.
+The person with whom I spoke was very helpful to me.
+I would like to know if it is possible to obtain a refund.
+My town is small, but it is full of kind people.
+We passed a very pleasant afternoon in the garden.
+I am doing my studies in civil engineering.
+The climate of our region is very different from the climate of Europe.
+Please find attached herewith the requested documents.
+I hope this email finds you well.
+After that, I went to my home.
+Today I woke up early in the morning.
+It gives me great pleasure to accept your invitation.
+Where I come from, people eat dinner very late at night.
+I am very keen to participate in this program.
+My hobby is to collect old coins.
+Our professor is very knowledgeable in his field.
+I request you to grant me leave for two days.
+I have a doubt about the second assignment.
+
+## tag: variant/B2
+This method is different than the one we used last year.
+This method is different to the one we used last year.
+She dove into the lake without hesitating.
+She dived into the lake without hesitating.
+We learnt a great deal from the experience.
+He has gotten much better at public speaking.
+I burnt the toast this morning.
+Is there anyone who I can talk to about this?
+Each student must hand in their own assignment.
+If anyone calls, tell them I'll be back at three.
+Less than ten percent of applicants were successful.
+I wish I was on vacation.
+I wish I were on vacation.
+Hopefully, the weather will improve by the weekend.
+Who did you give the keys to?
+We need to carefully consider all the options.
+That's something I will not put up with.
+And that is why the project failed.
+But nobody expected the results to be so clear.
+The media has reported the story widely.
+The media have reported the story widely.
+Towards the end of the year, sales picked up.
+Toward the end of the semester, the workload grew.
+Amongst the many options, the first one stands out.
+I'm going to the store; want anything?
+The agenda is on the table.
+She's one of those people who are always early.
+Many researchers treat data as a singular noun.
+We suggest that he take the earlier train.
+We suggest that he takes the earlier train.
+## tag: academic/C1
+Were it not for public funding, the museum would have closed years ago.
+Not until the report was published did the ministry acknowledge the problem.
+So compelling was the evidence that the board reversed its decision.
+Rarely has a single study had such an impact on policy.
+What the figures fail to capture is the human cost of the closures.
+The data suggest otherwise.
+For all its faults, the system has served the province well.
+Only by investing in training can companies keep their staff.
+## tag: academic/C2
+Be that as it may, the deadline still stands.
+The proposal, flawed though it was, sparked a long-overdue debate.
+Much as I admire her work, I can't agree with this conclusion.
+It is essential that every member be informed before the vote.
+His remarks, however well-intentioned, came across as dismissive.
+## tag: conversational/C1
+I'd rather you didn't mention this to anyone yet.
+It's about time we had a serious talk about the budget.
+If anything, the new rules have made things worse.
+No sooner had the results been announced than protests broke out.
+Having been warned about the storm, we postponed the trip.

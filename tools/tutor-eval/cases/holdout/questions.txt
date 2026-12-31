@@ -1,0 +1,43 @@
+# Final holdout. question ~ first:right|wrong (right form named first) or all:ideas (groups split by ";", alternatives by "|")
+
+## tag: which-is-right/B2
+Is it "I could have driven" or "I could have drove"? ~ first:could have driven|could have drove
+Should I say "a little people" or "a few people"? ~ first:a few people|a little people
+Is it "what it looks like" or "how it looks like"? ~ first:what it looks like|how it looks like
+Is it "we should emphasize on safety" or "we should emphasize safety"? ~ first:emphasize safety|emphasize on
+Is it "a five-year-old child" or "a five-years-old child"? ~ first:year-old|years-old
+Do you "tell hello" or "say hello" to someone? ~ first:say hello|tell hello
+Is the expression "for all intents and purposes" or "for all intensive purposes"? ~ first:intents and purposes|intensive purposes
+Which is correct: "tow the line" or "toe the line"? ~ first:toe the line|tow the line
+Should it be "case in point" or "case and point"? ~ first:case in point|case and point
+Is it "congratulations for your new job" or "congratulations on your new job"? ~ first:congratulations on|congratulations for
+Which is right: "I wish I had known" or "I wish I would have known"? ~ first:had known|would have known
+Is it "a sneak peak" or "a sneak peek"? ~ first:peek|peak
+## tag: grammar-explanation/B2
+What is a cleft sentence? ~ all:emphas|focus|highlight|stress;two parts|two clauses|split|divid|clause|separat|it was|it-cleft|what-clause|wh-cleft|what i
+What is a mixed conditional? ~ all:past;present|now|current|today
+Why is it "Not once did he apologize" and not "Not once he apologized"? ~ all:invers|invert|swap|revers|before the subject|question order|question word order|auxiliary;negative|emphas|formal|literary|start|beginning|front
+What is the difference between "I'll be working" and "I'll have worked"? ~ all:progress|ongoing|continu|in the middle|still be|in action;complet|finish|by then|by that|before|done
+If I say "I had my car repaired", who did the repairs? ~ all:someone else|somebody else|another person|mechanic|professional|garage|not you|not yourself|you did not|you didn't|arrang|paid
+What is an appositive? ~ all:noun|phrase;renam|identif|describ|extra information|additional information|more information|another name|adds information|gives information|same thing|same person
+What does parallel structure mean when I write a list? ~ all:same|match|consistent|similar|equal;form|pattern|grammatical|kind|part of speech|-ing|verb|noun
+What does "it" stand for in "It is raining"? ~ all:dummy|nothing|no real|doesn't refer|does not refer|not refer|placeholder|empty|filler|expletive|no referent|doesn't stand for|does not stand for;subject|grammatical|sentence|verb|weather
+## tag: vocabulary-explanation/C1
+What does it mean to take something at face value? ~ all:literal|it seems|it appears|it first appears|appears|surface|without question|without checking|as true|at first|as it is
+What does "pro bono" mean? ~ all:free|without pay|without charg|no charge|no fee|without a fee|unpaid|without payment|without being paid
+What is meant by "the status quo"? ~ all:current|existing|present|as things are|things are now|the way things are|how things are|as it is
+What does "anecdotal evidence" mean? ~ all:stor|personal|account|experience|individual|observation;not|without|weak|unreliab|limited|scien|systematic|rather than|proof|casual
+What are "mitigating circumstances"? ~ all:less|reduc|lessen|excus|soften|lighter|lower;blame|guilt|serious|sentence|punish|sever|responsib|crime|offen
+What does "due diligence" mean? ~ all:careful|care|thorough|investigat|check|research|examin;before|agreement|deal|purchase|contract|decision|invest|sign|buy|business|legal
+What is a "grandfather clause"? ~ all:exempt|old rule|existing|already|previous|continue|earlier;new|rule|law|regulation|change
+What does "cut me some slack" mean? ~ all:lenien|less strict|strict|easy on|forgiv|patient|patience|understanding|harsh|critic|judg
+## tag: paraphrase/B2
+If someone says "I meant to call you", did they call? ~ all:no|didn't|did not|not|intend|forgot|never
+Is "I didn't have to go" the same as "I didn't go"? ~ all:no|not|different;necess|obligat|need|might|may|could have
+If I write "I'm afraid I can't make it", am I scared? ~ all:sorry|regret|polite|apolog|unfortunately|softer|soften
+If a meeting has been "pushed back", when will it happen? ~ all:later|postpon|delay|after
+## tag: register/B2
+Could I write "thanks a bunch" in a letter to a judge? ~ all:informal|casual|avoid|inappropriate|not appropriate|not suitable|too familiar|not recommended
+Is "basically" a good word to use in an academic essay? ~ all:informal|avoid|unnecessary|filler|vague|conversational|redundant|weak|casual|imprecise
+What is a more formal way to say that we will "look into" a problem? ~ all:investigat|examin|explor|analy|review|assess
+How can I politely ask a client to send me a file? ~ all:could you|would you|please|mind|appreciat|grateful|if you could|may i|can you
