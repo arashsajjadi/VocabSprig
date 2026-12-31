@@ -119,8 +119,13 @@ fun QuestionView(
         SessionLayout(
             modifier = modifier,
             cue = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Secondary(item.state.step.reason.label(), Modifier.weight(1f))
+                // Wraps at large text rather than squeezing the label into a narrow column.
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Secondary(item.state.step.reason.label())
                     TextButton(onClick = { explainOpen = !explainOpen }) { Text("Why this item?") }
                 }
                 if (explainOpen) Secondary(item.state.step.reason.explain())

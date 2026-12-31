@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -36,10 +37,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.CollectionEntity
 import com.arashsajjadi.vocabsprig.data.content.ProfileEntity
@@ -152,10 +155,16 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     val shown = remember(inScope, status, progress) { inScope.filter { status.matches(progress?.get(it.id)) } }
 
     Column(Modifier.fillMaxSize()) {
-        SecondaryTabRow(selectedTabIndex = tab) {
+        val tabs: @Composable () -> Unit = {
             LibraryTab.entries.forEachIndexed { index, entry ->
                 Tab(selected = tab == index, onClick = { tab = index }, text = { Text(entry.label) })
             }
+        }
+        // At large text, equal thirds would break the labels, so the tabs take their own width and scroll.
+        if (LocalDensity.current.fontScale > 1.15f) {
+            SecondaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp, tabs = tabs)
+        } else {
+            SecondaryTabRow(selectedTabIndex = tab, tabs = tabs)
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.sm)) {
             val current = LibraryTab.entries[tab]

@@ -30,6 +30,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -97,6 +100,17 @@ import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
 
 private const val SCREEN_FADE_MS = 150
+
+/** Navigation labels stop growing at this text size, so four of them never break mid-word. */
+private const val MAX_LABEL_SCALE = 1.3f
+
+@Composable
+private fun CappedFontScale(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, MAX_LABEL_SCALE))) {
+        content()
+    }
+}
 
 private enum class Tab(val label: String, val route: Any, val type: KClass<*>, val icon: @Composable () -> ImageVector) {
     TODAY("Today", TodayRoute, TodayRoute::class, { Icons.Default.Home }),
@@ -173,14 +187,16 @@ fun VocabSprigRoot(graph: AppGraph) {
 
     Row(Modifier.fillMaxSize()) {
         if (wide && tab != null) {
-            NavigationRail {
-                Tab.entries.forEach { item ->
-                    NavigationRailItem(
-                        selected = item == tab,
-                        onClick = { nav.switchTo(item) },
-                        icon = { Icon(item.icon(), contentDescription = null) },
-                        label = { Text(item.label) },
-                    )
+            CappedFontScale {
+                NavigationRail {
+                    Tab.entries.forEach { item ->
+                        NavigationRailItem(
+                            selected = item == tab,
+                            onClick = { nav.switchTo(item) },
+                            icon = { Icon(item.icon(), contentDescription = null) },
+                            label = { Text(item.label) },
+                        )
+                    }
                 }
             }
         }
@@ -189,14 +205,16 @@ fun VocabSprigRoot(graph: AppGraph) {
             topBar = { TopBar(nav, entry, tab) },
             bottomBar = {
                 if (!wide && tab != null) {
-                    NavigationBar {
-                        Tab.entries.forEach { item ->
-                            NavigationBarItem(
-                                selected = item == tab,
-                                onClick = { nav.switchTo(item) },
-                                icon = { Icon(item.icon(), contentDescription = null) },
-                                label = { Text(item.label) },
-                            )
+                    CappedFontScale {
+                        NavigationBar {
+                            Tab.entries.forEach { item ->
+                                NavigationBarItem(
+                                    selected = item == tab,
+                                    onClick = { nav.switchTo(item) },
+                                    icon = { Icon(item.icon(), contentDescription = null) },
+                                    label = { Text(item.label) },
+                                )
+                            }
                         }
                     }
                 }
