@@ -48,6 +48,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.Settings
+import com.arashsajjadi.vocabsprig.diagnostics.Diagnostics
 import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.session.StartResult
@@ -375,10 +376,12 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onNotices = { nav.navigate(NoticesRoute) },
                             onDevices = { nav.navigate(DevicesRoute) },
                             onData = { nav.navigate(DataRoute) },
+                            onDiagnostics = if (Diagnostics.AVAILABLE) ({ nav.navigate(DiagnosticsRoute) }) else null,
                         )
                     }
                     composable<AboutRoute> { AboutScreen(graph) { nav.navigate(NoticesRoute) } }
                     composable<NoticesRoute> { NoticesScreen() }
+                    if (Diagnostics.AVAILABLE) composable<DiagnosticsRoute> { Diagnostics.Screen(graph) }
                     syncDestinations(graph, nav, scope)
                 }
             }
@@ -425,6 +428,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(SettingsRoute::class) -> "Settings"
         destination.hasRoute(AboutRoute::class) -> "About"
         destination.hasRoute(NoticesRoute::class) -> "Third-party notices"
+        destination.hasRoute(DiagnosticsRoute::class) -> "Diagnostics"
         destination.hasRoute(SourcesRoute::class) -> "My sources"
         destination.hasRoute(AddSourceRoute::class) -> "Add a learning source"
         destination.hasRoute(CollectionRoute::class) -> "List"

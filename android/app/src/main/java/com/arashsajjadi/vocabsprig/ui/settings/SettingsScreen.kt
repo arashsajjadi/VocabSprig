@@ -40,6 +40,7 @@ fun SettingsScreen(
     onNotices: () -> Unit,
     onDevices: () -> Unit,
     onData: () -> Unit,
+    onDiagnostics: (() -> Unit)? = null,
 ) {
     val settings by graph.settings.flow.collectAsStateWithLifecycle(Settings())
     val voice by graph.speaker.status.collectAsStateWithLifecycle()
@@ -116,6 +117,7 @@ fun SettingsScreen(
         SectionTitle("About")
         NavRow("About VocabSprig", onAbout)
         NavRow("Third-party notices", onNotices)
+        onDiagnostics?.let { NavRow("Diagnostics", it, "Debug build only") }
         Secondary("Your learning history stays on this phone.")
     }
 }

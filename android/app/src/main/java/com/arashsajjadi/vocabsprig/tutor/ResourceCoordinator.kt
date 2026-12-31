@@ -47,6 +47,9 @@ class ResourceCoordinator(
     /** Whether a model is in memory now. */
     val isLoaded: Boolean get() = held != null
 
+    /** Which model that is, for the debug diagnostics. */
+    val loadedKey: Any? get() = held?.key
+
     /**
      * Runs [work] with the resource for [key], loading it first if a different one (or none) is held, or
      * always when [fresh] is set.
