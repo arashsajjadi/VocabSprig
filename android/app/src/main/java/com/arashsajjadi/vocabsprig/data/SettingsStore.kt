@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-/** Device-local preferences. They are never synchronised or exported. */
+/** Device-local preferences. They are never synchronised; a backup carries only the portable ones. */
 data class Settings(
     val onboarded: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
@@ -47,6 +47,11 @@ class SettingsStore(private val context: Context) {
 
     suspend fun update(change: (Settings) -> Settings) {
         context.settingsData.edit { preferences -> write(preferences, change(read(preferences))) }
+    }
+
+    /** Forgets every preference, for erasing all data. */
+    suspend fun clear() {
+        context.settingsData.edit { it.clear() }
     }
 
     private fun read(p: Preferences): Settings {

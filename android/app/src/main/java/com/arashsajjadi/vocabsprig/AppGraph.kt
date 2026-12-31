@@ -21,6 +21,7 @@ import com.arashsajjadi.vocabsprig.session.Capabilities
 import com.arashsajjadi.vocabsprig.session.SessionEngine
 import com.arashsajjadi.vocabsprig.speech.Speaker
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.sync.SyncModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,6 +61,7 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     @Volatile var appVisible = false
     /** Set when a reminder asks for a short review; the navigation starts it once. */
     val shortReviewRequested = MutableStateFlow(false)
+    val sync by lazy { SyncModule(this) }
     val sessions by lazy {
         SessionEngine(store, content, learnerDatabase.dao(), clock, capabilities = ::capabilities)
     }

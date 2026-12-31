@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VocabSprig</string>
+    <string name="import_into_app">Import into VocabSprig</string>
 </resources>
