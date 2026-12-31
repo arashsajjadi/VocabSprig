@@ -17,6 +17,206 @@ lexeme	retention|noun	vs.l.000015	4b54ecba26571fa7	1
 lexeme	saturated|adjective	vs.l.000016	0e78a0d945ac729d	1
 lexeme	reinforce|verb	vs.l.000017	bd2e680e74567c11	1
 lexeme	evacuate|verb	vs.l.000018	0a81b3d0058d9699	1
+lexeme	carry out|phrasal verb	vs.l.000019	db0840c4d89b058b	1
+lexeme	pick up on|phrasal verb	vs.l.000020	d8de50e91959ecfa	1
+lexeme	pass on|phrasal verb	vs.l.000021	d3e17c635065ddad	1
+lexeme	clear up|phrasal verb	vs.l.000022	d32fce609565954b	1
+lexeme	branch out|phrasal verb	vs.l.000023	9690ac5926cc72ef	1
+lexeme	hand over|phrasal verb	vs.l.000024	acf7b0f455942b4f	1
+lexeme	take over|phrasal verb	vs.l.000025	ef474d662647d514	1
+lexeme	hammer out|phrasal verb	vs.l.000026	f82e11cb047be5b9	1
+lexeme	draw up|phrasal verb	vs.l.000027	51eb4d2c0e417101	1
+lexeme	sum up|phrasal verb	vs.l.000028	f03f55e1548f2695	1
+lexeme	point out|phrasal verb	vs.l.000029	2d8d21140e7a62dc	1
+lexeme	read up on|phrasal verb	vs.l.000030	28f61a17df37f5bf	1
+lexeme	put forward|phrasal verb	vs.l.000031	3b62e3b19c71db2f	1
+lexeme	go over|phrasal verb	vs.l.000032	095b73e57f9d2522	1
+lexeme	look into|phrasal verb	vs.l.000033	9b219ec7be131efb	1
+lexeme	set up|phrasal verb	vs.l.000034	e807d4ffbc9467be	1
+lexeme	mull over|phrasal verb	vs.l.000035	b830ecb8094580fc	1
+lexeme	iron out|phrasal verb	vs.l.000036	d3eb618e789febf3	1
+lexeme	opt out|phrasal verb	vs.l.000037	82b5e223dc560ad7	1
+lexeme	catch up on|phrasal verb	vs.l.000038	1acc9502b47ec723	1
+lexeme	keep up with|phrasal verb	vs.l.000039	19c11f418908ff4c	1
+lexeme	wind down|phrasal verb	vs.l.000040	bae7bb845cd9d8d9	1
+lexeme	ramp up|phrasal verb	vs.l.000041	26fe02ba30b2d6f1	1
+lexeme	scale back|phrasal verb	vs.l.000042	029b4cea403df6a7	1
+lexeme	drag on|phrasal verb	vs.l.000043	4887d8777a25935a	1
+lexeme	phase out|phrasal verb	vs.l.000044	d7c15619e363877f	1
+lexeme	roll out|phrasal verb	vs.l.000045	3d0b342252b27f3b	1
+lexeme	follow through|phrasal verb	vs.l.000046	6da23291cc747dcb	1
+lexeme	pencil in|phrasal verb	vs.l.000047	6d4b07d62a2976c6	1
+lexeme	crop up|phrasal verb	vs.l.000048	7d3cb791833aa2dd	1
+lexeme	call off|phrasal verb	vs.l.000049	2b4ee3b9bbf4173a	1
+lexeme	push back|phrasal verb	vs.l.000050	f8e57dd99fb6efd1	1
+lexeme	sort out|phrasal verb	vs.l.000051	bd4e4b629c9fe26a	1
+lexeme	team up|phrasal verb	vs.l.000052	27b7cb3a587079c2	1
+lexeme	pile up|phrasal verb	vs.l.000053	ad5ee387a7f1d3a2	1
+lexeme	take up|phrasal verb	vs.l.000054	1759efa69ea22157	1
+lexeme	step up|phrasal verb	vs.l.000055	791edb9ef807c02d	1
+lexeme	get back to|phrasal verb	vs.l.000056	2f05015a7304ccbc	1
+lexeme	reach out|phrasal verb	vs.l.000057	f79ae0123928216d	1
+lexeme	check in with|phrasal verb	vs.l.000058	b6059e04c48a04ac	1
+lexeme	shy away from|phrasal verb	vs.l.000059	4dae69032480fd69	1
+lexeme	amount to|phrasal verb	vs.l.000060	d7ad883e00924df9	1
+lexeme	bring about|phrasal verb	vs.l.000061	f3ffcd3f270da08e	1
+lexeme	break down|phrasal verb	vs.l.000062	fe9bf7384d42ecb0	1
+lexeme	build on|phrasal verb	vs.l.000063	4f6498176eab8563	1
+lexeme	come across|phrasal verb	vs.l.000064	a4f0a532a8094cb7	1
+lexeme	come up with|phrasal verb	vs.l.000065	27e645fdf85197e8	1
+lexeme	go through|phrasal verb	vs.l.000066	a7e43b3d0b8e4b83	1
+lexeme	sift through|phrasal verb	vs.l.000067	f88890a1a2f29113	1
+lexeme	play down|phrasal verb	vs.l.000068	113e27d9e85b73d8	1
+lexeme	size up|phrasal verb	vs.l.000069	7df6ab100e3210ec	1
+lexeme	catch on|phrasal verb	vs.l.000070	822f78dfffb3f9d3	1
+lexeme	lay out|phrasal verb	vs.l.000071	7745f03b42bb8963	1
+lexeme	spell out|phrasal verb	vs.l.000072	e6522327ef5f2502	1
+lexeme	gloss over|phrasal verb	vs.l.000073	5036e857db078de5	1
+lexeme	touch on|phrasal verb	vs.l.000074	f5b679830cce782f	1
+lexeme	delve into|phrasal verb	vs.l.000075	cc171b15c2df4426	1
+lexeme	draw on|phrasal verb	vs.l.000076	d2eb93cbcf842e5b	1
+lexeme	bear out|phrasal verb	vs.l.000077	3fc5b27dc5bc617d	1
+lexeme	single out|phrasal verb	vs.l.000078	cff6aae472524b9d	1
+lexeme	factor in|phrasal verb	vs.l.000079	ade44007919f9af2	1
+lexeme	pan out|phrasal verb	vs.l.000080	6f9a2d295fdd9399	1
+lexeme	turn out|phrasal verb	vs.l.000081	1cec5e11686f8caa	1
+lexeme	fall through|phrasal verb	vs.l.000082	12b61de2a547ff77	1
+lexeme	hold up|phrasal verb	vs.l.000083	a166b47d0dd41871	1
+lexeme	call for|phrasal verb	vs.l.000084	7af9c66deec715ad	1
+lexeme	crack down on|phrasal verb	vs.l.000085	0467546a061bdfe0	1
+lexeme	bring in|phrasal verb	vs.l.000086	74bb3d411d8cb5e1	1
+lexeme	abide by|phrasal verb	vs.l.000087	6ff259edb72aab84	1
+lexeme	do away with|phrasal verb	vs.l.000088	5840994c514a7ea7	1
+lexeme	stamp out|phrasal verb	vs.l.000089	7cb3ca1abb543454	1
+lexeme	weed out|phrasal verb	vs.l.000090	f4437f7517d2c6d2	1
+lexeme	back out|phrasal verb	vs.l.000091	a6e6950400d39666	1
+lexeme	back down|phrasal verb	vs.l.000092	732868f59506a280	1
+lexeme	stand up for|phrasal verb	vs.l.000093	0e1a3840153b40a3	1
+lexeme	speak up|phrasal verb	vs.l.000094	b24218f0fe4db4c8	1
+lexeme	put up with|phrasal verb	vs.l.000095	e6b2194650cb1aea	1
+lexeme	look up to|phrasal verb	vs.l.000096	a192b7ff0ba91186	1
+lexeme	look down on|phrasal verb	vs.l.000097	ee04f3b9e2a392fd	1
+lexeme	piece together|phrasal verb	vs.l.000098	44c550c68cbf1a35	1
+lexeme	fall out|phrasal verb	vs.l.000099	ed950fc7f84446b1	1
+lexeme	open up|phrasal verb	vs.l.000100	2f87fb967a372d94	1
+lexeme	let down|phrasal verb	vs.l.000101	3c7ecf13fe0c8772	1
+lexeme	settle in|phrasal verb	vs.l.000102	7a49488d4879371b	1
+lexeme	top up|phrasal verb	vs.l.000103	c59a0b044d5317f4	1
+lexeme	fizzle out|phrasal verb	vs.l.000104	70a91049af2452b5	1
+lexeme	fall short of|phrasal verb	vs.l.000105	40e203bb106cae4a	1
+lexeme	chip in|phrasal verb	vs.l.000106	622eb874dc187f03	1
+lexeme	hold off|phrasal verb	vs.l.000107	ab245f822ef702fa	1
+lexeme	bounce back|phrasal verb	vs.l.000108	490abecbc4a2ac1d	1
+lexeme	live up to|phrasal verb	vs.l.000109	1c1b1f1e433c22c8	1
+lexeme	track down|phrasal verb	vs.l.000110	ed84fb8adb35bbca	1
+lexeme	stand out|phrasal verb	vs.l.000111	7a9ae49fc7990fc3	1
+lexeme	get by|phrasal verb	vs.l.000112	81e6d658e7fcde19	1
+lexeme	fall back on|phrasal verb	vs.l.000113	5bb578d7fca691da	1
+lexeme	come across as|phrasal verb	vs.l.000114	1cad870d173d1cd3	1
+lexeme	die down|phrasal verb	vs.l.000115	8843543f055741a3	1
+lexeme	sink in|phrasal verb	vs.l.000116	0c30c159febdb83d	1
+lexeme	head off|phrasal verb	vs.l.000117	809294e0ee1b6098	1
+lexeme	shrug off|phrasal verb	vs.l.000118	259373226b2f72ce	1
+lexeme	the ball is in your court|idiom	vs.l.000119	a25d4c4803dfcb4e	1
+lexeme	break the ice|idiom	vs.l.000120	8c3170f94d530177	1
+lexeme	cut corners|idiom	vs.l.000121	34926e09fd42657e	1
+lexeme	hit the nail on the head|idiom	vs.l.000122	7a96864136c7ec9e	1
+lexeme	call it a day|idiom	vs.l.000123	0b775241e9c03814	1
+lexeme	think outside the box|idiom	vs.l.000124	68087b047dc3e911	1
+lexeme	a blessing in disguise|idiom	vs.l.000125	da305924c202125b	1
+lexeme	once in a blue moon|idiom	vs.l.000126	676cf4a574d058a2	1
+lexeme	bite the bullet|idiom	vs.l.000127	77e8ee3f047f41b5	1
+lexeme	in the same boat|idiom	vs.l.000128	b27ac2575bb1b165	1
+lexeme	keep an eye on|idiom	vs.l.000129	54d25feb7718d9bb	1
+lexeme	pull your weight|idiom	vs.l.000130	d4abc404ec06388c	1
+lexeme	the tip of the iceberg|idiom	vs.l.000131	25067654a394142b	1
+lexeme	up in the air|idiom	vs.l.000132	e66be08088240bc9	1
+lexeme	wrap your head around|idiom	vs.l.000133	99128ba0c25e844e	1
+lexeme	bend over backwards|idiom	vs.l.000134	4f6c9be7225babdd	1
+lexeme	a wake-up call|idiom	vs.l.000135	1632735587f0fd29	1
+lexeme	have a lot on your plate|idiom	vs.l.000136	d1bfeb8518c43d8e	1
+lexeme	nip in the bud|idiom	vs.l.000137	1c637475216c591c	1
+lexeme	run out of steam|idiom	vs.l.000138	27deff527bee2605	1
+lexeme	burn the midnight oil|idiom	vs.l.000139	3e90ca097d770bda	1
+lexeme	back to square one|idiom	vs.l.000140	f654b6eb7064db77	1
+lexeme	read between the lines|idiom	vs.l.000141	821b0478c709d1d5	1
+lexeme	sit on the fence|idiom	vs.l.000142	c04bdd91e4c3044d	1
+lexeme	with a grain of salt|idiom	vs.l.000143	063144a9707b321d	1
+lexeme	the last straw|idiom	vs.l.000144	c5d26200dfc84795	1
+lexeme	get cold feet|idiom	vs.l.000145	90214a19cdbf46e5	1
+lexeme	draw the line|idiom	vs.l.000146	20a3326fca807d96	1
+lexeme	a stepping stone|idiom	vs.l.000147	f4e23266a38c02a4	1
+lexeme	out of the blue|idiom	vs.l.000148	544469446de6fc2e	1
+lexeme	on thin ice|idiom	vs.l.000149	d1c08d6af88acfa3	1
+lexeme	a drop in the bucket|idiom	vs.l.000150	2c2030164b197deb	1
+lexeme	the elephant in the room|idiom	vs.l.000151	105dd1e962930093	1
+lexeme	a double-edged sword|idiom	vs.l.000152	5e8127d55a1fb855	1
+lexeme	cut to the chase|idiom	vs.l.000153	ce641d924f2adb10	1
+lexeme	put all your eggs in one basket|idiom	vs.l.000154	ca4f37648cba352d	1
+lexeme	off the top of your head|idiom	vs.l.000155	3128d4f763aa55ff	1
+lexeme	on the back burner|idiom	vs.l.000156	869d403ae38fe72e	1
+lexeme	a grey area|idiom	vs.l.000157	e7a64f6160c9f584	1
+lexeme	the benefit of the doubt|idiom	vs.l.000158	059e20ccdbc0b4a3	1
+lexeme	a level playing field|idiom	vs.l.000159	db567ce4789c0415	1
+lexeme	up to speed|idiom	vs.l.000160	0f41beb59e77b36d	1
+lexeme	a steep learning curve|idiom	vs.l.000161	92c96c4bcf707be2	1
+lexeme	leave no stone unturned|idiom	vs.l.000162	a2bbb0688dcbed68	1
+lexeme	keep your head above water|idiom	vs.l.000163	7e14e88dcfc1a0b3	1
+lexeme	on the other hand|adverb	vs.l.000164	ac97f699157a7ddd	1
+lexeme	by and large|adverb	vs.l.000165	a87932c1d0b3876f	1
+lexeme	on the whole|adverb	vs.l.000166	dedc002d90aa9d8c	1
+lexeme	in the meantime|adverb	vs.l.000167	3d5d2673f58fb8fe	1
+lexeme	in hindsight|adverb	vs.l.000168	1badf71dc71c91fd	1
+lexeme	for the most part|adverb	vs.l.000169	0c66b078053a746e	1
+lexeme	in due course|adverb	vs.l.000170	50b265f7b00d05d9	1
+lexeme	on short notice|adverb	vs.l.000171	c383cb124e75acf5	1
+lexeme	at first glance|adverb	vs.l.000172	dbf130865051ff09	1
+lexeme	by contrast|adverb	vs.l.000173	3da9fc848f4d51b6	1
+lexeme	in turn|adverb	vs.l.000174	e53dacee8dbe6dc0	1
+lexeme	more often than not|adverb	vs.l.000175	5ac4e3c80e86a4bf	1
+lexeme	from scratch|adverb	vs.l.000176	8313e6bd21640f39	1
+lexeme	once and for all|adverb	vs.l.000177	df9ba089b902cf85	1
+lexeme	in the long run|adverb	vs.l.000178	11506ac2a850c616	1
+lexeme	in keeping with|preposition	vs.l.000179	95d914a474f31c5c	1
+lexeme	in accordance with|preposition	vs.l.000180	c9d292484242959b	1
+lexeme	in terms of|preposition	vs.l.000181	ef190c751ff077bf	1
+lexeme	prior to|preposition	vs.l.000182	4947c516cbaab22b	1
+lexeme	for the sake of|preposition	vs.l.000183	ef4991848500dfae	1
+lexeme	at the expense of|preposition	vs.l.000184	3b2948a397a087aa	1
+lexeme	in the wake of|preposition	vs.l.000185	6ad02b78ed15fcf8	1
+lexeme	as opposed to|preposition	vs.l.000186	2e85cc849808cad3	1
+lexeme	in the face of|preposition	vs.l.000187	990e41c2746f81ef	1
+lexeme	in the absence of|preposition	vs.l.000188	bbe7054e1b1b5551	1
+lexeme	by virtue of|preposition	vs.l.000189	1f66ac39563af86f	1
+lexeme	on the verge of|preposition	vs.l.000190	3bf64ccbd64b8cdb	1
+lexeme	on condition that|conjunction	vs.l.000191	ac85e7e4f9eb6c21	1
+lexeme	in the event that|conjunction	vs.l.000192	08261896ef8a41ad	1
+lexeme	for fear that|conjunction	vs.l.000193	ac92ad4420c381dd	1
+lexeme	as though|conjunction	vs.l.000194	c072c0fbc81c0c6d	1
+lexeme	now that|conjunction	vs.l.000195	6f66f8c221822293	1
+lexeme	much as|conjunction	vs.l.000196	a58d9ffb4c8896a8	1
+lexeme	no matter how|conjunction	vs.l.000197	904f4bd97c90dff8	1
+lexeme	to the extent that|conjunction	vs.l.000198	c869318f95a3d85d	1
+lexeme	to the best of my knowledge|expression	vs.l.000199	f8b930851e7c832a	1
+lexeme	for what it's worth|expression	vs.l.000200	b1e9afb0524bb94c	1
+lexeme	to whom it may concern|expression	vs.l.000201	b8b8fa45038b3c11	1
+lexeme	rest assured|expression	vs.l.000202	a62ff0e185fac11b	1
+lexeme	so far so good|expression	vs.l.000203	4e2bc99c4a479d04	1
+lexeme	better safe than sorry|expression	vs.l.000204	847ec765deb8e661	1
+lexeme	to say the least|expression	vs.l.000205	75318439ef548d5b	1
+lexeme	needless to say|expression	vs.l.000206	66e94eaa27a4385f	1
+lexeme	with all due respect|expression	vs.l.000207	afba21683755af6f	1
+lexeme	as far as i am concerned|expression	vs.l.000208	9c716cf3fb738249	1
+lexeme	it goes without saying that|frame	vs.l.000209	e0559c821dc36106	1
+lexeme	it is worth noting that|frame	vs.l.000210	ca8fd4e917bab013	1
+lexeme	it remains to be seen whether|frame	vs.l.000211	602badc6fc7e8f17	1
+lexeme	it stands to reason that|frame	vs.l.000212	57e6a4f4849d2152	1
+lexeme	the chances are that|frame	vs.l.000213	69f65bd97604ac53	1
+lexeme	this is not to say that|frame	vs.l.000214	4de663c3a210721f	1
+lexeme	i was wondering if|frame	vs.l.000215	d6bf115a35c80f2b	1
+lexeme	i would be grateful if|frame	vs.l.000216	1804d1af3dc87a39	1
+lexeme	the fact remains that|frame	vs.l.000217	a3f32af8af66ba29	1
+lexeme	i would like to draw your attention to|frame	vs.l.000218	789c81bfeb74a41c	1
 passage	flood-notice	vs.p.000001	cb09f3faf2914c55	1
 passage	flood-radio	vs.p.000002	43f9d7642c54adef	1
 sense	mitigate.verb.1	vs.s.000001	321223759a7e4a3d	1
@@ -37,5 +237,205 @@ sense	retention.noun.1	vs.s.000015	31ea5d236775b55a	1
 sense	saturated.adjective.1	vs.s.000016	b54999ffba814dee	1
 sense	reinforce.verb.1	vs.s.000017	a882dc632a9207fe	1
 sense	evacuate.verb.1	vs.s.000018	3cd60ef929cf7c8c	1
+sense	carry_out.phrasal_verb.1	vs.s.000019	d026ea51b6d39ae3	1
+sense	pick_up_on.phrasal_verb.1	vs.s.000020	2d1ff2eee1565ed5	1
+sense	pass_on.phrasal_verb.1	vs.s.000021	9d84a44d691b63e9	1
+sense	clear_up.phrasal_verb.1	vs.s.000022	ea5a98b95cdc318d	1
+sense	branch_out.phrasal_verb.1	vs.s.000023	42de407c0b3ed983	1
+sense	hand_over.phrasal_verb.1	vs.s.000024	21dc36e4c89cb4ae	1
+sense	take_over.phrasal_verb.1	vs.s.000025	60b7e8f4f766afb4	1
+sense	hammer_out.phrasal_verb.1	vs.s.000026	b9640ebb90cfb0d6	1
+sense	draw_up.phrasal_verb.1	vs.s.000027	4fae81511636c132	1
+sense	sum_up.phrasal_verb.1	vs.s.000028	a07048e9605cdc5a	1
+sense	point_out.phrasal_verb.1	vs.s.000029	06041a99a4f9b14c	1
+sense	read_up_on.phrasal_verb.1	vs.s.000030	3957dddf34fb7db0	1
+sense	put_forward.phrasal_verb.1	vs.s.000031	23a37f3b33b00a20	1
+sense	go_over.phrasal_verb.1	vs.s.000032	2522a9089bbfb22a	1
+sense	look_into.phrasal_verb.1	vs.s.000033	bb08e6841706f22c	1
+sense	set_up.phrasal_verb.1	vs.s.000034	9a198af86890686a	1
+sense	mull_over.phrasal_verb.1	vs.s.000035	09482fc0aef81dcf	1
+sense	iron_out.phrasal_verb.1	vs.s.000036	9be866f950226541	1
+sense	opt_out.phrasal_verb.1	vs.s.000037	d43d4294d8270a52	1
+sense	catch_up_on.phrasal_verb.1	vs.s.000038	70c3443a6f65c56d	1
+sense	keep_up_with.phrasal_verb.1	vs.s.000039	b1ac0fef10225285	1
+sense	wind_down.phrasal_verb.1	vs.s.000040	6f2a002ce2b6248e	1
+sense	ramp_up.phrasal_verb.1	vs.s.000041	152b343e519d5f5a	1
+sense	scale_back.phrasal_verb.1	vs.s.000042	e189711cc18c39e7	1
+sense	drag_on.phrasal_verb.1	vs.s.000043	f4e9ae3add241074	1
+sense	phase_out.phrasal_verb.1	vs.s.000044	92afe0fabe3df150	1
+sense	roll_out.phrasal_verb.1	vs.s.000045	6e54a417d1b63829	1
+sense	follow_through.phrasal_verb.1	vs.s.000046	468aa3675040f3ac	1
+sense	pencil_in.phrasal_verb.1	vs.s.000047	53772fb2fae25007	1
+sense	crop_up.phrasal_verb.1	vs.s.000048	12c5182b955cd53c	1
+sense	call_off.phrasal_verb.1	vs.s.000049	5a4101f9fa0d2c24	1
+sense	push_back.phrasal_verb.1	vs.s.000050	b48df2e80b57ade2	1
+sense	sort_out.phrasal_verb.1	vs.s.000051	fbd2025e094b66c9	1
+sense	team_up.phrasal_verb.1	vs.s.000052	24ffdac7f71d29a2	1
+sense	pile_up.phrasal_verb.1	vs.s.000053	9a0dc8a44065aa8f	1
+sense	take_up.phrasal_verb.1	vs.s.000054	985fb54b91b93d41	1
+sense	step_up.phrasal_verb.1	vs.s.000055	24053cf10f22adf3	1
+sense	get_back_to.phrasal_verb.1	vs.s.000056	321a0bae68dc3fe1	1
+sense	reach_out.phrasal_verb.1	vs.s.000057	36fb34b2dd934433	1
+sense	check_in_with.phrasal_verb.1	vs.s.000058	aaff23ad3fd66247	1
+sense	shy_away_from.phrasal_verb.1	vs.s.000059	0073be3bd303d0ed	1
+sense	amount_to.phrasal_verb.1	vs.s.000060	5e2b2a6d12f8ae45	1
+sense	bring_about.phrasal_verb.1	vs.s.000061	ca948c39df485733	1
+sense	break_down.phrasal_verb.1	vs.s.000062	2ad6141da82d4b38	1
+sense	build_on.phrasal_verb.1	vs.s.000063	a05ead3fb8b0fff3	1
+sense	come_across.phrasal_verb.1	vs.s.000064	a4197e2ce09f5ed7	1
+sense	come_up_with.phrasal_verb.1	vs.s.000065	70ac1e510e87bdce	1
+sense	go_through.phrasal_verb.1	vs.s.000066	5e3a0e04af396e9c	1
+sense	sift_through.phrasal_verb.1	vs.s.000067	03ffdea2d6f42803	1
+sense	play_down.phrasal_verb.1	vs.s.000068	f90bcd01ece0f13c	1
+sense	size_up.phrasal_verb.1	vs.s.000069	670dc97adcc734a2	1
+sense	catch_on.phrasal_verb.1	vs.s.000070	ccdeb3d721a062ec	1
+sense	lay_out.phrasal_verb.1	vs.s.000071	a2405257a803afac	1
+sense	spell_out.phrasal_verb.1	vs.s.000072	078bbe493f5cc8f0	1
+sense	gloss_over.phrasal_verb.1	vs.s.000073	330eaff1cfd7cdcd	1
+sense	touch_on.phrasal_verb.1	vs.s.000074	3ac9472e758006f5	1
+sense	delve_into.phrasal_verb.1	vs.s.000075	91ccf593f039fc96	1
+sense	draw_on.phrasal_verb.1	vs.s.000076	f05168c564d66a70	1
+sense	bear_out.phrasal_verb.1	vs.s.000077	2132266b668052ff	1
+sense	single_out.phrasal_verb.1	vs.s.000078	36c071ae16071e89	1
+sense	factor_in.phrasal_verb.1	vs.s.000079	260df4b5d6a4e31d	1
+sense	pan_out.phrasal_verb.1	vs.s.000080	8c436f2f3d57d005	1
+sense	turn_out.phrasal_verb.1	vs.s.000081	287400e11ca3521e	1
+sense	fall_through.phrasal_verb.1	vs.s.000082	7becaeaf29f61204	1
+sense	hold_up.phrasal_verb.1	vs.s.000083	66ee9ac719cbf382	1
+sense	call_for.phrasal_verb.1	vs.s.000084	5b4eff6ae6a5db7f	1
+sense	crack_down_on.phrasal_verb.1	vs.s.000085	9c232aa85e0ba74c	1
+sense	bring_in.phrasal_verb.1	vs.s.000086	8295a1b625aad729	1
+sense	abide_by.phrasal_verb.1	vs.s.000087	b9c34cd7073d021d	1
+sense	do_away_with.phrasal_verb.1	vs.s.000088	1006c7078057645d	1
+sense	stamp_out.phrasal_verb.1	vs.s.000089	fcc02b61a523f10d	1
+sense	weed_out.phrasal_verb.1	vs.s.000090	8e8f1bc5b6497fb1	1
+sense	back_out.phrasal_verb.1	vs.s.000091	691361d873fcf6af	1
+sense	back_down.phrasal_verb.1	vs.s.000092	d23bd49cd7d7f781	1
+sense	stand_up_for.phrasal_verb.1	vs.s.000093	7a06875ccf79c312	1
+sense	speak_up.phrasal_verb.1	vs.s.000094	60b0d7ebfb688ad6	1
+sense	put_up_with.phrasal_verb.1	vs.s.000095	d2b58e28e357447b	1
+sense	look_up_to.phrasal_verb.1	vs.s.000096	79f7c74d9b007a71	1
+sense	look_down_on.phrasal_verb.1	vs.s.000097	13d10684366c99f9	1
+sense	piece_together.phrasal_verb.1	vs.s.000098	65e7e0166eb5f5d5	1
+sense	fall_out.phrasal_verb.1	vs.s.000099	a526ac4bebde4549	1
+sense	open_up.phrasal_verb.1	vs.s.000100	799e82b45c395cb8	1
+sense	let_down.phrasal_verb.1	vs.s.000101	50709ac5bf533a6f	1
+sense	settle_in.phrasal_verb.1	vs.s.000102	185a7e6826e9b444	1
+sense	top_up.phrasal_verb.1	vs.s.000103	b71727d922721afd	1
+sense	fizzle_out.phrasal_verb.1	vs.s.000104	866b0d8d92284cd2	1
+sense	fall_short_of.phrasal_verb.1	vs.s.000105	d73be4f4c8a0d071	1
+sense	chip_in.phrasal_verb.1	vs.s.000106	2f8d1b6da56e5c5a	1
+sense	hold_off.phrasal_verb.1	vs.s.000107	0b3e2b1ca45137d9	1
+sense	bounce_back.phrasal_verb.1	vs.s.000108	7a8673db873f4419	1
+sense	live_up_to.phrasal_verb.1	vs.s.000109	0fd4b4aeca4c206c	1
+sense	track_down.phrasal_verb.1	vs.s.000110	505fb666ebff70d4	1
+sense	stand_out.phrasal_verb.1	vs.s.000111	4eeabfe918881f77	1
+sense	get_by.phrasal_verb.1	vs.s.000112	45fb2dfc80cac0d6	1
+sense	fall_back_on.phrasal_verb.1	vs.s.000113	4bb39ff7ec589c02	1
+sense	come_across_as.phrasal_verb.1	vs.s.000114	0408bb160e388a00	1
+sense	die_down.phrasal_verb.1	vs.s.000115	b8b4327c08177ab5	1
+sense	sink_in.phrasal_verb.1	vs.s.000116	868cfc2fc2bcc996	1
+sense	head_off.phrasal_verb.1	vs.s.000117	f32c4be7b924db5d	1
+sense	shrug_off.phrasal_verb.1	vs.s.000118	94319aae49e3f408	1
+sense	the_ball_is_in_your_court.idiom.1	vs.s.000119	e56f38eee0f5d7f7	1
+sense	break_the_ice.idiom.1	vs.s.000120	d770dc02f3adf297	1
+sense	cut_corners.idiom.1	vs.s.000121	3b001e441dc3dc18	1
+sense	hit_the_nail_on_the_head.idiom.1	vs.s.000122	245ab8fd771ef350	1
+sense	call_it_a_day.idiom.1	vs.s.000123	1b7a21490b3eba11	1
+sense	think_outside_the_box.idiom.1	vs.s.000124	645f79f045daf600	1
+sense	a_blessing_in_disguise.idiom.1	vs.s.000125	ff0017b7a4ee7435	1
+sense	once_in_a_blue_moon.idiom.1	vs.s.000126	c074dbd7ad1c52b0	1
+sense	bite_the_bullet.idiom.1	vs.s.000127	09c062fea44df671	1
+sense	in_the_same_boat.idiom.1	vs.s.000128	c6f52717db463f86	1
+sense	keep_an_eye_on.idiom.1	vs.s.000129	3407fa3af5615c5b	1
+sense	pull_your_weight.idiom.1	vs.s.000130	eb5a84fb671d94d5	1
+sense	the_tip_of_the_iceberg.idiom.1	vs.s.000131	be14108be7feee40	1
+sense	up_in_the_air.idiom.1	vs.s.000132	afc469e0330c5f66	1
+sense	wrap_your_head_around.idiom.1	vs.s.000133	6df595304fe4416a	1
+sense	bend_over_backwards.idiom.1	vs.s.000134	238305bd6b9040aa	1
+sense	a_wake_up_call.idiom.1	vs.s.000135	250162d3e181cac9	1
+sense	have_a_lot_on_your_plate.idiom.1	vs.s.000136	4c9872376d849d45	1
+sense	nip_in_the_bud.idiom.1	vs.s.000137	d73adb8e9a669f84	1
+sense	run_out_of_steam.idiom.1	vs.s.000138	81e5c2c7c7c361c4	1
+sense	burn_the_midnight_oil.idiom.1	vs.s.000139	e164c5d6e54a9cb2	1
+sense	back_to_square_one.idiom.1	vs.s.000140	e11f28437207a45f	1
+sense	read_between_the_lines.idiom.1	vs.s.000141	28d73f912b609319	1
+sense	sit_on_the_fence.idiom.1	vs.s.000142	6c3eecda22a8d5a3	1
+sense	with_a_grain_of_salt.idiom.1	vs.s.000143	6fefa24a96419c73	1
+sense	the_last_straw.idiom.1	vs.s.000144	c1796a398a5981d6	1
+sense	get_cold_feet.idiom.1	vs.s.000145	52f519e31c6b15a1	1
+sense	draw_the_line.idiom.1	vs.s.000146	cad0cac2f294fa07	1
+sense	a_stepping_stone.idiom.1	vs.s.000147	31bf9b958d08d90a	1
+sense	out_of_the_blue.idiom.1	vs.s.000148	e09b7496eb9885c1	1
+sense	on_thin_ice.idiom.1	vs.s.000149	0174952e294d3458	1
+sense	a_drop_in_the_bucket.idiom.1	vs.s.000150	d4fd1c330443109f	1
+sense	the_elephant_in_the_room.idiom.1	vs.s.000151	1586d43060b6b470	1
+sense	a_double_edged_sword.idiom.1	vs.s.000152	fc4b7a63f30a56b5	1
+sense	cut_to_the_chase.idiom.1	vs.s.000153	f33ff8096f7f69a3	1
+sense	put_all_your_eggs_in_one_basket.idiom.1	vs.s.000154	3c9ccd5b2f19c4bd	1
+sense	off_the_top_of_your_head.idiom.1	vs.s.000155	5ced79e35368f37c	1
+sense	on_the_back_burner.idiom.1	vs.s.000156	1438ec6307632703	1
+sense	a_grey_area.idiom.1	vs.s.000157	cb023f11cb3b0eac	1
+sense	the_benefit_of_the_doubt.idiom.1	vs.s.000158	7c0b889f77064fed	1
+sense	a_level_playing_field.idiom.1	vs.s.000159	b403e73134210cae	1
+sense	up_to_speed.idiom.1	vs.s.000160	a963379634b587b6	1
+sense	a_steep_learning_curve.idiom.1	vs.s.000161	b0e8070eea1f8aef	1
+sense	leave_no_stone_unturned.idiom.1	vs.s.000162	bdca364defe02d54	1
+sense	keep_your_head_above_water.idiom.1	vs.s.000163	c794a84931b74af0	1
+sense	on_the_other_hand.adverb.1	vs.s.000164	29ba006a077fdf29	1
+sense	by_and_large.adverb.1	vs.s.000165	183d69e8b73d55b0	1
+sense	on_the_whole.adverb.1	vs.s.000166	e7ff70363192b225	1
+sense	in_the_meantime.adverb.1	vs.s.000167	1b340705006c6753	1
+sense	in_hindsight.adverb.1	vs.s.000168	59d962c2a5344623	1
+sense	for_the_most_part.adverb.1	vs.s.000169	68ab16683399c341	1
+sense	in_due_course.adverb.1	vs.s.000170	7d2dddbbcbf73537	1
+sense	on_short_notice.adverb.1	vs.s.000171	bd845c4663b95bc5	1
+sense	at_first_glance.adverb.1	vs.s.000172	5cc25111ad24f4e2	1
+sense	by_contrast.adverb.1	vs.s.000173	a15266e1dd93601d	1
+sense	in_turn.adverb.1	vs.s.000174	a1b5d9204e559db4	1
+sense	more_often_than_not.adverb.1	vs.s.000175	28a022849b251cf9	1
+sense	from_scratch.adverb.1	vs.s.000176	166e0aa498062104	1
+sense	once_and_for_all.adverb.1	vs.s.000177	787be5417e5d92ec	1
+sense	in_the_long_run.adverb.1	vs.s.000178	68568e392fbfe0ad	1
+sense	in_keeping_with.preposition.1	vs.s.000179	3b33f9df70c13940	1
+sense	in_accordance_with.preposition.1	vs.s.000180	29dfde8952006cdb	1
+sense	in_terms_of.preposition.1	vs.s.000181	01be6b7da19c7418	1
+sense	prior_to.preposition.1	vs.s.000182	4e5f10839bf910c5	1
+sense	for_the_sake_of.preposition.1	vs.s.000183	29707d72c5e5264f	1
+sense	at_the_expense_of.preposition.1	vs.s.000184	5056625646a1141c	1
+sense	in_the_wake_of.preposition.1	vs.s.000185	4183941be5648669	1
+sense	as_opposed_to.preposition.1	vs.s.000186	b7b04bdfa1bd3125	1
+sense	in_the_face_of.preposition.1	vs.s.000187	88031cc73cf9c945	1
+sense	in_the_absence_of.preposition.1	vs.s.000188	2ba9ee6d7b420ba1	1
+sense	by_virtue_of.preposition.1	vs.s.000189	719ec88b2a5561c3	1
+sense	on_the_verge_of.preposition.1	vs.s.000190	94389500481cbf7d	1
+sense	on_condition_that.conjunction.1	vs.s.000191	dc808b1773398c16	1
+sense	in_the_event_that.conjunction.1	vs.s.000192	7f58809c333e65cd	1
+sense	for_fear_that.conjunction.1	vs.s.000193	56f49bdeb3537446	1
+sense	as_though.conjunction.1	vs.s.000194	9d9d9d27ecf134a1	1
+sense	now_that.conjunction.1	vs.s.000195	0325e873eb45f4b1	1
+sense	much_as.conjunction.1	vs.s.000196	5ae4c1aa1f0a83e2	1
+sense	no_matter_how.conjunction.1	vs.s.000197	81df6248a77ca52a	1
+sense	to_the_extent_that.conjunction.1	vs.s.000198	264c6e611dfe8983	1
+sense	to_the_best_of_my_knowledge.expression.1	vs.s.000199	ef2dbe4c6be3ed90	1
+sense	for_what_it's_worth.expression.1	vs.s.000200	2c3ba3b3954d1126	1
+sense	to_whom_it_may_concern.expression.1	vs.s.000201	2f7b21508567b6d9	1
+sense	rest_assured.expression.1	vs.s.000202	f3111d3bc743adb5	1
+sense	so_far_so_good.expression.1	vs.s.000203	81d966b1313a7907	1
+sense	better_safe_than_sorry.expression.1	vs.s.000204	2130b80197e5d251	1
+sense	to_say_the_least.expression.1	vs.s.000205	6cf5da2766333671	1
+sense	needless_to_say.expression.1	vs.s.000206	6f10d20bc565c2ce	1
+sense	with_all_due_respect.expression.1	vs.s.000207	b91551d59407fe0c	1
+sense	as_far_as_i_am_concerned.expression.1	vs.s.000208	e7dbe66716cb8ac8	1
+sense	it_goes_without_saying_that.frame.1	vs.s.000209	708df9a09a22a44f	1
+sense	it_is_worth_noting_that.frame.1	vs.s.000210	96889e8140ff14c6	1
+sense	it_remains_to_be_seen_whether.frame.1	vs.s.000211	7f5cc7e04601f8ac	1
+sense	it_stands_to_reason_that.frame.1	vs.s.000212	6c8af0e7fde08882	1
+sense	the_chances_are_that.frame.1	vs.s.000213	db178372bb7f04cf	1
+sense	this_is_not_to_say_that.frame.1	vs.s.000214	df116dcaa3e60553	1
+sense	i_was_wondering_if.frame.1	vs.s.000215	11342e7e258674d1	1
+sense	i_would_be_grateful_if.frame.1	vs.s.000216	d789a3e49b20a544	1
+sense	the_fact_remains_that.frame.1	vs.s.000217	50945e01dbfb0f20	1
+sense	i_would_like_to_draw_your_attention_to.frame.1	vs.s.000218	46310d2528bf6dd8	1
 task	flood-recommend	vs.t.000001	7c53eaa40d565997	1
 task	flood-transfer-safety	vs.t.000002	f66c2957a4fc4f73	1
