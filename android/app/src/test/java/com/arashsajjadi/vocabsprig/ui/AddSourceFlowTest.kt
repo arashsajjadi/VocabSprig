@@ -11,6 +11,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.arashsajjadi.vocabsprig.MainActivity
 import com.arashsajjadi.vocabsprig.VocabSprigApp
+import com.arashsajjadi.vocabsprig.data.sources.ImportStaging
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -18,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 /** The add-a-source flow through the real screens: paste, preview, confirm, then edit an own entry. */
 @RunWith(RobolectricTestRunner::class)
@@ -37,9 +39,13 @@ class AddSourceFlowTest {
         rule.onNodeWithText(text).performClick()
     }
 
+    private fun onboarded() = runBlocking { app.graph.settings.update { it.copy(onboarded = true) } }
+
+    private val fixtures = File("../../dataset-builder/tests/fixtures/lexpack/valid")
+
     @Test
     fun aPastedListIsPreviewedConfirmedAndItsNewWordChecked() {
-        runBlocking { app.graph.settings.update { it.copy(onboarded = true) } }
+        onboarded()
         ActivityScenario.launch(MainActivity::class.java).use {
             click("Library")
             click("Add a learning source")
@@ -65,6 +71,52 @@ class AddSourceFlowTest {
             click("I checked this meaning")
             click("Save")
             await("2 words")
+        }
+    }
+
+    @Test
+    fun aStagedPackageIsReviewedInstalledAndOpened() {
+        onboarded()
+        // The system file picker cannot run here, so the chosen package is staged as it would be after picking.
+        File(fixtures, "garden.lexpack").inputStream().use {
+            app.graph.importStaging.begin(ImportStaging.Session(ImportStaging.Kind.PACKAGE, "garden.lexpack"), it, 1L shl 22)
+        }
+        ActivityScenario.launch(MainActivity::class.java).use {
+            click("Library")
+            click("Add a learning source")
+            click("Resume")
+            await("Sources and licences")
+            click("Adaptive order")
+            click("Install")
+            await("Done")
+            click("Back to library")
+            click("My sources")
+            // The list and its package share a title; the list row says where it came from.
+            val list = hasText("from a package", substring = true)
+            rule.waitUntil("the package list is shown", TIMEOUT_MS) { rule.onAllNodes(list).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNode(list).performClick()
+            await("Start lesson")
+            assertEquals(false, runBlocking { app.graph.sources.collections().single().originalOrder })
+            click("trellis (noun)")
+            await("Your progress")
+        }
+    }
+
+    @Test
+    fun aReferenceWordWithPunctuationInItsIdOpensFromSearch() {
+        onboarded()
+        runBlocking {
+            val file = File(fixtures, "reference.lexpack")
+            app.graph.sources.install(file, app.graph.sources.inspect(file))
+        }
+        ActivityScenario.launch(MainActivity::class.java).use {
+            click("Library")
+            rule.onNodeWithText("Search words and meanings").performTextInput("o'clock")
+            val row = hasText("o'clock  (", substring = true)
+            rule.waitUntil("the reference word is found", TIMEOUT_MS) { rule.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNode(row).performClick()
+            await("Your progress")
+            await("according to the clock")
         }
     }
 

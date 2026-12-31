@@ -22,6 +22,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from export_lexpack import export  # noqa: E402
+import export_oewn_pack  # noqa: E402
+from vsbuild import lexpack, oewn  # noqa: E402
 
 OUT = ROOT / "tests/fixtures/lexpack"
 PACKAGE_ID = "c0a4c5e2-9d1f-4a37-8b21-6f0e2d9a7b15"
@@ -253,6 +255,21 @@ def handmade() -> tuple[dict[str, bytes], dict]:
     return files, expected
 
 
+def reference_pack(path: pathlib.Path) -> None:
+    """A lookup-only package shaped like the Open English WordNet export, sense keys and all."""
+    meanings = [
+        oewn.Meaning("carry_out%2:36:00::", "carry out", "verb", "01-v", "pursue to a conclusion",
+                     ("She carries out the plan.",), ()),
+        oewn.Meaning("o'clock%4:02:00::", "o'clock", "adverb", "02-r", "according to the clock",
+                     ("It is five o'clock.",), ()),
+    ]
+    package = {"package_id": "f2b6d0a9-4c1e-4f7a-8a5d-3e9b1c6d2f40", "revision": "2025.0",
+               "title": "Reference fixture", "locale": "en", "rights_record": "oewn-2025"}
+    lexpack.write_pack(path, package=package, entries=[export_oewn_pack.record(m) for m in meanings],
+                       exercises=[], collections=[], sources=export_oewn_pack.sources("2026-12-31"),
+                       licenses={f"LICENSES/{name}": NOTICE for name in oewn.LICENCES})
+
+
 def main() -> int:
     for folder in ("valid", "invalid", "update"):
         (OUT / folder).mkdir(parents=True, exist_ok=True)
@@ -260,6 +277,7 @@ def main() -> int:
             old.unlink()
 
     export(ROOT / "tests/fixtures/pack_source", OUT / "valid/garden.lexpack", curriculum_distractors=False)
+    reference_pack(OUT / "valid/reference.lexpack")
     files, expected = handmade()
     for name, data in files.items():
         (OUT / name).write_bytes(data)
