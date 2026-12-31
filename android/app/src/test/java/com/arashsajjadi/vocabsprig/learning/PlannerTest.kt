@@ -1,0 +1,164 @@
+package com.arashsajjadi.vocabsprig.learning
+
+import com.arashsajjadi.vocabsprig.exercises.ExerciseType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+private const val DAY = 24L * 60 * 60 * 1000
+
+class PlannerTest {
+    private val today = 20_000L
+    private val todayStart = today * DAY
+
+    private fun input(
+        states: List<SenseState> = emptyList(),
+        candidates: List<SenseCandidate> = emptyList(),
+        theme: String? = null,
+        originalOrder: Boolean = false,
+        band: Int = 3,
+    ) = PlanInput(
+        today = today, todayStartMs = todayStart, nowMs = todayStart + DAY / 2,
+        states = states.associateBy { it.senseId }, candidates = candidates, theme = theme,
+        originalOrder = originalOrder, estimatedBand = band, seed = 7,
+    )
+
+    private fun candidate(id: String, topic: String = "env", relevance: Int = 2, band: Int? = 3, order: Int = 0) =
+        SenseCandidate(id, band, relevance, order, topic)
+
+    private fun instructed(id: String, daysAgo: Long, due: Long?, channel: Channel = Channel.PRODUCTIVE) = SenseState(
+        senseId = id,
+        origin = Origin.NEW,
+        lifecycle = Lifecycle.CONSOLIDATING,
+        instructedAtMs = todayStart - daysAgo * DAY,
+        lastEventAtMs = todayStart - DAY,
+        memory = if (due == null) emptyMap() else mapOf(
+            channel to ChannelMemory(3.0, 5.0, today - 3, todayStart - 3 * DAY, 3, today + due, 2, 0, "e"),
+        ),
+    )
+
+    @Test
+    fun recoveryPutsLapsesAndDelayedChecksBeforeOrdinaryReviews() {
+        val lapsed = instructed("lapsed", 20, due = 2).copy(
+            lifecycle = Lifecycle.LAPSED, lapsedDay = today - 1, lapsedChannel = Channel.RECEPTIVE,
+        )
+        val delayed = instructed("delayed", 8, due = 4)
+        val overdue = instructed("overdue", 3, due = -5, channel = Channel.RECEPTIVE)
+        val later = instructed("later", 3, due = 3)
+        val steps = Planner.recovery(input(listOf(later, overdue, delayed, lapsed)), budgetSeconds = 600)
+        assertEquals(listOf("lapsed", "delayed", "overdue"), steps.map { it.senseId })
+        assertEquals(Reason.REVALIDATE_LAPSE, steps[0].reason)
+        assertEquals(ExerciseType.DELAYED_RECALL, steps[1].type)
+        assertEquals(Purpose.DELAYED_CHECK, steps[1].purpose)
+    }
+
+    @Test
+    fun aLapseFromTodayWaitsForALaterDayAndTheBudgetLimitsReviews() {
+        val lapsedToday = instructed("now", 20, due = 0).copy(lifecycle = Lifecycle.LAPSED, lapsedDay = today, lapsedChannel = Channel.PRODUCTIVE)
+        val many = (1..20).map { instructed("s$it", 3, due = -1) }
+        val steps = Planner.recovery(input(many + lapsedToday), budgetSeconds = 100)
+        assertTrue(steps.none { it.senseId == "now" })
+        assertEquals(4, steps.size) // Cloze is estimated at 25 seconds.
+    }
+
+    @Test
+    fun probesPreferTheThemeThenFitAndAllowOneStretchWord() {
+        val pool = listOf(
+            candidate("common", topic = "work", relevance = 3),
+            candidate("rare1", band = 5, relevance = 4),
+            candidate("rare2", band = 5, relevance = 4),
+            candidate("theme", relevance = 1),
+            candidate("fit", topic = "work", relevance = 3, band = 4),
+        )
+        val chosen = Planner.probeCandidates(input(candidates = pool, theme = "env", band = 3), count = 4)
+        assertEquals(listOf("rare1", "theme", "common", "fit"), chosen.map { it.senseId })
+    }
+
+    @Test
+    fun probesSkipRecentlySeenDefinitionsAndKeepOriginalOrderWhenAsked() {
+        val seen = SenseState("seen", exposedAtMs = todayStart - 1000)
+        val known = SenseState("known", origin = Origin.PREVIOUSLY_KNOWN, lastEventAtMs = 1)
+        val claimed = SenseState("claimed", blindCheckPending = true)
+        val pool = listOf("a", "seen", "known", "claimed").mapIndexed { i, id -> candidate(id, order = i) }
+        val chosen = Planner.probeCandidates(input(listOf(seen, known, claimed), pool, originalOrder = true), count = 4)
+        assertEquals(listOf("claimed", "a"), chosen.map { it.senseId })
+        assertEquals(Reason.CHECK_YOUR_CLAIM, Planner.probes(chosen, mapOf("claimed" to claimed)).first().reason)
+    }
+
+    @Test
+    fun instructionTeachesBeforeRetrievalAndUsesMaterialsThatCoverTheWords() {
+        val gaps = listOf("mitigate", "drainage", "allocate", "viable", "resilient")
+        val notice = Material(listOf("q1", "q2"), setOf("mitigate", "allocate"), Material.Kind.READING,
+            listOf(ExerciseType.READING_COMPREHENSION, ExerciseType.INFER_MEANING))
+        val task = Material(listOf("t1"), setOf("mitigate", "viable"), Material.Kind.TASK, listOf(ExerciseType.SITUATIONAL_RESPONSE))
+        val steps = Planner.instruction(input(), gaps, listOf(notice, task), budgetSeconds = 3600)
+
+        assertEquals(List(5) { StepKind.STUDY }, steps.take(5).map { it.kind })
+        assertEquals(listOf("q1", "q2"), steps.subList(5, 7).map { it.exerciseId })
+        assertEquals(listOf("mitigate", "viable"), steps.single { it.kind == StepKind.PRODUCTION }.targets)
+        assertEquals(List(5) { Reason.VERIFY }, steps.takeLast(5).map { it.reason })
+        val retrieval = steps.filter { it.reason == Reason.PRACTISE_NEW_WORD }
+        assertEquals(10, retrieval.size)
+        assertTrue(retrieval.zipWithNext().none { (a, b) -> a.senseId == b.senseId })
+    }
+
+    @Test
+    fun aShortSessionKeepsCoreRetrievalAndDropsEnrichment() {
+        val gaps = listOf("a", "b", "c", "d", "e")
+        val task = Material(listOf("t1"), gaps.toSet(), Material.Kind.TASK, listOf(ExerciseType.SITUATIONAL_RESPONSE))
+        val steps = Planner.instruction(input(), gaps, listOf(task), budgetSeconds = 600)
+        assertTrue(steps.none { it.kind == StepKind.PRODUCTION && it.type == ExerciseType.SITUATIONAL_RESPONSE })
+        assertEquals(10, steps.count { it.reason == Reason.PRACTISE_NEW_WORD })
+    }
+
+    @Test
+    fun weakThemesNeedEvidenceAndEveryFifthChoiceChecksAnUnassessedOne() {
+        val pool = (1..6).map { candidate("e$it", topic = "env") } + (1..6).map { candidate("t$it", topic = "tech") } +
+            (1..6).map { candidate("w$it", topic = "work") }
+        val stats = mapOf(
+            "env" to TopicStat(attempts = 7, correct = 1, introduced = 3),
+            "tech" to TopicStat(attempts = 10, correct = 9, introduced = 2),
+        )
+        assertEquals("work", Planner.chooseTheme(pool, emptyMap(), stats, selection = 0))
+        val enough = stats + ("env" to TopicStat(attempts = 8, correct = 2, introduced = 3))
+        assertEquals("env", Planner.chooseTheme(pool, emptyMap(), enough, selection = 0))
+        assertEquals("work", Planner.chooseTheme(pool, emptyMap(), enough, selection = 4))
+    }
+
+    /**
+     * A06 comparison on matched synthetic learners: each already knows common words more often than rare
+     * ones. Checking before teaching should waste far fewer introductions than teaching in fixed or
+     * frequency order, even with slips and lucky guesses in the check.
+     */
+    @Test
+    fun checkingFirstWastesFewerIntroductionsThanFixedOrFrequencyOrder() {
+        var planner = 0
+        var fixed = 0
+        var frequency = 0
+        repeat(20) { seed ->
+            val random = Random(seed)
+            val pool = (1..400).map { candidate("s$it", band = 1 + random.nextInt(5), order = it) }
+            val known = pool.filter { random.nextDouble() < 0.9 - 0.18 * it.band!! + 0.18 }.map { it.senseId }.toSet()
+            fixed += pool.take(100).count { it.senseId in known }
+            frequency += pool.sortedBy { it.band }.take(100).count { it.senseId in known }
+
+            val states = mutableMapOf<String, SenseState>()
+            val introduced = mutableListOf<String>()
+            while (introduced.size < 100) {
+                val batch = Planner.probeCandidates(input(states.values.toList(), pool), count = 8)
+                if (batch.isEmpty()) break
+                for (candidate in batch) {
+                    val succeeds = if (candidate.senseId in known) random.nextDouble() > 0.1 else random.nextDouble() < 0.05
+                    val origin = if (succeeds) Origin.PREVIOUSLY_KNOWN else Origin.NEW
+                    states[candidate.senseId] = SenseState(candidate.senseId, origin = origin, lastEventAtMs = 1)
+                    if (!succeeds && introduced.size < 100) introduced += candidate.senseId
+                }
+            }
+            planner += introduced.count { it in known }
+        }
+        println("Wasted introductions per 100: planner ${planner / 20}, fixed ${fixed / 20}, frequency ${frequency / 20}")
+        assertTrue(planner * 3 < fixed)
+        assertTrue(planner * 3 < frequency)
+    }
+}
