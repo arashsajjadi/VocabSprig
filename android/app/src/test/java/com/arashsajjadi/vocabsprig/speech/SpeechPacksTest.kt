@@ -104,6 +104,23 @@ class SpeechPacksTest {
     }
 
     @Test
+    fun theVoiceLexiconPutsTheDownloadedEntriesAfterTheSupplement() = runBlocking {
+        val store = store()
+        store.add(voice)
+        store.add(lexicon)
+        val pack = store.installed().single()
+        val folder = store.folder(pack.pack)
+
+        val first = SherpaEngines.lexicon(pack, "# gaps\nfoo || f\n".toByteArray(), folder)
+        assertEquals("# gaps\nfoo || f\n\n${String(lexicon)}\na || ɐ\n", first.readText())
+        assertEquals(first, SherpaEngines.lexicon(pack, "# gaps\nfoo || f\n".toByteArray(), folder))
+
+        val changed = SherpaEngines.lexicon(pack, "# gaps\nbar || b\n".toByteArray(), folder)
+        assertFalse(first.exists())
+        assertTrue(changed.readText().startsWith("# gaps\nbar || b\n"))
+    }
+
+    @Test
     fun theShippedCatalogueIsReadable() {
         val catalog = SpeechCatalog(File("src/main/assets/speech/packs.json").readText())
         assertNotNull(catalog.pack("voice-ljspeech"))
