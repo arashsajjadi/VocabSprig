@@ -25,8 +25,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.util.Locale
 
 /** The app's small object graph. Everything heavy is created on first use. */
 class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
@@ -36,7 +38,14 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     val store by lazy { LearnerStore(learnerDatabase, clock) }
     val content by lazy { ContentRepository(application, learnerDatabase.dao(), learnerDatabase.sources()) }
     val settings by lazy { SettingsStore(application) }
-    val speaker by lazy { Speaker(application) }
+    val speaker by lazy {
+        Speaker(application).also { speaker ->
+            // Read in the variety of English the learner chose for their goal.
+            scope.launch(Dispatchers.Main) {
+                store.activeGoalFlow().collect { goal -> goal?.let { speaker.dialect = Locale.forLanguageTag(it.dialect) } }
+            }
+        }
+    }
     val reports by lazy { ReportService(store, content, learnerDatabase.dao(), clock) }
     val reminderPrefs by lazy { ReminderPrefsStore(application) }
     val screenActivity by lazy { ScreenActivity(application) }
