@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -73,6 +75,9 @@ fun ProductionView(
         // One recording for each spoken reply; the last one stays for listening back during the review.
         val turn = if (dialogue) minOf(replies.size, (payload.turns ?: 1) - 1) else 0
         LaunchedEffect(turn) { recorder.bind("$position:${exercise.id}:$turn") }
+        // Moving on, for example with Skip, ends any recording; turning the phone does not.
+        val activity = LocalActivity.current
+        DisposableEffect(Unit) { onDispose { if (activity?.isChangingConfigurations != true) recorder.discard() } }
         val typeInstead = {
             recorder.discard()
             typing = true
