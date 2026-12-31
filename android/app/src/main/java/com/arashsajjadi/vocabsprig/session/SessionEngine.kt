@@ -1,0 +1,697 @@
+package com.arashsajjadi.vocabsprig.session
+
+import com.arashsajjadi.vocabsprig.data.AppClock
+import com.arashsajjadi.vocabsprig.data.IdSource
+import com.arashsajjadi.vocabsprig.data.content.ContentRepository
+import com.arashsajjadi.vocabsprig.data.content.PassageEntity
+import com.arashsajjadi.vocabsprig.data.content.Sense
+import com.arashsajjadi.vocabsprig.data.content.SenseDetail
+import com.arashsajjadi.vocabsprig.data.learner.AnswerInput
+import com.arashsajjadi.vocabsprig.data.learner.FlagEntity
+import com.arashsajjadi.vocabsprig.data.learner.LearnerDao
+import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
+import com.arashsajjadi.vocabsprig.data.learner.SessionEntity
+import com.arashsajjadi.vocabsprig.data.learner.SessionItemEntity
+import com.arashsajjadi.vocabsprig.exercises.Closeness
+import com.arashsajjadi.vocabsprig.exercises.Exercise
+import com.arashsajjadi.vocabsprig.exercises.ExerciseType
+import com.arashsajjadi.vocabsprig.exercises.Grader
+import com.arashsajjadi.vocabsprig.exercises.Interaction
+import com.arashsajjadi.vocabsprig.exercises.Response
+import com.arashsajjadi.vocabsprig.learning.AnswerResult
+import com.arashsajjadi.vocabsprig.learning.Durations
+import com.arashsajjadi.vocabsprig.learning.Feasibility
+import com.arashsajjadi.vocabsprig.learning.GoalMetric
+import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.Origin
+import com.arashsajjadi.vocabsprig.learning.PlanInput
+import com.arashsajjadi.vocabsprig.learning.PlannedStep
+import com.arashsajjadi.vocabsprig.learning.Planner
+import com.arashsajjadi.vocabsprig.learning.Purpose
+import com.arashsajjadi.vocabsprig.learning.Skill
+import com.arashsajjadi.vocabsprig.learning.Rating
+import com.arashsajjadi.vocabsprig.learning.Reason
+import com.arashsajjadi.vocabsprig.learning.SenseState
+import com.arashsajjadi.vocabsprig.learning.StepKind
+import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.learning.TierProbe
+import com.arashsajjadi.vocabsprig.learning.TopicStat
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** Device capabilities that change which exercises can be asked. */
+data class Capabilities(val canSpeak: Boolean = true, val estimatedBand: Int = TierProbe.START_BAND)
+
+data class SessionRequest(
+    /** A specific collection, for example the starter lesson; otherwise the planner chooses. */
+    val collectionId: String? = null,
+    val theme: String? = null,
+    val minutes: Int? = null,
+    val reviewOnly: Boolean = false,
+)
+
+sealed interface StartResult {
+    data class Started(val sessionId: String) : StartResult
+    data object NothingToLearn : StartResult
+    data object NoGoal : StartResult
+}
+
+/** Everything frozen for one item, so recreation never reshuffles or regrades it. */
+@Serializable
+data class ItemState(
+    val step: PlannedStep,
+    val exerciseId: String? = null,
+    /** Display order of sentence parts or matching terms. */
+    val order: List<Int> = emptyList(),
+    val choice: Int? = null,
+    val typed: String? = null,
+    val arranged: List<Int> = emptyList(),
+    val unchanged: Boolean = false,
+    val result: AnswerResult? = null,
+    val closeness: Closeness = Closeness.NONE,
+    val missed: List<String> = emptyList(),
+    val hintUsed: Boolean = false,
+    val attemptIndex: Int = 1,
+    val activeMs: Long = 0,
+    val recorded: Boolean = false,
+    /** A listening passage was shown as text because no voice could read it. */
+    val readAsText: Boolean = false,
+    /** Placement progress, carried by the placement checkpoints. */
+    val tier: TierProbe? = null,
+)
+
+data class Feedback(
+    val result: AnswerResult,
+    val closeness: Closeness,
+    val missed: List<String>,
+    val correctAnswer: String?,
+    val explanation: String?,
+    /** Hard and Easy are offered only for correct unaided answers that feed the scheduler. */
+    val canRate: Boolean,
+    val canRetry: Boolean,
+)
+
+sealed interface ItemView {
+    data class Study(val detail: SenseDetail, val reason: Reason) : ItemView
+    data class Question(
+        val exercise: Exercise,
+        val state: ItemState,
+        val sense: Sense?,
+        val passage: PassageEntity?,
+        val feedback: Feedback?,
+    ) : ItemView
+    data class Production(
+        val exercise: Exercise,
+        val state: ItemState,
+        val targets: List<Sense>,
+        /** The text being summarised, when the task is about one. */
+        val passage: PassageEntity? = null,
+    ) : ItemView
+}
+
+data class SessionView(
+    val sessionId: String,
+    val title: String,
+    /** "lesson", "review" or "placement". */
+    val kind: String,
+    /** 1-based index of the current item among all items planned so far. */
+    val position: Int,
+    val total: Int,
+    val item: ItemView?,
+)
+
+data class SessionSummary(
+    val answered: Int,
+    val correct: Int,
+    val introduced: List<Sense>,
+    val reviews: Int,
+    val activeMs: Long,
+    val dueTomorrow: Int,
+    val stoppedEarly: Boolean,
+)
+
+/**
+ * Runs one session: plans it, resolves concrete exercises, records answers once, adapts after the checks,
+ * and keeps enough state to resume exactly after rotation or process death.
+ */
+class SessionEngine(
+    private val store: LearnerStore,
+    private val content: ContentRepository,
+    private val dao: LearnerDao,
+    private val clock: AppClock,
+    private val ids: IdSource = IdSource.RANDOM,
+    private val capabilities: suspend () -> Capabilities = { Capabilities() },
+) {
+    private val lock = Mutex()
+
+    suspend fun openSession(): SessionEntity? = dao.openSession()
+
+    suspend fun start(request: SessionRequest): StartResult = lock.withLock {
+        dao.openSession()?.let { return StartResult.Started(it.id) }
+        val goal = store.activeGoal() ?: return StartResult.NoGoal
+        val input = planInput(goal, request)
+        val budget = (request.minutes ?: goal.minutesPerDay) * 60
+
+        val recovery = Planner.recovery(input, budget)
+        val spent = recovery.sumOf { input.durations.of(it.type) }
+        val steps = recovery.toMutableList()
+        var theme = request.theme
+        if (!request.reviewOnly && budget - spent >= MIN_BLOCK_SECONDS) {
+            if (theme == null && request.collectionId == null) {
+                theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), dao.recentSessions(1000).size)
+            }
+            val probed = Planner.probeCandidates(input.copy(theme = theme), newLimit(goal, budget - spent))
+            if (probed.isNotEmpty()) {
+                steps += Planner.probes(probed, input.states)
+                steps += checkpoint(probed.map { it.senseId })
+            }
+        }
+        if (steps.isEmpty()) return StartResult.NothingToLearn
+
+        val now = clock.nowMs()
+        val session = SessionEntity(
+            id = ids.next(),
+            kind = if (steps.any { it.kind == StepKind.PROBE }) "lesson" else "review",
+            startedAt = now,
+            endedAt = null,
+            studyDay = input.today,
+            status = "active",
+            seed = input.seed,
+            title = title(request, theme, steps),
+            topicId = theme,
+            cursor = 0,
+        )
+        dao.saveSession(session)
+        append(session.id, 0, steps)
+        StartResult.Started(session.id)
+    }
+
+    /** A short adaptive check that finds a sensible starting level. It can be stopped at any point. */
+    suspend fun startPlacement(): StartResult = lock.withLock {
+        dao.openSession()?.let { return StartResult.Started(it.id) }
+        val goal = store.activeGoal() ?: return StartResult.NoGoal
+        val now = clock.nowMs()
+        val first = placementProbe(goal, TierProbe(), now, emptySet()) ?: return StartResult.NothingToLearn
+        val session = SessionEntity(
+            id = ids.next(), kind = PLACEMENT, startedAt = now, endedAt = null,
+            studyDay = StudyDay.of(now, store.learner().zone), status = "active", seed = now,
+            title = "Quick start", topicId = null, cursor = 0,
+        )
+        dao.saveSession(session)
+        append(session.id, 0, listOf(first, placementCheckpoint()), TierProbe())
+        StartResult.Started(session.id)
+    }
+
+    /** The placement evidence gathered so far, including from a session stopped early. */
+    suspend fun placementResult(sessionId: String): TierProbe? = lock.withLock {
+        dao.items(sessionId).lastOrNull { it.kind == StepKind.CHECKPOINT.name }?.let { decode(it.payload).tier }
+    }
+
+    /** The current item, with any pending plan step resolved. Null item means the session is finished. */
+    suspend fun view(sessionId: String): SessionView? = lock.withLock {
+        val session = dao.session(sessionId) ?: return null
+        if (session.status == "interrupted") dao.saveSession(session.copy(status = "active"))
+        while (true) {
+            val items = dao.items(sessionId)
+            val current = items.firstOrNull { it.status != DONE && it.status != SKIPPED }
+                ?: return SessionView(sessionId, session.title, session.kind, items.size, items.size, null)
+            val state = decode(current.payload)
+            val view = when (state.step.kind) {
+                StepKind.CHECKPOINT -> {
+                    if (state.step.reason == Reason.PLACEMENT) afterPlacementProbe(session, current, state, items)
+                    else afterChecks(session, current, state, items)
+                    continue
+                }
+                StepKind.STUDY -> content.detail(state.step.senseId!!)?.let { ItemView.Study(it, state.step.reason) }
+                StepKind.PRODUCTION -> production(current, state)
+                StepKind.PROBE, StepKind.EXERCISE -> question(current, state)
+            }
+            if (view == null) {
+                dao.saveItems(listOf(current.copy(status = SKIPPED)))
+                continue
+            }
+            return if (session.kind == PLACEMENT) {
+                val answered = items.count { it.kind == StepKind.PROBE.name && it.status != PENDING }
+                SessionView(sessionId, session.title, session.kind, answered + 1, TierProbe.MAX_PROMPTS, view)
+            } else {
+                // Checkpoints are planning steps the learner never sees, so they are not counted.
+                val visible = items.filter { it.kind != StepKind.CHECKPOINT.name }
+                val position = visible.count { it.position < current.position } + 1
+                SessionView(sessionId, session.title, session.kind, position, visible.size, view)
+            }
+        }
+        @Suppress("UNREACHABLE_CODE")
+        null
+    }
+
+    /** Marks a study card as taught. */
+    suspend fun studied(sessionId: String): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        val senseId = state.step.senseId ?: return
+        if (store.senseState(senseId).instructedAtMs == null) {
+            val revision = content.sense(senseId)?.revision ?: 1
+            store.introduce(senseId, revision)
+        }
+        finishItem(item, state.copy(activeMs = state.activeMs))
+    }
+
+    /** The learner already knows a word on a study card: ask for a blind check instead of teaching it. */
+    suspend fun claimKnown(sessionId: String): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        val senseId = state.step.senseId ?: return
+        store.claimKnown(senseId)
+        // The definition is now visible, so the check waits for a later session.
+        store.expose(senseId)
+        dao.saveItems(listOf(item.copy(status = SKIPPED)))
+        dao.items(sessionId).filter { it.senseId == senseId && it.status == PENDING }
+            .let { later -> dao.saveItems(later.map { it.copy(status = SKIPPED) }) }
+    }
+
+    suspend fun hint(sessionId: String): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        if (state.result == null) save(item, state.copy(hintUsed = true))
+    }
+
+    /** Grades a closed item. Misses are recorded at once; a correct answer waits for an optional rating. */
+    suspend fun answer(sessionId: String, response: Response, activeMs: Long, canListen: Boolean = true): Feedback? = lock.withLock {
+        val (item, state) = current(sessionId) ?: return null
+        val exercise = state.exerciseId?.let { content.exercise(it) } ?: return null
+        if (state.result != null) return feedback(exercise, state)
+        val grade = Grader.grade(exercise, response)
+        var next = state.copy(
+            result = grade.result,
+            closeness = grade.closeness,
+            missed = grade.missed,
+            activeMs = activeMs.coerceIn(0, MAX_ITEM_MS),
+            choice = (response as? Response.Choice)?.index,
+            typed = (response as? Response.Typed)?.text,
+            arranged = (response as? Response.Order)?.parts.orEmpty(),
+            unchanged = response == Response.Unchanged,
+            readAsText = !canListen && exercise.payload.skill == LISTENING_PASSAGE,
+        )
+        if (state.step.reason == Reason.PLACEMENT) {
+            // Placement measures and does not teach, so no answer is revealed.
+            finishItem(item, record(item, next, exercise, null))
+            return null
+        }
+        if (grade.result != AnswerResult.CORRECT) next = record(item, next, exercise, null)
+        save(item, next, ANSWERED)
+        feedback(exercise, next)
+    }
+
+    /** Leaves the feedback screen, recording a correct answer with the learner's optional rating. */
+    suspend fun proceed(sessionId: String, rating: Rating? = null): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        val exercise = state.exerciseId?.let { content.exercise(it) }
+        var next = state
+        if (exercise != null && state.result != null && !state.recorded) next = record(item, state, exercise, rating)
+        finishItem(item, next)
+    }
+
+    /** Another go at a missed item. Retries are practice and never count as evidence. */
+    suspend fun retry(sessionId: String): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        if (state.result == null || state.result == AnswerResult.CORRECT) return
+        save(
+            item,
+            state.copy(result = null, choice = null, typed = null, arranged = emptyList(), unchanged = false,
+                closeness = Closeness.NONE, missed = emptyList(), recorded = false, attemptIndex = state.attemptIndex + 1),
+            PENDING,
+        )
+    }
+
+    suspend fun skip(sessionId: String): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        val exercise = state.exerciseId?.let { content.exercise(it) }
+        var next = state
+        if (exercise != null && state.result == null && exercise.type.interaction != Interaction.WRITE &&
+            exercise.type.interaction != Interaction.SPEAK
+        ) {
+            next = record(item, state.copy(result = AnswerResult.SKIPPED), exercise, null)
+        }
+        save(item, next, SKIPPED)
+    }
+
+    suspend fun productionDone(sessionId: String, spoken: Boolean, activeMs: Long): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        val exercise = state.exerciseId?.let { content.exercise(it) } ?: return
+        store.recordProduction(exercise.id, exercise.type.code, state.step.targets.ifEmpty { exercise.payload.targets },
+            spoken, activeMs.coerceIn(0, MAX_ITEM_MS * 4))
+        finishItem(item, state.copy(activeMs = activeMs))
+    }
+
+    /** A disputed question stops counting and is kept in the local report list. */
+    suspend fun report(sessionId: String, category: String, note: String?): Unit = lock.withLock {
+        val (item, state) = current(sessionId) ?: return
+        val exercise = state.exerciseId?.let { content.exercise(it) } ?: return
+        dao.insertFlag(FlagEntity(ids.next(), "question", exercise.id, exercise.revision, category, note, clock.nowMs()))
+        store.invalidate(exercise.id, exercise.revision, category)
+        finishItem(item, state.copy(recorded = true))
+    }
+
+    suspend fun interrupt(sessionId: String): Unit = lock.withLock {
+        val session = dao.session(sessionId) ?: return
+        if (session.status == "active") dao.saveSession(session.copy(status = "interrupted"))
+    }
+
+    /** Ends the session and returns what happened. Unanswered items are simply not counted. */
+    suspend fun finish(sessionId: String): SessionSummary? = lock.withLock {
+        val session = dao.session(sessionId) ?: return null
+        val items = dao.items(sessionId)
+        for (item in items.filter { it.status == ANSWERED }) {
+            val state = decode(item.payload)
+            val exercise = state.exerciseId?.let { content.exercise(it) } ?: continue
+            if (!state.recorded) save(item, record(item, state, exercise, null), DONE)
+        }
+        val latest = dao.items(sessionId)
+        val stoppedEarly = latest.any { it.status == PENDING }
+        if (session.endedAt == null) {
+            dao.saveSession(session.copy(status = if (stoppedEarly) "abandoned" else "completed", endedAt = clock.nowMs()))
+        }
+        val tokens = latest.map { it.attemptToken }
+        val attempts = tokens.flatMap { token ->
+            listOfNotNull(dao.attemptByToken(token), dao.attemptByToken("$token#2"), dao.attemptByToken("$token#3"))
+        }
+        val scored = attempts.filter { it.result == AnswerResult.CORRECT.name || it.result == AnswerResult.INCORRECT.name || it.result == AnswerResult.DONT_KNOW.name }
+        val introducedIds = latest.filter { it.kind == StepKind.STUDY.name && it.status == DONE }.mapNotNull { it.senseId }
+        val senses = content.senses(introducedIds)
+        SessionSummary(
+            answered = scored.size,
+            correct = scored.count { it.result == AnswerResult.CORRECT.name },
+            introduced = introducedIds.mapNotNull(senses::get),
+            reviews = attempts.count { it.purpose == Purpose.SCHEDULED_REVIEW.name || it.purpose == Purpose.DELAYED_CHECK.name },
+            activeMs = latest.sumOf { decode(it.payload).activeMs },
+            dueTomorrow = dao.dueCount(session.studyDay + 1),
+            stoppedEarly = stoppedEarly,
+        )
+    }
+
+    // Planning helpers
+
+    private suspend fun planInput(goal: GoalSpec, request: SessionRequest): PlanInput {
+        val zone = StudyDay.zoneOf(store.learner().zone)
+        val now = clock.nowMs()
+        val today = StudyDay.of(now, zone)
+        val capability = capabilities()
+        return PlanInput(
+            today = today,
+            todayStartMs = StudyDay.startMillis(today, zone),
+            nowMs = now,
+            states = store.allSenseStates(),
+            candidates = content.candidates(goal, request.collectionId),
+            durations = durations(),
+            estimatedBand = capability.estimatedBand,
+            originalOrder = goal.originalOrder || request.collectionId != null,
+            seed = now,
+        )
+    }
+
+    private suspend fun durations(): Durations = Durations(
+        dao.recentDurations(500).groupBy { ExerciseType.of(it.exercise) }
+            .mapNotNull { (type, values) -> type?.let { it to values.map { value -> value.activeMs } } }.toMap(),
+    )
+
+    private suspend fun topicStats(): Map<String, TopicStat> {
+        val since = clock.nowMs() - 30L * 24 * 60 * 60 * 1000
+        val attempts = dao.attemptsBetween(since, clock.nowMs() + 1).filter { it.attemptIndex == 1 && it.independent }
+        val states = dao.senseStates()
+        val ids = (attempts.map { it.senseId } + states.map { it.senseId }).filter { it.isNotEmpty() }.distinct()
+        val topics = ids.associateWith { content.detail(it)?.topics?.firstOrNull()?.id }
+        return (topics.values.filterNotNull()).distinct().associateWith { topic ->
+            val mine = attempts.filter { topics[it.senseId] == topic }
+            TopicStat(
+                attempts = mine.size,
+                correct = mine.count { it.result == AnswerResult.CORRECT.name },
+                introduced = states.count { it.instructedAt != null && topics[it.senseId] == topic },
+            )
+        }
+    }
+
+    private suspend fun newLimit(goal: GoalSpec, seconds: Int): Int {
+        val byTime = (seconds / Feasibility.SECONDS_PER_NEW_SENSE).coerceIn(Planner.MIN_NEW, Planner.MAX_NEW)
+        val last = dao.recentSessions(1).firstOrNull()
+        val returning = last != null && StudyDay.of(clock.nowMs(), store.learner().zone) - last.studyDay > RETURN_GAP_DAYS
+        // A cold start begins with one five-word block; so does the first day back after a break.
+        if (last == null || returning || goal.metric == GoalMetric.OPEN_PRACTICE) return Planner.MIN_NEW
+        return byTime
+    }
+
+    private fun checkpoint(probed: List<String>) =
+        PlannedStep(StepKind.CHECKPOINT, Reason.CHECK_WHAT_YOU_KNOW, Purpose.PRACTICE, targets = probed)
+
+    /** After the checks: check a few more if too few gaps appeared, then teach the gaps. */
+    private suspend fun afterChecks(session: SessionEntity, item: SessionItemEntity, state: ItemState, items: List<SessionItemEntity>) {
+        val goal = store.activeGoal()
+        val probed = state.step.targets
+        val states = probed.associateWith { store.senseState(it) }
+        val gaps = probed.filter { isGap(states.getValue(it)) }
+        dao.saveItems(listOf(item.copy(status = DONE)))
+        if (goal == null) return
+
+        val budget = goal.minutesPerDay * 60
+        val spent = items.sumOf { decode(it.payload).activeMs }.toInt() / 1000
+        val input = planInput(goal, SessionRequest()).copy(seed = session.seed)
+        val moreRounds = items.count { decode(it.payload).step.kind == StepKind.CHECKPOINT } < MAX_PROBE_ROUNDS
+        if (gaps.size < Planner.MIN_NEW && moreRounds && spent < budget / 2) {
+            val more = Planner.probeCandidates(input.copy(theme = session.topicId), Planner.MIN_NEW, probed.toSet())
+            if (more.isNotEmpty()) {
+                append(session.id, items.size, Planner.probes(more, input.states) + checkpoint(probed + more.map { it.senseId }))
+                return
+            }
+        }
+        val selected = gaps.take(Planner.MAX_NEW)
+        val materials = content.materials(selected.toSet(), goal.profileId)
+        val steps = Planner.instruction(input, selected, materials, (budget - spent).coerceAtLeast(0))
+        append(session.id, items.size, steps)
+    }
+
+    private fun placementCheckpoint() = PlannedStep(StepKind.CHECKPOINT, Reason.PLACEMENT, Purpose.DIAGNOSTIC)
+
+    /** A question at the current band, alternating recognition and typed recall, from a new topic if possible. */
+    private suspend fun placementProbe(goal: GoalSpec, tier: TierProbe, seed: Long, used: Set<String>): PlannedStep? {
+        val states = store.allSenseStates()
+        val byBand = content.candidates(goal)
+            .filter { it.senseId !in used && states[it.senseId]?.instructedAtMs == null }
+            .groupBy { it.band ?: TierProbe.START_BAND }
+        val band = (0 until TierProbe.MAX_BAND).asSequence()
+            .flatMap { sequenceOf(tier.band - it, tier.band + it) }
+            .firstOrNull { !byBand[it].isNullOrEmpty() } ?: return null
+        val pool = byBand.getValue(band)
+        val type = if (tier.answered % 2 == 0) ExerciseType.MEANING_IN_CONTEXT else ExerciseType.DEFINITION_RECALL
+        val ordered = pool.filter { it.topic !in tier.domains }.ifEmpty { pool }
+            .shuffled(kotlin.random.Random(seed + tier.answered))
+        for (candidate in ordered.take(8)) {
+            val exercise = content.exercisesFor(candidate.senseId)
+                .firstOrNull { it.type == type && it.partition != "assessment" } ?: continue
+            return PlannedStep(StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, candidate.senseId, type, exercise.id)
+        }
+        return null
+    }
+
+    private suspend fun afterPlacementProbe(
+        session: SessionEntity,
+        item: SessionItemEntity,
+        state: ItemState,
+        items: List<SessionItemEntity>,
+    ) {
+        var tier = state.tier ?: TierProbe()
+        val probe = items.lastOrNull { it.position < item.position && it.kind == StepKind.PROBE.name }
+        if (probe != null) {
+            val answered = decode(probe.payload)
+            val exercise = answered.exerciseId?.let { content.exercise(it) }
+            val channel = exercise?.channel
+            if (channel != null) {
+                val domain = probe.senseId?.let { content.detail(it)?.topics?.firstOrNull()?.id }.orEmpty()
+                tier = tier.record(channel, answered.result ?: AnswerResult.SKIPPED, domain, answered.hintUsed)
+            }
+        }
+        dao.saveItems(listOf(item.copy(status = DONE, payload = encode(state.copy(tier = tier)))))
+        val goal = store.activeGoal() ?: return
+        if (tier.finished) return
+        val used = items.mapNotNullTo(mutableSetOf()) { it.senseId }
+        val next = placementProbe(goal, tier, session.seed, used) ?: return
+        append(session.id, items.size, listOf(next, placementCheckpoint()), tier)
+    }
+
+    private fun isGap(state: SenseState): Boolean =
+        state.instructedAtMs == null && (state.origin == Origin.NEW || state.origin == Origin.PREVIOUSLY_EXPOSED)
+
+    private suspend fun append(sessionId: String, from: Int, steps: List<PlannedStep>, tier: TierProbe? = null) {
+        dao.saveItems(
+            steps.mapIndexed { index, step ->
+                SessionItemEntity(
+                    sessionId = sessionId,
+                    position = from + index,
+                    kind = step.kind.name,
+                    exerciseId = step.exerciseId,
+                    senseId = step.senseId,
+                    purpose = step.purpose.name,
+                    attemptToken = "$sessionId:${from + index}",
+                    status = PENDING,
+                    payload = encode(ItemState(step, step.exerciseId, tier = tier.takeIf { step.kind == StepKind.CHECKPOINT })),
+                )
+            },
+        )
+    }
+
+    private suspend fun question(item: SessionItemEntity, state: ItemState): ItemView? {
+        var current = state
+        var exercise = current.exerciseId?.let { content.exercise(it) }
+        if (exercise == null) {
+            exercise = choose(item, current) ?: return null
+            current = current.copy(exerciseId = exercise.id, order = displayOrder(exercise, item))
+            save(item, current)
+        } else if (current.order.isEmpty() && exercise.payload.parts.isNotEmpty()) {
+            current = current.copy(order = displayOrder(exercise, item))
+            save(item, current)
+        }
+        val sense = (exercise.senseId ?: current.step.senseId)?.let { content.sense(it) }
+        val passage = exercise.passageId?.let { content.passage(it) }
+        val feedback = if (current.result != null) feedback(exercise, current) else null
+        return ItemView.Question(exercise, current, sense, passage, feedback)
+    }
+
+    private suspend fun production(item: SessionItemEntity, state: ItemState): ItemView? {
+        val exercise = state.exerciseId?.let { content.exercise(it) } ?: choose(item, state) ?: return null
+        val current = if (state.exerciseId == null) state.copy(exerciseId = exercise.id).also { save(item, it) } else state
+        val targets = content.senses(current.step.targets.ifEmpty { exercise.payload.targets })
+        return ItemView.Production(exercise, current, targets.values.toList(), exercise.passageId?.let { content.passage(it) })
+    }
+
+    private fun displayOrder(exercise: Exercise, item: SessionItemEntity): List<Int> {
+        val indices = exercise.payload.parts.indices.toList()
+        if (indices.size < 2) return indices
+        val random = kotlin.random.Random(item.attemptToken.hashCode().toLong())
+        var order = indices.shuffled(random)
+        while (order == indices) order = indices.shuffled(random)
+        return order
+    }
+
+    /** A fresh item of the planned type, else a suitable substitute; delayed checks use held-out stems. */
+    private suspend fun choose(item: SessionItemEntity, state: ItemState): Exercise? {
+        val senseId = state.step.senseId ?: return null
+        val wanted = state.step.type ?: return null
+        val canSpeak = capabilities().canSpeak
+        val seen = store.senseState(senseId).seenStems
+        val used = dao.items(item.sessionId).mapNotNullTo(mutableSetOf()) { it.exerciseId?.takeIf { id -> id != item.exerciseId } }
+        val all = content.exercisesFor(senseId).filter { canSpeak || it.type !in AUDIO_REQUIRED }
+        for (type in listOf(wanted) + substitutes(wanted)) {
+            var options = all.filter { it.type == type }
+            options = if (type == ExerciseType.DELAYED_RECALL) {
+                options.sortedBy { if (it.partition == "verification") 0 else 1 }
+            } else {
+                options.filter { it.partition != "assessment" }
+            }
+            val choice = options.firstOrNull { it.family !in seen && it.id !in used }
+                ?: options.firstOrNull { it.id !in used }.takeIf { type != ExerciseType.DELAYED_RECALL }
+                ?: options.firstOrNull().takeIf { type != ExerciseType.DELAYED_RECALL }
+            if (choice != null) return choice
+        }
+        return null
+    }
+
+    private fun substitutes(type: ExerciseType): List<ExerciseType> = when (type) {
+        ExerciseType.LISTEN_AND_CHOOSE -> listOf(ExerciseType.MEANING_IN_CONTEXT)
+        ExerciseType.MEANING_IN_CONTEXT -> listOf(ExerciseType.LISTEN_AND_CHOOSE, ExerciseType.MATCHING)
+        ExerciseType.CLOZE -> listOf(ExerciseType.DEFINITION_RECALL)
+        ExerciseType.DEFINITION_RECALL -> listOf(ExerciseType.CLOZE)
+        ExerciseType.DELAYED_RECALL -> listOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
+        ExerciseType.SENTENCE_BUILDING, ExerciseType.COLLOCATION, ExerciseType.ERROR_CORRECTION, ExerciseType.WORD_FORMATION ->
+            listOf(ExerciseType.SENTENCE_BUILDING, ExerciseType.COLLOCATION, ExerciseType.ERROR_CORRECTION, ExerciseType.WORD_FORMATION)
+        else -> emptyList()
+    }
+
+    private suspend fun record(item: SessionItemEntity, state: ItemState, exercise: Exercise, rating: Rating?): ItemState {
+        val senseId = exercise.senseId ?: state.step.senseId ?: ""
+        val token = if (state.attemptIndex == 1) item.attemptToken else "${item.attemptToken}#${state.attemptIndex}"
+        store.recordAnswer(
+            AnswerInput(
+                senseId = senseId,
+                senseRevision = senseId.takeIf { it.isNotEmpty() }?.let { content.sense(it)?.revision } ?: 1,
+                questionId = exercise.id,
+                questionRevision = exercise.revision,
+                exercise = exercise.type.code,
+                channel = if (senseId.isEmpty()) null else exercise.channel,
+                // Passage questions record how the text was actually taken in.
+                skill = when (exercise.payload.skill) {
+                    LISTENING_PASSAGE -> if (state.readAsText) Skill.READING else Skill.LISTENING
+                    else -> exercise.type.skill
+                },
+                purpose = if (state.attemptIndex > 1) Purpose.PRACTICE else state.step.purpose,
+                result = state.result ?: AnswerResult.SKIPPED,
+                hintUsed = state.hintUsed,
+                attemptIndex = state.attemptIndex,
+                independent = !state.hintUsed && state.attemptIndex == 1,
+                activeMs = state.activeMs,
+                stemId = exercise.family,
+                responseMode = exercise.type.interaction.name.lowercase(),
+                attemptToken = token,
+                learnerRating = rating,
+            ),
+        )
+        return state.copy(recorded = true)
+    }
+
+    private fun feedback(exercise: Exercise, state: ItemState): Feedback {
+        val result = state.result ?: AnswerResult.SKIPPED
+        val payload = exercise.payload
+        val answer = when (exercise.type.interaction) {
+            Interaction.CHOICE -> payload.correct?.let { payload.options.getOrNull(it) }
+            Interaction.ORDER -> payload.orders.firstOrNull()?.joinToString(" ") { payload.parts[it] }
+            else -> payload.accepted.firstOrNull()
+        }
+        val evidence = state.attemptIndex == 1 && !state.hintUsed &&
+            (state.step.purpose == Purpose.LEARNING || state.step.purpose == Purpose.SCHEDULED_REVIEW ||
+                state.step.purpose == Purpose.DELAYED_CHECK) && exercise.channel != null
+        val typedLike = exercise.type.interaction != Interaction.CHOICE && exercise.type.interaction != Interaction.MATCH
+        return Feedback(
+            result = result,
+            closeness = state.closeness,
+            missed = state.missed,
+            correctAnswer = answer,
+            explanation = payload.explanation,
+            canRate = result == AnswerResult.CORRECT && evidence && !state.recorded,
+            canRetry = result != AnswerResult.CORRECT && result != AnswerResult.SKIPPED && typedLike && state.attemptIndex < 3,
+        )
+    }
+
+    private suspend fun current(sessionId: String): Pair<SessionItemEntity, ItemState>? {
+        val item = dao.items(sessionId).firstOrNull { it.status != DONE && it.status != SKIPPED } ?: return null
+        return item to decode(item.payload)
+    }
+
+    private suspend fun save(item: SessionItemEntity, state: ItemState, status: String? = null) {
+        val fresh = dao.items(item.sessionId).firstOrNull { it.position == item.position } ?: item
+        dao.saveItems(listOf(fresh.copy(exerciseId = state.exerciseId ?: fresh.exerciseId, status = status ?: fresh.status, payload = encode(state))))
+    }
+
+    private suspend fun finishItem(item: SessionItemEntity, state: ItemState) = save(item, state, DONE)
+
+    private suspend fun title(request: SessionRequest, theme: String?, steps: List<PlannedStep>): String {
+        request.collectionId?.let { id -> content.collections().firstOrNull { it.id == id }?.let { return it.title } }
+        theme?.let { id -> content.topics().firstOrNull { it.id == id }?.let { return it.title } }
+        return if (steps.all { it.kind == StepKind.EXERCISE }) "Review" else "Lesson"
+    }
+
+    private fun encode(state: ItemState): String = json.encodeToString(ItemState.serializer(), state)
+    private fun decode(text: String): ItemState = json.decodeFromString(ItemState.serializer(), text)
+
+    private companion object {
+        const val PLACEMENT = "placement"
+        const val PENDING = "pending"
+        const val ANSWERED = "answered"
+        const val DONE = "done"
+        const val SKIPPED = "skipped"
+        const val MIN_BLOCK_SECONDS = 5 * 60
+        const val MAX_PROBE_ROUNDS = 2
+        const val RETURN_GAP_DAYS = 3
+        const val MAX_ITEM_MS = 5L * 60 * 1000
+        const val LISTENING_PASSAGE = "listening"
+        val AUDIO_REQUIRED = setOf(
+            ExerciseType.LISTEN_AND_CHOOSE, ExerciseType.DICTATION, ExerciseType.LISTEN_AND_COMPLETE, ExerciseType.MINIMAL_PAIRS,
+        )
+        val json = Json { ignoreUnknownKeys = true }
+    }
+}

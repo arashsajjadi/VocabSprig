@@ -1,0 +1,241 @@
+package com.arashsajjadi.vocabsprig.session
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.arashsajjadi.vocabsprig.data.AppClock
+import com.arashsajjadi.vocabsprig.data.content.ContentRepository
+import com.arashsajjadi.vocabsprig.data.learner.LearnerDatabase
+import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
+import com.arashsajjadi.vocabsprig.exercises.Exercise
+import com.arashsajjadi.vocabsprig.exercises.ExerciseType
+import com.arashsajjadi.vocabsprig.exercises.Interaction
+import com.arashsajjadi.vocabsprig.exercises.Response
+import com.arashsajjadi.vocabsprig.learning.Channel
+import com.arashsajjadi.vocabsprig.learning.GoalMetric
+import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.Lifecycle
+import com.arashsajjadi.vocabsprig.learning.Origin
+import com.arashsajjadi.vocabsprig.learning.StepKind
+import com.arashsajjadi.vocabsprig.learning.StudyDay
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/** The first lesson of the specification, run end to end against the packaged content. */
+@RunWith(RobolectricTestRunner::class)
+class GoldenLessonTest {
+    private val zone = ZoneId.of("America/Regina")
+
+    private class Calendar(private val zoneId: ZoneId) : AppClock {
+        var now = 0L
+        fun at(day: Int) {
+            now = LocalDateTime.of(2027, 3, 1, 9, 0).plusDays((day - 1).toLong()).atZone(zoneId).toInstant().toEpochMilli()
+        }
+        fun tick() {
+            now += 20_000
+        }
+        override fun nowMs(): Long = now
+        override fun zone(): ZoneId = zoneId
+    }
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val calendar = Calendar(zone).apply { at(1) }
+    private lateinit var db: LearnerDatabase
+    private lateinit var store: LearnerStore
+    private lateinit var content: ContentRepository
+
+    @Before
+    fun open() {
+        db = Room.inMemoryDatabaseBuilder(context, LearnerDatabase::class.java).allowMainThreadQueries().build()
+        store = LearnerStore(db, calendar)
+        content = ContentRepository(context, db.dao())
+    }
+
+    @After
+    fun close() = db.close()
+
+    private fun engine() = SessionEngine(store, content, db.dao(), calendar)
+
+    private fun correct(exercise: Exercise): Response {
+        val payload = exercise.payload
+        return when (exercise.type.interaction) {
+            Interaction.CHOICE -> Response.Choice(payload.correct!!)
+            Interaction.TYPED, Interaction.DICTATION -> Response.Typed(payload.accepted.first())
+            Interaction.ORDER -> Response.Order(payload.orders.first())
+            Interaction.CORRECTION -> if (payload.unchanged) Response.Unchanged else Response.Typed(payload.accepted.first())
+            else -> error("unexpected ${exercise.type}")
+        }
+    }
+
+    /** Plays a whole session; probes get "I don't know", everything else is answered correctly. */
+    private suspend fun play(
+        engine: SessionEngine,
+        sessionId: String,
+        canListen: (Exercise) -> Boolean = { true },
+    ): List<String> {
+        val seen = mutableListOf<String>()
+        repeat(200) {
+            calendar.tick()
+            when (val item = engine.view(sessionId)!!.item ?: return seen) {
+                is ItemView.Study -> {
+                    seen += "study:${item.detail.sense.lemma}"
+                    engine.studied(sessionId)
+                }
+                is ItemView.Question -> {
+                    if (item.feedback != null) {
+                        engine.proceed(sessionId)
+                    } else {
+                        seen += "${item.state.step.kind}:${item.exercise.type.code}"
+                        val probe = item.state.step.kind == StepKind.PROBE
+                        val response = if (probe) Response.DontKnow else correct(item.exercise)
+                        engine.answer(sessionId, response, 5_000, canListen(item.exercise))
+                    }
+                }
+                is ItemView.Production -> {
+                    seen += "production:${item.exercise.type.code}"
+                    engine.productionDone(sessionId, spoken = false, activeMs = 60_000)
+                }
+            }
+        }
+        error("session did not finish")
+    }
+
+    private suspend fun goal() = store.setGoal(
+        GoalSpec(
+            "g", 0, "celpip-general", GoalMetric.RETAINED, 1200, 60, 127,
+            startDay = StudyDay.of(calendar.now, zone), deadlineDay = StudyDay.of(calendar.now, zone) + 29,
+        ),
+    )
+
+    private val golden = listOf("mitigate", "drainage", "allocate", "viable", "resilient")
+
+    private suspend fun senseIds() = content.collectionSenseIds("starter-flood").take(5)
+
+    @Test
+    fun theFirstLessonChecksTeachesPractisesAndSchedules() = runBlocking {
+        goal()
+        val engine = engine()
+        val start = engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started
+        val seen = play(engine, start.sessionId)
+
+        assertEquals(List(5) { "PROBE:E03" }, seen.take(5))
+        assertEquals(golden.map { "study:$it" }, seen.subList(5, 10))
+        assertTrue("reading passage", "EXERCISE:E16" in seen)
+        assertTrue("word order bridge", "EXERCISE:E07" in seen)
+        assertTrue("recommendation", "production:E23" in seen)
+
+        val summary = engine.finish(start.sessionId)!!
+        assertEquals(golden, summary.introduced.map { it.lemma })
+        assertTrue(!summary.stoppedEarly)
+        for (id in senseIds()) {
+            val state = store.senseState(id)
+            assertEquals(Origin.NEW, state.origin)
+            assertEquals(Lifecycle.CONSOLIDATING, state.lifecycle)
+            assertTrue(Channel.PRODUCTIVE in state.memory && Channel.RECEPTIVE in state.memory)
+        }
+    }
+
+    @Test
+    fun aListeningPassageShownAsTextCountsAsReading() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val listening = mutableListOf<String>()
+        // No voice for the first listening question, a working one for the rest.
+        play(engine, id) { exercise ->
+            if (exercise.payload.skill == "listening") listening += exercise.id
+            listening.firstOrNull() != exercise.id
+        }
+
+        val recorded = db.dao().allAttempts().filter { it.questionId in listening }.associate { it.questionId to it.skill }
+        assertTrue("the lesson has listening questions", listening.isNotEmpty())
+        assertEquals("READING", recorded[listening.first()])
+        assertTrue(listening.drop(1).all { recorded[it] == "LISTENING" })
+    }
+
+    @Test
+    fun aNewProcessResumesTheSameItemAndRepeatedTapsDoNothing() = runBlocking {
+        goal()
+        val first = engine()
+        val id = (first.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val before = first.view(id)!!.item as ItemView.Question
+        first.answer(id, Response.DontKnow, 3_000)
+        first.answer(id, Response.DontKnow, 3_000)
+
+        val resumed = engine()
+        assertEquals(StartResult.Started(id), resumed.start(SessionRequest()))
+        val after = resumed.view(id)!!.item as ItemView.Question
+        assertEquals(before.exercise.id, after.exercise.id)
+        assertTrue(after.feedback != null)
+        resumed.proceed(id)
+        resumed.proceed(id) // The next item is unanswered; this advances past it without recording anything.
+        assertEquals(1, db.dao().allAttempts().size)
+    }
+
+    private suspend fun place(engine: SessionEngine, knows: Boolean): String {
+        val id = (engine.startPlacement() as StartResult.Started).sessionId
+        repeat(40) {
+            calendar.tick()
+            val item = engine.view(id)!!.item as ItemView.Question? ?: return id
+            engine.answer(id, if (knows) correct(item.exercise) else Response.DontKnow, 4_000)
+        }
+        error("placement did not end")
+    }
+
+    @Test
+    fun placementClimbsWhenAnswersAreRightAndCountsKnownWords() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = place(engine, knows = true)
+        val result = engine.placementResult(id)!!
+        assertTrue("prompts ${result.answered}", result.answered in 12..30)
+        assertTrue("band ${result.estimatedBand()}", result.estimatedBand() >= 4)
+        assertTrue(store.allSenseStates().values.any { it.origin == Origin.PREVIOUSLY_KNOWN })
+        assertTrue(store.allSenseStates().values.all { it.memory.isEmpty() })
+    }
+
+    @Test
+    fun placementDropsWhenWordsAreUnknownAndTeachesNothing() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = place(engine, knows = false)
+        val result = engine.placementResult(id)!!
+        assertTrue("band ${result.estimatedBand()}", result.estimatedBand() <= 2)
+        assertTrue(store.allSenseStates().values.all { it.origin == Origin.NEW && it.instructedAtMs == null })
+    }
+
+    @Test
+    fun aWeekLaterTheDelayedChecksUseHeldOutSentences() = runBlocking {
+        goal()
+        val engine = engine()
+        val first = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        play(engine, first)
+        engine.finish(first)
+
+        calendar.at(9)
+        val second = (engine.start(SessionRequest(reviewOnly = true)) as StartResult.Started).sessionId
+        val seen = play(engine, second)
+        assertTrue(seen.count { it == "EXERCISE:${ExerciseType.DELAYED_RECALL.code}" } == 5)
+        engine.finish(second)
+
+        // The third success day comes when the scheduler brings the words back.
+        val due = senseIds().maxOf { id -> store.senseState(id).memory.values.maxOf { it.dueDay } }
+        calendar.at((due - StudyDay.of(calendar.now, zone)).toInt() + 9)
+        val third = (engine.start(SessionRequest(reviewOnly = true)) as StartResult.Started).sessionId
+        play(engine, third)
+        engine.finish(third)
+        for (id in senseIds()) {
+            val state = store.senseState(id)
+            assertEquals(state.senseId, Lifecycle.RETAINED, state.lifecycle)
+            assertTrue(state.isNewlyRetained)
+        }
+    }
+}
