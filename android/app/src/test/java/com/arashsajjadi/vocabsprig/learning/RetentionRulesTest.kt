@@ -129,6 +129,13 @@ class RetentionRulesTest {
     }
 
     @Test
+    fun anAuditMissOnARetainedWordIsALapse() {
+        val h = qualifyingHistory()
+        h.answer(s, h.at(20), correct = false, purpose = Purpose.AUDIT, rating = null)
+        assertEquals(Lifecycle.LAPSED, h.project().sense(s).lifecycle)
+    }
+
+    @Test
     fun anAuditMissOnAWordKnownBeforeMakesItAGapThatStaysKnownBefore() {
         val h = History()
         h.answer(s, h.at(1), purpose = Purpose.DIAGNOSTIC, rating = null)

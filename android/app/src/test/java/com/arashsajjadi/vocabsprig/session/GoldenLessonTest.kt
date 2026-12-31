@@ -130,6 +130,51 @@ class GoldenLessonTest {
     private val golden = listOf("mitigate", "drainage", "allocate", "viable", "resilient")
 
     @Test
+    fun retriesAndSkipsAreNotEvidence() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        calendar.tick()
+        val first = engine.view(id)!!.item as ItemView.Question
+        engine.answer(id, Response.DontKnow, 5_000, true)
+        engine.retry(id)
+        calendar.tick()
+        engine.answer(id, correct(first.exercise), 5_000, true)
+        engine.proceed(id)
+        assertEquals(Origin.NEW, store.senseState(first.exercise.senseId!!).origin)
+        calendar.tick()
+        val second = (engine.view(id)!!.item as ItemView.Question).exercise.senseId!!
+        engine.skip(id)
+        assertEquals(Origin.UNKNOWN, store.senseState(second).origin)
+        assertTrue(db.dao().allAttempts().any { it.senseId == second && it.result == "SKIPPED" })
+    }
+
+    @Test
+    fun withoutAVoiceNoQuestionNeedsSound() = runBlocking {
+        goal()
+        val engine = SessionEngine(store, content, db.dao(), calendar, capabilities = { Capabilities(canSpeak = false) })
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val types = mutableSetOf<ExerciseType>()
+        repeat(200) {
+            calendar.tick()
+            when (val item = engine.view(id)!!.item ?: return@repeat) {
+                is ItemView.Study -> engine.studied(id)
+                is ItemView.Production -> engine.productionDone(id, spoken = false, activeMs = 60_000)
+                is ItemView.Question -> if (item.feedback != null) {
+                    engine.proceed(id)
+                } else {
+                    types += item.exercise.type
+                    val answer = if (item.state.step.kind == StepKind.PROBE) Response.DontKnow else correct(item.exercise)
+                    engine.answer(id, answer, 5_000, false)
+                }
+            }
+        }
+        assertTrue("$types", ExerciseType.CLOZE in types)
+        val audio = listOf(ExerciseType.LISTEN_AND_CHOOSE, ExerciseType.DICTATION, ExerciseType.LISTEN_AND_COMPLETE)
+        assertTrue("$types", types.none { it in audio })
+    }
+
+    @Test
     fun otherSensesOfAWordAreRelatedSoTheyAreTaughtApart() = runBlocking {
         goal()
         val candidates = content.candidates(store.activeGoal()!!)
