@@ -218,8 +218,9 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
         if zipf is not None:
             rows["difficulty_evidence"].append({
                 "id": f"vs.d.{number}.zipf", "entityId": sense.id, "scope": "lemma", "measure": "frequency",
-                "unit": "zipf", "value": round(zipf, 2), "population": "general English text and subtitles",
-                "modality": "mixed", "sourceId": "wordfreq", "note": "Lemma frequency, not a sense or test level.",
+                "unit": "zipf", "value": round(zipf, 2), "population": "English books 2000-2019 and film subtitles",
+                "modality": "mixed", "sourceId": "google-books-ngrams",
+                "note": "Mean of Google Books and OpenSubtitles lemma frequency, not a sense or test level.",
             })
         for item in generated:
             exercise_rows.append(exercise_row(item, sense.revision, sense.id))

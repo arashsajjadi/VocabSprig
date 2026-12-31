@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Freeze the third-party evidence the build needs into evidence/, so building stays offline.
 
-    pip install wordfreq==3.1.1
-    python3 dataset-builder/freeze_evidence.py --cmudict cmudict.dict
-    python3 dataset-builder/freeze_evidence.py --cmudict cmudict.dict --pseudoword-candidates 400
+    python3 -I dataset-builder/freeze_evidence.py --cmudict cmudict.dict
+    python3 -I dataset-builder/freeze_evidence.py --cmudict cmudict.dict --pseudoword-candidates 400
 
 Run it after adding or changing entries. CMUdict: https://github.com/cmusphinx/cmudict (BSD-2-Clause).
-wordfreq data: CC BY-SA 4.0, includes SUBTLEX (Brysbaert et al.). See sources/registry.json.
+Frequencies come from the Google Books 1-grams (CC BY 3.0), summed by count_ngrams.py, and OpenSubtitles 2018
+counts (CC BY-SA 4.0); see sources/registry.json for the exact files.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import pathlib
 import random
 import re
@@ -22,6 +23,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+import candidates  # noqa: E402
 from vsbuild import content  # noqa: E402
 from vsbuild.speech_lexicon import Derivations  # noqa: E402
 from vsbuild.text import lookup_key, tokens  # noqa: E402
@@ -83,7 +85,7 @@ def spoken_words() -> set[str]:
     return words
 
 
-def pseudoword_candidates(count: int, cmudict: dict, frequency) -> list[str]:
+def pseudoword_candidates(count: int, cmudict: dict, subtitles: dict) -> list[str]:
     rng = random.Random("vocabsprig-pseudowords-1")
     found: list[str] = []
     while len(found) < count:
@@ -91,10 +93,41 @@ def pseudoword_candidates(count: int, cmudict: dict, frequency) -> list[str]:
         word = first + rng.choice(["", rng.choice(VOWELS) + rng.choice(CODAS)]) + rng.choice(ENDINGS)
         if not 5 <= len(word) <= 9 or re.search(r"(.)\1\1|[aeiou]{3}", word):
             continue
-        if word in cmudict or frequency(word, "en") > 0 or word in found:
+        if word in cmudict or word in subtitles or word in found:
             continue
         found.append(word)
     return found
+
+
+def lemma_forms() -> dict[str, set[str]]:
+    """Each single-word lemma with every listed form, so frequency counts the word, not one spelling."""
+    entries, errors = content.read_entries(ROOT / "content/entries")
+    if errors:
+        raise SystemExit("\n".join(errors))
+    found: dict[str, set[str]] = {}
+    for entry in entries:
+        lemma = lookup_key(entry.lemma)
+        if " " not in lemma:
+            found.setdefault(lemma, {lemma}).update(
+                lookup_key(f) for f in [*entry.forms, *entry.variants] if " " not in f)
+    return found
+
+
+def frequencies(books_folder: pathlib.Path, forms: dict[str, set[str]]) -> list[list[str]]:
+    wanted = set().union(*forms.values())
+    books, size = candidates.books_counts(books_folder, wanted)
+    subtitles, subtitle_size = candidates.subtitle_counts()
+    rows = []
+    for lemma, spellings in sorted(forms.items()):
+        written = sum(books.get(s, 0) for s in spellings)
+        spoken = sum(subtitles.get(s, 0) for s in spellings)
+        values = [math.log10(n / total * 1e9) if n else None
+                  for n, total in ((written, size), (spoken, subtitle_size))]
+        known = [v for v in values if v is not None]
+        if known:
+            rows.append([lemma, f"{sum(known) / len(known):.2f}",
+                         *("" if v is None else f"{v:.2f}" for v in values)])
+    return rows
 
 
 def write_tsv(path: pathlib.Path, header: list[str], rows: list[list[str]]) -> None:
@@ -107,14 +140,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cmudict", type=pathlib.Path, required=True)
     parser.add_argument("--pseudoword-candidates", type=int, default=0)
+    parser.add_argument("--books", type=pathlib.Path, default=candidates.CACHE / "google-books-20200217")
     args = parser.parse_args()
-    import wordfreq  # only needed when evidence is refreshed
 
     cmudict = load_cmudict(args.cmudict)
     if args.pseudoword_candidates:
-        print("\n".join(pseudoword_candidates(args.pseudoword_candidates, cmudict, wordfreq.zipf_frequency)))
+        subtitles, _ = candidates.subtitle_counts()
+        print("\n".join(pseudoword_candidates(args.pseudoword_candidates, cmudict, subtitles)))
         return 0
-    words, lemmas = words_needed()
+    words, _ = words_needed()
     digest = hashlib.sha256(args.cmudict.read_bytes()).hexdigest()
     write_tsv(ROOT / "evidence/pronunciations.tsv", [
         f"CMUdict {CMUDICT_REVISION} sha256 {digest}",
@@ -122,9 +156,10 @@ def main() -> int:
         "word<TAB>ARPAbet variant...",
     ], [[w, *cmudict[w]] for w in sorted(words) if w in cmudict])
     write_tsv(ROOT / "evidence/frequency.tsv", [
-        "wordfreq 3.1.1 English Zipf frequencies (CC BY-SA 4.0; includes SUBTLEX, Brysbaert et al.)",
-        "lemma<TAB>zipf",
-    ], [[w, f"{wordfreq.zipf_frequency(w, 'en'):.2f}"] for w in sorted(lemmas) if wordfreq.zipf_frequency(w, "en") > 0])
+        "Zipf frequency (log10 per billion words) of each lemma with its forms: the mean of Google Books",
+        "1-grams 2000-2019 (version 20200217, CC BY 3.0) and OpenSubtitles 2018 (FrequencyWords, CC BY-SA 4.0).",
+        "lemma<TAB>zipf<TAB>books<TAB>subtitles",
+    ], frequencies(args.books, lemma_forms()))
     missing = sorted(w for w in words if w not in cmudict)
     print(f"{len(words)} words, {len(missing)} without pronunciation: {missing[:20]}")
 

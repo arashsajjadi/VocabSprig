@@ -1,1059 +1,1060 @@
-# wordfreq 3.1.1 English Zipf frequencies (CC BY-SA 4.0; includes SUBTLEX, Brysbaert et al.)
-# lemma<TAB>zipf
-absorb	3.81
-abstain	3.07
-abundant	3.77
-accessible	4.18
-acclaimed	3.70
-accommodate	4.02
-accommodation	4.06
-accountable	3.90
-accredited	3.71
-accrue	2.91
-acknowledge	4.18
-acquaintance	3.55
-acquit	2.58
-actionable	3.00
-activism	3.67
-acute	4.00
-additive	3.33
-address	4.91
-adjacent	4.12
-adjourn	2.71
-adjuster	2.68
-admittedly	3.54
-affectionate	3.35
-affluent	3.37
-affordable	4.22
-agenda	4.30
-air	5.37
-albeit	3.91
-algorithm	4.02
-allegation	3.50
-allegedly	4.06
-allergen	2.63
-alleviate	3.52
-allocate	3.31
-aloof	2.99
-altruistic	2.95
-amateur	4.22
-ambiguous	3.57
-amendment	4.38
-amenity	2.75
-amnesty	3.63
-analogous	3.36
-ancestry	3.50
-anecdotal	3.17
-annotate	2.29
-anonymity	3.39
-anxious	4.09
-appeal	4.67
-appetite	3.87
-appliance	3.35
-appraisal	3.43
-appreciative	3.24
-apprehensive	3.03
-apprenticeship	3.47
-aptitude	3.20
-arbitrary	3.85
-arguably	3.90
-arise	3.93
-arrogant	3.74
-assemble	3.64
-assert	3.62
-assertive	3.19
-asset	4.23
-assimilate	3.05
-assumption	4.07
-attribute	3.77
-audit	4.04
-authentication	3.35
-authorize	3.38
-automate	3.08
-backlash	3.66
-backlog	3.21
-ballot	4.06
-bandwidth	3.62
-barren	3.40
-baseline	3.70
-benchmark	3.60
-beneficiary	3.37
-bewildered	3.10
-bias	4.18
-bibliography	3.82
-binding	4.14
-biodegradable	2.84
-biodiversity	3.47
-bland	3.50
-blunt	3.90
-board	5.24
-bolster	3.31
-bond	4.59
-bottleneck	2.97
-breakthrough	3.83
-breathtaking	3.60
-broadcast	4.39
-browse	3.59
-bumper-to-bumper	3.39
-bureaucracy	3.55
-burrow	3.10
-bursary	2.58
-busker	2.24
-bustling	3.16
-by-election	5.07
-bylaw	2.60
-calibrate	2.79
-camouflage	3.42
-cancellation	3.76
-candid	3.45
-canopy	3.52
-captivating	3.17
-caregiver	3.11
-carpool	2.75
-carry-on	4.89
-caseworker	2.38
-catalyst	3.76
-causal	3.33
-caveat	3.15
-censorship	3.85
-census	4.19
-charge	5.02
-cherish	3.52
-chronic	4.20
-circulate	3.17
-circumvent	3.15
-cite	3.67
-citizenship	4.10
-civic	4.00
-claim	4.95
-clarify	3.85
-clearance	3.96
-clickbait	2.71
-clinch	3.29
-clog	2.99
-close-knit	3.65
-coalition	4.23
-coherent	3.63
-cohesion	3.28
-collateral	3.66
-collectively	3.82
-collision	3.95
-comeback	4.05
-command	4.70
-commence	3.59
-commend	3.25
-commission	4.91
-commit	4.33
-commute	3.56
-companionship	3.19
-compassionate	3.55
-compatible	3.97
-compelling	3.98
-compensate	3.78
-compile	3.38
-complimentary	3.35
-comply	4.04
-compost	3.21
-compound	4.18
-comprehension	3.57
-comprehensive	4.36
-compromise	4.15
-concede	3.48
-concern	4.66
-concession	3.57
-concise	3.46
-conclusive	3.30
-concrete	4.44
-condo	3.63
-conduct	4.52
-confide	2.90
-configure	3.03
-congestion	3.66
-conscientious	3.24
-consecutive	4.18
-consensus	4.10
-consequently	3.94
-conservation	4.33
-considerate	3.30
-console	4.08
-consolidate	3.47
-constitute	3.85
-constructive	3.78
-consultation	4.02
-contagious	3.58
-contaminate	2.83
-contend	3.56
-content	5.00
-contentious	3.31
-contingency	3.44
-contract	4.94
-convene	3.04
-convention	4.50
-conversely	3.53
-conviction	4.14
-cope	4.04
-correlation	3.86
-correspondence	3.85
-correspondent	3.86
-corroborate	2.92
-counteract	3.19
-counterargument	1.96
-counterfeit	3.39
-counteroffer	1.88
-counterproductive	3.05
-courier	3.68
-coursework	3.00
-courteous	3.20
-cover-up	5.06
-coverage	4.63
-cozy	3.64
-craftsmanship	3.10
-cram	3.14
-cramped	3.28
-craving	3.56
-credential	2.75
-credit	5.00
-creditor	3.10
-criterion	3.46
-critical	4.83
-critique	3.83
-crosswalk	2.63
-cuisine	3.81
-culminate	2.74
-curator	3.55
-curb	3.79
-curfew	3.37
-curriculum	4.12
-customs	4.19
-cutting-edge	4.37
-cyberattack	2.32
-damp	3.62
-debunk	2.68
-debut	4.52
-decarbonize	1.23
-declare	4.05
-decline	4.40
-declutter	2.23
-deductible	3.36
-deduction	3.46
-default	4.29
-defect	3.68
-defective	3.57
-defendant	3.98
-defer	3.20
-deficit	4.06
-deforestation	3.20
-defuse	2.88
-delegate	3.70
-deliverable	2.43
-demographic	3.92
-demolish	3.18
-demonstrate	4.20
-den	4.01
-depart	3.67
-deplete	2.65
-deposit	4.24
-depreciate	2.46
-despondent	2.68
-detect	4.05
-deteriorate	3.15
-deterrent	3.33
-detour	3.20
-detrimental	3.55
-devise	3.19
-devour	3.17
-diagnose	3.41
-diagnosis	4.20
-dietary	3.70
-dilapidated	3.05
-dilemma	3.73
-diligent	3.23
-dilute	3.18
-diminish	3.46
-dip	4.05
-discipline	4.23
-disclose	3.84
-discontinued	3.63
-discreet	3.43
-discrepancy	3.29
-discriminate	3.51
-disembark	2.68
-disheartened	2.75
-disillusioned	3.18
-dismiss	3.85
-dismissal	3.72
-disparity	3.42
-dispatch	3.76
-disposal	4.00
-dispute	4.27
-disruption	3.71
-dissertation	3.70
-dissolve	3.49
-diverse	4.24
-dividend	3.82
-domestic	4.69
-dormant	3.41
-double-blind	4.40
-down-to-earth	5.00
-downsize	2.65
-draft	4.61
-drafty	2.13
-drainage	3.77
-drawback	3.21
-dread	3.64
-drizzle	3.15
-drop-in	4.99
-drought	3.90
-drowsy	2.82
-drywall	2.90
-dwindle	2.61
-easygoing	2.65
-ecosystem	3.78
-editorial	4.11
-egalitarian	3.06
-elaborate	4.06
-elated	2.97
-electorate	3.64
-eligible	4.29
-elusive	3.47
-emission	3.70
-emit	3.25
-empathetic	2.94
-empirical	3.62
-empower	3.51
-enact	3.43
-enclosed	3.74
-encrypt	2.76
-endangered	3.86
-endorse	3.63
-energy-efficient	4.36
-enforce	3.96
-enrol	2.67
-ensue	2.91
-entail	3.21
-entitled	4.51
-entry-level	4.60
-envious	3.22
-equity	4.30
-erosion	3.64
-escalate	3.35
-estranged	3.24
-etiquette	3.40
-evacuate	3.53
-evade	3.39
-evaporate	3.01
-eviction	3.41
-evolve	3.80
-exacerbate	2.92
-exasperated	2.94
-exceed	3.92
-excerpt	3.51
-exclusion	3.68
-excursion	3.33
-exempt	3.78
-exhaust	3.81
-expedite	3.05
-expenditure	3.74
-explicit	3.96
-exploit	3.83
-exponentially	3.30
-extinction	3.76
-extracurricular	2.99
-extrapolate	2.67
-facilitate	3.99
-fact-check	5.06
-fatigue	3.86
-feasible	3.72
-ferment	2.85
-fieldwork	2.96
-file	4.75
-findings	4.38
-fine	5.23
-firewall	3.24
-firm	4.79
-firmware	3.23
-fixture	3.67
-flawed	3.72
-flimsy	3.10
-flock	3.69
-floodplain	2.73
-fluctuate	2.99
-flustered	2.93
-fondly	3.20
-footage	4.31
-forage	3.12
-forfeit	3.32
-frail	3.28
-fraudulent	3.61
-friction	3.71
-frugal	3.11
-fundraiser	3.59
-furnace	3.62
-furnished	3.65
-furthermore	4.23
-garnish	3.04
-genre	4.17
-gentrification	3.03
-germinate	2.63
-getaway	3.51
-glacier	3.58
-glitch	3.45
-governance	4.09
-grant	4.67
-grasp	3.97
-grassroots	3.49
-gratuity	2.64
-graze	3.02
-greenwashing	1.69
-gregarious	2.71
-gridlock	2.79
-grief	4.08
-grievance	3.15
-gross	4.45
-grudgingly	2.63
-guarantor	2.79
-guardian	4.26
-gullible	3.10
-habitable	3.13
-habitat	3.98
-haggle	2.65
-halve	2.60
-hands-on	5.15
-hassle-free	3.57
-headstrong	2.69
-hearing	4.82
-hearty	3.38
-heatwave	2.85
-herd	3.77
-heritage	4.36
-hibernate	2.70
-hinder	3.39
-homesick	2.93
-hospitable	2.96
-household	4.47
-hurdle	3.41
-hydrated	3.27
-hydroelectric	3.11
-hygiene	3.79
-hype	4.03
-hypothesis	3.87
-hypothetical	3.61
-idle	3.70
-immunity	3.91
-impaired	3.68
-impasse	2.96
-implement	4.20
-implication	3.56
-implicit	3.45
-imply	3.83
-impose	3.92
-improvise	3.02
-impulsive	3.27
-in-laws	4.89
-incentive	3.97
-inclusive	3.97
-inconclusive	3.13
-incorporate	3.85
-incrementally	2.71
-incumbent	3.77
-indefinitely	3.65
-indicator	3.92
-indignant	2.86
-indiscriminately	2.98
-indulge	3.54
-inevitable	4.08
-infer	3.16
-infestation	3.17
-inflammation	3.73
-infrastructure	4.46
-initially	4.49
-inquire	3.38
-insight	4.19
-insolvent	2.86
-insomnia	3.43
-instalment	3.04
-insulation	3.67
-integrate	3.72
-interdisciplinary	3.39
-interface	4.12
-intermission	3.01
-intermittently	3.05
-intersection	3.88
-intolerance	3.46
-intricate	3.55
-intuitive	3.57
-invigilator	1.61
-invoice	3.27
-irreversible	3.28
-irritable	3.09
-issue	5.23
-itinerary	3.23
-jaywalk	1.72
-joint	4.71
-jurisdiction	4.10
-kinship	3.13
-knead	2.57
-labour	4.70
-lag	3.67
-landfill	3.35
-landmark	3.89
-lapse	3.49
-latency	3.31
-lawsuit	4.09
-layout	4.08
-layover	2.67
-leach	3.25
-lease	4.17
-leftovers	3.38
-legislation	4.55
-legislature	4.16
-lethargic	2.78
-levee	2.79
-level-headed	4.49
-leverage	3.88
-levy	3.85
-liability	4.16
-liable	3.89
-liaise	2.51
-lightheaded	2.31
-lineup	4.04
-liquidity	3.45
-listing	4.32
-literacy	3.90
-lobby	4.03
-lodge	4.08
-longitudinal	3.37
-loophole	3.24
-lucrative	3.56
-lush	3.55
-magnitude	4.00
-maintenance	4.55
-malnutrition	3.24
-malware	3.49
-mandate	3.97
-mandatory	4.13
-manually	3.70
-marginalized	3.34
-marginally	3.25
-marinate	2.59
-markedly	3.29
-means	5.44
-measure	4.65
-merchandise	3.93
-merge	3.75
-merit	4.08
-methodology	3.82
-meticulous	3.24
-micromanage	2.28
-migrate	3.43
-milestone	3.71
-mingle	3.21
-minutes	5.31
-misconception	3.22
-misinformation	3.27
-mitigate	3.54
-mobility	4.05
-moderate	4.27
-moderation	3.47
-modest	4.03
-molecule	3.67
-month-to-month	4.95
-moody	3.70
-morale	3.66
-mortified	2.97
-motion	4.59
-mould	3.45
-moult	2.25
-municipal	4.24
-mural	3.49
-mutation	3.64
-mutually	3.68
-namely	4.02
-nauseous	3.07
-negligence	3.65
-negligible	3.39
-negotiate	3.99
-neighbourly	2.12
-net	4.76
-net-zero	4.39
-nevertheless	4.25
-newcomer	3.40
-newsworthy	2.79
-nibble	2.85
-nocturnal	3.24
-nominal	3.60
-non-refundable	2.75
-norm	3.93
-nostalgic	3.45
-nosy	2.85
-notably	4.01
-notarize	1.49
-notwithstanding	3.48
-nourish	2.90
-nuance	3.09
-nurture	3.31
-nutrient	3.51
-nutritious	3.18
-objective	4.36
-observe	4.06
-obsolete	3.65
-occupancy	3.36
-occupant	3.11
-off-peak	4.51
-off-season	5.35
-offence	3.96
-ombudsman	3.14
-on-ramp	3.83
-onboarding	2.28
-open-minded	4.13
-open-source	4.98
-out-of-pocket	4.47
-outage	3.26
-outcry	3.21
-outgoing	3.59
-outlet	4.00
-outlier	2.86
-outnumber	2.98
-outpatient	3.32
-outreach	3.68
-outskirts	3.56
-outstanding	4.50
-outweigh	3.27
-overbook	1.44
-overcharge	2.49
-overdraft	2.84
-overflow	3.39
-overhead	3.93
-overlook	3.53
-overpriced	3.12
-oversee	3.51
-oversight	3.83
-overturn	3.22
-overwhelmed	3.88
-overwhelmingly	3.54
-overwrite	2.43
-pantry	3.23
-paradox	3.63
-paraphrase	3.07
-pastime	3.10
-payout	3.36
-payroll	3.76
-peak	4.53
-pedestrian	3.71
-peer	4.14
-penalty	4.45
-pending	4.02
-perceptive	2.99
-perishable	2.80
-perk	3.19
-permafrost	2.79
-permit	4.22
-persevere	2.96
-pertinent	3.36
-pervasive	3.39
-pessimistic	3.25
-petition	4.30
-philanthropy	3.32
-phishing	2.95
-picky	3.34
-picturesque	3.50
-pinpoint	3.35
-pitfall	2.53
-pivotal	3.50
-plagiarism	3.23
-plateau	3.61
-plausible	3.64
-plumbing	3.59
-plummet	2.85
-policy	5.17
-policyholder	2.46
-pollinate	2.43
-pollutant	2.69
-portfolio	4.15
-portion	4.53
-pose	4.10
-posture	3.65
-pothole	2.71
-potluck	2.54
-precarious	3.27
-precede	2.86
-predator	3.71
-predominantly	3.80
-prejudice	3.79
-preliminary	4.16
-premiere	4.16
-premise	3.82
-premises	4.02
-premium	4.33
-prerequisite	3.24
-prescribe	3.39
-prescription	4.00
-preservative	2.79
-presumably	4.06
-preventive	3.50
-prey	3.98
-prioritize	3.31
-pristine	3.33
-proactive	3.41
-probation	3.79
-procrastinate	2.71
-proficiency	3.43
-prohibit	3.51
-projection	3.79
-promote	4.56
-prompt	3.86
-proofread	2.59
-property	5.11
-proportion	4.11
-proprietary	3.67
-prorate	1.57
-prosecute	3.54
-protagonist	3.67
-prototype	3.83
-provision	4.14
-prudent	3.41
-punctual	2.83
-purchase	4.71
-qualitative	3.45
-quantify	3.24
-quantitative	3.73
-quarter	4.72
-quorum	3.07
-quote	4.51
-rally	4.34
-rancid	2.80
-randomized	3.34
-rapport	3.17
-ratify	2.94
-ratio	4.37
-rationale	3.53
-rebate	3.31
-rebook	2.01
-reboot	3.54
-rebound	3.53
-recall	4.40
-recede	2.71
-receptive	3.32
-recession	3.85
-reckless	3.82
-reconcile	3.50
-reconciliation	3.72
-recoup	2.98
-recreational	3.91
-recruit	3.89
-rectify	3.17
-recuperate	2.73
-red-eye	4.84
-referendum	3.98
-referral	3.60
-refine	3.28
-reflect	4.39
-reforestation	2.50
-refurbish	2.57
-refute	3.14
-registry	3.77
-regulatory	4.23
-rehabilitation	3.99
-rehearse	2.94
-reimburse	3.06
-reinforce	3.68
-reinstate	3.09
-reiterate	3.13
-relapse	3.32
-relieved	3.95
-relocate	3.44
-remedy	3.82
-remission	3.19
-remit	3.09
-remotely	3.75
-remuneration	3.26
-renew	3.73
-renewable	3.91
-renovate	3.05
-renowned	3.96
-rent-controlled	4.28
-repeal	3.87
-repercussion	2.25
-replenish	3.04
-replicate	3.55
-reportedly	4.13
-repurpose	2.41
-reputable	3.41
-reschedule	2.92
-resentful	2.97
-reserve	4.60
-reserved	4.18
-resign	3.97
-resilient	3.50
-resolve	4.17
-respectively	4.45
-restless	3.60
-resume	4.12
-retailer	3.75
-retention	3.81
-retrieve	3.69
-retroactive	2.92
-retrofit	2.83
-revenue	4.64
-revoke	3.26
-ridership	2.68
-riding	4.49
-right-of-way	5.67
-rigorous	3.68
-rink	3.41
-ripen	2.64
-ritual	4.02
-roam	3.46
-roster	4.09
-roughly	4.36
-rubric	2.75
-rugged	3.60
-run-down	5.34
-runoff	3.53
-sanction	3.43
-sanctuary	3.93
-sapling	2.48
-saturated	3.66
-savour	2.78
-savoury	2.81
-scalable	2.93
-scarcity	3.37
-scavenger	3.03
-scoop	3.69
-screen	4.85
-scrutinize	2.76
-scrutiny	3.74
-seamless	3.31
-sear	2.71
-seasoning	3.28
-secluded	3.24
-secure	4.64
-sedentary	3.14
-sediment	3.42
-seep	2.79
-self-centred	3.49
-self-conscious	4.14
-self-esteem	3.88
-seniority	3.16
-sensational	3.52
-setback	3.37
-settle	4.37
-severance	3.16
-sharply	3.89
-shift	4.57
-short-tempered	3.52
-shortcoming	2.57
-shortlist	3.07
-shortly	4.47
-shoulder	4.50
-shovel	3.50
-showcase	3.92
-shrewd	3.11
-shuttle	3.90
-sibling	3.61
-simmer	3.27
-simulate	3.44
-simultaneously	4.17
-single-use	5.26
-skid	3.28
-skim	3.17
-slant	3.18
-smog	3.05
-smoulder	1.73
-snapshot	3.39
-snowbank	1.90
-soar	3.39
-sociable	2.97
-solidarity	3.89
-sound	5.15
-soundproof	2.43
-spacious	3.41
-span	4.07
-spark	3.99
-spearhead	2.83
-specimen	3.72
-spectator	3.51
-speculate	3.48
-spike	3.96
-splurge	2.94
-spoil	3.81
-spokesperson	3.64
-sponsor	4.04
-sportsmanship	3.01
-spouse	3.95
-sprawling	3.19
-squander	2.74
-stakeholder	3.01
-stale	3.43
-stall	3.79
-stamina	3.39
-stance	4.05
-stand	5.14
-staple	3.68
-statute	3.83
-steadily	3.84
-steep	3.99
-stereotype	3.43
-stewardship	3.22
-stingy	3.03
-stipulate	2.77
-stock	4.93
-stopgap	2.40
-stow	3.06
-straightforward	3.83
-strain	4.15
-stranded	3.70
-streamline	3.18
-strictly	4.16
-strike	4.66
-stubborn	3.76
-sturdy	3.44
-subjective	3.79
-sublet	2.47
-subscription	4.06
-subsequently	4.23
-subsidized	3.36
-subsidy	3.56
-substantially	3.96
-substantiate	2.83
-succulent	3.00
-sugarcoat	2.39
-summons	3.47
-superficial	3.56
-superintendent	3.97
-surge	3.82
-surplus	3.87
-surroundings	3.79
-suspend	3.68
-sustain	3.93
-sustainable	4.19
-swerve	2.95
-syllabus	3.34
-symptom	3.64
-synchronize	2.71
-synthesize	2.94
-systematically	3.52
-table	5.05
-tabloid	3.25
-taboo	3.47
-tackle	4.15
-tactful	2.59
-tailgate	3.02
-tangible	3.66
-tangy	2.64
-taxable	3.35
-tech-savvy	3.53
-technician	3.70
-temperament	3.36
-tenancy	3.07
-tenant	3.78
-tentative	3.45
-tenuous	3.02
-tenure	3.93
-term	5.23
-terminal	4.31
-terminate	3.65
-testify	3.84
-thaw	3.18
-theoretical	4.01
-thereby	4.03
-thermostat	3.10
-thesis	4.05
-thicken	2.71
-threshold	4.03
-thrive	3.73
-tie	4.51
-toll	4.08
-touristy	2.57
-tow	3.72
-trade-off	5.06
-transcript	3.70
-transit	4.20
-transmit	3.67
-transparent	4.01
-trespass	3.11
-triage	2.89
-trial	4.87
-trivial	3.66
-troll	3.73
-troubleshoot	2.55
-trustworthy	3.51
-tryout	2.86
-tuition	3.97
-turbine	3.63
-turbulence	3.55
-turnout	3.68
-turnover	3.78
-twofold	2.84
-ultimately	4.57
-unanimously	3.62
-underdog	3.33
-undergraduate	3.85
-undergrowth	2.67
-underlying	4.17
-undermine	3.65
-underrated	3.61
-underserved	2.81
-underwrite	2.55
-uneasy	3.45
-unfold	3.45
-unprecedented	3.82
-unsettled	3.22
-unspoiled	2.57
-unwind	3.09
-upbeat	3.53
-upbringing	3.43
-upfront	3.48
-upgrade	4.24
-uphold	3.52
-uproot	2.63
-upward	3.71
-user-friendly	4.36
-utilities	3.89
-vacancy	3.65
-vacant	3.80
-vacate	3.14
-vaccinate	2.73
-valid	4.38
-variable	4.12
-vendor	3.79
-ventilation	3.60
-venue	4.25
-verdict	4.03
-versatile	3.66
-veto	3.65
-via	5.02
-viable	3.96
-vicinity	3.80
-viewing	4.08
-void	4.01
-volatile	3.72
-volume	4.76
-voucher	3.47
-vulnerable	4.21
-waitlist	2.31
-walk-in	5.08
-warrant	4.24
-warranty	3.73
-watchdog	3.19
-well-maintained	4.37
-wellbeing	3.52
-wetland	3.14
-wheelchair-accessible	3.69
-whereas	4.41
-whisk	3.11
-whistleblower	3.18
-wholeheartedly	3.15
-wholesome	3.51
-wildfire	3.36
-windfall	2.94
-windshield	3.41
-winterize	1.51
-wipe	4.01
-wistful	2.71
-wither	3.02
-wording	3.55
-workaround	2.71
-workforce	3.94
-workload	3.45
-yield	4.16
+# Zipf frequency (log10 per billion words) of each lemma with its forms: the mean of Google Books
+# 1-grams 2000-2019 (version 20200217, CC BY 3.0) and OpenSubtitles 2018 (FrequencyWords, CC BY-SA 4.0).
+# lemma<TAB>zipf<TAB>books<TAB>subtitles
+absorb	4.12	4.39	3.85
+abstain	3.17	3.36	2.98
+abundant	3.55	3.99	3.11
+accessible	3.71	4.24	3.18
+acclaimed	3.00	3.24	2.76
+accommodate	3.86	4.23	3.49
+accommodation	3.81	4.15	3.46
+accountable	3.57	3.80	3.35
+accredited	2.98	3.53	2.42
+accrue	3.22	3.88	2.56
+acknowledge	4.31	4.64	3.98
+acquaintance	3.90	3.96	3.83
+acquit	3.38	3.34	3.42
+actionable	2.81	3.09	2.54
+activism	3.13	3.73	2.54
+acute	3.96	4.45	3.48
+additive	3.28	3.87	2.69
+address	5.03	5.20	4.86
+adjacent	3.70	4.27	3.12
+adjourn	3.47	3.33	3.60
+adjuster	2.66	2.75	2.57
+admittedly	3.18	3.35	3.01
+affectionate	3.38	3.46	3.29
+affluent	3.10	3.47	2.73
+affordable	3.40	3.74	3.06
+agenda	4.12	4.37	3.88
+air	5.17	5.20	5.14
+albeit	3.47	3.99	2.96
+algorithm	4.12	4.67	3.57
+allegation	3.82	3.98	3.66
+allegedly	3.62	3.83	3.41
+allergen	2.73	3.26	2.21
+alleviate	3.37	3.76	2.99
+allocate	3.61	4.25	2.97
+aloof	3.05	3.22	2.89
+altruistic	2.84	3.13	2.56
+amateur	3.76	3.65	3.86
+ambiguous	3.45	3.90	2.99
+amendment	4.06	4.52	3.61
+amenity	3.15	3.48	2.81
+amnesty	3.23	3.19	3.28
+analogous	3.02	3.88	2.17
+ancestry	3.19	3.49	2.89
+anecdotal	2.77	3.22	2.31
+annotate	2.69	3.43	1.95
+anonymity	3.21	3.37	3.04
+anxious	4.16	4.22	4.10
+appeal	4.57	4.84	4.29
+appetite	3.97	3.94	4.00
+appliance	3.56	3.77	3.34
+appraisal	3.39	3.90	2.88
+appreciative	3.08	3.24	2.92
+apprehensive	3.01	3.20	2.82
+apprenticeship	3.13	3.43	2.82
+aptitude	3.05	3.22	2.88
+arbitrary	3.56	4.13	3.00
+arguably	3.34	3.77	2.91
+arise	4.35	4.85	3.86
+arrogant	3.73	3.57	3.89
+assemble	4.07	4.25	3.89
+assert	3.87	4.49	3.24
+assertive	3.04	3.35	2.73
+asset	4.47	4.85	4.08
+assimilate	3.38	3.69	3.07
+assumption	4.21	4.72	3.70
+attribute	4.11	4.75	3.47
+audit	3.77	4.25	3.28
+authentication	3.08	3.70	2.47
+authorize	4.27	4.62	3.92
+automate	3.64	3.93	3.35
+backlash	2.97	3.22	2.72
+backlog	2.85	3.12	2.59
+ballot	3.62	3.82	3.42
+bandwidth	3.20	3.88	2.53
+barren	3.48	3.54	3.42
+baseline	3.47	4.06	2.88
+benchmark	3.18	3.84	2.51
+beneficiary	3.68	4.20	3.17
+bewildered	3.18	3.45	2.92
+bias	3.79	4.35	3.24
+bibliography	2.69	3.64	1.75
+binding	3.92	4.51	3.33
+biodegradable	2.70	3.00	2.40
+biodiversity	3.06	3.70	2.43
+bland	3.22	3.25	3.20
+blunt	3.70	3.62	3.78
+board	4.94	4.95	4.92
+bolster	3.18	3.57	2.80
+bond	4.57	4.76	4.38
+bottleneck	2.93	3.33	2.53
+breakthrough	3.68	3.69	3.68
+breathtaking	3.19	3.19	3.18
+broadcast	4.22	4.30	4.13
+browse	3.37	3.59	3.15
+bumper-to-bumper	1.83		1.83
+bureaucracy	3.48	3.83	3.12
+burrow	3.47	3.46	3.49
+bursary	2.07	2.31	1.82
+busker	2.01	1.92	2.10
+bustling	2.99	3.24	2.75
+by-election	2.01	1.56	2.46
+bylaw	3.01	3.16	2.85
+calibrate	3.26	3.57	2.96
+camouflage	3.41	3.39	3.44
+cancellation	3.35	3.61	3.10
+candid	3.16	3.22	3.11
+canopy	3.45	3.72	3.19
+captivating	2.80	2.90	2.70
+caregiver	3.29	3.84	2.73
+carpool	2.70	2.41	3.00
+carry-on	2.63		2.63
+caseworker	2.61	2.70	2.51
+catalyst	3.53	4.04	3.01
+causal	3.20	4.08	2.32
+caveat	2.93	3.34	2.52
+censorship	3.31	3.54	3.07
+census	3.50	4.00	3.01
+charge	5.14	5.13	5.14
+cherish	3.76	3.74	3.77
+chronic	3.97	4.44	3.49
+circulate	3.77	4.08	3.45
+circumvent	3.07	3.44	2.69
+cite	3.99	4.60	3.37
+citizenship	3.68	4.14	3.22
+civic	3.65	3.98	3.31
+claim	5.03	5.30	4.75
+clarify	3.91	4.21	3.61
+clearance	3.81	3.88	3.74
+clickbait	1.29	1.11	1.48
+clinch	2.95	2.94	2.96
+clog	3.45	3.39	3.52
+close-knit	2.40		2.40
+coalition	3.72	4.09	3.35
+coherent	3.46	3.99	2.93
+cohesion	3.08	3.67	2.48
+collateral	3.72	3.89	3.54
+collectively	3.33	3.84	2.82
+collision	3.81	4.00	3.62
+comeback	3.32	3.07	3.57
+command	4.80	4.90	4.71
+commence	3.93	4.15	3.71
+commend	3.45	3.58	3.32
+commission	4.29	4.44	4.14
+commit	4.77	4.77	4.76
+commute	3.42	3.55	3.30
+companionship	3.25	3.35	3.15
+compassionate	3.42	3.52	3.32
+compatible	3.66	4.03	3.30
+compelling	3.73	4.00	3.46
+compensate	3.88	4.13	3.63
+compile	3.66	4.05	3.26
+complimentary	3.18	3.18	3.17
+comply	3.95	4.40	3.51
+compost	3.18	3.43	2.92
+compound	4.31	4.66	3.96
+comprehension	3.41	3.88	2.95
+comprehensive	3.82	4.48	3.16
+compromise	4.08	4.19	3.96
+concede	3.60	3.89	3.30
+concern	5.15	5.36	4.94
+concession	3.66	3.94	3.38
+concise	3.08	3.50	2.66
+conclusive	3.32	3.48	3.17
+concrete	4.23	4.52	3.95
+condo	3.63	3.52	3.74
+conduct	4.69	5.08	4.30
+confide	3.58	3.63	3.53
+configure	3.22	3.95	2.48
+congestion	3.19	3.64	2.73
+conscientious	3.19	3.34	3.03
+consecutive	3.51	3.88	3.14
+consensus	3.69	4.22	3.17
+consequently	3.56	4.08	3.04
+conservation	3.73	4.31	3.16
+considerate	3.31	3.12	3.49
+console	3.75	3.83	3.67
+consolidate	3.64	4.09	3.19
+constitute	4.04	4.75	3.32
+constructive	3.54	3.90	3.18
+consultation	3.76	4.21	3.31
+contagious	3.44	3.31	3.56
+contaminate	3.77	3.92	3.63
+contend	3.66	4.16	3.15
+content	4.52	5.03	4.01
+contentious	3.02	3.48	2.55
+contingency	3.53	3.87	3.18
+contract	4.86	5.08	4.64
+convene	3.42	3.66	3.18
+convention	4.17	4.37	3.97
+conversely	2.86	3.30	2.41
+conviction	4.17	4.39	3.96
+cope	4.12	4.28	3.96
+correlation	3.68	4.48	2.89
+correspondence	3.76	4.16	3.36
+correspondent	3.58	3.81	3.35
+corroborate	3.40	3.48	3.31
+counteract	3.20	3.49	2.90
+counterargument	2.11	2.55	1.68
+counterfeit	3.33	3.21	3.46
+counteroffer	2.27	2.24	2.30
+counterproductive	2.85	3.15	2.55
+courier	3.50	3.31	3.68
+coursework	2.59	2.92	2.25
+courteous	3.13	3.22	3.03
+cover-up	3.37		3.37
+coverage	4.09	4.51	3.67
+cozy	3.67	3.50	3.83
+craftsmanship	2.92	2.92	2.92
+cram	3.46	3.44	3.49
+cramped	3.30	3.38	3.22
+craving	3.51	3.53	3.48
+credential	3.57	3.71	3.43
+credit	4.77	4.88	4.65
+creditor	3.65	4.14	3.15
+criterion	4.03	4.75	3.31
+critical	4.54	4.95	4.12
+critique	3.66	4.23	3.09
+crosswalk	2.54	2.49	2.58
+cuisine	3.47	3.51	3.44
+culminate	3.29	3.74	2.83
+curator	3.26	3.33	3.18
+curb	3.67	3.77	3.56
+curfew	3.35	3.07	3.63
+curriculum	3.72	4.36	3.07
+customs	4.03	4.17	3.90
+cutting-edge	2.93		2.93
+cyberattack	1.78	2.14	1.41
+damp	3.77	3.94	3.59
+debunk	2.69	2.85	2.54
+debut	3.52	3.53	3.51
+decarbonize	1.39	1.61	1.18
+declare	4.50	4.71	4.28
+decline	4.32	4.75	3.88
+declutter	1.68	1.81	1.55
+deductible	3.12	3.61	2.64
+deduction	3.71	4.18	3.24
+default	3.97	4.41	3.52
+defect	3.98	4.39	3.57
+defective	3.49	3.75	3.23
+defendant	4.52	4.79	4.26
+defer	3.53	3.96	3.10
+deficit	3.74	4.30	3.19
+deforestation	2.74	3.22	2.27
+defuse	3.08	3.02	3.14
+delegate	3.85	4.15	3.54
+deliverable	2.31	3.10	1.53
+demographic	3.52	4.03	3.01
+demolish	3.49	3.52	3.47
+demonstrate	4.47	4.96	3.97
+den	4.04	4.15	3.94
+depart	4.10	4.22	3.97
+deplete	3.38	3.66	3.10
+deposit	4.40	4.62	4.19
+depreciate	2.71	3.22	2.20
+despondent	2.67	2.81	2.53
+detect	4.35	4.60	4.09
+deteriorate	3.56	3.79	3.34
+deterrent	3.10	3.37	2.82
+detour	3.36	3.23	3.50
+detrimental	3.16	3.62	2.69
+devise	3.77	4.04	3.50
+devour	3.67	3.69	3.65
+diagnose	3.96	4.21	3.71
+diagnosis	4.13	4.55	3.71
+dietary	3.29	3.91	2.68
+dilapidated	2.80	3.08	2.53
+dilemma	3.78	4.05	3.51
+diligent	3.17	3.31	3.03
+dilute	3.43	3.84	3.02
+diminish	3.87	4.27	3.47
+dip	4.06	4.07	4.04
+discipline	4.26	4.55	3.97
+disclose	3.89	4.24	3.54
+discontinued	3.12	3.48	2.75
+discreet	3.55	3.39	3.72
+discrepancy	3.45	3.83	3.06
+discriminate	3.52	3.88	3.16
+disembark	2.99	3.07	2.91
+disheartened	2.61	2.69	2.53
+disillusioned	2.95	3.08	2.83
+dismiss	4.31	4.40	4.21
+dismissal	3.54	3.86	3.23
+disparity	3.15	3.83	2.47
+dispatch	3.91	3.87	3.94
+disposal	3.95	4.13	3.78
+dispute	4.17	4.58	3.76
+disruption	3.51	3.93	3.10
+dissertation	3.42	3.90	2.94
+dissolve	3.96	4.23	3.69
+diverse	3.81	4.41	3.20
+dividend	3.52	4.12	2.93
+domestic	4.35	4.78	3.92
+dormant	3.28	3.37	3.18
+double-blind	2.04		2.04
+down-to-earth	2.60		2.60
+downsize	3.02	3.14	2.89
+draft	4.18	4.39	3.98
+drafty	2.62	2.47	2.78
+drainage	3.48	3.96	3.01
+drawback	3.31	3.69	2.92
+dread	3.85	3.98	3.72
+drizzle	3.13	3.26	3.01
+drop-in	2.22		2.22
+drought	3.66	3.87	3.46
+drowsy	2.92	3.00	2.84
+drywall	2.63	2.57	2.69
+dwindle	3.19	3.42	2.96
+easygoing	2.83	2.74	2.91
+eavestrough	0.52	0.61	0.43
+ecosystem	3.67	4.15	3.20
+editorial	3.66	3.97	3.34
+egalitarian	2.79	3.42	2.16
+elaborate	3.98	4.27	3.70
+elated	2.92	3.06	2.77
+electorate	3.00	3.47	2.53
+eligible	3.85	4.31	3.39
+elusive	3.46	3.59	3.32
+emission	3.90	4.54	3.25
+emit	3.68	3.98	3.38
+empathetic	3.00	3.31	2.69
+empirical	3.55	4.39	2.72
+empower	3.65	4.03	3.27
+enact	3.67	4.25	3.08
+enclosed	3.53	3.89	3.17
+encrypt	3.40	3.47	3.34
+endangered	3.55	3.68	3.43
+endorse	3.67	4.00	3.35
+energy-efficient	1.74		1.74
+enforce	3.94	4.35	3.52
+enrol	3.75	4.06	3.44
+ensue	3.50	3.94	3.05
+entail	3.62	4.13	3.11
+entitled	4.25	4.55	3.94
+entry-level	2.31		2.31
+envious	3.26	3.15	3.36
+equity	3.77	4.39	3.15
+erosion	3.45	3.98	2.92
+escalate	3.55	3.67	3.44
+estranged	3.05	3.11	3.00
+etiquette	3.26	3.27	3.25
+evacuate	3.76	3.56	3.96
+evade	3.50	3.60	3.40
+evaporate	3.46	3.63	3.29
+eviction	3.16	3.14	3.17
+evolve	4.23	4.46	4.01
+exacerbate	3.21	3.76	2.65
+exasperated	2.94	3.25	2.63
+exceed	4.11	4.63	3.59
+excerpt	3.13	3.65	2.61
+exclusion	3.50	4.21	2.78
+excursion	3.39	3.62	3.16
+exempt	3.48	4.05	2.91
+exhaust	4.30	4.30	4.30
+expedite	3.27	3.43	3.11
+expenditure	3.72	4.50	2.93
+explicit	3.73	4.32	3.14
+exploit	4.11	4.30	3.92
+exponentially	3.09	3.40	2.79
+extinction	3.63	3.79	3.48
+extracurricular	2.91	2.99	2.84
+extrapolate	3.02	3.33	2.71
+facilitate	3.90	4.58	3.23
+fact-check	2.18		2.18
+fatigue	3.71	4.07	3.35
+feasible	3.45	4.00	2.89
+ferment	3.25	3.48	3.02
+fieldwork	2.91	3.54	2.29
+file	5.06	5.20	4.93
+findings	4.82	5.00	4.65
+fine	5.36	4.97	5.75
+firewall	3.28	3.39	3.17
+firm	4.76	5.04	4.48
+firmware	2.30	2.62	1.99
+fixture	3.35	3.65	3.05
+flawed	3.40	3.54	3.25
+flimsy	3.04	3.13	2.96
+flock	3.79	3.87	3.71
+floodplain	2.52	3.26	1.78
+fluctuate	3.24	3.61	2.86
+flustered	3.00	3.02	2.98
+fondly	3.04	3.16	2.91
+footage	3.87	3.56	4.18
+forage	3.35	3.71	2.98
+forfeit	3.49	3.50	3.48
+frail	3.35	3.46	3.24
+fraudulent	3.26	3.60	2.93
+friction	3.61	3.95	3.27
+frugal	2.77	2.85	2.68
+fundraiser	3.12	2.86	3.37
+furnace	3.64	3.80	3.49
+furnished	3.54	3.96	3.11
+furthermore	3.51	3.50	3.52
+garnish	3.22	3.30	3.14
+genre	3.77	4.22	3.33
+gentrification	2.49	2.75	2.22
+germinate	2.79	3.12	2.46
+getaway	3.27	2.96	3.58
+glacier	3.53	3.57	3.49
+glitch	3.08	2.83	3.33
+governance	3.49	4.36	2.63
+grant	4.83	4.99	4.67
+grasp	4.11	4.36	3.87
+grassroots	3.03	3.46	2.60
+gratuity	2.68	2.79	2.57
+graze	3.74	3.94	3.54
+greenwashing	1.71	1.71	
+gregarious	2.43	2.75	2.12
+gridlock	2.51	2.51	2.51
+grief	4.15	4.16	4.14
+grievance	3.52	3.80	3.24
+gross	4.32	4.37	4.26
+grudgingly	2.48	3.00	1.95
+guarantor	2.94	3.16	2.72
+guardian	4.07	3.99	4.14
+gullible	2.99	2.81	3.17
+habitable	2.83	2.84	2.83
+habitat	3.89	4.31	3.46
+haggle	2.91	2.79	3.04
+halve	3.42	3.62	3.22
+hands-on	2.95		2.95
+hassle-free	1.36		1.36
+headstrong	2.78	2.67	2.90
+hearing	4.74	4.79	4.68
+hearty	3.33	3.43	3.23
+heatwave	2.20	2.02	2.38
+herd	3.93	3.93	3.92
+heritage	3.90	4.16	3.64
+hibernate	2.78	2.67	2.89
+hinder	3.55	3.87	3.23
+homesick	3.05	2.82	3.29
+hospitable	3.04	3.13	2.96
+household	4.33	4.72	3.93
+hurdle	3.34	3.43	3.25
+hydrated	2.88	3.00	2.76
+hydroelectric	2.73	3.06	2.41
+hygiene	3.50	3.64	3.35
+hype	3.06	2.97	3.14
+hypothesis	3.99	4.52	3.46
+hypothetical	3.52	3.76	3.28
+idle	3.77	3.85	3.69
+immunity	4.00	3.96	4.05
+impaired	3.53	3.98	3.09
+impasse	2.96	3.21	2.72
+implement	4.18	4.84	3.53
+implication	4.02	4.60	3.45
+implicit	3.30	4.07	2.52
+imply	4.34	4.73	3.96
+impose	4.27	4.72	3.82
+improvise	3.53	3.47	3.60
+impulsive	3.39	3.36	3.43
+in-laws	3.31		3.31
+incentive	3.87	4.38	3.36
+inclusive	3.30	3.93	2.68
+inconclusive	3.08	3.14	3.01
+incorporate	4.08	4.61	3.55
+incrementally	2.47	2.95	1.99
+incumbent	3.26	3.75	2.78
+indefinitely	3.40	3.51	3.28
+indicator	3.84	4.46	3.23
+indignant	2.93	3.25	2.61
+indiscriminately	2.75	2.98	2.53
+indulge	3.73	3.80	3.66
+inevitable	3.99	4.15	3.82
+infer	3.47	4.00	2.94
+infestation	3.03	3.22	2.84
+inflammation	3.49	3.96	3.02
+infrastructure	3.85	4.42	3.28
+initially	3.99	4.42	3.56
+inquire	3.93	4.14	3.72
+insight	4.12	4.51	3.72
+insolvent	2.61	3.11	2.11
+insomnia	3.32	3.40	3.23
+instalment	3.54	3.69	3.39
+insulation	3.28	3.62	2.93
+integrate	4.04	4.68	3.40
+interdisciplinary	2.64	3.62	1.67
+interface	3.91	4.54	3.28
+intermission	2.85	2.73	2.98
+intermittently	2.69	3.13	2.24
+intersection	3.73	4.05	3.41
+intolerance	3.10	3.44	2.76
+intricate	3.36	3.61	3.10
+intuitive	3.37	3.76	2.98
+invigilator	1.45	1.44	1.46
+invoice	3.45	3.57	3.34
+irreversible	3.22	3.51	2.93
+irritable	3.15	3.26	3.05
+issue	5.18	5.51	4.86
+itinerary	3.24	3.25	3.23
+jaywalk	2.22	1.79	2.66
+joint	4.55	4.74	4.35
+jurisdiction	4.12	4.57	3.68
+kinship	3.21	3.66	2.75
+knead	2.96	3.17	2.74
+labour	4.65	5.00	4.29
+lag	3.46	3.76	3.17
+landfill	3.22	3.43	3.01
+landmark	3.59	3.82	3.35
+lapse	3.53	3.74	3.32
+latency	2.68	3.47	1.88
+lawsuit	3.84	3.85	3.84
+layout	3.75	4.02	3.47
+layover	2.47	2.31	2.63
+leach	3.16	3.40	2.91
+lease	4.05	4.28	3.83
+leftovers	3.23	3.02	3.44
+legislation	3.93	4.59	3.27
+legislature	3.48	4.08	2.89
+lethargic	2.62	2.74	2.51
+levee	2.94	3.20	2.68
+level-headed	2.44		2.44
+leverage	3.69	3.81	3.57
+levy	3.33	3.61	3.05
+liability	4.11	4.65	3.56
+liable	3.86	4.16	3.56
+liaise	2.68	2.67	2.69
+lightheaded	2.67	2.40	2.94
+lineup	3.34	3.16	3.52
+liquidity	3.04	3.71	2.36
+listing	3.72	4.10	3.34
+literacy	3.41	4.15	2.68
+lobby	4.05	4.11	4.00
+lodge	4.07	4.11	4.03
+longitudinal	3.05	3.97	2.14
+loophole	3.15	3.14	3.17
+lucrative	3.35	3.45	3.24
+lush	3.33	3.46	3.21
+magnitude	3.76	4.27	3.25
+maintenance	4.20	4.57	3.83
+malnutrition	3.04	3.36	2.73
+malware	2.80	2.90	2.70
+mandate	3.65	4.08	3.22
+mandatory	3.74	4.03	3.45
+manually	3.38	3.63	3.13
+marginalized	3.08	3.64	2.52
+marginally	2.88	3.29	2.47
+marinate	2.96	2.92	3.00
+markedly	2.89	3.71	2.08
+means	5.37	5.37	5.38
+measure	4.73	5.17	4.29
+merchandise	3.74	3.82	3.65
+merge	3.90	4.13	3.66
+merit	4.01	4.29	3.73
+methodology	3.55	4.33	2.77
+meticulous	3.21	3.28	3.13
+micromanage	2.40	2.32	2.48
+migrate	3.61	3.93	3.29
+milestone	3.30	3.55	3.06
+mingle	3.63	3.76	3.49
+minutes	5.21	5.04	5.38
+misconception	3.17	3.39	2.94
+misinformation	2.73	2.90	2.55
+mitigate	3.46	3.93	3.00
+mobility	3.59	4.19	2.99
+moderate	3.83	4.35	3.31
+moderation	3.15	3.40	2.90
+modest	3.97	4.12	3.82
+molecule	4.07	4.56	3.59
+month-to-month	1.79		1.79
+moody	3.23	2.95	3.52
+morale	3.57	3.60	3.53
+mortified	2.99	2.97	3.00
+motion	4.57	4.86	4.28
+mould	3.93	4.00	3.85
+moult	2.82	3.05	2.59
+municipal	3.67	4.07	3.28
+mural	3.28	3.43	3.13
+mutation	3.83	4.22	3.44
+mutually	3.54	3.94	3.13
+namely	3.81	4.42	3.20
+nauseous	3.08	2.82	3.34
+negligence	3.56	3.87	3.25
+negligible	3.15	3.73	2.57
+negotiate	4.26	4.39	4.13
+neighbourly	2.75	2.64	2.87
+net	4.39	4.66	4.12
+nevertheless	4.00	4.22	3.78
+newcomer	3.55	3.64	3.46
+newsworthy	2.53	2.67	2.38
+nibble	3.37	3.36	3.38
+nocturnal	3.19	3.34	3.03
+nominal	3.39	3.99	2.79
+non-refundable	2.49	2.47	2.50
+norm	4.12	4.49	3.75
+nostalgic	3.19	3.23	3.15
+nosy	3.20	2.85	3.54
+notably	3.33	4.08	2.58
+notarize	2.62	2.54	2.70
+notwithstanding	3.28	3.87	2.70
+nourish	3.40	3.60	3.20
+nuance	3.19	3.49	2.90
+nurture	3.72	3.93	3.51
+nutrient	3.72	4.17	3.26
+nutritious	3.06	3.10	3.03
+objective	4.24	4.64	3.84
+observe	4.67	5.09	4.24
+obsolete	3.39	3.55	3.23
+occupancy	2.96	3.50	2.41
+occupant	3.41	3.71	3.11
+off-peak	1.46		1.46
+off-season	2.56		2.56
+offence	4.43	4.51	4.35
+ombudsman	2.55	2.86	2.25
+on-ramp	1.77	1.28	2.26
+onboarding	1.18	1.93	0.43
+open-minded	3.10		3.10
+open-source	1.71		1.71
+out-of-pocket	1.75		1.75
+outage	3.00	3.11	2.89
+outcry	2.87	3.11	2.63
+outgoing	3.32	3.43	3.20
+outlet	3.77	4.03	3.51
+outlier	2.80	3.37	2.24
+outnumber	3.43	3.38	3.49
+outpatient	3.16	3.56	2.76
+outreach	3.26	3.59	2.92
+outskirts	3.36	3.46	3.27
+outstanding	4.00	4.18	3.81
+outweigh	3.31	3.63	3.00
+overbook	2.24	2.06	2.41
+overcharge	2.75	2.74	2.75
+overdraft	2.71	2.84	2.58
+overflow	3.57	3.72	3.42
+overhead	3.85	4.11	3.59
+overlook	4.00	4.19	3.80
+overpriced	2.73	2.63	2.83
+oversee	3.68	3.87	3.49
+oversight	3.56	3.85	3.28
+overturn	3.49	3.64	3.35
+overwhelmed	3.76	3.83	3.69
+overwhelmingly	3.05	3.45	2.65
+overwrite	2.64	2.91	2.37
+pantry	3.27	3.21	3.34
+paradox	3.61	3.89	3.33
+paraphrase	3.08	3.50	2.67
+pastime	3.13	3.21	3.06
+payout	2.96	3.05	2.88
+payroll	3.64	3.69	3.59
+peak	4.28	4.59	3.98
+pedestrian	3.47	3.67	3.28
+peer	4.13	4.56	3.71
+penalty	4.23	4.41	4.04
+pending	3.78	4.00	3.56
+perceptive	3.16	3.20	3.12
+perishable	2.64	2.98	2.31
+perk	3.29	3.07	3.51
+permafrost	2.62	2.80	2.44
+permit	4.40	4.64	4.15
+persevere	3.16	3.32	3.01
+pertinent	3.40	3.83	2.98
+pervasive	3.10	3.74	2.47
+pessimistic	3.15	3.33	2.97
+petition	4.04	4.35	3.73
+philanthropy	2.85	3.16	2.54
+phishing	2.19	2.51	1.87
+picky	3.02	2.66	3.38
+picturesque	3.15	3.46	2.84
+pinpoint	3.42	3.42	3.43
+pitfall	3.00	3.42	2.59
+pivotal	3.20	3.55	2.84
+plagiarism	2.82	2.98	2.65
+plateau	3.48	3.67	3.29
+plausible	3.59	3.89	3.29
+plumbing	3.43	3.31	3.54
+plummet	3.22	3.27	3.18
+policy	4.88	5.38	4.39
+policyholder	2.25	3.06	1.43
+pollinate	2.70	2.85	2.55
+pollutant	3.12	3.83	2.40
+portfolio	3.80	4.24	3.36
+portion	4.26	4.73	3.78
+pose	4.32	4.48	4.16
+posture	3.59	3.85	3.33
+pothole	2.92	2.82	3.01
+potluck	2.53	2.37	2.69
+precarious	3.21	3.49	2.93
+precede	3.92	4.51	3.33
+predator	3.88	3.83	3.93
+predominantly	3.32	3.99	2.66
+prejudice	3.87	4.15	3.59
+preliminary	3.92	4.20	3.64
+premiere	3.47	3.37	3.56
+premise	4.05	4.29	3.80
+premises	3.91	4.11	3.72
+premium	3.80	4.20	3.39
+prerequisite	3.14	3.71	2.58
+prescribe	4.07	4.43	3.70
+prescription	4.00	4.08	3.93
+preservative	2.93	3.18	2.68
+presumably	3.81	4.10	3.52
+preventive	3.26	3.79	2.74
+prey	3.98	3.99	3.97
+prioritize	3.33	3.67	2.99
+pristine	3.23	3.37	3.09
+proactive	3.17	3.55	2.79
+probation	3.73	3.69	3.76
+procrastinate	2.63	2.68	2.59
+proficiency	3.02	3.60	2.45
+prohibit	4.01	4.40	3.62
+projection	3.88	4.26	3.49
+promote	4.49	4.86	4.12
+prompt	3.90	4.36	3.43
+proofread	2.78	2.90	2.67
+property	4.98	5.33	4.63
+proportion	4.10	4.57	3.64
+proprietary	3.19	3.67	2.72
+prorate	2.13	2.60	1.67
+prosecute	3.81	3.83	3.79
+protagonist	3.41	3.81	3.00
+prototype	3.75	3.91	3.59
+provision	4.27	5.01	3.54
+prudent	3.45	3.67	3.24
+punctual	3.00	2.79	3.21
+purchase	4.50	4.89	4.11
+qualitative	2.98	4.15	1.82
+quantify	3.22	3.88	2.57
+quantitative	3.16	4.20	2.12
+quarter	4.58	4.64	4.51
+quorum	2.91	3.21	2.60
+quote	4.16	4.25	4.07
+rally	3.92	3.88	3.96
+rancid	2.77	2.68	2.86
+randomized	2.98	3.96	2.00
+rapport	3.14	3.33	2.95
+ratify	3.24	3.72	2.76
+ratio	4.12	4.80	3.44
+rationale	3.25	3.97	2.53
+rebate	2.85	3.24	2.47
+rebook	1.73	1.53	1.92
+reboot	2.98	2.78	3.17
+rebound	3.41	3.43	3.38
+recall	4.51	4.68	4.34
+recede	3.39	3.60	3.18
+receptive	3.23	3.56	2.91
+recession	3.50	3.77	3.24
+reckless	3.69	3.57	3.80
+reconcile	3.70	3.96	3.44
+reconciliation	3.50	3.85	3.15
+recoup	2.81	2.97	2.64
+recreational	3.39	3.79	3.00
+recruit	4.19	4.27	4.11
+rectify	3.25	3.43	3.08
+recuperate	3.03	3.04	3.01
+red-eye	2.59		2.59
+referendum	3.31	3.65	2.96
+referral	3.41	3.86	2.96
+refine	3.86	4.15	3.57
+reflect	4.54	5.03	4.05
+reforestation	2.06	2.71	1.41
+refurbish	2.86	3.07	2.65
+refute	3.25	3.58	2.92
+registry	3.46	3.57	3.34
+regulatory	3.51	4.43	2.59
+rehabilitation	3.66	4.06	3.27
+rehearse	3.77	3.56	3.99
+reimburse	3.27	3.51	3.04
+reinforce	3.96	4.42	3.50
+reinstate	3.38	3.44	3.32
+reiterate	3.28	3.71	2.84
+relapse	3.35	3.56	3.14
+relieved	4.04	4.07	4.02
+relocate	3.55	3.68	3.41
+remedy	3.99	4.33	3.65
+remission	3.20	3.41	2.99
+remit	3.06	3.48	2.65
+remotely	3.50	3.49	3.52
+remuneration	2.94	3.47	2.42
+renew	3.92	4.20	3.65
+renewable	3.22	3.79	2.65
+renovate	3.35	3.39	3.31
+renowned	3.53	3.68	3.38
+rent-controlled	2.13		2.13
+repeal	3.38	3.92	2.85
+repercussion	3.25	3.37	3.12
+replenish	3.15	3.30	2.99
+replicate	3.63	3.91	3.36
+reportedly	3.25	3.58	2.93
+repurpose	2.49	2.58	2.40
+reputable	3.01	3.11	2.90
+reschedule	3.26	3.02	3.49
+resentful	2.99	3.11	2.87
+reserve	4.25	4.49	4.01
+reserved	4.05	4.36	3.74
+resign	4.05	4.01	4.09
+resilient	3.21	3.41	3.01
+resolve	4.35	4.63	4.06
+respectively	3.59	4.71	2.47
+restless	3.73	3.71	3.75
+resume	4.12	4.18	4.07
+retailer	3.40	3.89	2.91
+retention	3.35	4.07	2.62
+retrieve	3.98	4.14	3.83
+retroactive	2.68	3.13	2.22
+retrofit	2.81	3.06	2.56
+revenue	4.09	4.62	3.57
+revoke	3.54	3.70	3.38
+ridership	1.44	2.44	0.43
+riding	4.30	4.17	4.42
+right-of-way	2.04		2.04
+rigorous	3.43	3.83	3.02
+rink	3.09	2.91	3.27
+ripen	3.18	3.44	2.92
+ritual	4.27	4.42	4.11
+roam	3.82	3.71	3.93
+roster	3.24	3.23	3.26
+roughly	3.95	4.22	3.68
+rubric	2.45	3.36	1.53
+rugged	3.39	3.52	3.25
+run-down	2.74		2.74
+runoff	3.00	3.56	2.45
+sanction	3.88	4.25	3.50
+sanctuary	3.78	3.83	3.72
+sapling	2.83	2.97	2.69
+saturated	3.36	3.84	2.88
+savour	3.41	3.53	3.29
+savoury	2.98	3.06	2.89
+scalable	2.28	3.08	1.48
+scarcity	3.07	3.55	2.60
+scavenger	3.17	3.07	3.27
+scoop	3.57	3.39	3.75
+screen	4.64	4.81	4.47
+scrutinize	3.22	3.58	2.86
+scrutiny	3.51	3.91	3.11
+seamless	2.92	3.27	2.58
+sear	3.45	3.39	3.50
+seasoning	3.16	3.25	3.06
+secluded	3.15	3.25	3.06
+secure	4.60	4.75	4.45
+sedentary	2.74	3.23	2.24
+sediment	3.56	4.13	2.98
+seep	3.34	3.51	3.16
+self-centred	3.14		3.14
+self-conscious	3.05		3.05
+self-esteem	3.46		3.46
+seniority	3.10	3.27	2.92
+sensational	3.39	3.25	3.52
+setback	3.43	3.46	3.41
+settle	4.79	4.76	4.82
+severance	3.17	3.22	3.11
+sharply	3.95	4.08	3.81
+shift	4.63	4.77	4.48
+short-tempered	2.42		2.42
+shortcoming	3.34	3.71	2.96
+shortlist	2.44	2.61	2.28
+shortly	4.15	4.20	4.11
+shoulder	4.74	4.91	4.56
+shovel	3.73	3.57	3.88
+showcase	3.41	3.48	3.35
+shrewd	3.23	3.31	3.14
+shuttle	3.74	3.59	3.89
+sibling	3.85	3.98	3.72
+simmer	3.42	3.62	3.22
+simulate	3.74	4.13	3.36
+simultaneously	3.89	4.36	3.43
+single-use	1.34		1.34
+skid	3.40	3.37	3.43
+skim	3.47	3.57	3.37
+slant	3.00	3.16	2.83
+smog	2.91	2.88	2.94
+smoulder	3.13	3.29	2.98
+snapshot	3.32	3.50	3.13
+snowbank	1.96	2.08	1.84
+soar	3.67	3.75	3.59
+sociable	2.96	2.96	2.96
+solidarity	3.64	3.88	3.39
+sound	5.09	5.02	5.16
+soundproof	2.41	2.18	2.63
+spacious	3.28	3.50	3.05
+span	3.90	4.26	3.54
+spark	4.06	4.05	4.06
+spearhead	3.03	3.16	2.91
+specimen	4.05	4.36	3.74
+spectator	3.68	3.88	3.49
+speculate	3.64	3.81	3.47
+spike	3.91	3.75	4.06
+splurge	2.67	2.55	2.79
+spoil	4.20	3.98	4.41
+spokesperson	3.09	3.21	2.97
+sponsor	4.17	4.33	4.02
+sportsmanship	2.49	2.38	2.60
+spouse	3.89	4.28	3.51
+sprawling	2.94	3.31	2.56
+squander	3.17	3.10	3.25
+stakeholder	3.10	4.20	1.99
+stale	3.38	3.39	3.37
+stall	4.05	3.98	4.12
+stamina	3.16	3.09	3.22
+stance	3.77	4.06	3.48
+stand	5.49	5.45	5.53
+staple	3.46	3.59	3.33
+statute	3.96	4.53	3.40
+steadily	3.63	3.97	3.29
+steep	3.81	4.05	3.58
+stereotype	3.61	3.93	3.28
+stewardship	2.74	3.31	2.16
+stingy	2.98	2.64	3.32
+stipulate	3.39	3.79	2.99
+stock	4.69	4.91	4.47
+stopgap	2.20	2.22	2.18
+stow	3.22	3.20	3.24
+straightforward	3.77	4.04	3.50
+strain	4.22	4.54	3.90
+stranded	3.53	3.52	3.54
+streamline	3.24	3.58	2.90
+strictly	4.07	4.17	3.97
+strike	4.90	4.93	4.87
+stubborn	3.91	3.66	4.16
+sturdy	3.38	3.53	3.24
+subjective	3.57	4.16	2.98
+sublet	2.63	2.43	2.83
+subscription	3.50	3.84	3.16
+subsequently	3.69	4.32	3.06
+subsidized	2.94	3.43	2.44
+subsidy	3.53	4.09	2.97
+substantially	3.52	4.27	2.77
+substantiate	3.13	3.48	2.77
+succulent	2.82	2.89	2.75
+sugarcoat	2.49	2.12	2.86
+summons	3.45	3.56	3.35
+superficial	3.63	3.86	3.40
+superintendent	3.75	3.67	3.83
+surge	3.82	4.02	3.63
+surplus	3.65	4.10	3.20
+surroundings	3.68	3.93	3.43
+suspend	4.18	4.26	4.10
+sustain	4.28	4.57	4.00
+sustainable	3.66	4.27	3.05
+swerve	3.18	3.21	3.15
+syllabus	2.98	3.24	2.71
+symptom	4.38	4.69	4.08
+synchronize	3.46	3.55	3.37
+synthesize	3.48	3.95	3.01
+systematically	3.44	3.86	3.02
+table	5.11	5.22	5.01
+tabloid	3.28	3.19	3.37
+taboo	3.37	3.48	3.27
+tackle	3.92	4.02	3.81
+tactful	2.73	2.72	2.73
+tailgate	2.71	2.66	2.76
+tangible	3.49	3.87	3.11
+tangy	2.54	2.59	2.49
+taxable	3.10	4.20	2.00
+tech-savvy	1.79		1.79
+technician	3.73	3.84	3.62
+temperament	3.38	3.63	3.14
+tenancy	2.79	3.31	2.28
+tenant	3.98	4.12	3.84
+tentative	3.17	3.63	2.71
+tenuous	2.93	3.22	2.63
+tenure	3.48	3.85	3.11
+term	5.12	5.57	4.67
+terminal	4.07	4.34	3.79
+terminate	3.99	4.25	3.72
+testify	4.28	4.24	4.31
+thaw	3.40	3.46	3.34
+theoretical	3.91	4.54	3.28
+thereby	3.84	4.48	3.19
+thermostat	2.92	2.97	2.86
+thesis	3.94	4.27	3.61
+thicken	3.36	3.74	2.98
+threshold	3.95	4.39	3.51
+thrive	3.83	3.94	3.72
+tie	4.59	4.50	4.69
+toll	3.86	3.91	3.80
+touristy	2.26	2.32	2.19
+tow	3.78	3.71	3.85
+trade-off	2.88	3.18	2.58
+transcript	3.76	3.91	3.61
+transit	3.68	3.94	3.42
+transmit	4.15	4.49	3.82
+transparent	3.70	4.01	3.39
+trespass	3.64	3.47	3.80
+triage	2.91	2.88	2.94
+trial	4.84	4.95	4.72
+trivial	3.64	3.82	3.47
+troll	3.39	3.09	3.70
+troubleshoot	2.63	3.23	2.03
+trustworthy	3.42	3.44	3.40
+tryout	2.87	2.52	3.22
+tuition	3.65	3.77	3.54
+turbine	3.46	3.79	3.13
+turbulence	3.41	3.60	3.22
+turnout	3.24	3.29	3.20
+turnover	3.46	3.87	3.04
+twofold	2.87	3.40	2.34
+ultimately	4.19	4.48	3.91
+unanimously	3.11	3.40	2.82
+underdog	2.97	2.74	3.20
+undergraduate	3.33	3.92	2.74
+undergrowth	2.76	3.02	2.51
+underlying	3.86	4.54	3.18
+undermine	3.88	4.21	3.56
+underrated	2.57	2.48	2.65
+underserved	2.25	2.94	1.55
+underwrite	2.97	3.44	2.50
+uneasy	3.59	3.73	3.46
+unfold	3.79	4.08	3.51
+unprecedented	3.62	3.82	3.43
+unsettled	3.09	3.32	2.87
+unspoiled	2.65	2.73	2.57
+unwind	3.18	3.17	3.20
+upbeat	3.46	3.05	3.88
+upbringing	3.31	3.39	3.23
+upfront	2.96	2.95	2.97
+upgrade	3.84	3.99	3.69
+uphold	3.75	4.00	3.51
+uproot	3.10	3.21	2.99
+upward	3.65	4.12	3.18
+user-friendly	2.14		2.14
+utilities	3.93	4.46	3.40
+vacancy	3.46	3.70	3.22
+vacant	3.60	3.69	3.50
+vacate	3.51	3.61	3.41
+vaccinate	3.05	3.10	3.00
+valid	4.02	4.41	3.64
+variable	4.18	5.01	3.36
+vendor	3.76	4.08	3.44
+ventilation	3.56	3.86	3.26
+venue	3.73	3.92	3.55
+verdict	3.94	3.92	3.96
+versatile	3.15	3.35	2.95
+veto	3.44	3.62	3.25
+via	4.33	4.74	3.91
+viable	3.70	3.99	3.41
+vicinity	3.68	3.86	3.51
+viewing	3.73	4.04	3.42
+void	3.92	4.13	3.71
+volatile	3.51	3.79	3.24
+volume	4.48	4.99	3.96
+voucher	3.31	3.45	3.16
+vulnerable	4.15	4.26	4.04
+waitlist	1.80	1.73	1.86
+walk-in	2.94		2.94
+warrant	4.37	4.32	4.43
+warranty	3.38	3.75	3.01
+watchdog	3.01	2.97	3.04
+well-maintained	1.61		1.61
+wellbeing	3.46	3.44	3.47
+wetland	3.28	3.85	2.70
+wheelchair-accessible	0.98		0.98
+whereas	4.23	4.65	3.80
+whisk	3.32	3.50	3.15
+whistleblower	2.67	2.81	2.54
+wholeheartedly	2.95	3.05	2.85
+wholesome	3.19	3.28	3.10
+wildfire	3.07	3.14	2.99
+windfall	2.84	2.98	2.70
+windshield	3.38	3.32	3.43
+winterize	1.54	1.61	1.48
+wipe	4.38	4.27	4.50
+wistful	2.74	3.01	2.46
+wither	3.58	3.60	3.56
+wording	3.12	3.60	2.65
+workaround	2.14	2.37	1.90
+workforce	3.46	3.99	2.93
+workload	3.24	3.63	2.86
+yield	4.28	4.78	3.79

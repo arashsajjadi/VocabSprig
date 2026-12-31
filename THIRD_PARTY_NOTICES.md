@@ -123,19 +123,20 @@ the packaged database and the voices' pronunciation list in the app come from th
 > LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 > SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-### wordfreq frequency data
+### Word frequency evidence
 
-Word frequency values in `dataset-builder/evidence/frequency.tsv`, and the difficulty bands derived from
-them, come from [wordfreq](https://github.com/rspeer/wordfreq) 3.1.1 by Robyn Speer
-(Speer, 2022, <https://doi.org/10.5281/zenodo.7199437>). The wordfreq data is available under the
-[Creative Commons Attribution-ShareAlike 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/), and
-`frequency.tsv` is distributed under the same licence.
+Word frequencies in `dataset-builder/evidence/frequency.tsv`, and the difficulty bands derived from them,
+are the mean of two counts of each word and its forms:
 
-wordfreq combines, and we credit: Google Books Ngram Viewer data (<http://books.google.com/ngrams>); the
-Leeds Internet Corpus (University of Leeds Centre for Translation Studies); Wikipedia; ParaCrawl; OPUS
-OpenSubtitles 2018, originating from the OpenSubtitles project (<http://www.opensubtitles.org/>); and the
-freely available SUBTLEX word lists (SUBTLEX-US, SUBTLEX-UK, SUBTLEX-CH, SUBTLEX-DE, SUBTLEX-NL) created
-by Marc Brysbaert et al. (<http://crr.ugent.be/programs-data/subtitle-frequencies>).
+- **Google Books Ngram data**, English 1-grams, version 20200217, years 2000 to 2019, under the
+  [Creative Commons Attribution 3.0 licence](https://creativecommons.org/licenses/by/3.0/)
+  (<https://storage.googleapis.com/books/ngrams/books/datasetsv3.html>).
+- **FrequencyWords** by Hermit Dave, OpenSubtitles 2018 English counts, content under the
+  [Creative Commons Attribution-ShareAlike 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/)
+  (<https://github.com/hermitdave/FrequencyWords>), from the OpenSubtitles corpus
+  (<http://www.opensubtitles.org/>).
+
+`frequency.tsv` is distributed under CC BY-SA 4.0.
 
 ### Speech check sentence
 

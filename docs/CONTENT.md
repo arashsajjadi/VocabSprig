@@ -15,8 +15,9 @@ The vocabulary, lessons and tasks in the app are built from `dataset-builder/con
 | Minimal-pair items | 62 |
 | Topics / goal profiles | 24 / 18 |
 
-Frequency evidence comes from wordfreq (CC BY-SA 4.0) and pronunciations from CMUdict (BSD-2); 446 senses
-have no frequency band (mostly phrases) and 32 have no dictionary pronunciation. See
+Frequency evidence comes from Google Books (CC BY 3.0) and OpenSubtitles (CC BY-SA 4.0) counts and
+pronunciations from CMUdict (BSD-2); 446 senses have no frequency band (mostly phrases) and 32 have no
+dictionary pronunciation. See
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 ## How it was made

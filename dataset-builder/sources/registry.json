@@ -23,17 +23,6 @@
       "changes": "Only entries for curriculum words are copied; ARPAbet is converted to IPA for display."
     },
     {
-      "id": "wordfreq",
-      "title": "wordfreq 3.1.1 (Robyn Speer), including SUBTLEX data by Marc Brysbaert et al.",
-      "revision": "3.1.1",
-      "url": "https://github.com/rspeer/wordfreq",
-      "accessed": "2026-12-31",
-      "license": "CC-BY-SA-4.0",
-      "classification": "bundle",
-      "permittedUses": "Redistribution and adaptation with attribution and share-alike. SUBTLEX is freely available data.",
-      "changes": "English Zipf frequencies of curriculum lemmas, rounded to two decimals and banded."
-    },
-    {
       "id": "oewn",
       "title": "Open English WordNet",
       "revision": "2025",
