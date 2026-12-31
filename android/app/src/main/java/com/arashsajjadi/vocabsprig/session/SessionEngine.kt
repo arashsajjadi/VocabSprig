@@ -30,6 +30,7 @@ import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.LessonRules
 import com.arashsajjadi.vocabsprig.learning.PlanInput
 import com.arashsajjadi.vocabsprig.learning.PlannedStep
+import com.arashsajjadi.vocabsprig.learning.Material
 import com.arashsajjadi.vocabsprig.learning.Planner
 import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.learning.PracticePlan
@@ -37,6 +38,7 @@ import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.Rating
 import com.arashsajjadi.vocabsprig.learning.Reason
+import com.arashsajjadi.vocabsprig.learning.QuestionKey
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
@@ -245,7 +247,7 @@ class SessionEngine(
         val teaching = if (words.isEmpty()) {
             emptyList()
         } else {
-            val materials = content.materials(words.toSet(), goal.profileId)
+            val materials = usableMaterials(words.toSet(), goal.profileId)
             Planner.instruction(input, words, materials, (budget - planned).coerceAtLeast(0))
         }
         val production = teaching.firstOrNull { it.kind == StepKind.PRODUCTION }
@@ -326,10 +328,12 @@ class SessionEngine(
     /** Words that may be audited, each with its held-out prompts that have not been seen. */
     private suspend fun auditCandidates(input: PlanInput): List<AuditCandidate> {
         val catalogue = input.candidates.associateBy { it.senseId }
+        val disputed = store.invalidations()
         return input.states.values.mapNotNull { state ->
             val pool = Audit.pool(state) ?: return@mapNotNull null
             val prompts = content.exercisesFor(state.senseId)
                 .filter { it.partition == "assessment" && it.family !in state.seenStems }
+                .filter { QuestionKey(it.id, it.revision) !in disputed }
                 .mapNotNull { exercise -> exercise.channel?.let { it to exercise.id } }
                 .toMap()
             if (prompts.isEmpty()) return@mapNotNull null
@@ -644,6 +648,11 @@ class SessionEngine(
         )
     }
 
+    private suspend fun usableMaterials(senses: Set<String>, profileId: String): List<Material> {
+        val disputed = store.invalidations().mapTo(HashSet()) { it.questionId }
+        return content.materials(senses, profileId).filter { material -> material.exerciseIds.none { it in disputed } }
+    }
+
     private suspend fun durations(): Durations = Durations(
         dao.recentDurations(500).groupBy { ExerciseType.of(it.exercise) }
             .mapNotNull { (type, values) -> type?.let { it to values.map { value -> value.activeMs } } }.toMap(),
@@ -701,7 +710,7 @@ class SessionEngine(
             }
         }
         val selected = gaps.take(LessonRules.teachNow(gaps.size, budget - spent, input.durations))
-        val materials = content.materials(selected.toSet(), goal.profileId)
+        val materials = usableMaterials(selected.toSet(), goal.profileId)
         val steps = Planner.instruction(input, selected, materials, (budget - spent).coerceAtLeast(0))
         append(session.id, items.size, steps)
     }
@@ -846,7 +855,10 @@ class SessionEngine(
         val canSpeak = capabilities().canSpeak
         val seen = store.senseState(senseId).seenStems
         val used = dao.items(item.sessionId).mapNotNullTo(mutableSetOf()) { it.exerciseId?.takeIf { id -> id != item.exerciseId } }
-        val all = content.exercisesFor(senseId).filter { canSpeak || it.type !in AUDIO_REQUIRED }
+        val disputed = store.invalidations()
+        val all = content.exercisesFor(senseId).filter {
+            (canSpeak || it.type !in AUDIO_REQUIRED) && QuestionKey(it.id, it.revision) !in disputed
+        }
         for (type in listOf(wanted) + substitutes(wanted)) {
             var options = all.filter { it.type == type }
             options = if (type == ExerciseType.DELAYED_RECALL) {

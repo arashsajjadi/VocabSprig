@@ -532,4 +532,23 @@ class GoldenLessonTest {
         assertEquals("abandoned" to answered, closed.status to closed.endedAt)
         assertEquals("the unsaved correct answer is kept", 1, db.dao().attemptsBetween(0, Long.MAX_VALUE).size)
     }
+
+    @Test
+    fun aReportedQuestionIsNotAskedAgain() = runBlocking<Unit> {
+        goal()
+        val engine = engine()
+        val first = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        calendar.tick()
+        val probe = engine.view(first)!!.item as ItemView.Question
+        engine.answer(first, Response.DontKnow, 5_000)
+        engine.report(first, "wrong answer", null)
+        play(engine, first)
+        val reportedAt = calendar.now
+        calendar.at(2)
+        val second = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        play(engine, second)
+        val asked = db.dao().attemptsBetween(reportedAt, Long.MAX_VALUE).map { it.questionId }
+        assertTrue(asked.isNotEmpty())
+        assertTrue(probe.exercise.id !in asked)
+    }
 }

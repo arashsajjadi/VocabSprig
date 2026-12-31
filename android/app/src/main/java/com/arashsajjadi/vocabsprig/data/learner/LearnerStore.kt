@@ -394,7 +394,8 @@ class LearnerStore(
     private suspend fun projectionOf(types: List<String>): Projection =
         Projector.project(dao.eventJsonOfTypes(types).map(EventCodec::decode), fsrs)
 
-    private suspend fun invalidations(): Set<QuestionKey> =
+    /** Questions the learner reported; they are not asked again and their answers don't count. */
+    suspend fun invalidations(): Set<QuestionKey> =
         Projector.invalidations(dao.eventJsonOfTypes(listOf("item_invalidated")).map(EventCodec::decode))
 
     private suspend fun saveGoals(projection: Projection) {
