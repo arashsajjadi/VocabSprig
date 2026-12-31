@@ -671,6 +671,7 @@ class SessionEngine(
             store.invalidate(source.id, source.revision, category)
         }
         save(item, state.copy(recorded = true), DONE)
+        dao.deleteDraft(draftKey(item))
     }
 
     suspend fun interrupt(sessionId: String): Unit = lock.withLock {

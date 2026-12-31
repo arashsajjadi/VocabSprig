@@ -76,6 +76,7 @@ fun ProductionView(
             mutableStateOf(kept?.takeIf { it.replies.size == replies.size }?.reply.orEmpty())
         }
         var typing by rememberSaveable { mutableStateOf(kept != null) }
+        var reportOpen by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(text, replies, draft) { model.saveDraft(item.token, WritingDraft(text, replies, draft)) }
         val speaking = spoken && !typing
         // One recording for each spoken reply; the last one stays for listening back during the review.
@@ -166,6 +167,7 @@ fun ProductionView(
                         })
                     }
                 }
+                LinkButton("Report question", { reportOpen = true })
             },
             primary = {
                 when {
@@ -191,6 +193,11 @@ fun ProductionView(
             },
             extra = { if (!reviewing) LinkButton("Skip", { model.skip() }) },
         )
+        if (reportOpen) ReportDialog(onDismiss = { reportOpen = false }) { category, note ->
+            reportOpen = false
+            recorder.discard()
+            model.report(category, note)
+        }
     }
 }
 

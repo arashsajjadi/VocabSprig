@@ -648,6 +648,19 @@ class GoldenLessonTest {
         assertEquals(null, db.dao().draft("writing:$id:${task.token}"))
     }
 
+    @Test
+    fun aReportedWritingTaskIsSetAsideWithItsDraft() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val task = untilWriting(engine, id)
+        engine.saveDraft(id, task.token, WritingDraft(text = "Half a sentence"))
+        engine.report(id, "ambiguous", null)
+        assertEquals(null, db.dao().draft("writing:$id:${task.token}"))
+        assertTrue(store.invalidations().any { it.questionId == task.exercise.id })
+        assertTrue((engine.view(id)!!.item as? ItemView.Production)?.token != task.token)
+    }
+
     private suspend fun untilWriting(engine: SessionEngine, sessionId: String): ItemView.Production {
         repeat(200) {
             calendar.tick()

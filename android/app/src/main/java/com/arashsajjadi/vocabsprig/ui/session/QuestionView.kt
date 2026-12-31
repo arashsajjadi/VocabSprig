@@ -391,7 +391,7 @@ private fun FeedbackActions(feedback: Feedback, onProceed: (Rating?) -> Unit, on
 }
 
 @Composable
-private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String?) -> Unit) {
+internal fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String?) -> Unit) {
     var note by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("wrong_answer") }
     AlertDialog(
