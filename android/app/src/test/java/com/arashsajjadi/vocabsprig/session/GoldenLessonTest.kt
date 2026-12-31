@@ -443,6 +443,42 @@ class GoldenLessonTest {
         }
     }
 
+    @Test
+    fun writingSurvivesAPauseAndIsForgottenWhenTheTaskEnds() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val task = untilWriting(engine, id)
+        assertEquals(null, task.draft)
+        val written = WritingDraft(text = "We should clear the drains before spring.")
+        engine.saveDraft(id, task.token, written)
+        engine.interrupt(id)
+
+        assertEquals(written, (engine.view(id)!!.item as ItemView.Production).draft)
+
+        engine.productionDone(id, spoken = false, activeMs = 60_000)
+        engine.saveDraft(id, task.token, written)
+        assertEquals(null, db.dao().draft("writing:$id:${task.token}"))
+    }
+
+    private suspend fun untilWriting(engine: SessionEngine, sessionId: String): ItemView.Production {
+        repeat(200) {
+            calendar.tick()
+            when (val item = engine.view(sessionId)!!.item) {
+                is ItemView.Production -> return item
+                is ItemView.Study -> engine.studied(sessionId)
+                is ItemView.Question -> if (item.feedback != null) {
+                    engine.proceed(sessionId)
+                } else {
+                    val probe = item.state.step.kind == StepKind.PROBE
+                    engine.answer(sessionId, if (probe) Response.DontKnow else correct(item.exercise), 5_000)
+                }
+                null -> error("no writing task")
+            }
+        }
+        error("no writing task")
+    }
+
     /** Plays until the first study card appears, without finishing it. */
     private suspend fun untilStudy(engine: SessionEngine, sessionId: String): ItemView.Study {
         repeat(100) {

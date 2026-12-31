@@ -33,6 +33,7 @@ import com.arashsajjadi.vocabsprig.exercises.ExercisePayload
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.session.ItemView
+import com.arashsajjadi.vocabsprig.session.WritingDraft
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
@@ -46,8 +47,9 @@ import kotlinx.coroutines.delay
 
 /**
  * Open writing and speaking. Nothing here is marked automatically: the learner compares their own attempt
- * with a model and a checklist. Typed text stays on the screen and is never stored in history, and a
- * recording is dropped with the task. A spoken task can be typed instead, and is then recorded as writing.
+ * with a model and a checklist. Typed text is kept only until the task ends, so pausing loses nothing; it is
+ * never stored in history, and a recording is dropped with the task. A spoken task can be typed instead, and
+ * is then recorded as writing.
  */
 @Composable
 fun ProductionView(
@@ -65,12 +67,16 @@ fun ProductionView(
     val dialogue = exercise.type == ExerciseType.CONVERSATION && payload.opening != null
     val recorder: RecorderViewModel = viewModel(key = "speaking") { RecorderViewModel(graph) }
     key(position, exercise.id) {
-        var text by rememberSaveable { mutableStateOf("") }
+        val kept = item.draft
+        var text by rememberSaveable { mutableStateOf(kept?.text.orEmpty()) }
         var reviewing by rememberSaveable { mutableStateOf(false) }
         var checked by rememberSaveable { mutableStateOf("") }
-        var replies by rememberSaveable { mutableStateOf(listOf<String>()) }
-        var draft by rememberSaveable(replies.size) { mutableStateOf("") }
-        var typing by rememberSaveable { mutableStateOf(false) }
+        var replies by rememberSaveable { mutableStateOf(kept?.replies.orEmpty()) }
+        var draft by rememberSaveable(replies.size) {
+            mutableStateOf(kept?.takeIf { it.replies.size == replies.size }?.reply.orEmpty())
+        }
+        var typing by rememberSaveable { mutableStateOf(kept != null) }
+        LaunchedEffect(text, replies, draft) { model.saveDraft(item.token, WritingDraft(text, replies, draft)) }
         val speaking = spoken && !typing
         // One recording for each spoken reply; the last one stays for listening back during the review.
         val turn = if (dialogue) minOf(replies.size, (payload.turns ?: 1) - 1) else 0

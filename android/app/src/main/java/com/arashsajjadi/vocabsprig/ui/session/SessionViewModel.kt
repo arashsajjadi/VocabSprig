@@ -10,14 +10,16 @@ import com.arashsajjadi.vocabsprig.exercises.Response
 import com.arashsajjadi.vocabsprig.learning.Rating
 import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.session.SessionView
+import com.arashsajjadi.vocabsprig.session.WritingDraft
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class SessionUiState(
     val view: SessionView? = null,
@@ -111,6 +113,11 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     fun save(senseId: String, saved: Boolean) = act { graph.store.setSaved(senseId, saved) }
     fun productionDone(spoken: Boolean) = act { graph.sessions.productionDone(sessionId, spoken, elapsed()) }
 
+    /** Saved in order on a scope that outlives the screen, so leaving never drops the last words. */
+    fun saveDraft(token: String, draft: WritingDraft) {
+        graph.scope.launch(draftWrites) { graph.sessions.saveDraft(sessionId, token, draft) }
+    }
+
     fun speak(text: String, slow: Boolean = false, word: Sense? = null) {
         interaction()
         graph.speech.speak(text, slow, word)
@@ -165,6 +172,8 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     override fun onCleared() {
         onBackground()
     }
+
+    private val draftWrites = Dispatchers.Default.limitedParallelism(1)
 
     private companion object {
         const val IDLE_MS = 90_000L

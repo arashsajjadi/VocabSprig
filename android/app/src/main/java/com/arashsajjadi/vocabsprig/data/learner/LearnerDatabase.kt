@@ -220,6 +220,9 @@ interface LearnerDao {
     @Query("DELETE FROM draft WHERE `key` = :key")
     suspend fun deleteDraft(key: String)
 
+    @Query("DELETE FROM draft WHERE `key` LIKE :prefix || '%'")
+    suspend fun deleteDrafts(prefix: String)
+
     // Milestones and memberships
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)

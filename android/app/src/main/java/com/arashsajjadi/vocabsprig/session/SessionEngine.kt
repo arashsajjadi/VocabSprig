@@ -7,6 +7,7 @@ import com.arashsajjadi.vocabsprig.data.content.PassageEntity
 import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.data.content.SenseDetail
 import com.arashsajjadi.vocabsprig.data.learner.AnswerInput
+import com.arashsajjadi.vocabsprig.data.learner.DraftEntity
 import com.arashsajjadi.vocabsprig.data.learner.FlagEntity
 import com.arashsajjadi.vocabsprig.data.learner.LearnerDao
 import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
@@ -28,19 +29,19 @@ import com.arashsajjadi.vocabsprig.learning.Durations
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.LessonRules
+import com.arashsajjadi.vocabsprig.learning.Material
 import com.arashsajjadi.vocabsprig.learning.PlanInput
 import com.arashsajjadi.vocabsprig.learning.PlannedStep
-import com.arashsajjadi.vocabsprig.learning.Material
 import com.arashsajjadi.vocabsprig.learning.Planner
 import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.learning.PracticePlan
 import com.arashsajjadi.vocabsprig.learning.Purpose
-import com.arashsajjadi.vocabsprig.learning.Skill
+import com.arashsajjadi.vocabsprig.learning.QuestionKey
 import com.arashsajjadi.vocabsprig.learning.Rating
 import com.arashsajjadi.vocabsprig.learning.Reason
 import com.arashsajjadi.vocabsprig.learning.SenseReducer
-import com.arashsajjadi.vocabsprig.learning.QuestionKey
 import com.arashsajjadi.vocabsprig.learning.SenseState
+import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.learning.TierProbe
@@ -145,7 +146,16 @@ sealed interface ItemView {
         val targets: List<Sense>,
         /** The text being summarised, when the task is about one. */
         val passage: PassageEntity? = null,
+        /** Names this item, so what is typed into it can be kept. */
+        val token: String = "",
+        val draft: WritingDraft? = null,
     ) : ItemView
+}
+
+/** What the learner has typed into a writing task, kept until the task ends so pausing loses nothing. */
+@Serializable
+data class WritingDraft(val text: String = "", val replies: List<String> = emptyList(), val reply: String = "") {
+    val isBlank: Boolean get() = text.isBlank() && replies.isEmpty() && reply.isBlank()
 }
 
 data class SessionView(
@@ -564,6 +574,7 @@ class SessionEngine(
             next = record(item, state.copy(result = AnswerResult.SKIPPED), exercise, null)
         }
         save(item, next, SKIPPED)
+        dao.deleteDraft(draftKey(item))
     }
 
     suspend fun productionDone(sessionId: String, spoken: Boolean, activeMs: Long): Unit = lock.withLock {
@@ -572,6 +583,7 @@ class SessionEngine(
         store.recordProduction(exercise.id, exercise.type.code, state.step.targets.ifEmpty { exercise.payload.targets },
             spoken, activeMs.coerceIn(0, MAX_ITEM_MS * 4))
         save(item, state.copy(activeMs = activeMs), DONE)
+        dao.deleteDraft(draftKey(item))
     }
 
     /** A disputed question stops counting and is kept in the local report list. */
@@ -607,6 +619,7 @@ class SessionEngine(
             val exercise = exerciseOf(state) ?: continue
             if (!state.recorded) save(item, record(item, state, exercise, null), DONE)
         }
+        dao.deleteDrafts("writing:$sessionId:")
         val latest = dao.items(sessionId)
         val stoppedEarly = latest.any { it.status == PENDING }
         if (session.endedAt == null) {
@@ -866,8 +879,27 @@ class SessionEngine(
         val exercise = state.exerciseId?.let { content.exercise(it) } ?: choose(item, state) ?: return null
         val current = if (state.exerciseId == null) state.copy(exerciseId = exercise.id).also { save(item, it) } else state
         val targets = content.senses(current.step.targets.ifEmpty { exercise.payload.targets })
-        return ItemView.Production(exercise, current, targets.values.toList(), exercise.passageId?.let { content.passage(it) })
+        val draft = dao.draft(draftKey(item))?.let { runCatching { json.decodeFromString(WritingDraft.serializer(), it) }.getOrNull() }
+        return ItemView.Production(
+            exercise, current, targets.values.toList(), exercise.passageId?.let { content.passage(it) },
+            item.attemptToken, draft,
+        )
     }
+
+    /** Keeps what was typed into the writing task [token], unless that task or its session is over. */
+    suspend fun saveDraft(sessionId: String, token: String, draft: WritingDraft): Unit = lock.withLock {
+        val session = dao.session(sessionId) ?: return
+        if (session.status != "active" && session.status != "interrupted") return
+        val item = dao.items(sessionId).firstOrNull { it.attemptToken == token } ?: return
+        if (item.status == DONE || item.status == SKIPPED) return
+        if (draft.isBlank) {
+            dao.deleteDraft(draftKey(item))
+        } else {
+            dao.saveDraft(DraftEntity(draftKey(item), json.encodeToString(WritingDraft.serializer(), draft), clock.nowMs()))
+        }
+    }
+
+    private fun draftKey(item: SessionItemEntity) = "writing:${item.sessionId}:${item.attemptToken}"
 
     private fun displayOrder(exercise: Exercise, item: SessionItemEntity): List<Int> {
         val indices = exercise.payload.parts.indices.toList()
