@@ -260,9 +260,11 @@ class SessionEngine(
             if (theme == null && request.collectionId == null) {
                 theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), dao.recentSessions(1000).size)
             }
-            val candidates = Planner.probeCandidates(input.copy(theme = theme), newLimit(goal, budget - spent))
-            if (candidates.isNotEmpty()) {
-                probed = candidates.map { it.senseId }
+            val limit = newLimit(goal, budget - spent)
+            val gaps = Planner.untaughtGaps(input.copy(theme = theme), limit)
+            val candidates = Planner.probeCandidates(input.copy(theme = theme), limit - gaps.size)
+            probed = (gaps + candidates).map { it.senseId }
+            if (probed.isNotEmpty()) {
                 steps += Planner.probes(candidates, input.states)
                 steps += checkpoint(probed)
             }

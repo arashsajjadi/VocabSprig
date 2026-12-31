@@ -39,6 +39,19 @@ class PlannerTest {
     )
 
     @Test
+    fun aMissedCheckThatNoLessonFollowedIsTaughtBeforeNewChecks() {
+        val states = listOf(
+            SenseState("missed", origin = Origin.NEW, lastEventAtMs = 1),
+            SenseState("known", origin = Origin.PREVIOUSLY_KNOWN, lastEventAtMs = 1),
+            SenseState("claimed", origin = Origin.NEW, blindCheckPending = true, lastEventAtMs = 1),
+            instructed("taught", 2, due = 1),
+        )
+        val pool = listOf("fresh", "missed", "known", "claimed", "taught").mapIndexed { index, id -> candidate(id, order = index) }
+        assertEquals(listOf("missed"), Planner.untaughtGaps(input(states, pool), 5).map { it.senseId })
+        assertEquals(listOf("claimed", "fresh"), Planner.probeCandidates(input(states, pool), 5).map { it.senseId })
+    }
+
+    @Test
     fun recoveryPutsLapsesAndDelayedChecksBeforeOrdinaryReviews() {
         val lapsed = instructed("lapsed", 20, due = 2).copy(
             lifecycle = Lifecycle.LAPSED, lapsedDay = today - 1, lapsedChannel = Channel.RECEPTIVE,

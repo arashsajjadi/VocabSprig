@@ -159,26 +159,41 @@ object Planner {
                 (state.blindCheckPending || state.origin == Origin.UNKNOWN) &&
                 (exposed == null || input.nowMs - exposed >= EXPOSURE_WAIT_MS)
         }
-        val ranking = compareByDescending<SenseCandidate> { input.states[it.senseId]?.blindCheckPending == true }
-            .thenByDescending { input.theme != null && it.topic == input.theme }
-        val ordered = if (input.originalOrder) {
-            eligible.sortedWith(ranking.thenBy { it.order })
-        } else {
-            eligible.sortedWith(
-                ranking.thenByDescending { it.relevance }
-                    .thenBy { bandDistance(it.band, input.estimatedBand) }
-                    .thenBy { it.order },
-            )
-        }
         val chosen = mutableListOf<SenseCandidate>()
         var stretch = 0
-        for (candidate in ordered) {
+        for (candidate in ranked(input, eligible)) {
             if (chosen.size == count) break
             val isStretch = (candidate.band ?: input.estimatedBand) > input.estimatedBand + 1
             if (isStretch && !input.originalOrder && ++stretch > 1) continue
             chosen += candidate
         }
         return chosen
+    }
+
+    /**
+     * Words a check has shown the learner does not know but no lesson has taught yet, for example because
+     * the session ended first. They are taught before anything new is checked.
+     */
+    fun untaughtGaps(input: PlanInput, count: Int): List<SenseCandidate> = ranked(
+        input,
+        input.candidates.filter { candidate ->
+            val state = input.states[candidate.senseId]
+            state != null && !state.blindCheckPending && LessonRules.isGap(state)
+        },
+    ).take(count)
+
+    /** Claims to check first, then the theme, then fit with the goal and level (or the collection's order). */
+    private fun ranked(input: PlanInput, candidates: List<SenseCandidate>): List<SenseCandidate> {
+        val ranking = compareByDescending<SenseCandidate> { input.states[it.senseId]?.blindCheckPending == true }
+            .thenByDescending { input.theme != null && it.topic == input.theme }
+        val order = if (input.originalOrder) {
+            ranking.thenBy { it.order }
+        } else {
+            ranking.thenByDescending { it.relevance }
+                .thenBy { bandDistance(it.band, input.estimatedBand) }
+                .thenBy { it.order }
+        }
+        return candidates.sortedWith(order)
     }
 
     fun probes(candidates: List<SenseCandidate>, states: Map<String, SenseState>): List<PlannedStep> =

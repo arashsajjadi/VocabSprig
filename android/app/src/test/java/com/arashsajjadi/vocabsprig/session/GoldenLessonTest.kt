@@ -126,6 +126,28 @@ class GoldenLessonTest {
     private suspend fun senseIds() = content.collectionSenseIds("starter-flood").take(5)
 
     @Test
+    fun wordsMissedBeforeALessonStoppedAreTaughtNextTimeWithoutAnotherCheck() = runBlocking {
+        goal()
+        val engine = engine()
+        val first = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        repeat(5) {
+            calendar.tick()
+            engine.view(first)
+            engine.answer(first, Response.DontKnow, 5_000, true)
+            engine.proceed(first)
+        }
+        engine.finish(first)
+        assertTrue(senseIds().all { store.senseState(it).instructedAtMs == null })
+
+        calendar.at(2)
+        val second = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val seen = play(engine, second)
+        assertTrue(golden.all { "study:$it" in seen })
+        val checks = db.dao().allAttempts().filter { it.senseId in senseIds() && it.purpose == "DIAGNOSTIC" }
+        assertEquals("each word checked once", 5, checks.size)
+    }
+
+    @Test
     fun focusedPracticeRepeatsWordsWithoutMovingTheirDates() = runBlocking {
         goal()
         val engine = engine()
