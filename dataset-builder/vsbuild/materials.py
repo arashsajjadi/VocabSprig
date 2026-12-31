@@ -80,12 +80,25 @@ def check_task(where: str, raw: dict, topic_ids: set[str], profile_ids: set[str]
     for name in ("title", "prompt", "points"):
         if not raw.get(name):
             problems.append(f"{where}: missing {name}")
-    if raw.get("type") == "E24" and not (raw.get("opening") and raw.get("turns")):
-        problems.append(f"{where}: dialogue needs an opening line and a turn limit")
+    if raw.get("type") == "E24":
+        if not (raw.get("opening") and raw.get("turns")):
+            problems.append(f"{where}: dialogue needs an opening line and a turn limit")
+        elif len(partner_lines(raw.get("reference", ""))) < raw["turns"] - 1:
+            problems.append(f"{where}: the model dialogue needs a partner line before each later reply")
     for key in raw.get("targets", []):
         if key not in sense_keys:
             problems.append(f"{where}: unknown target {key}")
     return problems
+
+
+def partner_lines(reference: str) -> list[tuple[str, str]]:
+    """(speaker, line) for every line of a model dialogue that is not the learner's ("You:")."""
+    lines = []
+    for line in reference.split("\n"):
+        speaker, colon, text = line.partition(":")
+        if colon and text.strip() and speaker.strip() != "You":
+            lines.append((speaker.strip(), text.strip()))
+    return lines
 
 
 def task_payload(raw: dict, targets: list[str]) -> dict:
@@ -96,6 +109,12 @@ def task_payload(raw: dict, targets: list[str]) -> dict:
     for name in ("reference", "prepSeconds", "speakSeconds", "minutes", "turns", "opening", "scene", "sceneDescription"):
         if raw.get(name) is not None:
             payload[name] = raw[name]
+    if raw["type"] == "E24":
+        # Offline the partner follows the model dialogue, one line before each later reply.
+        lines = partner_lines(raw.get("reference", ""))[: raw["turns"] - 1]
+        payload["followUps"] = [text for _, text in lines]
+        if lines:
+            payload["partner"] = lines[0][0]
     return payload
 
 
