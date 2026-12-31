@@ -1,0 +1,77 @@
+package com.arashsajjadi.vocabsprig.ui.speech
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.data.content.SenseDetail
+import com.arashsajjadi.vocabsprig.speech.stressCue
+import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.Panel
+import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
+import com.arashsajjadi.vocabsprig.ui.common.Secondary
+import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
+import com.arashsajjadi.vocabsprig.ui.common.SenseHeader
+import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
+import com.arashsajjadi.vocabsprig.ui.theme.Spacing
+
+private class Loaded(val detail: SenseDetail?)
+
+/** U14: hear a word or a sentence, say it, and compare the two by ear. */
+@Composable
+fun PronunciationScreen(graph: AppGraph, senseId: String) {
+    val loaded by produceState<Loaded?>(null, senseId) { value = Loaded(graph.content.detail(senseId)) }
+    val recorder: RecorderViewModel = viewModel { RecorderViewModel(graph) }
+    val speak = rememberSpeak(graph)
+    var sentence by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(senseId, sentence) { recorder.bind("$senseId:$sentence") }
+    val current = loaded ?: return LoadingState()
+
+    ScreenColumn {
+        val detail = current.detail
+        if (detail == null) {
+            Secondary("This word is no longer available.")
+            return@ScreenColumn
+        }
+        val sense = detail.sense
+        SenseHeader(sense)
+        if (sense.ipa != null) Secondary("Dictionary pronunciation: American English.")
+        stressCue(sense.arpabet)?.let { Text(it) }
+        sense.definition?.let { Secondary(it) }
+
+        val example = detail.studyExamples.firstOrNull()
+        if (example != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                FilterChip(!sentence, { sentence = false }, label = { Text("Word") })
+                FilterChip(sentence, { sentence = true }, label = { Text("Sentence") })
+            }
+        }
+        val target = if (sentence && example != null) example else sense.lemma
+        if (sentence && example != null) Panel { Text(example, style = MaterialTheme.typography.bodyLarge) }
+        if (speak != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                SecondaryButton("Listen", { speak(target) }, Modifier.weight(1f))
+                SecondaryButton("Slow", { graph.speech.speak(target, slow = true) }, Modifier.weight(1f))
+            }
+        } else {
+            Secondary("There is no offline voice yet. You can still record and listen to yourself.")
+        }
+        SpeakingPanel(graph, recorder, maxSeconds = if (sentence) SENTENCE_SECONDS else WORD_SECONDS, model = target)
+        Secondary("Pronunciation scoring is unavailable, so compare by ear: stress first, then the sounds.")
+    }
+}
+
+private const val WORD_SECONDS = 6
+private const val SENTENCE_SECONDS = 15

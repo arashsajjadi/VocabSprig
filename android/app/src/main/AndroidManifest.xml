@@ -4,6 +4,10 @@
 
     <!-- Asked only when the learner turns reminders on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Asked for only when the learner taps to speak; recordings never leave the phone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Optional screen-routine estimate; the learner grants it in system settings from the Settings screen. -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"

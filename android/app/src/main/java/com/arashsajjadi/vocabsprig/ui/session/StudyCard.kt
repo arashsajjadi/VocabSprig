@@ -26,7 +26,14 @@ import com.arashsajjadi.vocabsprig.ui.theme.Spacing
  * the rest on request.
  */
 @Composable
-fun StudyCard(item: ItemView.Study, canSpeak: Boolean, model: SessionViewModel, onAskTutor: ((TutorHandoff) -> Unit)?, modifier: Modifier) {
+fun StudyCard(
+    item: ItemView.Study,
+    canSpeak: Boolean,
+    model: SessionViewModel,
+    onAskTutor: ((TutorHandoff) -> Unit)?,
+    onPronounce: (String) -> Unit,
+    modifier: Modifier,
+) {
     val detail = item.detail
     val sense = detail.sense
     var more by rememberSaveable(sense.id) { mutableStateOf(false) }
@@ -69,6 +76,7 @@ fun StudyCard(item: ItemView.Study, canSpeak: Boolean, model: SessionViewModel, 
                     detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
                 if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = Modifier.weight(1f))
             }
+            LinkButton("Practise saying it", onClick = { onPronounce(sense.id) })
             if (onAskTutor != null) LinkButton("Ask the tutor", onClick = { onAskTutor(TutorHandoff(sense.id)) })
             LinkButton("I already know this", onClick = { model.claimKnown() })
             Secondary("A check in a later session confirms it, because you have now seen the meaning.")

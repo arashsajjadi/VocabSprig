@@ -30,3 +30,4 @@ import kotlinx.serialization.Serializable
 @Serializable data class TutorRoute(val senseId: String? = null)
 @Serializable object TutorModelRoute
 @Serializable object SpeechPacksRoute
+@Serializable data class PronunciationRoute(val senseId: String)

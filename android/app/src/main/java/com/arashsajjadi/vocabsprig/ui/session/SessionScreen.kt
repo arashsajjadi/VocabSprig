@@ -60,6 +60,7 @@ fun SessionScreen(
     onFinished: () -> Unit,
     onExit: () -> Unit,
     onAskTutor: (TutorHandoff) -> Unit,
+    onPronounce: (String) -> Unit,
 ) {
     // Offered in the lesson only when a model is installed, so it never adds clutter without one.
     val tutorReady by produceState(false) {
@@ -120,9 +121,9 @@ fun SessionScreen(
         when {
             state.missing -> NoticeState("This session is gone", "It may have been finished already.", "Back to Today", onExit, body)
             item == null -> LoadingState("Preparing")
-            item is ItemView.Study -> StudyCard(item, state.canSpeak, model, askTutor, body)
-            item is ItemView.Question -> QuestionView(item, view.position, state.canSpeak, model, askTutor, body)
-            item is ItemView.Production -> ProductionView(item, view.position, state.canSpeak, model, askTutor, body)
+            item is ItemView.Study -> StudyCard(item, state.canSpeak, model, askTutor, onPronounce, body)
+            item is ItemView.Question -> QuestionView(graph, item, view.position, state.canSpeak, model, askTutor, body)
+            item is ItemView.Production -> ProductionView(graph, item, view.position, state.canSpeak, model, askTutor, body)
         }
     }
 

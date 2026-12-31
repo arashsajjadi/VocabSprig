@@ -1,6 +1,5 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
-import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,34 +25,58 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.exercises.ExercisePayload
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.session.ItemView
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
+import com.arashsajjadi.vocabsprig.ui.speech.RecorderViewModel
+import com.arashsajjadi.vocabsprig.ui.speech.SpeakingPanel
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 /**
  * Open writing and speaking. Nothing here is marked automatically: the learner compares their own attempt
- * with a model and a checklist. Typed text stays on the screen and is never stored in history.
+ * with a model and a checklist. Typed text stays on the screen and is never stored in history, and a
+ * recording is dropped with the task. A spoken task can be typed instead, and is then recorded as writing.
  */
 @Composable
-fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, model: SessionViewModel, onAskTutor: ((TutorHandoff) -> Unit)?, modifier: Modifier) {
+fun ProductionView(
+    graph: AppGraph,
+    item: ItemView.Production,
+    position: Int,
+    canSpeak: Boolean,
+    model: SessionViewModel,
+    onAskTutor: ((TutorHandoff) -> Unit)?,
+    modifier: Modifier,
+) {
     val exercise = item.exercise
     val payload = exercise.payload
     val spoken = exercise.type.interaction == Interaction.SPEAK || payload.speakSeconds != null
     val dialogue = exercise.type == ExerciseType.CONVERSATION && payload.opening != null
+    val recorder: RecorderViewModel = viewModel(key = "speaking") { RecorderViewModel(graph) }
     key(position, exercise.id) {
         var text by rememberSaveable { mutableStateOf("") }
         var reviewing by rememberSaveable { mutableStateOf(false) }
         var checked by rememberSaveable { mutableStateOf("") }
         var replies by rememberSaveable { mutableStateOf(listOf<String>()) }
         var draft by rememberSaveable(replies.size) { mutableStateOf("") }
+        var typing by rememberSaveable { mutableStateOf(false) }
+        val speaking = spoken && !typing
+        // One recording for each spoken reply; the last one stays for listening back during the review.
+        val turn = if (dialogue) minOf(replies.size, (payload.turns ?: 1) - 1) else 0
+        LaunchedEffect(turn) { recorder.bind("$position:${exercise.id}:$turn") }
+        val typeInstead = {
+            recorder.discard()
+            typing = true
+        }
         val focus = LocalFocusManager.current
         fun reply(words: String) {
             focus.clearFocus()
@@ -78,8 +101,9 @@ fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, 
             },
             answer = {
                 if (dialogue) {
-                    Dialogue(payload, spoken, replies, draft, { draft = it }, canSpeak && !reviewing, model)
-                } else if (spoken) {
+                    Dialogue(payload, speaking, replies, draft, { draft = it }, canSpeak && !reviewing, model)
+                    if (speaking) SpeakingPanel(graph, recorder, REPLY_SECONDS, model = null, onTypeInstead = typeInstead)
+                } else if (speaking) {
                     payload.prepSeconds?.let { Countdown("Start preparing", it, "Preparation time is over.") }
                     val seconds = payload.speakSeconds
                     Secondary(
@@ -87,6 +111,8 @@ fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, 
                             ". Pronunciation scoring is unavailable, so compare by ear.",
                     )
                     seconds?.let { Countdown("Start speaking timer", it, "Time.") }
+                    val limit = ((seconds ?: DEFAULT_SECONDS) + SPARE_SECONDS).coerceAtMost(LONGEST_SECONDS)
+                    SpeakingPanel(graph, recorder, limit, model = null, onTypeInstead = typeInstead)
                 } else {
                     OutlinedTextField(
                         value = text,
@@ -123,7 +149,7 @@ fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, 
                     }
                     val target = item.targets.firstOrNull()
                     val written = if (dialogue) replies.joinToString(" ") else text
-                    if (onAskTutor != null && target != null && !spoken && written.isNotBlank()) {
+                    if (onAskTutor != null && target != null && !speaking && written.isNotBlank()) {
                         LinkButton("Check my sentence with the tutor", {
                             onAskTutor(TutorHandoff(target.id, exercise = payload.prompt, attempt = written.trim()))
                         })
@@ -132,16 +158,23 @@ fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, 
             },
             primary = {
                 when {
-                    reviewing -> PrimaryButton("Continue", onClick = { model.productionDone(spoken) })
-                    dialogue && spoken -> PrimaryButton("I've replied", onClick = { reply("") })
+                    reviewing -> PrimaryButton("Continue", onClick = {
+                        recorder.discard()
+                        model.productionDone(speaking)
+                    })
+                    dialogue && speaking -> PrimaryButton("I've replied", onClick = {
+                        recorder.stop()
+                        reply("")
+                    })
                     dialogue -> PrimaryButton("Send reply", onClick = { reply(draft.trim()) }, enabled = draft.isNotBlank())
                     else -> PrimaryButton(
-                        if (spoken) "I've said it" else "Done",
+                        if (speaking) "I've said it" else "Done",
                         onClick = {
                             focus.clearFocus() // Show the checklist, not the keyboard.
+                            recorder.stop()
                             reviewing = true
                         },
-                        enabled = spoken || text.isNotBlank(),
+                        enabled = speaking || text.isNotBlank(),
                     )
                 }
             },
@@ -149,6 +182,11 @@ fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, 
         )
     }
 }
+
+private const val REPLY_SECONDS = 30
+private const val DEFAULT_SECONDS = 60
+private const val SPARE_SECONDS = 15
+private const val LONGEST_SECONDS = 150
 
 /** A bounded exchange: the partner's lines follow the model dialogue, so it works without a language model. */
 @Composable

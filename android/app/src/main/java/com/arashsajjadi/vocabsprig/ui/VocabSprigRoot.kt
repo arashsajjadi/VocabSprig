@@ -76,6 +76,7 @@ import com.arashsajjadi.vocabsprig.ui.sources.AddSourceScreen
 import com.arashsajjadi.vocabsprig.ui.sources.CollectionScreen
 import com.arashsajjadi.vocabsprig.ui.sources.EntryScreen
 import com.arashsajjadi.vocabsprig.ui.sources.SourcesScreen
+import com.arashsajjadi.vocabsprig.ui.speech.PronunciationScreen
 import com.arashsajjadi.vocabsprig.ui.speech.SpeechPacksScreen
 import com.arashsajjadi.vocabsprig.ui.sync.DataRoute
 import com.arashsajjadi.vocabsprig.ui.sync.DevicesRoute
@@ -300,6 +301,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onOpen = { other -> nav.navigate(SenseRoute(other)) },
                             onEdit = { id -> nav.navigate(EntryRoute(id)) },
                             onAskTutor = { nav.navigate(TutorRoute(it)) },
+                            onPronounce = { nav.navigate(PronunciationRoute(it)) },
                         )
                     }
                     composable<SourcesRoute> {
@@ -331,6 +333,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             },
                             onExit = { backToToday() },
                             onAskTutor = ::askTutor,
+                            onPronounce = { nav.navigate(PronunciationRoute(it)) },
                         )
                     }
                     composable<TutorRoute> {
@@ -338,6 +341,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                     }
                     composable<TutorModelRoute> { ModelScreen(graph) }
                     composable<SpeechPacksRoute> { SpeechPacksScreen(graph) }
+                    composable<PronunciationRoute> { PronunciationScreen(graph, it.toRoute<PronunciationRoute>().senseId) }
                     composable<SessionEndRoute> {
                         SessionEndScreen(
                             graph, it.toRoute<SessionEndRoute>().sessionId,
@@ -426,6 +430,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(TutorRoute::class) -> "Tutor"
         destination.hasRoute(TutorModelRoute::class) -> "Tutor model"
         destination.hasRoute(SpeechPacksRoute::class) -> "Voices and speech"
+        destination.hasRoute(PronunciationRoute::class) -> "Say it"
         else -> ""
     }
     TopAppBar(

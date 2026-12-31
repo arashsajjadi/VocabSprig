@@ -1,6 +1,5 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
-import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +49,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.exercises.Closeness
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Interaction
@@ -58,6 +58,7 @@ import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Rating
 import com.arashsajjadi.vocabsprig.session.Feedback
 import com.arashsajjadi.vocabsprig.session.ItemView
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -67,12 +68,20 @@ import com.arashsajjadi.vocabsprig.ui.theme.LocalStatusColors
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 @Composable
-fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, model: SessionViewModel, onAskTutor: ((TutorHandoff) -> Unit)?, modifier: Modifier) {
+fun QuestionView(
+    graph: AppGraph,
+    item: ItemView.Question,
+    position: Int,
+    canSpeak: Boolean,
+    model: SessionViewModel,
+    onAskTutor: ((TutorHandoff) -> Unit)?,
+    modifier: Modifier,
+) {
     val exercise = item.exercise
     val interaction = exercise.type.interaction
     if (interaction == Interaction.WRITE || interaction == Interaction.SPEAK || interaction == Interaction.DIALOGUE) {
         val production = ItemView.Production(exercise, item.state, listOfNotNull(item.sense), item.passage)
-        ProductionView(production, position, canSpeak, model, onAskTutor, modifier)
+        ProductionView(graph, production, position, canSpeak, model, onAskTutor, modifier)
         return
     }
     // Keyed by item and attempt so typed input survives rotation but not the next question.
