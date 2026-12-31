@@ -125,8 +125,9 @@ the packaged database and the voices' pronunciation list in the app come from th
 
 ### Word frequency evidence
 
-Word frequencies in `dataset-builder/evidence/frequency.tsv`, and the difficulty bands derived from them,
-are the mean of two counts of each word and its forms:
+`dataset-builder/evidence/frequency.tsv` holds two counts of each word and its forms and their mean. The
+difficulty bands derived from it use the subtitle count, or the book count where there is none
+([docs/difficulty.md](docs/difficulty.md)):
 
 - **Google Books Ngram data**, English 1-grams, version 20200217, years 2000 to 2019, under the
   [Creative Commons Attribution 3.0 licence](https://creativecommons.org/licenses/by/3.0/)
@@ -137,6 +138,13 @@ are the mean of two counts of each word and its forms:
   (<http://www.opensubtitles.org/>).
 
 `frequency.tsv` is distributed under CC BY-SA 4.0.
+
+The bands were checked against word levels from two profiles, which are not distributed with the app:
+
+- The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved
+  from <https://github.com/openlanguageprofiles/olp-en-cefrj> on 2026-12-31.
+- Octanove Vocabulary Profile C1/C2 1.0, Octanove Labs, CC BY-SA 4.0
+  (<https://github.com/openlanguageprofiles/olp-en-cefrj>).
 
 ### Speech check sentence
 

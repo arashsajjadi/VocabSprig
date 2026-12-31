@@ -38,7 +38,8 @@ the right definition or forms.
 ## Review status
 
 - **Human review: none** (0 of 1,570 entries).
-- **Psychometric calibration: none.** Difficulty bands are frequency-based.
+- **Psychometric calibration: none.** Difficulty bands follow subtitle frequency; see
+  [difficulty.md](difficulty.md).
 
 ## Known limitations
 

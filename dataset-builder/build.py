@@ -27,6 +27,11 @@ from vsbuild.text import lookup_key, tokens  # noqa: E402
 
 BANDS = ((5.0, 1), (4.3, 2), (3.6, 3), (2.9, 4), (0.0, 5))
 CONTENT_VERSION = "2026.12.1"
+FREQUENCY_EVIDENCE = {
+    "subtitles": {"population": "English film and TV subtitles (OpenSubtitles 2018)", "modality": "spoken",
+                  "sourceId": "frequencywords-2018"},
+    "books": {"population": "English books 2000-2019", "modality": "written", "sourceId": "google-books-ngrams"},
+}
 
 
 def load_json(path: pathlib.Path):
@@ -71,7 +76,12 @@ class Content:
         self.collections = load_json(content_dir / "collections.json")
         self.pairs = load_json(content_dir / "minimal_pairs.json")
         self.pronunciations = read_tsv(evidence / "pronunciations.tsv")
-        self.frequency = {k: float(v[0]) for k, v in read_tsv(evidence / "frequency.tsv").items()}
+        # Subtitle frequency tracks human CEFR levels better than book frequency or their mean
+        # (validate_difficulty.py); books stand in where subtitles have no count.
+        self.frequency = {
+            k: (float(v[2]), "subtitles") if len(v) > 2 and v[2] else (float(v[1]), "books")
+            for k, v in read_tsv(evidence / "frequency.tsv").items()
+        }
         self.pseudowords = [
             line for line in (evidence / "pseudowords.txt").read_text(encoding="utf-8").splitlines()
             if line and not line.startswith("#")
@@ -159,7 +169,7 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
             continue
 
         arpabet = pronunciation(entry.lemma, entry.pos, data.pronunciations)
-        zipf = data.frequency.get(lookup_key(entry.lemma)) if " " not in entry.lemma else None
+        zipf, corpus = data.frequency.get(lookup_key(entry.lemma), (None, None)) if " " not in entry.lemma else (None, None)
         band = band_of(zipf)
         if arpabet is None:
             missing_pronunciation.append(entry.key)
@@ -218,9 +228,8 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
         if zipf is not None:
             rows["difficulty_evidence"].append({
                 "id": f"vs.d.{number}.zipf", "entityId": sense.id, "scope": "lemma", "measure": "frequency",
-                "unit": "zipf", "value": round(zipf, 2), "population": "English books 2000-2019 and film subtitles",
-                "modality": "mixed", "sourceId": "google-books-ngrams",
-                "note": "Mean of Google Books and OpenSubtitles lemma frequency, not a sense or test level.",
+                "unit": "zipf", "value": round(zipf, 2), **FREQUENCY_EVIDENCE[corpus],
+                "note": "Lemma frequency behind the difficulty band; not a sense or test level.",
             })
         for item in generated:
             exercise_rows.append(exercise_row(item, sense.revision, sense.id))
