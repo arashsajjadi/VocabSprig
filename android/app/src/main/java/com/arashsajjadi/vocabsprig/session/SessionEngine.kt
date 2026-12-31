@@ -133,6 +133,13 @@ data class SessionSummary(
     val activeMs: Long,
     val dueTomorrow: Int,
     val stoppedEarly: Boolean,
+    /** First answers given without help, and how many of those were right. */
+    val independent: Int,
+    val independentCorrect: Int,
+    /** Words that met every retention condition during this session. */
+    val newlyRetained: Int,
+    /** The word missed most often here, if any. */
+    val focus: Sense?,
 )
 
 /**
@@ -389,7 +396,13 @@ class SessionEngine(
         }
         val scored = attempts.filter { it.result == AnswerResult.CORRECT.name || it.result == AnswerResult.INCORRECT.name || it.result == AnswerResult.DONT_KNOW.name }
         val introducedIds = latest.filter { it.kind == StepKind.STUDY.name && it.status == DONE }.mapNotNull { it.senseId }
-        val senses = content.senses(introducedIds)
+        val unaided = scored.filter { it.independent }
+        val missed = scored.filter { it.result != AnswerResult.CORRECT.name && it.senseId.isNotEmpty() }
+            .groupingBy { it.senseId }.eachCount().maxByOrNull { it.value }?.key
+        val senses = content.senses(introducedIds + listOfNotNull(missed))
+        val newlyRetained = store.allSenseStates().values.count {
+            it.isNewlyRetained && (it.firstRetainedAtMs ?: 0) >= session.startedAt
+        }
         SessionSummary(
             answered = scored.size,
             correct = scored.count { it.result == AnswerResult.CORRECT.name },
@@ -398,6 +411,10 @@ class SessionEngine(
             activeMs = latest.sumOf { decode(it.payload).activeMs },
             dueTomorrow = dao.dueCount(session.studyDay + 1),
             stoppedEarly = stoppedEarly,
+            independent = unaided.size,
+            independentCorrect = unaided.count { it.result == AnswerResult.CORRECT.name },
+            newlyRetained = newlyRetained,
+            focus = missed?.let(senses::get),
         )
     }
 

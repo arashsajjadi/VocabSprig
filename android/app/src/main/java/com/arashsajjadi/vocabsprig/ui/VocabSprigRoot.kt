@@ -104,6 +104,10 @@ fun VocabSprigRoot(graph: AppGraph) {
         }
     }
 
+    fun backToToday() {
+        if (!nav.popBackStack(TodayRoute, inclusive = false)) nav.navigate(TodayRoute) { popUpTo(0) }
+    }
+
     fun startPlacement() {
         scope.launch {
             when (val result = graph.sessions.startPlacement()) {
@@ -212,13 +216,18 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onFinished = {
                                 nav.navigate(SessionEndRoute(id)) { popUpTo<SessionRoute> { inclusive = true } }
                             },
-                            onExit = { nav.popBackStack() },
+                            onExit = { backToToday() },
                         )
                     }
                     composable<SessionEndRoute> {
-                        SessionEndScreen(graph, it.toRoute<SessionEndRoute>().sessionId) {
-                            if (!nav.popBackStack(TodayRoute, inclusive = false)) nav.navigate(TodayRoute) { popUpTo(0) }
-                        }
+                        SessionEndScreen(
+                            graph, it.toRoute<SessionEndRoute>().sessionId,
+                            onDone = { backToToday() },
+                            onMore = {
+                                backToToday()
+                                startSession(SessionRequest())
+                            },
+                        )
                     }
                     composable<SettingsRoute> {
                         SettingsScreen(
