@@ -1134,16 +1134,18 @@ class SessionEngine(
             canRate = result == AnswerResult.CORRECT && evidence && !state.recorded && exercise.type != ExerciseType.MATCHING,
             canRetry = result != AnswerResult.CORRECT && result != AnswerResult.SKIPPED && typedLike &&
                 state.attemptIndex < 3 && state.step.purpose != Purpose.AUDIT,
-            closerLook = missedWord?.let { closerLook(it, payload.explanation, keepsSlipping) }.orEmpty(),
+            // A second miss of the same item gets the same help as a word that keeps slipping.
+            closerLook = missedWord?.let { closerLook(it, payload.explanation, keepsSlipping || state.attemptIndex > 1) }
+                .orEmpty(),
             keepsSlipping = keepsSlipping,
         )
     }
 
-    private suspend fun closerLook(senseId: String, shown: String?, keepsSlipping: Boolean): List<String> {
+    private suspend fun closerLook(senseId: String, shown: String?, full: Boolean): List<String> {
         val detail = content.detail(senseId) ?: return emptyList()
         // The study card shows the first example up front, so a later one is more likely to be new.
         val example = detail.studyExamples.lastOrNull { shown == null || it !in shown }
-        if (!keepsSlipping) return listOfNotNull(example)
+        if (!full) return listOfNotNull(example)
         return listOfNotNull(
             example,
             detail.collocations.take(3).takeIf { it.isNotEmpty() }?.let { "Goes with: ${it.joinToString()}" },

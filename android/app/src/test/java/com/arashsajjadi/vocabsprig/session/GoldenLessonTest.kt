@@ -168,6 +168,20 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun aSecondMissShowsHowTheWordIsUsed() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        calendar.tick()
+        val first = engine.view(id)!!.item as ItemView.Question
+        val once = engine.answer(id, Response.DontKnow, 5_000, true)!!
+        engine.retry(id)
+        calendar.tick()
+        val twice = engine.answer(id, Response.DontKnow, 5_000, true)!!
+        assertTrue("${first.exercise.senseId}: ${twice.closerLook}", twice.closerLook.size > once.closerLook.size)
+    }
+
+    @Test
     fun withoutAVoiceNoQuestionNeedsSound() = runBlocking {
         goal()
         val engine = SessionEngine(store, content, db.dao(), calendar, capabilities = { Capabilities(canSpeak = false) })

@@ -368,7 +368,13 @@ private fun FeedbackSummary(feedback: Feedback) {
         if (feedback.missed.isNotEmpty()) Secondary("Missed: ${feedback.missed.joinToString()}")
         feedback.explanation?.takeIf { it != feedback.correctAnswer }?.let { Secondary(it) }
         if (feedback.closerLook.isNotEmpty()) {
-            Text(if (feedback.keepsSlipping) "This one keeps slipping. Look at how it is used:" else "Another example:")
+            Text(
+                when {
+                    feedback.keepsSlipping -> "This one keeps slipping. Look at how it is used:"
+                    feedback.closerLook.size > 1 -> "Look at how it is used:"
+                    else -> "Another example:"
+                },
+            )
             feedback.closerLook.forEach { Secondary(it) }
         }
     }
