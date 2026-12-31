@@ -116,7 +116,7 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
                 val outcome = tutor.optimiser.run(model, retest) { step -> _ui.update { it.copy(testing = step) } }
                 when (outcome) {
                     is OptimiseOutcome.Done ->
-                        "Ready. The checker uses the ${processor(outcome.tuning.compute)}."
+                        "Ready. The checker is set to use the ${processor(outcome.tuning.compute)}."
                     is OptimiseOutcome.Deferred -> outcome.reason
                     is OptimiseOutcome.NothingWorked ->
                         "No setup judged the test sentences correctly, so the checker stays on the main processor."

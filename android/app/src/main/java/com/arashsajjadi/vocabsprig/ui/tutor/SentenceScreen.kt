@@ -239,7 +239,7 @@ private fun FlagDialog(text: String, onDismiss: () -> Unit, onFlag: (String) -> 
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Secondary("\u201C${text.take(160)}${if (text.length > 160) "…" else ""}\u201D")
                 FLAG_CATEGORIES.forEach { ChoiceRow(it, category == it, { category = it }) }
-                Secondary("The answer is hidden and a record is kept on this phone. Nothing is sent to anyone.")
+                Secondary("The answer is hidden and a record is kept on this phone. Nothing is sent anywhere, except to your own devices when you sync.")
             }
         },
         confirmButton = { TextButton(onClick = { onFlag(category) }) { Text("Hide and record") } },

@@ -70,7 +70,7 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
         }
         Panel {
             Text("Voices and speech (optional)", style = MaterialTheme.typography.titleMedium)
-            Secondary("Add a more natural offline voice, from about 20 MB. You can also do this later in Settings.")
+            Secondary("Add another offline voice, from about 20 MB. You can also do this later in Settings.")
             SecondaryButton("Add speech packs", onSpeech)
         }
         Panel {

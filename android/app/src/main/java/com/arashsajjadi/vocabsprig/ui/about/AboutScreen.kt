@@ -24,6 +24,7 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.ValueRow
+import com.arashsajjadi.vocabsprig.ui.tutor.ModelViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -103,7 +104,7 @@ private suspend fun installed(graph: AppGraph): Installed {
         val recogniser = graph.speech.recogniser(settings)?.pack?.name ?: "not installed"
         val (tutor, processor) = when (val status = graph.tutor.service.status()) {
             is TutorStatus.Ready -> "${status.model.spec.name} · revision ${status.model.spec.revision.take(8)}" to
-                (if (status.settings.compute == Compute.GPU) "graphics processor" else "main processor") +
+                "set to use the " + ModelViewModel.processor(status.settings.compute) +
                 (if (status.tuned) ", chosen by a test on this phone" else ", not yet tested")
             TutorStatus.NoModel -> "no model installed" to null
             TutorStatus.Unsupported -> "this phone cannot run it" to null

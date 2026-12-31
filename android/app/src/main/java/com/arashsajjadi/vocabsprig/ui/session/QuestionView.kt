@@ -408,7 +408,7 @@ internal fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String?) -> 
                     com.arashsajjadi.vocabsprig.ui.common.ChoiceRow(label, category == value, { category = value })
                 }
                 OutlinedTextField(note, { note = it }, label = { Text("Note (optional)") }, modifier = Modifier.fillMaxWidth())
-                Secondary("Reported questions stop counting. Nothing is sent to anyone.")
+                Secondary("Reported questions stop counting. Nothing is sent anywhere, except to your own devices when you sync.")
             }
         },
         confirmButton = { TextButton(onClick = { onSubmit(category, note.ifBlank { null }) }) { Text("Report") } },
