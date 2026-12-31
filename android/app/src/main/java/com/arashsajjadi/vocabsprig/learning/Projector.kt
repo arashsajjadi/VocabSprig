@@ -104,6 +104,9 @@ object Projector {
             }
         }
 
+        // A deleted entry has nothing left to review; its answers stay in the event log.
+        senses.keys.removeAll(erased(ordered, "personal_entry"))
+
         val goals = goalHeads(ordered)
         val activeGoal = ordered.filterIsInstance<GoalSet>().lastOrNull()?.goal?.goalId
         return Projection(

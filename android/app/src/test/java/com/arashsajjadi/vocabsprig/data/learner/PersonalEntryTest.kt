@@ -82,6 +82,7 @@ class PersonalEntryTest {
     @Test
     fun rebuildingFromHistoryGivesTheSameEntryAndErasureRemovesIt() = runBlocking {
         store.appendAll(listOf(entry(reviewed = true), membership()))
+        store.introduce("local:one", 1)
         val before = db.dao().overlaySense("local:one")
         store.rebuild()
         assertEquals(before, db.dao().overlaySense("local:one"))
@@ -99,5 +100,6 @@ class PersonalEntryTest {
         assertNull(db.dao().overlaySense("local:one"))
         assertEquals(emptyList<String>(), codes())
         assertEquals(emptyList<String>(), db.sources().searchIds("mattock", 10))
+        assertTrue("a deleted word is not reviewed again", db.dao().senseStates().isEmpty())
     }
 }
