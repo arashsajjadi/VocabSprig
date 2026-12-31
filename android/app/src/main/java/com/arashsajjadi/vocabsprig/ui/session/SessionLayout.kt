@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import com.arashsajjadi.vocabsprig.ui.common.READING_WIDTH
 import com.arashsajjadi.vocabsprig.ui.common.screenMargin
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
@@ -87,7 +88,7 @@ fun SessionLayout(
                     }
                 }
             } else {
-                Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
+                Column(Modifier.widthIn(max = READING_WIDTH).fillMaxSize()) {
                     Column(
                         Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
                             .padding(horizontal = margin, vertical = Spacing.xs),

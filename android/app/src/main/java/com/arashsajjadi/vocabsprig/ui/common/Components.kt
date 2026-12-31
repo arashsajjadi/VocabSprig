@@ -66,13 +66,16 @@ fun screenMargin(): Dp {
 @Composable
 fun windowWidth(): Dp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
 
+/** Wide enough to read comfortably, on tablets too. */
+val READING_WIDTH = 640.dp
+
 /** A scrollable screen body with adaptive margins and a readable line length. */
 @Composable
 fun ScreenColumn(modifier: Modifier = Modifier, spacing: Dp = Spacing.sm, content: @Composable ColumnScope.() -> Unit) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
-                .widthIn(max = 720.dp)
+                .widthIn(max = READING_WIDTH)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = screenMargin(), vertical = Spacing.md),

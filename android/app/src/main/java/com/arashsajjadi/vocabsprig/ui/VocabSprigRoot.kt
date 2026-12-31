@@ -29,15 +29,18 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -62,6 +65,7 @@ import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.ui.about.AboutScreen
 import com.arashsajjadi.vocabsprig.ui.about.NoticesScreen
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.windowWidth
 import com.arashsajjadi.vocabsprig.ui.learn.LearnScreen
 import com.arashsajjadi.vocabsprig.ui.library.LibraryScreen
@@ -311,11 +315,40 @@ fun VocabSprigRoot(graph: AppGraph) {
                         )
                     }
                     composable<LibraryRoute> {
-                        LibraryScreen(
-                            graph,
-                            onAddSource = { nav.navigate(AddSourceRoute) },
-                            onSources = { nav.navigate(SourcesRoute) },
-                        ) { nav.navigate(SenseRoute(it)) }
+                        // Wide windows show the chosen word beside the list.
+                        val twoPane = windowWidth() >= 840.dp
+                        var selected by rememberSaveable { mutableStateOf<String?>(null) }
+                        val detail: @Composable (String) -> Unit = { id ->
+                            SenseScreen(
+                                graph, id,
+                                onBack = { selected = null },
+                                onOpen = { other -> selected = other },
+                                onEdit = { entry -> nav.navigate(EntryRoute(entry)) },
+                                onAskTutor = { nav.navigate(SentenceRoute(it)) },
+                                onPronounce = { nav.navigate(PronunciationRoute(it)) },
+                                onPractise = { word -> startSession(SessionRequest(practice = Practice.Words(setOf(word)))) },
+                            )
+                        }
+                        Row {
+                            Box(Modifier.weight(1f)) {
+                                LibraryScreen(
+                                    graph,
+                                    onAddSource = { nav.navigate(AddSourceRoute) },
+                                    onSources = { nav.navigate(SourcesRoute) },
+                                ) { if (twoPane) selected = it else nav.navigate(SenseRoute(it)) }
+                            }
+                            if (twoPane) {
+                                VerticalDivider()
+                                Box(Modifier.weight(1.2f)) {
+                                    val id = selected
+                                    if (id == null) {
+                                        Secondary("Choose a word to see it here.", Modifier.align(Alignment.Center))
+                                    } else {
+                                        key(id) { detail(id) }
+                                    }
+                                }
+                            }
+                        }
                     }
                     progressDestinations(
                         graph, nav,
