@@ -45,6 +45,8 @@ class TutorService(
     private val supported: () -> Boolean,
     /** Whether a proposed correction is checked again, without the first answer, before it is shown. */
     private val secondLook: Boolean = false,
+    /** Why no check should start now, such as a hot phone; see [DeviceConditions.checkDeferReason]. */
+    private val deferReason: (loading: Boolean) -> String? = { null },
 ) {
     private var recovered = false
 
@@ -154,8 +156,10 @@ class TutorService(
         return EvaluationParser.acceptable(raw) == true
     }
 
-    private suspend fun <T> use(ready: TutorStatus.Ready, work: suspend (LoadedModel) -> T): T =
-        coordinator.withResource(ModelKey(ready.model.spec.sha256, ready.settings), load = {
+    private suspend fun <T> use(ready: TutorStatus.Ready, work: suspend (LoadedModel) -> T): T {
+        val key = ModelKey(ready.model.spec.sha256, ready.settings)
+        deferReason(coordinator.loadedKey != key)?.let { throw TutorDeferred(it) }
+        return coordinator.withResource(key, load = {
             state.update { it.copy(loading = ready.settings.compute) }
             try {
                 loader.load(ready.model.file, ready.settings)
@@ -163,6 +167,7 @@ class TutorService(
                 state.update { it.copy(loading = null) }
             }
         }, work = work)
+    }
 
     private companion object {
         const val ATTEMPTS = 2

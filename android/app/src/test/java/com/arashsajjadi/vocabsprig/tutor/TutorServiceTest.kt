@@ -29,10 +29,16 @@ class TutorServiceTest {
 
     private fun install() = runBlocking { models.install(ByteArrayInputStream(FakeModelFiles.bytes), null) }
 
-    private fun TestScope.service(supported: Boolean = true, secondLook: Boolean = false): TutorService {
+    private fun TestScope.service(
+        supported: Boolean = true,
+        secondLook: Boolean = false,
+        deferReason: (Boolean) -> String? = { null },
+    ): TutorService {
         val prompts = PromptRegistry(File("src/main/assets/tutor/prompts.json").readText())
         val coordinator = ResourceCoordinator(backgroundScope, closing = StandardTestDispatcher(testScheduler))
-        return TutorService(models, loader, coordinator, prompts, ContextBuilder(prompts), state, "os-1", { supported }, secondLook)
+        return TutorService(
+            models, loader, coordinator, prompts, ContextBuilder(prompts), state, "os-1", { supported }, secondLook, deferReason,
+        )
     }
 
     private fun request(attempt: String) =
@@ -68,6 +74,16 @@ class TutorServiceTest {
         state.update { it.copy(tuning = null, preferCpu = false, unsafe = setOf(Compute.CPU)) }
         assertEquals(TutorStatus.Stopped, service.status())
         assertEquals(Assessment.Unavailable, service.assess(request("Trees mitigate heat."), target))
+    }
+
+    @Test
+    fun aHotPhoneStartsNoCheckAndLoadsNothing() = runTest {
+        install()
+        val service = service(deferReason = { "Too warm." })
+        val error = runCatching { service.assess(request("Trees mitigate heat."), target) }.exceptionOrNull()
+        assertTrue(error is TutorDeferred)
+        assertEquals("Too warm.", error?.message)
+        assertTrue(loader.loads.isEmpty())
     }
 
     @Test

@@ -23,6 +23,9 @@ sealed class TutorInterrupted(message: String) : IllegalStateException(message)
 
 class TutorBusy : TutorInterrupted("Another check is still running. Wait for it or stop it.")
 
+/** The phone is too hot or short of memory to start a check now. */
+class TutorDeferred(reason: String) : TutorInterrupted(reason)
+
 /** The app stopped the work, for example because it left the screen. */
 class TutorStopped : TutorInterrupted("Checking stopped.")
 

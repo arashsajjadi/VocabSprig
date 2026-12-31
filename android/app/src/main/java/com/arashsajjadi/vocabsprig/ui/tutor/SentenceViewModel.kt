@@ -14,12 +14,11 @@ import com.arashsajjadi.vocabsprig.tutor.InputGuard
 import com.arashsajjadi.vocabsprig.tutor.OutputGuard
 import com.arashsajjadi.vocabsprig.tutor.SavedMessage
 import com.arashsajjadi.vocabsprig.tutor.Turn
-import com.arashsajjadi.vocabsprig.tutor.TutorBusy
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.tutor.TutorRequest
 import com.arashsajjadi.vocabsprig.tutor.TutorRouting
 import com.arashsajjadi.vocabsprig.tutor.TutorStatus
-import com.arashsajjadi.vocabsprig.tutor.TutorStopped
+import com.arashsajjadi.vocabsprig.tutor.TutorInterrupted
 import com.arashsajjadi.vocabsprig.tutor.TutorTask
 import com.arashsajjadi.vocabsprig.tutor.TutorUnavailable
 import com.arashsajjadi.vocabsprig.tutor.Verdict
@@ -86,6 +85,7 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
 
     private var thread: String? = null
     private var job: Job? = null
+    private var generation = 0
     private var handoff: TutorHandoff? = graph.tutorHandoff?.takeIf { it.senseId == senseId }
     /** Words already offered on this visit, so "Another word" moves on. */
     private val offered = mutableSetOf<String>()
@@ -209,8 +209,11 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
         }
     }
 
+    /** Acknowledged at once; the model finishes winding down in the background. */
     fun stop() {
+        generation++
         job?.cancel()
+        _ui.update { it.copy(busy = false) }
     }
 
     fun flag(messageId: String, category: String) {
@@ -329,6 +332,7 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
 
     private fun start(work: suspend () -> Unit) {
         _ui.update { it.copy(busy = true, notice = null) }
+        val mine = ++generation
         job = viewModelScope.launch {
             try {
                 work()
@@ -337,14 +341,15 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
             } catch (failure: Exception) {
                 fail(failure)
             } finally {
-                _ui.update { it.copy(busy = false) }
+                // A stopped check can finish after the next one started; only the current one is done.
+                if (mine == generation) _ui.update { it.copy(busy = false) }
             }
         }
     }
 
     private fun fail(failure: Exception) {
         when (failure) {
-            is TutorBusy, is TutorStopped -> notice(failure.message.orEmpty())
+            is TutorInterrupted -> notice(failure.message.orEmpty())
             is TutorUnavailable -> {
                 notice("No sentence checker is ready.")
                 refreshModel()

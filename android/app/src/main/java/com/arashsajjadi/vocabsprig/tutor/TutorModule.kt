@@ -35,7 +35,10 @@ class TutorModule(
     private val osBuild = Build.FINGERPRINT
 
     val service by lazy {
-        TutorService(models, loader, coordinator, prompts, context, state, osBuild, supported)
+        TutorService(
+            models, loader, coordinator, prompts, context, state, osBuild, supported,
+            deferReason = { conditions.checkDeferReason(it) },
+        )
     }
     val conditions: DeviceConditions by lazy { AndroidConditions(app) }
     val optimiser by lazy {
@@ -59,6 +62,12 @@ class AndroidConditions(private val context: Context) : DeviceConditions {
         power.isPowerSaveMode -> "Battery saver is on. Turn it off or try later."
         severeHeat() -> "The phone is warm. Let it cool down and try again."
         memory().lowMemory -> "Memory is low right now. Close other apps and try again."
+        else -> null
+    }
+
+    override fun checkDeferReason(loading: Boolean): String? = when {
+        severeHeat() -> "The phone is too warm to check sentences now. Let it cool down, then try again."
+        loading && memory().lowMemory -> "Memory is low right now. Close other apps and try again."
         else -> null
     }
 

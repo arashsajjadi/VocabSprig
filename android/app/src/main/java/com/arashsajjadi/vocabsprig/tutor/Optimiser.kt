@@ -11,6 +11,9 @@ interface DeviceConditions {
 
     fun severeHeat(): Boolean
 
+    /** Why a sentence check should not start now, or null; [loading] when the model isn't in memory yet. */
+    fun checkDeferReason(loading: Boolean): String? = null
+
     fun cpuThreads(): Int
 }
 

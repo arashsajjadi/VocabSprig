@@ -50,6 +50,9 @@ fun openLiteRtModel(path: String, settings: ModelSettings, cacheDir: String): Lo
 }
 
 private class LiteRtModel(private val engine: Engine) : LoadedModel {
+    /** The last generation, until native code has stopped using the engine. */
+    @Volatile private var running: CountDownLatch? = null
+
     override fun generate(prompt: Prompt, jsonSchema: String?, temperature: Double): Flow<String> = callbackFlow {
         val conversation = engine.createConversation(
             ConversationConfig(
@@ -64,6 +67,7 @@ private class LiteRtModel(private val engine: Engine) : LoadedModel {
             ),
         )
         val finished = CountDownLatch(1)
+        running = finished
         try {
             conversation.sendMessageStream(
                 Message.user(prompt.message),
@@ -98,11 +102,16 @@ private class LiteRtModel(private val engine: Engine) : LoadedModel {
         }
     }.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)
 
-    override fun close() = engine.close()
+    override fun close() {
+        // Closing the engine while native code still generates can crash the app.
+        if (running?.await(CLOSE_WAIT_MS, TimeUnit.MILLISECONDS) == false) return
+        engine.close()
+    }
 
     private companion object {
         const val SEED = 7
         const val CANCEL_WAIT_MS = 5_000L
+        const val CLOSE_WAIT_MS = 30_000L
         val THINKING_OFF = ThinkingConfig(enableThinking = false, thinkingTokenBudget = 0)
     }
 }
