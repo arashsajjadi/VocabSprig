@@ -42,6 +42,8 @@ import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
+import com.arashsajjadi.vocabsprig.ui.common.rememberStudyTime
+import com.arashsajjadi.vocabsprig.ui.common.studying
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 private val FLAG_CATEGORIES = listOf("Wrong or misleading", "Offensive or unsafe", "Not helpful", "Something else")
@@ -61,6 +63,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
         flagging = id
         flagged = text
     }
+    val studyTime = rememberStudyTime(graph)
     when {
         ui.loading -> LoadingState("Getting a word ready")
         ui.nothingReady -> NoticeState(
@@ -69,7 +72,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
             "Go to Today",
             onToday,
         )
-        else -> ScreenColumn {
+        else -> ScreenColumn(Modifier.studying(studyTime)) {
             ui.word?.let { word ->
                 Text(word.lemma, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 word.meaning?.let { Secondary(it) }
@@ -88,7 +91,10 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
             }
             OutlinedTextField(
                 value = draft,
-                onValueChange = { draft = it.take(InputGuard.MAX_CHECK_CHARS) },
+                onValueChange = {
+                    draft = it.take(InputGuard.MAX_CHECK_CHARS)
+                    studyTime.touch()
+                },
                 label = { Text("Your sentence") },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
@@ -114,7 +120,10 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                 }
             }
             ui.checked?.let { checked ->
-                Result(checked, canAsk = ui.model == ModelState.READY, busy = ui.busy, onAsk = model::ask, onFlag = ::flag)
+                Result(
+                    checked, canAsk = ui.model == ModelState.READY, busy = ui.busy,
+                    onAsk = model::ask, onFlag = ::flag, onTyping = studyTime::touch,
+                )
             }
             when (ui.model) {
                 ModelState.MISSING -> Panel {
@@ -155,7 +164,7 @@ private fun Result(
     canAsk: Boolean,
     busy: Boolean,
     onAsk: (String) -> Unit,
-    onFlag: (String, String) -> Unit,
+    onFlag: (String, String) -> Unit, onTyping: () -> Unit,
 ) {
     Panel {
         if (checked.hidden) {
@@ -183,7 +192,10 @@ private fun Result(
             var question by rememberSaveable(checked.id, checked.asked) { mutableStateOf("") }
             OutlinedTextField(
                 value = question,
-                onValueChange = { question = it.take(InputGuard.MAX_CHARS) },
+                onValueChange = {
+                    question = it.take(InputGuard.MAX_CHARS)
+                    onTyping()
+                },
                 label = { Text("Question about this feedback") },
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth(),

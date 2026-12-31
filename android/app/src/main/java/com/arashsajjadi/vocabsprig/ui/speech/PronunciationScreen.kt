@@ -25,6 +25,8 @@ import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.SenseHeader
 import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
+import com.arashsajjadi.vocabsprig.ui.common.rememberStudyTime
+import com.arashsajjadi.vocabsprig.ui.common.studying
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 private class Loaded(val detail: SenseDetail?)
@@ -37,9 +39,10 @@ fun PronunciationScreen(graph: AppGraph, senseId: String) {
     val speak = rememberSpeak(graph)
     var sentence by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(senseId, sentence) { recorder.bind("$senseId:$sentence") }
+    val studyTime = rememberStudyTime(graph)
     val current = loaded ?: return LoadingState()
 
-    ScreenColumn {
+    ScreenColumn(Modifier.studying(studyTime)) {
         val detail = current.detail
         if (detail == null) {
             Secondary("This word is no longer available.")
@@ -67,7 +70,10 @@ fun PronunciationScreen(graph: AppGraph, senseId: String) {
         } else {
             Secondary("There is no offline voice yet. You can still record and listen to yourself.")
         }
-        SpeakingPanel(graph, recorder, maxSeconds = if (sentence) SENTENCE_SECONDS else WORD_SECONDS, model = target)
+        SpeakingPanel(
+            graph, recorder, maxSeconds = if (sentence) SENTENCE_SECONDS else WORD_SECONDS, model = target,
+            onActive = studyTime::touch,
+        )
         Secondary("Pronunciation scoring unavailable. Compare by ear: stress first, then the sounds.")
     }
 }

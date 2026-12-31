@@ -12,6 +12,7 @@ import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.session.SessionView
 import com.arashsajjadi.vocabsprig.session.WritingDraft
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.ui.common.studyTimer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,8 +39,7 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     private var shownKey: String? = null
 
     // Foreground study time: segments end on leaving the screen or after 90 s without interaction.
-    private var segmentStart: Long? = null
-    private var lastInteraction = 0L
+    val studyTime = studyTimer(graph)
 
     init {
         viewModelScope.launch {
@@ -124,30 +124,13 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
         graph.speech.speak(text, slow, word)
     }
 
-    fun interaction() {
-        val now = graph.clock.nowMs()
-        val start = segmentStart
-        if (start != null && now - lastInteraction > IDLE_MS) {
-            record(start, lastInteraction + IDLE_GRACE_MS)
-            segmentStart = now
-        }
-        if (start == null) segmentStart = now
-        lastInteraction = now
-    }
+    fun interaction() = studyTime.touch()
 
     fun onForeground() = interaction()
 
     fun onBackground() {
         graph.speaker.stop()
-        val start = segmentStart ?: return
-        val end = minOf(graph.clock.nowMs(), lastInteraction + IDLE_MS)
-        record(start, end)
-        segmentStart = null
-    }
-
-    private fun record(start: Long, end: Long) {
-        if (end - start < 1_000) return
-        graph.scope.launch { graph.store.recordStudyInterval(start, end) }
+        studyTime.pause()
     }
 
     /** Ends the session early; answered items stay, the rest are not counted. */
@@ -177,8 +160,6 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     private val draftWrites = Dispatchers.Default.limitedParallelism(1)
 
     private companion object {
-        const val IDLE_MS = 90_000L
-        const val IDLE_GRACE_MS = 10_000L
         const val VOICE_WAIT_MS = 5_000L
     }
 }
