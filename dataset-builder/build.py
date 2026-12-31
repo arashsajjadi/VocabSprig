@@ -283,8 +283,12 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
     database.insert(db, "meta", [{"key": "content_digest", "value": digest}])
     database.finish(db)
     (out.parent / "version.txt").write_text(digest + "\n", encoding="utf-8")
-    spoken = {word: values[0] for word, values in read_tsv(ROOT / "evidence/speech.tsv").items()}
-    voice = assets / "speech" / "lexicon-supplement.txt"
+    spoken = {
+        word: values[0]
+        for table in ("evidence/cmudict-voice.tsv", "evidence/speech.tsv")  # Lesson words win.
+        for word, values in read_tsv(ROOT / table).items()
+    }
+    voice = assets / "speech" / "lexicon.txt"
     voice.parent.mkdir(parents=True, exist_ok=True)
     voice.write_text(speech_lexicon.lexicon(spoken), encoding="utf-8")
 

@@ -1,7 +1,7 @@
-"""Pronunciations that fill gaps in the embedded voice's English lexicon, taken from CMUdict.
+"""The embedded voice's English pronunciation list, built from CMUdict.
 
-The voice lexicon misses some everyday words ("or", "her"), British and Canadian spellings, possessives
-and newer compounds, and the voice silently skips a word it cannot find.
+The voices skip a word the list lacks, so lesson words that CMUdict does not list as written (British and
+Canadian spellings, possessives, newer compounds and names) get pronunciations derived here.
 """
 
 from __future__ import annotations
@@ -86,7 +86,11 @@ PREFIXES = {"re": "R IY0", "un": "AH0 N", "de": "D IY0"}
 
 
 def espeak_ipa(arpabet: str) -> str:
-    """The pronunciation as one space-separated symbol per code point, as the voice lexicon expects."""
+    """The pronunciation as one space-separated symbol per code point, as the voice lexicon expects.
+
+    Only primary stress is marked: CMUdict's secondary stress differs from the eSpeak data the voices
+    learned from, and marking it made them less intelligible (tools/speech-eval).
+    """
     phones = arpabet.split()
     bases = [split(p) for p in phones]
     symbols: list[str] = []
@@ -95,7 +99,7 @@ def espeak_ipa(arpabet: str) -> str:
             symbol = UNSTRESSED[base] if stress == 0 and base in UNSTRESSED else VOWELS[base]
             if base == "AO" and index + 1 < len(bases) and bases[index + 1][0] == "R":
                 symbol = "oː"
-            symbols.append({1: "ˈ", 2: "ˌ"}.get(stress, "") + symbol)
+            symbols.append(("ˈ" if stress == 1 else "") + symbol)
         elif base == "T" and _flapped(bases, index):
             symbols.append("ɾ")
         else:
@@ -192,7 +196,20 @@ def _with_ed(arpabet: str) -> str:
     return f"{arpabet} {suffix}"
 
 
+# Words CMUdict stresses as if said alone, which are unstressed inside a sentence.
+UNSTRESSED_WORDS = frozenset(
+    "am and are as at for from he if is it its of or she than the their they to was we were with you your".split()
+)
+# Listed last, so they win over the dictionary entry: the article, not the letter, before a consonant or vowel.
+IN_SENTENCE = {"a": "ɐ", "an": "ɐ n"}
+
+
 def lexicon(table: dict[str, str]) -> str:
-    """The supplementary lexicon file for [word -> ARPAbet]."""
-    header = "# Pronunciations from CMUdict (BSD-2-Clause) in the voice lexicon's IPA.\n"
-    return header + "".join(f"{word} || {espeak_ipa(arpabet)}\n" for word, arpabet in sorted(table.items()))
+    """The voice's pronunciation list for [word -> ARPAbet]."""
+    header = "# Pronunciations from CMUdict (BSD-2-Clause) in the voice models' IPA.\n"
+    lines = [header]
+    for word, arpabet in sorted(table.items()):
+        ipa = espeak_ipa(arpabet)
+        lines.append(f"{word} || {ipa.replace('ˈ ', '') if word in UNSTRESSED_WORDS else ipa}\n")
+    lines += [f"{word} || {ipa}\n" for word, ipa in IN_SENTENCE.items()]
+    return "".join(lines)

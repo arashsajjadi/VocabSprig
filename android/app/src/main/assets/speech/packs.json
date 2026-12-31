@@ -9,7 +9,7 @@
       "name": "Light voice (LJSpeech)",
       "summary": "One American woman's voice. Small and fast, but some words come out less clearly than with the natural voices.",
       "licence": "Public-domain recordings (LJ Speech); Piper model MIT",
-      "installedBytes": 27000000,
+      "installedBytes": 20000000,
       "files": [
         {
           "name": "vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
@@ -17,15 +17,9 @@
           "sha256": "24dc3bd77dd48c291e52c297878d3437c9492f245d823d7f6a06c4bbb67f4b6b",
           "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
           "extract": ["en_US-ljspeech-medium.onnx", "tokens.txt", "MODEL_CARD"]
-        },
-        {
-          "name": "lexicon-en-us.txt",
-          "bytes": 6305773,
-          "sha256": "8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a",
-          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt"
         }
       ],
-      "parts": {"model": "en_US-ljspeech-medium.onnx", "tokens": "tokens.txt", "lexicon": "lexicon-en-us.txt"},
+      "parts": {"model": "en_US-ljspeech-medium.onnx", "tokens": "tokens.txt"},
       "speakers": [{"id": 0, "name": "American woman"}]
     },
     {
@@ -35,7 +29,7 @@
       "name": "Natural voices (Kokoro)",
       "summary": "Four American voices that sound more natural. Needs a faster phone.",
       "licence": "Apache-2.0",
-      "installedBytes": 147000000,
+      "installedBytes": 141000000,
       "files": [
         {
           "name": "kokoro-int8-en-v0_19.tar.bz2",
@@ -43,15 +37,9 @@
           "sha256": "c9f0dd393615805b0bab050c340834d5e684e732aec91c0e860cd30e982c08bd",
           "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2",
           "extract": ["model.int8.onnx", "voices.bin", "tokens.txt", "LICENSE"]
-        },
-        {
-          "name": "lexicon-en-us.txt",
-          "bytes": 6305773,
-          "sha256": "8b67ae549a465eee78f92ecb74644ad90c3c58ce65f19c68baf85878a10ef73a",
-          "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt"
         }
       ],
-      "parts": {"model": "model.int8.onnx", "voices": "voices.bin", "tokens": "tokens.txt", "lexicon": "lexicon-en-us.txt"},
+      "parts": {"model": "model.int8.onnx", "voices": "voices.bin", "tokens": "tokens.txt"},
       "speakers": [
         {"id": 0, "name": "American woman"},
         {"id": 1, "name": "American woman, Bella"},

@@ -40,7 +40,6 @@ class SpeechService(
     val packs by lazy { SpeechPackStore(File(app.noBackupFilesDir, DIRECTORY), catalog) }
     val recorder by lazy { Recorder(app) }
     private val player = AudioPlayer()
-    private val supplement by lazy { app.assets.open(SUPPLEMENT).use { it.readBytes() } }
     private var speaking: Job? = null
     private val _installed by lazy { MutableStateFlow(packs.installed()) }
 
@@ -108,10 +107,9 @@ class SpeechService(
 
     private suspend fun speakEmbedded(choice: NeuralChoice, text: String, rate: Float): Boolean = try {
         val pack = choice.pack
-        val lexicon = withContext(Dispatchers.IO) { SherpaEngines.lexicon(pack, supplement, packs.folder(pack.pack)) }
         val (samples, sampleRate) = coordinator.withResource(
             key = "voice" to pack.pack.id,
-            load = { withContext(Dispatchers.IO) { SherpaEngines.voice(pack, lexicon, threads()) } },
+            load = { withContext(Dispatchers.IO) { SherpaEngines.voice(pack, lexicon(), threads()) } },
         ) { engine -> withContext(Dispatchers.Default) { engine.speak(text, choice.speaker.id, rate.coerceIn(0.5f, 1.5f)) } }
         player.play(samples, sampleRate)
         true
@@ -124,6 +122,9 @@ class SpeechService(
         Log.w(TAG, "Embedded voices do not run on this device", e)
         false
     }
+
+    private fun lexicon(): File =
+        SherpaEngines.lexicon(app.assets.open(LEXICON).use { it.readBytes() }, File(app.noBackupFilesDir, DIRECTORY))
 
     fun recogniser(settings: Settings): InstalledPack? {
         val all = installed.value.filter { it.pack.kind == PackKind.RECOGNISER }
@@ -163,7 +164,7 @@ class SpeechService(
     companion object {
         const val DIRECTORY = "speech"
         private const val TAG = "Speech"
-        private const val SUPPLEMENT = "speech/lexicon-supplement.txt"
+        private const val LEXICON = "speech/lexicon.txt"
         private const val SLOW = 0.75f
     }
 }

@@ -1,4 +1,4 @@
-"""The pronunciations added to the embedded voice's lexicon.
+"""The embedded voice's pronunciation list.
 
     python3 -m unittest discover -s dataset-builder/tests
 """
@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import build  # noqa: E402
-from vsbuild.speech_lexicon import Derivations, espeak_ipa  # noqa: E402
+from vsbuild.speech_lexicon import Derivations, espeak_ipa, lexicon  # noqa: E402
 
 SCHEMA = ROOT.parent / "android/app/schemas/com.arashsajjadi.vocabsprig.data.content.ContentDatabase/1.json"
 WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
@@ -30,6 +30,16 @@ class Conversion(unittest.TestCase):
         self.assertEqual("h o ʊ t ˈ ɛ l", espeak_ipa("HH OW0 T EH1 L"))  # Stressed vowel after: no tap.
         self.assertEqual("ˈ o ː ɹ", espeak_ipa("AO1 R"))
         self.assertEqual("h ˈ ɜ ː", espeak_ipa("HH ER1"))
+
+
+class Listing(unittest.TestCase):
+    def test_in_sentence_forms_come_last_so_they_win(self):
+        lines = lexicon({"a": "AH0", "about": "AH0 B AW1 T"}).splitlines()
+        self.assertEqual(["a || ə", "about || ə b ˈ a ʊ t", "a || ɐ", "an || ɐ n"], lines[1:])
+
+    def test_little_words_are_unstressed_and_only_primary_stress_is_marked(self):
+        lines = lexicon({"of": "AH1 V", "footbridge": "F UH1 T B R IH2 JH"}).splitlines()
+        self.assertEqual(["footbridge || f ˈ ʊ t b ɹ ɪ d ʒ", "of || ʌ v"], lines[1:3])
 
 
 class Fallbacks(unittest.TestCase):
@@ -64,8 +74,8 @@ class Coverage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = pathlib.Path(directory)
             self.assertEqual(0, build.build(SCHEMA, out, None))
-            supplement = (out / "speech/lexicon-supplement.txt").read_text(encoding="utf-8")
-            covered = {line.split(" || ")[0] for line in supplement.splitlines() if " || " in line}
+            listed = (out / "speech/lexicon.txt").read_text(encoding="utf-8")
+            covered = {line.split(" || ")[0] for line in listed.splitlines() if " || " in line}
             db = sqlite3.connect(out / "content/content.db")
             spoken = [r[0] for r in db.execute("select text from example")]
             spoken += [r[0] for r in db.execute("select lemma from lexeme")]

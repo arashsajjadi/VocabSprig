@@ -104,20 +104,17 @@ class SpeechPacksTest {
     }
 
     @Test
-    fun theVoiceLexiconPutsTheDownloadedEntriesAfterTheSupplement() = runBlocking {
-        val store = store()
-        store.add(voice)
-        store.add(lexicon)
-        val pack = store.installed().single()
-        val folder = store.folder(pack.pack)
+    fun theVoiceLexiconIsCopiedOnceAndReplacedWhenItChanges() {
+        val directory = File(folder.root, "speech")
+        val first = SherpaEngines.lexicon("a || ɐ\n".toByteArray(), directory)
+        assertEquals("a || ɐ\n", first.readText())
+        first.setLastModified(1_000)
+        assertEquals(first, SherpaEngines.lexicon("a || ɐ\n".toByteArray(), directory))
+        assertEquals(1_000, first.lastModified())
 
-        val first = SherpaEngines.lexicon(pack, "# gaps\nfoo || f\n".toByteArray(), folder)
-        assertEquals("# gaps\nfoo || f\n\n${String(lexicon)}\na || ɐ\n", first.readText())
-        assertEquals(first, SherpaEngines.lexicon(pack, "# gaps\nfoo || f\n".toByteArray(), folder))
-
-        val changed = SherpaEngines.lexicon(pack, "# gaps\nbar || b\n".toByteArray(), folder)
+        val newer = SherpaEngines.lexicon("a || ə\n".toByteArray(), directory)
         assertFalse(first.exists())
-        assertTrue(changed.readText().startsWith("# gaps\nbar || b\n"))
+        assertEquals("a || ə\n", newer.readText())
     }
 
     @Test

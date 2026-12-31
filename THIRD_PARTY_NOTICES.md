@@ -89,14 +89,13 @@ the app checks each file's exact size and SHA-256.
 | Kokoro voices 0.19 | sherpa-onnx release; Apache-2.0 |
 | Moonshine tiny and base English recognisers | Moonshine AI, sherpa-onnx release; MIT |
 | Whisper base.en recogniser | OpenAI, sherpa-onnx release; MIT |
-| English pronunciation lexicon | Published with sherpa-onnx's voice models |
 
 ## Data
 
 ### CMU Pronouncing Dictionary
 
-Pronunciations in `dataset-builder/evidence/pronunciations.tsv`, `dataset-builder/evidence/speech.tsv`, the
-packaged database and the voice lexicon supplement in the app come from the
+Pronunciations in `dataset-builder/evidence/pronunciations.tsv`, `cmudict-voice.tsv` and `speech.tsv` there,
+the packaged database and the voices' pronunciation list in the app come from the
 [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), including forms derived from its entries.
 
 > Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.

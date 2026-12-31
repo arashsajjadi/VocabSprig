@@ -28,6 +28,7 @@ interface RecogniserEngine : AutoCloseable {
  * checked against the catalogue when it was installed.
  */
 object SherpaEngines {
+    /** [lexicon] is the app's pronunciation list, see [SherpaEngines.lexicon]. */
     fun voice(pack: InstalledPack, lexicon: File, threads: Int): VoiceEngine {
         val model = when (pack.pack.engine) {
             "kokoro" -> OfflineTtsModelConfig(
@@ -99,35 +100,18 @@ object SherpaEngines {
     }
 
     /**
-     * The downloaded lexicon gives each word as said on its own. For these, that sounds wrong inside a
-     * sentence: the article "a" would be said like the letter.
+     * The voices read their pronunciation list from a file, so the bundled one is copied out once per version
+     * of its content; older copies are removed.
      */
-    private const val IN_SENTENCE = "a || ɐ\n"
-
-    /**
-     * The voice models read one lexicon file, and a later entry for a word replaces an earlier one. The
-     * app's gap-filling entries therefore go first, then the downloaded lexicon, then the forms used
-     * inside sentences.
-     */
-    fun lexicon(pack: InstalledPack, supplement: ByteArray, folder: File): File {
-        val tail = "\n$IN_SENTENCE".toByteArray()
-        val digest = MessageDigest.getInstance("SHA-256").run {
-            update(supplement)
-            update(tail)
-            digest()
-        }.joinToString("") { "%02x".format(it) }.take(16)
-        val source = pack.file("lexicon")
-        val merged = File(folder, "lexicon-$digest.txt")
-        if (merged.isFile && merged.length() == supplement.size + 1 + source.length() + tail.size) return merged
+    fun lexicon(content: ByteArray, folder: File): File {
+        val digest = MessageDigest.getInstance("SHA-256").digest(content).joinToString("") { "%02x".format(it) }.take(16)
+        val target = File(folder, "lexicon-$digest.txt")
+        if (target.isFile && target.length() == content.size.toLong()) return target
+        folder.mkdirs()
         folder.listFiles()?.filter { it.name.startsWith("lexicon-") }?.forEach { it.delete() }
         val partial = File(folder, "lexicon.part")
-        partial.outputStream().use { out ->
-            out.write(supplement)
-            out.write('\n'.code)
-            source.inputStream().use { it.copyTo(out) }
-            out.write(tail)
-        }
-        check(partial.renameTo(merged)) { "could not write the lexicon" }
-        return merged
+        partial.writeBytes(content)
+        check(partial.renameTo(target)) { "could not write the pronunciation list" }
+        return target
     }
 }
