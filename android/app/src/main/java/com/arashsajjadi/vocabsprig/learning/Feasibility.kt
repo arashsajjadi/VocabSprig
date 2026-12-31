@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.learning
 
+import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import java.time.LocalDate
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -41,15 +42,25 @@ object Feasibility {
         val options: List<Option>,
     )
 
-    fun assess(goal: GoalSpec, remaining: Int, today: Long, secondsPerNew: Int = SECONDS_PER_NEW_SENSE): Result {
-        val possible = goal.minutesPerDay * 60 / secondsPerNew.coerceAtLeast(1)
+    /** [overdueReviews] already waiting take study time before anything new. */
+    fun assess(
+        goal: GoalSpec,
+        remaining: Int,
+        today: Long,
+        secondsPerNew: Int = SECONDS_PER_NEW_SENSE,
+        overdueReviews: Int = 0,
+    ): Result {
+        val daily = goal.minutesPerDay * 60
+        val each = secondsPerNew.coerceAtLeast(1)
         val deadline = goal.deadlineDay
         if (goal.metric == GoalMetric.OPEN_PRACTICE || deadline == null || remaining <= 0) {
-            return Result(null, 0, possible, true, emptyList())
+            return Result(null, 0, daily / each, true, emptyList())
         }
         val delay = if (goal.metric == GoalMetric.RETAINED) DELAY_DAYS else 0
         val start = maxOf(today, goal.startDay)
         val days = studyDays(start, deadline - delay, goal.daysMask)
+        val backlog = if (days == 0) 0 else overdueReviews * ExerciseType.DEFINITION_RECALL.seconds / days
+        val possible = (daily - backlog).coerceAtLeast(0) / each
         val needed = if (days == 0) remaining else ceil(remaining.toDouble() / days).toInt()
         val feasible = days > 0 && needed <= possible
         if (feasible) return Result(days, needed, possible, true, emptyList())
@@ -59,7 +70,7 @@ object Feasibility {
         val options = buildList {
             if (reachable > 0) add(Option.SmallerTarget(floor(reachable / 10.0).toInt() * 10))
             daysNeeded?.let { add(Option.LaterDeadline(endOfStudyDays(start, it, goal.daysMask) + delay)) }
-            if (days > 0) add(Option.MoreMinutes(ceil(needed * secondsPerNew / 60.0).toInt()))
+            if (days > 0) add(Option.MoreMinutes(ceil((needed * each + backlog) / 60.0).toInt()))
             add(Option.OpenPractice)
         }.filterNot { it is Option.SmallerTarget && it.target == 0 }
         return Result(days, needed, possible, false, options)

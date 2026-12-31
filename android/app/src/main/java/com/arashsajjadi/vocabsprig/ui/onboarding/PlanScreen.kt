@@ -132,7 +132,9 @@ fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSav
     val words = draft.collectionIds.takeIf { it.isNotEmpty() }?.flatMapTo(mutableSetOf()) { plan.collectionWords[it].orEmpty() }
     val done = GoalCount.done(plan.states, draft, plan.zone, words)
     val remaining = (draft.target - done).coerceAtLeast(0)
-    val assessment = Feasibility.assess(draft, remaining, plan.today, plan.secondsPerNew ?: Feasibility.SECONDS_PER_NEW_SENSE)
+    val overdue = plan.states.sumOf { state -> state.memory.values.count { it.dueDay < plan.today } }
+    val pace = plan.secondsPerNew ?: Feasibility.SECONDS_PER_NEW_SENSE
+    val assessment = Feasibility.assess(draft, remaining, plan.today, pace, overdue)
     val valid = mask and 0x7F != 0 && (!numeric || targetCount != null) &&
         (metric == GoalMetric.OPEN_PRACTICE || dayCount != null) &&
         (metric != GoalMetric.COLLECTION_COVERAGE || collection != null)

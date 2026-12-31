@@ -43,6 +43,17 @@ class FeasibilityTest {
     }
 
     @Test
+    fun overdueReviewsTakeTimeFromNewWords() {
+        val clear = Feasibility.assess(goal(target = 150), 150, day1)
+        val behind = Feasibility.assess(goal(target = 150), 150, day1, overdueReviews = 920)
+        assertEquals(7, clear.newPerDayPossible)
+        assertEquals(5, behind.newPerDayPossible)
+        assertFalse(behind.feasible)
+        val minutes = behind.options.filterIsInstance<Feasibility.Option.MoreMinutes>().single()
+        assertEquals(73, minutes.minutesPerDay)
+    }
+
+    @Test
     fun openPracticeHasNoDeadlinePressure() {
         val open = goal().copy(metric = GoalMetric.OPEN_PRACTICE, target = 0, deadlineDay = null)
         val result = Feasibility.assess(open, 0, day1)
