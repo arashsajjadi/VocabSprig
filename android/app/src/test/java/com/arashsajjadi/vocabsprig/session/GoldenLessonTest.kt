@@ -12,6 +12,7 @@ import com.arashsajjadi.vocabsprig.exercises.Exercise
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.exercises.Response
+import com.arashsajjadi.vocabsprig.reports.ReportService
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
@@ -313,6 +314,9 @@ class GoldenLessonTest {
         val state = store.senseState(word)
         assertEquals(null, state.instructedAtMs)
         assertTrue(state.memory.isEmpty())
+        assertEquals("completed", db.dao().session(practice.sessionId)!!.status)
+        val days = ReportService(store, content, db.dao(), calendar).completedSessionDays()
+        assertTrue("a short practice does not make the day count", days.isEmpty())
     }
 
     @Test
@@ -332,6 +336,7 @@ class GoldenLessonTest {
         assertTrue(matched.all { it.result == "CORRECT" && it.purpose == "PRACTICE" })
 
         val summary = engine.finish(start.sessionId)!!
+        assertEquals(1, ReportService(store, content, db.dao(), calendar).completedSessionDays().size)
         assertEquals(golden, summary.introduced.map { it.lemma })
         assertTrue(!summary.stoppedEarly)
         for (id in senseIds()) {

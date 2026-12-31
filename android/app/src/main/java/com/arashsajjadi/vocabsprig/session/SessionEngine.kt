@@ -51,8 +51,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** The kind of a weekly audit session. */
+/** The kinds of a weekly audit session and of extra practice the learner chose. */
 const val AUDIT_SESSION = "audit"
+const val PRACTICE_SESSION = "practice"
 
 /** Device capabilities that change which exercises can be asked. */
 data class Capabilities(val canSpeak: Boolean = true, val estimatedBand: Int = TierProbe.START_BAND)
@@ -225,7 +226,7 @@ class SessionEngine(
             id = ids.next(),
             kind = when {
                 request.audit -> AUDIT_SESSION
-                request.practice != null -> PRACTICE
+                request.practice != null -> PRACTICE_SESSION
                 opening.probed.isNotEmpty() -> "lesson"
                 else -> "review"
             },
@@ -1056,7 +1057,6 @@ class SessionEngine(
 
     private companion object {
         const val PLACEMENT = "placement"
-        const val PRACTICE = "practice"
         const val STALE_SESSION_MS = 12L * 60 * 60 * 1000
         val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
         val DELAYED_SUBSTITUTES = setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)

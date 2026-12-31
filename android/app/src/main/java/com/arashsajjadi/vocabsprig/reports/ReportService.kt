@@ -8,6 +8,7 @@ import com.arashsajjadi.vocabsprig.data.learner.MilestoneEntity
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.session.PRACTICE_SESSION
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
@@ -128,8 +129,10 @@ class ReportService(
         return MotivationEngine.evidence(latest.key, emptyList(), titles).first
     }
 
-    suspend fun completedSessionDays(): Set<Long> =
-        dao.recentSessions(Int.MAX_VALUE).filter { it.status == "completed" }.mapTo(mutableSetOf()) { it.studyDay }
+    /** Days a set session was finished. Practice is chosen freely, so finishing it alone does not count. */
+    suspend fun completedSessionDays(): Set<Long> = dao.recentSessions(Int.MAX_VALUE)
+        .filter { it.status == "completed" && it.kind != PRACTICE_SESSION }
+        .mapTo(mutableSetOf()) { it.studyDay }
 
     private fun strings(json: String): List<String> =
         runCatching { Json.decodeFromString(ListSerializer(String.serializer()), json) }.getOrDefault(emptyList())
