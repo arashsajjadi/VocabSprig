@@ -39,3 +39,8 @@ jobs:
       - name: Debug build
         working-directory: android
         run: ./gradlew :app:assembleDebug
+      - name: Tutor evaluation cases and harness (no model)
+        run: |
+          ./android/gradlew -p tools/tutor-eval test
+          python3 tools/tutor-eval/facts.py
+          git diff --exit-code -- tools/tutor-eval/cases/facts.json
