@@ -249,6 +249,8 @@ class LearnerStore(
     ): List<LearningEvent> = writes.withLock {
         db.withTransaction {
             val events = drafts.map { draft -> appendRaw { draft(it) } }
+            // The words go from history too, whichever screen recorded the deletion.
+            if (events.any { it is DataErased }) scrubDeletedLocked()
             if (events.any { it.senseKey != null || it is GoalSet || it is ItemInvalidated || it is DataErased }) {
                 rebuildLocked()
             } else {

@@ -29,8 +29,12 @@ class DataControls(
 ) {
     private val dao = database.dao()
 
-    suspend fun wordLists(): List<WordList> = dao.memberships().groupBy { it.collectionId }.map { (id, rows) ->
-        WordList(id, rows.first().collectionTitle, rows.map { it.ref }.distinct().size)
+    suspend fun wordLists(): List<WordList> {
+        val filled = dao.memberships().groupBy { it.collectionId }
+        // A list can be empty, or hold only rows set aside for later; both still keep the learner's words.
+        val others = database.sources().sources().filter { it.packageId == null && it.collectionId !in filled }
+        return filled.map { (id, rows) -> WordList(id, rows.first().collectionTitle, rows.map { it.ref }.distinct().size) } +
+            others.map { WordList(it.collectionId, it.title, 0) }
     }
 
     suspend fun ownWords(): List<OwnWord> =
@@ -56,8 +60,9 @@ class DataControls(
     }
 
     private suspend fun eraseSelected(kind: String, ids: List<String>) = store.erase(kind, ids) {
-        dao.deleteErasedCopies(
+        database.deleteErasedCopies(
             Erasures(
+                collections = if (kind == Erasures.COLLECTION) ids.toSet() else emptySet(),
                 personalEntries = if (kind == Erasures.PERSONAL_ENTRY) ids.toSet() else emptySet(),
                 conversations = if (kind == Erasures.CONVERSATION) ids.toSet() else emptySet(),
             ),

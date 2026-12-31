@@ -293,7 +293,7 @@ class SyncEngine(
                 staged.unreadable.forEach { quarantine(it) }
                 mergeMilestones(staged.milestones)
                 mergeConversations(staged.conversations, staged.messages, erasures)
-                dao.deleteErasedCopies(erasures)
+                database.deleteErasedCopies(erasures)
                 rememberSender(manifest, holds)
             },
         )

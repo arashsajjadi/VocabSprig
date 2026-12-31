@@ -128,16 +128,29 @@ internal suspend fun LearnerStore.reapplyDeletions(deletions: List<DataErased>) 
         .forEach { dao.insertEvent(entityOf(it)) }
     val erasures = Erasures.of(storedDeletions())
     scrubLocked(erasures)
-    dao.deleteErasedCopies(erasures)
+    db.deleteErasedCopies(erasures)
 }
 
+/** Takes deleted words out of stored events, for deletions recorded as ordinary events. */
+internal suspend fun LearnerStore.scrubDeletedLocked() = scrubLocked(Erasures.of(storedDeletions()))
+
 /** Tombstones also remove the stored copies of deleted data, not only its history. */
-internal suspend fun LearnerDao.deleteErasedCopies(erasures: Erasures) {
-    erasures.personalEntries.chunked(500).forEach { deleteOverlaySenses(it) }
+internal suspend fun LearnerDatabase.deleteErasedCopies(erasures: Erasures) {
+    // All three together: a later rebuild only looks for entries that still have their first row.
+    erasures.personalEntries.chunked(500).forEach {
+        sources().deleteSenses(it)
+        sources().deleteSearch(it)
+        sources().deleteSenseExercises(it)
+    }
+    erasures.collections.forEach {
+        sources().deleteItems(it)
+        sources().deleteAllDeferred(it)
+        sources().deleteSource(it)
+    }
     erasures.conversations.forEach {
-        deleteMessageFlags(it)
-        deleteMessages(it)
-        deleteConversation(it)
+        dao().deleteMessageFlags(it)
+        dao().deleteMessages(it)
+        dao().deleteConversation(it)
     }
 }
 
