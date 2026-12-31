@@ -1,0 +1,217 @@
+package com.arashsajjadi.vocabsprig.ui.onboarding
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.data.IdSource
+import com.arashsajjadi.vocabsprig.learning.Feasibility
+import com.arashsajjadi.vocabsprig.learning.GoalMetric
+import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.Lifecycle
+import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
+import com.arashsajjadi.vocabsprig.ui.common.Heading
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
+import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.Panel
+import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
+import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
+import com.arashsajjadi.vocabsprig.ui.common.Secondary
+import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
+import com.arashsajjadi.vocabsprig.ui.theme.Spacing
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+private const val DEFAULT_TARGET = 1200
+private const val DEFAULT_DAYS = 30
+private const val DEFAULT_MINUTES = 60
+private val MINUTE_CHOICES = listOf(15, 30, 45, 60, 90)
+private val DAY_NAMES = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+private data class PlanData(
+    val current: GoalSpec?,
+    val collections: List<Pair<String, String>>,
+    val collectionSizes: Map<String, Int>,
+    val profileSize: Int,
+    val retained: Int,
+    val introduced: Int,
+    val today: Long,
+)
+
+/** U03: target, time and source, with an honest feasibility check before anything is promised. */
+@Composable
+fun PlanScreen(graph: AppGraph, profileId: String, onSaved: () -> Unit) {
+    val data by produceState<PlanData?>(null, profileId) {
+        val collections = graph.content.collections()
+        val states = graph.store.allSenseStates().values
+        val current = graph.store.activeGoal()
+        val zone = graph.clock.zone()
+        value = PlanData(
+            current = current,
+            collections = collections.map { it.id to it.title },
+            collectionSizes = collections.associate { it.id to graph.content.collectionSenseIds(it.id).size },
+            profileSize = graph.content.candidates(
+                GoalSpec("", 0, profileId, GoalMetric.OPEN_PRACTICE, 0, DEFAULT_MINUTES, 127, 0),
+            ).size,
+            retained = states.count { it.lifecycle == Lifecycle.RETAINED && it.isNewlyRetained },
+            introduced = states.count { it.instructedAtMs != null },
+            today = StudyDay.of(graph.clock.nowMs(), zone),
+        )
+    }
+    val plan = data ?: return LoadingState()
+    val goal = plan.current
+
+    var metric by rememberSaveable { mutableStateOf(goal?.metric ?: GoalMetric.RETAINED) }
+    var target by rememberSaveable { mutableStateOf((goal?.target?.takeIf { it > 0 } ?: DEFAULT_TARGET).toString()) }
+    var days by rememberSaveable {
+        mutableStateOf((goal?.deadlineDay?.let { (it - plan.today + 1).coerceAtLeast(1) } ?: DEFAULT_DAYS.toLong()).toString())
+    }
+    var minutes by rememberSaveable { mutableIntStateOf(goal?.minutesPerDay ?: DEFAULT_MINUTES) }
+    var mask by rememberSaveable { mutableIntStateOf(goal?.daysMask ?: 0x7F) }
+    var collection by rememberSaveable { mutableStateOf(goal?.collectionIds?.firstOrNull()) }
+    val scope = rememberCoroutineScope()
+
+    val dayCount = days.toIntOrNull()?.takeIf { it in 1..3650 }
+    val targetCount = target.toIntOrNull()?.takeIf { it in 1..100_000 }
+    val numeric = metric == GoalMetric.RETAINED || metric == GoalMetric.INTRODUCED
+    val available = collection?.let { plan.collectionSizes[it] } ?: plan.profileSize
+
+    val draft = GoalSpec(
+        goalId = goal?.goalId ?: "",
+        revision = 0,
+        profileId = profileId,
+        metric = metric,
+        target = when {
+            numeric -> targetCount ?: 0
+            metric == GoalMetric.COLLECTION_COVERAGE -> available
+            else -> 0
+        },
+        minutesPerDay = minutes,
+        daysMask = mask,
+        startDay = goal?.startDay ?: plan.today,
+        deadlineDay = if (metric == GoalMetric.OPEN_PRACTICE) null else dayCount?.let { plan.today + it - 1 },
+        collectionIds = listOfNotNull(collection),
+        dialect = goal?.dialect ?: "en-CA",
+    )
+    val done = when (metric) {
+        GoalMetric.RETAINED -> plan.retained
+        GoalMetric.INTRODUCED, GoalMetric.COLLECTION_COVERAGE -> plan.introduced
+        GoalMetric.OPEN_PRACTICE -> 0
+    }
+    val remaining = (draft.target - done).coerceAtLeast(0)
+    val assessment = Feasibility.assess(draft, remaining, plan.today)
+    val valid = mask and 0x7F != 0 && (!numeric || targetCount != null) &&
+        (metric == GoalMetric.OPEN_PRACTICE || dayCount != null) &&
+        (metric != GoalMetric.COLLECTION_COVERAGE || collection != null)
+
+    ScreenColumn {
+        Heading("Your plan")
+        SectionTitle("Measure")
+        ChoiceRow(
+            "Retain new words", metric == GoalMetric.RETAINED, { metric = GoalMetric.RETAINED },
+            "Counted after spaced recall and a fresh check a week later.",
+        )
+        ChoiceRow("Introduce new words", metric == GoalMetric.INTRODUCED, { metric = GoalMetric.INTRODUCED })
+        ChoiceRow("Cover a collection", metric == GoalMetric.COLLECTION_COVERAGE, { metric = GoalMetric.COLLECTION_COVERAGE })
+        ChoiceRow("Open practice", metric == GoalMetric.OPEN_PRACTICE, { metric = GoalMetric.OPEN_PRACTICE }, "No target or date.")
+
+        SectionTitle("Words from")
+        ChoiceRow("All words for this goal", collection == null, { collection = null }, "${plan.profileSize} available")
+        plan.collections.forEach { (id, title) ->
+            ChoiceRow(title, collection == id, { collection = id }, "${plan.collectionSizes[id] ?: 0} words")
+        }
+
+        if (numeric) {
+            NumberField("New words", target, { target = it })
+            if (targetCount != null && targetCount > available) {
+                Secondary("This source has $available words, so a larger target cannot be reached.")
+            }
+        }
+        if (metric != GoalMetric.OPEN_PRACTICE) {
+            NumberField("Days", days, { days = it })
+            dayCount?.let {
+                val end = LocalDate.ofEpochDay(plan.today + it - 1)
+                Secondary("Ends ${end.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))}")
+            }
+        }
+
+        SectionTitle("Minutes a day")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            MINUTE_CHOICES.forEach { choice ->
+                FilterChip(minutes == choice, { minutes = choice }, { Text("$choice") })
+            }
+        }
+        SectionTitle("Study days")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            DAY_NAMES.forEachIndexed { index, name ->
+                FilterChip(mask and (1 shl index) != 0, { mask = mask xor (1 shl index) }, { Text(name) })
+            }
+        }
+
+        if (valid && metric != GoalMetric.OPEN_PRACTICE) {
+            Panel {
+                if (assessment.feasible) {
+                    Text("About ${assessment.newPerDayNeeded} new words per study day.")
+                    Secondary("Your time allows about ${assessment.newPerDayPossible}. Reviews of earlier words share the same time.")
+                } else {
+                    Text(
+                        "This does not fit: it needs ${assessment.newPerDayNeeded} new words a day, " +
+                            "and $minutes minutes allow about ${assessment.newPerDayPossible}.",
+                    )
+                    assessment.options.forEach { option ->
+                        when (option) {
+                            is Feasibility.Option.SmallerTarget ->
+                                if (numeric) LinkButton("Aim for ${option.target} words", { target = option.target.toString() })
+                            is Feasibility.Option.LaterDeadline ->
+                                LinkButton("Take ${option.deadlineDay - plan.today + 1} days", {
+                                    days = (option.deadlineDay - plan.today + 1).toString()
+                                })
+                            is Feasibility.Option.MoreMinutes ->
+                                if (option.minutesPerDay <= 240) {
+                                    LinkButton("Study ${option.minutesPerDay} minutes a day", { minutes = option.minutesPerDay })
+                                }
+                            Feasibility.Option.OpenPractice -> LinkButton("Switch to open practice", { metric = GoalMetric.OPEN_PRACTICE })
+                        }
+                    }
+                    Secondary("You can also keep this plan and see how far you get.")
+                }
+            }
+        }
+
+        PrimaryButton("Save plan", enabled = valid, onClick = {
+            scope.launch {
+                graph.store.setGoal(draft.copy(goalId = draft.goalId.ifEmpty { IdSource.RANDOM.next() }))
+                onSaved()
+            }
+        })
+    }
+}
+
+@Composable
+private fun NumberField(label: String, value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { text -> onChange(text.filter(Char::isDigit).take(6)) },
+        label = { Text(label) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}

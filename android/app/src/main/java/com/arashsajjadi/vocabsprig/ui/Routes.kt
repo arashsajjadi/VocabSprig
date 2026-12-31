@@ -1,0 +1,25 @@
+package com.arashsajjadi.vocabsprig.ui
+
+import kotlinx.serialization.Serializable
+
+/* Typed destinations. Arguments are stable ids, never content. */
+
+@Serializable object WelcomeRoute
+@Serializable object GoalRoute
+@Serializable object PlanRoute
+@Serializable object RoutineRoute
+@Serializable object PlacementRoute
+@Serializable object DeviceSetupRoute
+@Serializable object FirstPlanRoute
+
+@Serializable object TodayRoute
+@Serializable object LearnRoute
+@Serializable object LibraryRoute
+@Serializable object ProgressRoute
+
+@Serializable data class SessionRoute(val sessionId: String)
+@Serializable data class SessionEndRoute(val sessionId: String)
+@Serializable data class SenseRoute(val senseId: String)
+@Serializable object SettingsRoute
+@Serializable object AboutRoute
+@Serializable object NoticesRoute
