@@ -6,6 +6,7 @@ abide	AH0 B AY1 D
 about	AH0 B AW1 T
 above	AH0 B AH1 V
 absence	AE1 B S AH0 N S
+abstain	AH0 B S T EY1 N	AE0 B S T EY1 N
 accessible	AE0 K S EH1 S AH0 B AH0 L
 accommodate	AH0 K AA1 M AH0 D EY2 T
 accommodation	AH0 K AA2 M AH0 D EY1 SH AH0 N
@@ -13,22 +14,32 @@ accordance	AH0 K AO1 R D AH0 N S
 account	AH0 K AW1 N T
 accrue	AH0 K R UW1
 acknowledge	AE0 K N AA1 L IH0 JH
+acquaintance	AH0 K W EY1 N T AH0 N S
 across	AH0 K R AO1 S
 actionable	AE1 K SH AH0 N AH0 B AH0 L
+acute	AH0 K Y UW1 T
+additive	AE1 D AH0 T IH0 V	AE1 D IH0 T IH0 V
 address	AE1 D R EH2 S	AH0 D R EH1 S
 adjacent	AH0 JH EY1 S AH0 N T
 adjourn	AH0 JH ER1 N
 adjuster	AH0 JH AH1 S T ER0
 admittedly	AE0 D M IH1 T IH0 D L IY0
 advocate	AE1 D V AH0 K AH0 T	AE1 D V AH0 K EY2 T
+affectionate	AH0 F EH1 K SH AH0 N AH0 T	AH0 F EH1 K SH AH0 N IH0 T
 affordable	AH0 F AO1 R D AH0 B AH0 L
+after	AE1 F T ER0
 agenda	AH0 JH EH1 N D AH0
 agreement	AH0 G R IY1 M AH0 N T
 air	EH1 R
 albeit	AO0 L B IY1 IH0 T
 all	AO1 L
+allergen	AE1 L ER0 JH AH0 N
+alleviate	AH0 L IY1 V IY0 EY2 T
 allocate	AE1 L AH0 K EY2 T
 allowance	AH0 L AW1 AH0 N S
+along	AH0 L AO1 NG
+aloof	AH0 L UW1 F
+altruistic	AO2 L T R UW0 IH1 S T IH0 K
 am	AE1 M	EY1 EH1 M
 ambiguous	AE0 M B IH1 G Y UW0 AH0 S
 amenity	AH0 M EH1 N AH0 T IY0
@@ -39,10 +50,15 @@ and	AH0 N D	AE1 N D
 anecdotal	AE2 N AH0 K D OW1 T AH0 L	AE2 N IH0 K D OW1 T AH0 L
 ankle	AE1 NG K AH0 L
 annotate	AE1 N AH0 T EY2 T
+anxious	AE1 NG K SH AH0 S	AE1 NG SH AH0 S
+apart	AH0 P AA1 R T
 apartment	AH0 P AA1 R T M AH0 N T
+appetite	AE1 P AH0 T AY2 T
 appliance	AH0 P L AY1 AH0 N S
 appraisal	AH0 P R EY1 Z AH0 L
 appreciate	AH0 P R IY1 SH IY0 EY2 T
+appreciative	AH0 P R IY1 SH IY0 EY2 T IH0 V	AH0 P R IY1 SH Y AH0 T IH0 V
+apprehensive	AE2 P R IH0 HH EH1 N S IH0 V	AE2 P R IY0 HH EH1 N S IH0 V
 apprenticeship	AH0 P R EH1 N T AH0 S SH IH2 P
 aptitude	AE1 P T AH0 T UW2 D
 arbitrary	AA1 R B AH0 T R EH2 R IY0	AA1 R B IH0 T R EH2 R IY0
@@ -53,6 +69,7 @@ argued	AA1 R G Y UW0 D
 arise	ER0 AY1 Z
 arm	AA1 R M
 around	ER0 AW1 N D	ER0 AW1 N
+arrogant	EH1 R AH0 G AH0 N T
 as	AE1 Z	EH1 Z
 aside	AH0 S AY1 D
 assemble	AH0 S EH1 M B AH0 L
@@ -101,6 +118,7 @@ best	B EH1 S T
 bet	B EH1 T
 better	B EH1 T ER0
 between	B IH0 T W IY1 N	B IY0 T W IY1 N
+bewildered	B IH0 W IH1 L D ER0 D
 bias	B AY1 AH0 S
 bibliography	B IH2 B L IY0 AA1 G R AH0 F IY0
 bill	B IH1 L
@@ -109,13 +127,17 @@ binding	B AY1 N D IH0 NG
 bit	B IH1 T
 bite	B AY1 T
 black	B L AE1 K
+bland	B L AE1 N D
 blessing	B L EH1 S IH0 NG
 blind	B L AY1 N D
 blue	B L UW1
+blunt	B L AH1 N T
 board	B AO1 R D
 boat	B OW1 T
 boil	B OY1 L
 bolster	B OW1 L S T ER0
+bond	B AA1 N D
+bottle	B AA1 T AH0 L
 bottleneck	B AA1 T AH0 L N EH2 K
 bought	B AA1 T	B AO1 T
 bounce	B AW1 N S
@@ -135,6 +157,7 @@ bullet	B UH1 L AH0 T
 bumper	B AH1 M P ER0
 burn	B ER1 N
 burner	B ER1 N ER0
+bury	B EH1 R IY0
 bush	B UH1 SH
 bustling	B AH1 S AH0 L IH0 NG	B AH1 S L IH0 NG
 by	B AY1
@@ -144,6 +167,7 @@ called	K AO1 L D
 cancellation	K AE2 N S AH0 L EY1 SH AH0 N
 candid	K AE1 N D AH0 D	K AE1 N D IH0 D
 cap	K AE1 P
+caregiver	K EH1 R G IH2 V ER0
 carpool	K AA1 R P UW2 L
 carry	K AE1 R IY0	K EH1 R IY0
 cash	K AE1 SH
@@ -157,8 +181,10 @@ charge	CH AA1 R JH
 chase	CH EY1 S
 cheap	CH IY1 P
 check	CH EH1 K
+cherish	CH EH1 R IH0 SH
 chip	CH IH1 P
 choke	CH OW1 K
+chronic	K R AA1 N IH0 K
 circle	S ER1 K AH0 L
 circumvent	S ER2 K AH0 M V EH1 N T
 cite	S AY1 T
@@ -180,6 +206,8 @@ come	K AH1 M
 commence	K AH0 M EH1 N S
 commend	K AH0 M EH1 N D
 commute	K AH0 M Y UW1 T
+companionship	K AH0 M P AE1 N Y AH0 N SH IH2 P
+compassionate	K AH0 M P AE1 SH AH0 N AH0 T
 compelling	K AH0 M P EH1 L IH0 NG
 compensate	K AA1 M P AH0 N S EY2 T
 compile	K AH0 M P AY1 L
@@ -196,14 +224,21 @@ conclusions	K AH0 N K L UW1 ZH AH0 N Z
 conclusive	K AH0 N K L UW1 S IH0 V
 condition	K AH0 N D IH1 SH AH0 N
 condo	K AA1 N D OW0
+confide	K AH0 N F AY1 D
 congestion	K AH0 N JH EH1 S CH AH0 N
+conscientious	K AA2 N SH IY0 EH1 N SH AH0 S
+conscious	K AA1 N SH AH0 S
 consecutive	K AH0 N S EH1 K Y AH0 T IH0 V
 consensus	K AH0 N S EH1 N S AH0 S
 consequently	K AA1 N S AH0 K W AH0 N T L IY0	K AA1 N S AH0 K W EH2 N T L IY0
+considerate	K AH0 N S IH1 D ER0 AH0 T
+console	K AA1 N S OW0 L	K AH0 N S OW1 L
 consolidate	K AH0 N S AA1 L IH0 D EY2 T
 constitute	K AA1 N S T AH0 T UW2 T
 constructive	K AH0 N S T R AH1 K T IH0 V
+contagious	K AH0 N T EY1 JH AH0 S
 contend	K AH0 N T EH1 N D
+content	K AA1 N T EH0 N T	K AH0 N T EH1 N T
 contentious	K AH0 N T EH1 N SH AH0 S
 contingency	K AH0 N T IH1 N JH AH0 N S IY0
 contrast	K AA1 N T R AE0 S T	K AH0 N T R AE1 S T
@@ -211,6 +246,7 @@ controlled	K AH0 N T R OW1 L D
 convene	K AH0 N V IY1 N
 convenience	K AH0 N V IY1 N Y AH0 N S
 conversely	K AA1 N V ER0 S L IY0
+cope	K OW1 P
 corners	K AO1 R N ER0 Z
 corporate	K AO1 R P ER0 AH0 T	K AO1 R P R AH0 T
 correct	K ER0 EH1 K T
@@ -230,6 +266,7 @@ cozy	K OW1 Z IY0
 crack	K R AE1 K
 cram	K R AE1 M
 cramped	K R AE1 M P T
+craving	K R EY1 V IH0 NG
 credential	K R IH0 D EH1 N SH AH0 L	K R AH0 D EH1 N SH AH0 L
 credit	K R EH1 D AH0 T	K R EH1 D IH0 T
 creditor	K R EH1 D AH0 T ER0	K R EH1 D IH0 T ER0
@@ -237,6 +274,8 @@ criterion	K R AY0 T IH1 R IY0 AH0 N
 critique	K R AH0 T IY1 K	K R IH0 T IY1 K
 crop	K R AA1 P
 crosswalk	K R AA1 S W AA2 K
+cry	K R AY1
+cuisine	K W IH0 Z IY1 N
 culminate	K AH1 L M IH0 N EY2 T
 cup	K AH1 P
 curb	K ER1 B
@@ -267,22 +306,33 @@ denying	D IH0 N AY1 IH0 NG
 depart	D IH0 P AA1 R T
 deposit	D AH0 P AA1 Z IH0 T	D IH0 P AA1 Z AH0 T
 depreciate	D IH0 P R IY1 SH IY0 EY2 T
+despondent	D IH0 S P AA1 N D AH0 N T
+deteriorate	D IH0 T IH1 R IY0 ER0 EY2 T
 detour	D IH0 T UH1 R	D IY1 T UH0 R
 detrimental	D EH2 T R AH0 M EH1 N T AH0 L	D EH2 T R AH0 M EH1 N AH0 L
 devil's	D EH1 V AH0 L Z
 devise	D IH0 V AY1 Z	D IH0 V AY1 S
+devour	D IH0 V AW1 ER0
+diagnose	D AY2 AH0 G N OW1 S
+diagnosis	D AY2 AH0 G N OW1 S AH0 S
 die	D AY1
+dietary	D AY1 AH0 T EH2 R IY0
+dig	D IH1 G
 dilapidated	D AH0 L AE1 P AH0 D EY2 T IH0 D
 dilemma	D IH0 L EH1 M AH0
 diligent	D IH1 L IH0 JH AH0 N T
+dilute	D AY0 L UW1 T	D IH0 L UW1 T
 diminish	D IH0 M IH1 N IH0 SH
 dip	D IH1 P
 discipline	D IH1 S AH0 P L AH0 N
 disclose	D IH0 S K L OW1 Z
 discontinued	D IH0 S K AH0 N T IH1 N Y UW0 D
+discreet	D IH0 S K R IY1 T
 discrepancy	D IH0 S K R EH1 P AH0 N S IY0
 disembark	D IH0 S EH0 M B AA1 R K
 disguise	D IH0 S G AY1 Z
+disheartened	D IH0 S HH AA1 R T AH0 N D
+disillusioned	D IH2 S IH0 L UW1 ZH AH0 N D
 dismissal	D IH0 S M IH1 S AH0 L
 disparity	D IH0 S P EH1 R AH0 T IY0
 dispatch	D IH0 S P AE1 CH
@@ -301,18 +351,27 @@ drag	D R AE1 G
 drainage	D R EY1 N AH0 JH	D R EY1 N IH0 JH
 draw	D R AO1
 drawback	D R AO1 B AE2 K
+dread	D R EH1 D
+drift	D R IH1 F T
 drive	D R AY1 V
+drizzle	D R IH1 Z AH0 L
 drop	D R AA1 P	D R AO1 P
+drowsy	D R AW1 Z IY0
 drywall	D R AY1 W AA2 L
 due	D UW1	D Y UW1
 dwindle	D W IH1 N D AH0 L
 earliest	ER1 L IY0 AH0 S T
+earth	ER1 TH
+easygoing	IY1 Z IY0 G OW1 IH0 NG
+edge	EH1 JH
 edged	EH1 JH D
 effect	IH0 F EH1 K T	IY1 F EH0 K T	AH0 F EH1 K T
 eggs	EH1 G Z
 elaborate	IH0 L AE1 B R AH0 T	IH0 L AE1 B ER0 EY2 T
+elated	IH0 L EY1 T AH0 D	IH0 L EY1 T IH0 D
 elephant	EH1 L AH0 F AH0 N T
 eligible	EH1 L AH0 JH AH0 B AH0 L	EH1 L IH0 JH AH0 B AH0 L
+empathetic	EH2 M P AH0 TH EH1 T IH0 K
 empirical	EH2 M P IH1 R IH0 K AH0 L
 empower	IH0 M P AW1 ER0
 en	EH1 N
@@ -321,13 +380,17 @@ ends	EH1 N D Z
 ensue	IH0 N S UW1
 entail	EH0 N T EY1 L
 entry	EH1 N T R IY0
+envious	EH1 N V IY0 AH0 S
 equity	EH1 K W AH0 T IY0
 escalate	EH1 S K AH0 L EY2 T
+esteem	AH0 S T IY1 M
+estranged	EH0 S T R EY1 N JH D
 evacuate	IH0 V AE1 K Y AH0 EY2 T	IY0 V AE1 K Y AH0 EY2 T
 evade	IH0 V EY1 D	IY0 V EY1 D
 event	IH0 V EH1 N T	IY0 V EH1 N T
 eviction	IH0 V IH1 K SH AH0 N
 exacerbate	IH0 G Z AE1 S ER0 B EY2 T
+exasperated	IH0 G Z AE1 S P ER0 EY2 T IH0 D
 exceed	IH0 K S IY1 D
 excerpt	EH1 K S ER0 P T	EH0 K S ER1 P T
 exclusion	IH0 K S K L UW1 ZH AH0 N
@@ -347,31 +410,38 @@ factor	F AE1 K T ER0
 fall	F AO1 L	F AA1 L
 fan	F AE1 N
 far	F AA1 R
+fatigue	F AH0 T IY1 G
 fear	F IH1 R
 feasible	F IY1 Z AH0 B AH0 L
 fee	F IY1
 feet	F IY1 T
 fence	F EH1 N S
 fender	F EH1 N D ER0
+ferment	F ER0 M EH1 N T	F ER1 M EH0 N T
 field	F IY1 L D
+fill	F IH1 L
 find	F AY1 N D
 first	F ER1 S T
 fix	F IH1 K S
 fixture	F IH1 K S CH ER0
 fizzle	F IH1 Z AH0 L
+flare	F L EH1 R
 flawed	F L AO1 D
 flimsy	F L IH1 M Z IY0
 floodplain	F L AH1 D P L EY2 N
 flow	F L OW1
 fluctuate	F L AH1 K CH AH0 W EY2 T
+flustered	F L AH1 S T ER0 D
 fly	F L AY1
 follow	F AA1 L OW0
+fondly	F AA1 N D L IY0
 fool	F UW1 L
 foot	F UH1 T
 footage	F UH1 T IH0 JH
 for	F AO1 R	F ER0	F R ER0
 forfeit	F AO1 R F IH0 T
 forward	F AO1 R W ER0 D
+frail	F R EY1 L
 fraudulent	F R AO1 JH AH0 L AH0 N T
 free	F R IY1
 from	F R AH1 M
@@ -382,6 +452,7 @@ furnace	F ER1 N AH0 S
 furnished	F ER1 N IH0 SH T
 further	F ER1 DH ER0
 furthermore	F ER1 DH ER0 M AO2 R
+garnish	G AA1 R N IH0 SH
 get	G EH1 T	G IH1 T
 getaway	G EH1 T AH0 W EY2
 given	G IH1 V AH0 N	G IH1 V IH0 N
@@ -399,13 +470,18 @@ grasp	G R AE1 S P
 grass	G R AE1 S
 grateful	G R EY1 T F AH0 L
 gratuity	G R AH0 T UW1 IH0 T IY0
+gregarious	G R AH0 G EH1 R IY0 AH0 S
 grey	G R EY1
 gridlock	G R IH1 D L AA2 K
+grief	G R IY1 F
 grievance	G R IY1 V AH0 N S
 gross	G R OW1 S
 ground	G R AW1 N D
 grounds	G R AW1 N D Z	G R AW1 N Z
+grudgingly	G R AH1 JH IH0 NG L IY0	G R AH1 JH IH0 NG G L IY0
 guarantor	G EH2 R AH0 N T AO1 R
+guardian	G AA1 R D IY0 AH0 N
+gullible	G AH1 L AH0 B AH0 L
 habitable	HH AE1 B AH0 T AH0 B AH0 L
 haggle	HH AE1 G AH0 L
 halfway	HH AE1 F W EY1
@@ -417,9 +493,13 @@ hands	HH AE1 N D Z	HH AE1 N Z
 hard	HH AA1 R D
 hassle	HH AE1 S AH0 L
 hat	HH AE1 T
+hatchet	HH AE1 CH AH0 T
 have	HH AE1 V
 head	HH EH1 D
+headed	HH EH1 D AH0 D	HH EH1 D IH0 D
+headstrong	HH EH1 D S T R AO2 NG
 heart	HH AA1 R T
+hearty	HH AA1 R T IY0
 hesitate	HH EH1 Z AH0 T EY2 T
 hinder	HH IH1 N D ER0
 hindsight	HH AY1 N D S AY2 T	HH AY1 N S AY2 T
@@ -428,43 +508,55 @@ hit	HH IH1 T
 hold	HH OW1 L D
 hole	HH OW1 L
 holiday	HH AA1 L AH0 D EY2	HH AA1 L IH0 D EY2
+homesick	HH OW1 M S IH2 K
 hospitable	HH AA1 S P IH1 T AH0 B AH0 L
 hot	HH AA1 T
+household	HH AW1 S HH OW2 L D
 how	HH AW1
 hurdle	HH ER1 D AH0 L
 hurt	HH ER1 T
+hydrated	HH AY1 D R EY2 T AH0 D
+hygiene	HH AY1 JH IY2 N
 hypothetical	HH AY2 P AH0 TH EH1 T AH0 K AH0 L	HH AY2 P AH0 TH EH1 T IH0 K AH0 L
 i	AY1
 ice	AY1 S
 iceberg	AY1 S B ER0 G
 idle	AY1 D AH0 L
 if	IH1 F	IH0 F
+immunity	IH2 M Y UW1 N AH0 T IY0	IH2 M Y UW1 N IH0 T IY0
 impaired	IH2 M P EH1 R D
 impasse	IH2 M P AE1 S	IH1 M P AE2 S
 implement	IH1 M P L AH0 M AH0 N T
 implication	IH2 M P L AH0 K EY1 SH AH0 N
 implicit	IH2 M P L IH1 S AH0 T
 imply	IH2 M P L AY1
+impulsive	IH2 M P AH1 L S IH0 V
 in	IH0 N	IH1 N
 incentive	IH2 N S EH1 N T IH0 V	IH2 N S EH1 N IH0 V
 incorporate	IH2 N K AO1 R P ER0 EY2 T
 indefinitely	IH2 N D EH1 F AH0 N AH0 T L IY0
 indicator	IH1 N D AH0 K EY2 T ER0
+indignant	IH2 N D IH1 G N AH0 N T
+indulge	IH2 N D AH1 L JH
 inevitable	IH2 N EH1 V AH0 T AH0 B AH0 L
 infer	IH2 N F ER1
 infestation	IH2 N F EH1 S T EY1 SH AH0 N
+inflammation	IH2 N F L AH0 M EY1 SH AH0 N
 infrastructure	IH2 N F R AH0 S T R AH1 K CH ER0
 initially	IH2 N IH1 SH AH0 L IY0
 inquire	IH2 N K W AY1 R
 insight	IH1 N S AY2 T
 insolvent	IH2 N S AA1 L V AH0 N T
+insomnia	IH2 N S AA1 M N IY0 AH0
 insulation	IH2 N S AH0 L EY1 SH AH0 N
 interdisciplinary	IH2 N T ER0 D IH1 S AH0 P L AH0 N EH2 R IY0
 intersection	IH2 N T ER0 S EH1 K SH AH0 N
 into	IH1 N T UW0	IH0 N T UW1	IH0 N T AH0
+intolerance	IH2 N T AA1 L ER0 AH0 N S
 intricate	IH1 N T R AH0 K AH0 T
 invoice	IH1 N V OY0 S
 iron	AY1 ER0 N
+irritable	IH1 R AH0 T AH0 B AH0 L
 is	IH1 Z	IH0 Z
 it	IH1 T	IH0 T
 it's	IH1 T S	IH0 T S
@@ -476,6 +568,8 @@ joke	JH OW1 K
 jump	JH AH1 M P
 keep	K IY1 P
 keeping	K IY1 P IH0 NG
+kinship	K IH1 N SH IH2 P
+knead	N IY1 D
 knowledge	N AA1 L AH0 JH	N AA1 L IH0 JH
 ladder	L AE1 D ER0
 lag	L AE1 G
@@ -484,6 +578,7 @@ large	L AA1 R JH
 last	L AE1 S T	L AE1 S
 late	L EY1 T
 law	L AO1	L AA1
+laws	L AO1 Z
 lay	L EY1
 layout	L EY1 AW2 T
 layover	L EY1 OW2 V ER0
@@ -493,8 +588,11 @@ learning	L ER1 N IH0 NG
 lease	L IY1 S
 least	L IY1 S T
 leave	L IY1 V
+leftovers	L EH1 F T OW2 V ER0 Z
 leg	L EH1 G
+lend	L EH1 N D
 let	L EH1 T
+lethargic	L AH0 TH AA1 R JH IH0 K
 levee	L EH1 V IY0
 level	L EH1 V AH0 L
 leverage	L EH1 V ER0 IH0 JH	L EH1 V R AH0 JH	L IY1 V ER0 IH0 JH
@@ -503,6 +601,7 @@ liability	L AY2 AH0 B IH1 L IH0 T IY0
 lice	L AY1 S
 lieu	L UW1	L Y UW1
 light	L AY1 T
+lightheaded	L AY2 T HH EH1 D AH0 D
 like	L AY1 K
 line	L AY1 N
 lines	L AY1 N Z
@@ -524,8 +623,10 @@ lucrative	L UW1 K R AH0 T IH0 V
 maintained	M EY0 N T EY1 N D
 maintenance	M EY1 N T AH0 N AH0 N S	M EY1 N T N AH0 N S
 make	M EY1 K
+malnutrition	M AE2 L N UW0 T R IH1 SH AH0 N
 man	M AE1 N
 marginally	M AA1 R JH AH0 N AH0 L IY0
+marinate	M EH1 R AH0 N EY2 T
 markedly	M AA1 R K AH0 D L IY0	M AA1 R K IH0 D L IY0
 match	M AE1 CH
 matter	M AE1 T ER0
@@ -534,20 +635,29 @@ me	M IY1
 meantime	M IY1 N T AY2 M
 meet	M IY1 T
 men	M EH1 N
+mend	M EH1 N D
 merchandise	M ER1 CH AH0 N D AY2 Z
 merge	M ER1 JH
 merit	M EH1 R AH0 T
+meticulous	M AH0 T IH1 K Y AH0 L AH0 S
 micromanage	M AY2 K R OW0 M AE1 N IH0 JH
 midnight	M IH1 D N AY2 T
 mile	M AY1 L
 milestone	M AY1 L S T OW2 N
+mind	M AY1 N D
+minded	M AY1 N D AH0 D	M AY1 N D IH0 D
 minutes	M IH1 N AH0 T S
 misconception	M IH0 S K AH0 N S EH1 P SH AH0 N
 mitigate	M IH1 T AH0 G EY2 T
+mobility	M OW0 B IH1 L AH0 T IY0	M OW0 B IH1 L IH0 T IY0
+moderation	M AA2 D ER0 EY1 SH AH0 N
+modest	M AA1 D AH0 S T
 month	M AH1 N TH
+moody	M UW1 D IY0
 moon	M UW1 N
 morale	M ER0 AE1 L
 more	M AO1 R
+mortified	M AO1 R T AH0 F AY2 D
 most	M OW1 S T	M OW1 S
 mould	M OW1 L D
 mouse	M AW1 S
@@ -558,6 +668,7 @@ mutually	M Y UW1 CH UW0 AH0 L IY0
 my	M AY1
 nail	N EY1 L
 namely	N EY1 M L IY0
+nauseous	N AO1 SH AH0 S
 neat	N IY1 T
 need	N IY1 D
 needless	N IY1 D L AH0 S
@@ -566,17 +677,24 @@ negligible	N EH1 G L AH0 JH AH0 B AH0 L	N EH1 G L IH0 JH AH0 B AH0 L
 negotiate	N AH0 G OW1 SH IY0 EY2 T	N IH0 G OW1 SH IY0 EY2 T
 net	N EH1 T
 nevertheless	N EH2 V ER0 DH AH0 L EH1 S
+nibble	N IH1 B AH0 L
 nip	N IH1 P
 no	N OW1
 nominal	N AA1 M AH0 N AH0 L
 non	N AA1 N
+nostalgic	N AO0 S T AE1 L JH IH0 K
+nosy	N OW1 Z IY0
 not	N AA1 T
 notably	N OW1 T AH0 B L IY0
 notice	N OW1 T AH0 S	N OW1 T IH0 S
 noting	N OW1 T IH0 NG
 notwithstanding	N AA2 T W IH0 TH S T AE1 N D IH0 NG
+nourish	N ER1 IH0 SH
 now	N AW1
 nuance	N UW1 AA0 N S
+nurture	N ER1 CH ER0
+nutrient	N UW1 T R IY0 AH0 N T
+nutritious	N UW0 T R IH1 SH AH0 S
 objective	AH0 B JH EH1 K T IH0 V
 occupancy	AA1 K Y AH0 P AH0 N S IY0
 occupant	AA1 K Y AH0 P AH0 N T
@@ -594,7 +712,9 @@ order	AO1 R D ER0
 other	AH1 DH ER0
 out	AW1 T
 outage	AW1 T AH0 JH	AW1 T IH0 JH
+outgoing	AW1 T G OW2 IH0 NG
 outnumber	AW0 T N AH1 M B ER0
+outpatient	AW1 T P EY2 SH AH0 N T
 outside	AW1 T S AY1 D
 outskirts	AW1 T S K ER2 T S
 outstanding	AW2 T S T AE1 N D IH0 NG
@@ -609,10 +729,12 @@ overlook	OW1 V ER0 L UH2 K
 overpriced	OW1 V ER0 P R AY2 S T
 oversee	OW1 V ER0 S IY2
 oversight	OW1 V ER0 S AY2 T
+overwhelmed	OW2 V ER0 W EH1 L M D	OW2 V ER0 HH W EH1 L M D
 pack	P AE1 K
 page	P EY1 JH
 pair	P EH1 R
 pan	P AE1 N
+pantry	P AE1 N T R IY0
 paradox	P EH1 R AH0 D AA2 K S
 paraphrase	P EH1 R AH0 F R EY2 Z
 part	P AA1 R T
@@ -623,20 +745,24 @@ pay	P EY1
 payment	P EY1 M AH0 N T
 payout	P EY1 AW2 T
 payroll	P EY1 R OW2 L
+peace	P IY1 S
 peak	P IY1 K
 pear	P EH1 R
 pedestrian	P AH0 D EH1 S T R IY0 AH0 N
 pen	P EH1 N
 pencil	P EH1 N S AH0 L
 per	P ER1
+perceptive	P ER0 S EH1 P T IH0 V
 period	P IH1 R IY0 AH0 D
 perishable	P EH1 R IH0 SH AH0 B AH0 L
 perk	P ER1 K
 persevere	P ER0 S AH0 V IH1 R
 pertinent	P ER1 T IH0 N IH0 N T
 pervasive	P ER0 V EY1 S IH0 V
+pessimistic	P EH2 S AH0 M IH1 S T IH0 K
 phase	F EY1 Z
 pick	P IH1 K
+picky	P IH1 K IY0
 picturesque	P IH1 K CH ER0 AH0 S K
 piece	P IY1 S
 pile	P AY1 L
@@ -658,9 +784,12 @@ policyholder	P AA1 L AH0 S IY0 HH OW2 L D ER0
 pool	P UW1 L
 populated	P AA1 P Y AH0 L EY2 T IH0 D
 portfolio	P AO0 R T F OW1 L IY0 OW2
+portion	P AO1 R SH AH0 N
 pose	P OW1 Z
 posted	P OW1 S T IH0 D
+posture	P AA1 S CH ER0
 pothole	P AA1 T HH OW2 L
+potluck	P AA1 T L AH2 K
 pray	P R EY1
 precarious	P R IY0 K EH1 R IY0 AH0 S
 precede	P R IH0 S IY1 D
@@ -669,7 +798,11 @@ premise	P R EH1 M IH0 S
 premises	P R EH1 M AH0 S AH0 Z
 premium	P R IY1 M IY0 AH0 M
 prerequisite	P R IY0 R EH1 K W AH0 Z AH0 T
+prescribe	P R AH0 S K R AY1 B	P R IY0 S K R AY1 B
+prescription	P R AH0 S K R IH1 P SH AH0 N
+preservative	P R IY0 Z ER1 V AH0 T IH0 V
 presumably	P R AH0 Z UW1 M AH0 B L IY0	P R IH0 Z UW1 M AH0 B L IY0	P R IY0 Z UW1 M AH0 B L IY0
+preventive	P R IH0 V EH1 N T IH0 V	P R IY0 V EH1 N T IH0 V	P R IH0 V EH1 N IH0 V	P R IY0 V EH1 N IH0 V
 price	P R AY1 S
 prior	P R AY1 ER0
 prioritize	P R AY0 AO1 R AH0 T AY2 Z
@@ -694,7 +827,9 @@ question	K W EH1 S CH AH0 N	K W EH1 SH AH0 N
 quorum	K W AO1 R AH0 M
 quote	K W OW1 T
 rain	R EY1 N
+rally	R AE1 L IY0
 ramp	R AE1 M P
+rancid	R AE1 N S IH0 D
 rapport	R AE0 P AO1 R
 ratio	R EY1 SH IY0 OW2
 rationale	R AE2 SH AH0 N AE1 L
@@ -708,37 +843,48 @@ recall	R IY1 K AO2 L	R IH0 K AO1 L
 receptive	R IH0 S EH1 P T IH0 V	R IY0 S EH1 P T IH0 V
 recession	R IH0 S EH1 SH AH0 N	R IY2 S EH1 SH AH0 N
 reckless	R EH1 K L AH0 S
+reconcile	R EH1 K AH0 N S AY2 L
 recoup	R IH0 K UW1 P
 recruit	R AH0 K R UW1 T	R IH0 K R UW1 T	R IY0 K R UW1 T
 rectify	R EH1 K T AH0 F AY2
+recuperate	R IH0 K UW1 P ER0 EY2 T
 red	R EH1 D
+referral	R IH0 F ER1 AH0 L
 refine	R AH0 F AY1 N	R IH0 F AY1 N
 refundable	R IH0 F AH1 N D AH0 B AH0 L
 refurbish	R IY0 F ER1 B IH0 SH
 refute	R IH0 F Y UW1 T
 regard	R IH0 G AA1 R D
 regardless	R AH0 G AA1 R D L AH0 S
+rehabilitation	R IY2 HH AH0 B IH2 L AH0 T EY1 SH AH0 N	R IY2 AH0 B IH2 L AH0 T EY1 SH AH0 N
 reimburse	R IY2 IH0 M B ER1 S
 reinforce	R IY2 IH0 N F AO1 R S
 reinstate	R IY2 IH0 N S T EY1 T
 reiterate	R IY0 IH1 T ER0 EY2 T
+relapse	R IY0 L AE1 P S
+relieved	R IH0 L IY1 V D	R IY0 L IY1 V D
 relocate	R IY2 L OW1 K EY0 T
 remains	R IH0 M EY1 N Z	R IY0 M EY1 N Z
 remedy	R EH1 M AH0 D IY0
+remission	R IY0 M IH1 SH AH0 N
 remit	R IY0 M IH1 T
 remuneration	R IH0 M Y UW2 N ER0 EY1 SH AH0 N
 renew	R IH0 N UW1
 renovate	R EH1 N AH0 V EY2 T
 rent	R EH1 N T
 repercussion	R IY2 P ER0 K AH1 SH AH0 N	R IY2 P R AH0 K AH1 SH AH0 N
+replenish	R IY0 P L EH1 N IH0 SH
 reputable	R EH1 P Y AH0 T AH0 B AH0 L
 reschedule	R IY0 S K EH1 JH UW0 L
+resentful	R IH0 Z EH1 N T F AH0 L
+reserved	R IH0 Z ER1 V D	R IY0 Z ER1 V D
 resign	R IH0 Z AY1 N	R IY0 Z AY1 N	R IY0 S AY1 N
 resilient	R IH0 Z IH1 L Y AH0 N T
 resolve	R IY0 Z AA1 L V
 respect	R IH0 S P EH1 K T	R IY0 S P EH1 K T
 respectively	R IH0 S P EH1 K T IH0 V L IY0
 rest	R EH1 S T
+restless	R EH1 S T L AH0 S
 restocking	R IY0 S T AA1 K IH0 NG
 retailer	R IY1 T EY2 L ER0
 retention	R IY0 T EH1 N SH AH0 N
@@ -751,6 +897,7 @@ right	R AY1 T
 rigorous	R IH1 G ER0 AH0 S
 ring	R IH1 NG
 rip	R IH1 P
+ripen	R AY1 P AH0 N
 ripple	R IH1 P AH0 L
 road	R OW1 D
 robe	R OW1 B
@@ -781,13 +928,17 @@ scale	S K EY1 L
 scratch	S K R AE1 CH
 screen	S K R IY1 N
 scrutinize	S K R UW1 T AH0 N AY2 Z
+sear	S IH1 R
 season	S IY1 Z AH0 N
+seasoning	S IY1 Z AH0 N IH0 NG
 seat	S IY1 T
 secluded	S IH0 K L UW1 D IH0 D
+sedentary	S EH1 D AH0 N T EH2 R IY0
 see	S IY1
 seed	S IY1 D
 seen	S IY1 N
 seep	S IY1 P
+self	S EH1 L F
 sell	S EH1 L
 seniority	S IY0 N Y AO1 R IH0 T IY0
 served	S ER1 V D
@@ -805,10 +956,14 @@ shortcoming	SH AO1 R T K AH2 M IH0 NG
 shortly	SH AO1 R T L IY0
 shoulder	SH OW1 L D ER0
 shovel	SH AH1 V AH0 L
+shrewd	SH R UW1 D
 shrug	SH R AH1 G
 shuttle	SH AH1 T AH0 L
 shy	SH AY1
+sibling	S IH1 B L IH0 NG
+side	S AY1 D
 sift	S IH1 F T
+simmer	S IH1 M ER0
 simultaneously	S AY2 M AH0 L T EY1 N IY0 AH0 S L IY0
 sin	S IH1 N
 sing	S IH1 NG
@@ -824,6 +979,7 @@ slip	S L IH1 P
 snapshot	S N AE1 P SH AA2 T
 so	S OW1
 soar	S AO1 R
+sociable	S OW1 SH AH0 B AH0 L
 sorry	S AA1 R IY0
 sort	S AO1 R T
 sound	S AW1 N D
@@ -836,16 +992,21 @@ speed	S P IY1 D
 spell	S P EH1 L
 spike	S P AY1 K
 splurge	S P L ER1 JH
+spoil	S P OY1 L
 spot	S P AA1 T
+spouse	S P AW1 S
 sprawling	S P R AO1 L IH0 NG
 squander	S K W AA1 N D ER0
 square	S K W EH1 R
 stakeholder	S T EY1 K HH OW2 L D ER0
+stale	S T EY1 L
 stall	S T AO1 L
+stamina	S T AE1 M AH0 N AH0
 stamp	S T AE1 M P
 stance	S T AE1 N S
 stand	S T AE1 N D
 stands	S T AE1 N D Z
+staple	S T EY1 P AH0 L
 statutory	S T AE1 CH AH0 T AO2 R IY0
 steadily	S T EH1 D AH0 L IY0
 steam	S T IY1 M
@@ -853,6 +1014,7 @@ steep	S T IY1 P
 stem	S T EH1 M
 step	S T EH1 P
 stepping	S T EH1 P IH0 NG
+stingy	S T IH1 N JH IY0
 stock	S T AA1 K
 stone	S T OW1 N
 stop	S T AA1 P
@@ -863,6 +1025,7 @@ straightforward	S T R EY1 T F AO1 R W ER0 D
 stranded	S T R AE1 N D IH0 D
 straw	S T R AO1
 streamline	S T R IY1 M L AY2 N
+stubborn	S T AH1 B ER0 N
 sturdy	S T ER1 D IY0
 subjective	S AH0 B JH EH1 K T IH0 V
 sublet	S AH1 B L EH2 T
@@ -871,6 +1034,7 @@ subsequently	S AH1 B S AH0 K W AH0 N T L IY0
 subsidy	S AH1 B S IH0 D IY0
 substantially	S AH0 B S T AE1 N SH AH0 L IY0
 substantiate	S AH0 B S T AE1 N CH IY0 EY2 T	S AH0 B S T AE1 N SH IY0 EY2 T
+succulent	S AH1 K Y AH0 L IH0 N T
 suite	S W IY1 T
 sum	S AH1 M
 superficial	S UW2 P ER0 F IH1 SH AH0 L
@@ -882,6 +1046,7 @@ sustainable	S AH0 S T EY1 N AH0 B AH0 L
 swerve	S W ER1 V
 sword	S AO1 R D
 syllabus	S IH1 L AH0 B AH0 S
+symptom	S IH1 M P T AH0 M
 synthesize	S IH1 N TH AH0 S AY2 Z
 table	T EY1 B AH0 L
 tackle	T AE1 K AH0 L
@@ -896,6 +1061,8 @@ taxable	T AE1 K S AH0 B AH0 L
 team	T IY1 M
 tear	T EH1 R	T IH1 R
 technician	T EH0 K N IH1 SH AH0 N
+temperament	T EH1 M P R AH0 M AH0 N T	T EH1 M P ER0 M AH0 N T
+tempered	T EH1 M P ER0 D
 tenancy	T EH1 N AH0 N S IY0
 tenant	T EH1 N AH0 N T
 tentative	T EH1 N T AH0 T IH0 V	T EH1 N AH0 T IH0 V
@@ -906,6 +1073,7 @@ terminate	T ER1 M AH0 N EY2 T
 terms	T ER1 M Z
 than	DH AE1 N	DH AH0 N
 that	DH AE1 T	DH AH0 T
+thaw	TH AO1
 the	DH AH0	DH AH1	DH IY0
 then	DH EH1 N
 there	DH EH1 R
@@ -913,6 +1081,7 @@ thereby	DH EH1 R B AY1
 thermostat	TH ER1 M AH0 S T AE2 T
 thesis	TH IY1 S AH0 S
 they	DH EY1
+thicken	TH IH1 K AH0 N
 thin	TH IH1 N
 thing	TH IH1 NG
 think	TH IH1 NG K
@@ -938,7 +1107,9 @@ transferable	T R AE0 N S F ER1 AH0 B AH0 L
 transit	T R AE1 N Z IH0 T
 travel	T R AE1 V AH0 L
 tree	T R IY1
+triage	T R AY1 IH0 JH
 trivial	T R IH1 V IY0 AH0 L
+trustworthy	T R AH1 S T W ER2 DH IY0
 tuition	T Y UW0 IH1 SH AH0 N
 turbulence	T ER1 B Y AH0 L AH0 N S
 turn	T ER1 N
@@ -946,15 +1117,20 @@ turnover	T ER1 N OW2 V ER0
 twofold	T UW1 F OW1 L D
 ultimately	AH1 L T AH0 M AH0 T L IY0
 uncle	AH1 NG K AH0 L
+under	AH1 N D ER0
 undergraduate	AH2 N D ER0 G R AE1 JH AH0 W AH0 T
 underlying	AH2 N D ER0 L AY1 IH0 NG
 undermine	AH1 N D ER0 M AY2 N
 underwrite	AH1 N D ER0 R AY2 T
+uneasy	AH0 N IY1 Z IY0
 unfold	AH0 N F OW1 L D
 unprecedented	AH0 N P R EH1 S IH0 D EH2 N T IH0 D
+unsettled	AH0 N S EH1 T AH0 L D
 unspoiled	AH0 N S P OY1 L D
 unturned	AH0 N T ER1 N D
 up	AH1 P
+upbeat	AH1 P B IY2 T
+upbringing	AH1 P B R IH2 NG IH0 NG
 upfront	AH1 P F R AH2 N T
 upgrade	AH0 P G R EY1 D	AH1 P G R EY1 D
 upward	AH1 P W ER0 D
@@ -962,6 +1138,7 @@ utilities	Y UW0 T IH1 L AH0 T IY0 Z
 vacancy	V EY1 K AH0 N S IY0
 vacant	V EY1 K AH0 N T
 vacate	V EY1 K EY0 T
+vaccinate	V AE1 K S AH0 N EY0 T
 valid	V AE1 L IH0 D
 van	V AE1 N
 vendor	V EH1 N D ER0
@@ -984,6 +1161,7 @@ voucher	V AW1 CH ER0
 vulnerable	V AH1 L N ER0 AH0 B AH0 L
 wake	W EY1 K
 walk	W AO1 K	W AA1 K
+warm	W AO1 R M
 warrant	W AO1 R AH0 N T
 warranty	W AO1 R AH0 N T IY0
 was	W AA1 Z	W AH0 Z
@@ -992,16 +1170,22 @@ watch	W AA1 CH	W AO1 CH
 water	W AO1 T ER0
 way	W EY1
 wear	W EH1 R
+weather	W EH1 DH ER0
 weed	W IY1 D
 weigh	W EY1
 weight	W EY1 T
 well	W EH1 L
+wellbeing	W EH2 L B IY1 IH0 NG
 west	W EH1 S T
 what	W AH1 T	HH W AH1 T
 wheelchair	W IY1 L CH EH2 R	HH W IY1 L CH EH2 R
 whereas	W EH0 R AE1 Z	HH W EH0 R AE1 Z
 whether	W EH1 DH ER0	HH W EH1 DH ER0
+whip	W IH1 P	HH W IH1 P
+whisk	W IH1 S K	HH W IH1 S K
 whole	HH OW1 L
+wholeheartedly	HH OW1 L HH AA0 R T IH0 D L IY0
+wholesome	HH OW1 L S AH0 M
 whom	HH UW1 M
 win	W IH1 N
 wind	W AY1 N D	W IH1 N D
@@ -1010,6 +1194,7 @@ windshield	W IH1 N D SH IY2 L D
 wine	W AY1 N
 wing	W IH1 NG
 winterize	W IH1 N T ER0 AY2 Z
+wistful	W IH1 S T F AH0 L
 with	W IH1 DH	W IH1 TH	W IH0 TH	W IH0 DH
 without	W IH0 TH AW1 T	W IH0 DH AW1 T
 wondering	W AH1 N D ER0 IH0 NG
