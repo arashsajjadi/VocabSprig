@@ -150,8 +150,12 @@ class SourceRepository(
         LexpackValidator(policy, catalogue, trust()).validate(file, { context.ensureActive() }, progress)
     }
 
-    suspend fun install(file: File, summary: PackSummary, progress: (Float) -> Unit = {}): InstallResult =
-        withContext(Dispatchers.IO) { installer.install(file, summary, progress) }
+    suspend fun install(
+        file: File,
+        summary: PackSummary,
+        originalOrder: Boolean = true,
+        progress: (Float) -> Unit = {},
+    ): InstallResult = withContext(Dispatchers.IO) { installer.install(file, summary, progress, originalOrder) }
 
     suspend fun packages(): List<InstalledPackageEntity> = dao.packages()
 

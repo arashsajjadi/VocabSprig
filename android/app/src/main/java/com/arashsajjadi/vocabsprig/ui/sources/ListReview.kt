@@ -88,7 +88,7 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
                 }
             }
             section("Choose a meaning", rows[RowStatus.AMBIGUOUS]) { row ->
-                AmbiguousRow(row, preview.choiceFor(row)) { model.choose(row.line, it) }
+                AmbiguousRow(row, preview.choiceFor(row), onEdit = { editing = row }) { model.choose(row.line, it) }
             }
             section("Could not be read", rows[RowStatus.INVALID]) { row ->
                 InvalidRow(row) { editing = row }
@@ -155,6 +155,10 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
                     })
                     ChoiceRow("Add as my own entry", choice == Choice.NewEntry, { model.choose(row.line, Choice.NewEntry) })
                     ChoiceRow("Leave out", choice == Choice.Exclude, { model.choose(row.line, Choice.Exclude) })
+                    LinkButton("Edit this row", onClick = {
+                        changing = null
+                        editing = row
+                    })
                 }
             },
             confirmButton = { TextButton(onClick = { changing = null }) { Text("Done") } },
@@ -169,7 +173,7 @@ private fun LazyListScope.section(title: String, rows: List<PreviewRow>?, row: @
 }
 
 @Composable
-private fun AmbiguousRow(row: PreviewRow, choice: Choice, onChoose: (Choice) -> Unit) {
+private fun AmbiguousRow(row: PreviewRow, choice: Choice, onEdit: () -> Unit, onChoose: (Choice) -> Unit) {
     val chosen = (choice as? Choice.Use)?.senseIds.orEmpty()
     Panel {
         Text(listOfNotNull(row.term, row.pos?.let { "($it)" }).joinToString(" "), style = MaterialTheme.typography.titleMedium)
@@ -183,6 +187,7 @@ private fun AmbiguousRow(row: PreviewRow, choice: Choice, onChoose: (Choice) -> 
         ChoiceRow("Add as my own entry", choice == Choice.NewEntry, { onChoose(Choice.NewEntry) })
         ChoiceRow("Decide later", choice == Choice.Later, { onChoose(Choice.Later) })
         ChoiceRow("Leave out", choice == Choice.Exclude, { onChoose(Choice.Exclude) })
+        LinkButton("Edit this row", onClick = onEdit)
     }
 }
 

@@ -39,7 +39,7 @@ sealed interface AddStep {
 
     data class ReviewList(val name: String, val title: String, val originalOrder: Boolean, val preview: ImportPreview) : AddStep
 
-    data class ReviewPackage(val name: String, val summary: PackSummary) : AddStep
+    data class ReviewPackage(val name: String, val summary: PackSummary, val originalOrder: Boolean) : AddStep
 
     data class Refused(val title: String, val problems: List<String>) : AddStep
 
@@ -107,7 +107,15 @@ class AddSourceViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun setTitle(title: String) = revise { it.copy(title = title) }
 
-    fun setOrder(originalOrder: Boolean) = revise { it.copy(originalOrder = originalOrder) }
+    fun setOrder(originalOrder: Boolean) {
+        val current = _step.value
+        if (current is AddStep.ReviewPackage) {
+            _step.value = current.copy(originalOrder = originalOrder)
+            staging.current()?.let { staging.save(it.copy(originalOrder = originalOrder)) }
+        } else {
+            revise { it.copy(originalOrder = originalOrder) }
+        }
+    }
 
     fun choose(line: Int, choice: Choice) = revise { it.copy(preview = it.preview.choose(line, choice)) }
 
@@ -135,7 +143,7 @@ class AddSourceViewModel(private val graph: AppGraph) : ViewModel() {
     fun install() {
         val review = _step.value as? AddStep.ReviewPackage ?: return
         work("Installing") {
-            val result = repository.install(staging.file, review.summary) { progress -> report("Installing", progress) }
+            val result = repository.install(staging.file, review.summary, review.originalOrder) { report("Installing", it) }
             staging.discard()
             when (result) {
                 InstallResult.AlreadyInstalled -> AddStep.Added("This package revision is already installed.", null)
@@ -170,8 +178,10 @@ class AddSourceViewModel(private val graph: AppGraph) : ViewModel() {
         return AddStep.ReviewList(session.name, session.title, session.originalOrder, preview)
     }
 
-    private suspend fun inspect(name: String): AddStep =
-        AddStep.ReviewPackage(name, repository.inspect(staging.file) { report("Checking the package", it) })
+    private suspend fun inspect(name: String): AddStep {
+        val summary = repository.inspect(staging.file) { report("Checking the package", it) }
+        return AddStep.ReviewPackage(name, summary, staging.current()?.originalOrder ?: true)
+    }
 
     /** Called from background threads; a step that was already left stays left. */
     private fun report(label: String, progress: Float) {

@@ -38,7 +38,13 @@ class LexpackInstaller(
     private val dao get() = db.dao()
     private val sources get() = db.sources()
 
-    suspend fun install(file: File, summary: PackSummary, progress: (Float) -> Unit = {}): InstallResult {
+    /** [originalOrder] is how lessons walk the package's collections; the learner can change it later. */
+    suspend fun install(
+        file: File,
+        summary: PackSummary,
+        progress: (Float) -> Unit = {},
+        originalOrder: Boolean = true,
+    ): InstallResult {
         // Rows and their index take about twice the unpacked size, and the write-ahead log as much again.
         val needed = summary.expandedBytes * 4 + SPARE_BYTES
         if (freeBytes() < needed) throw PackRejected(PackError.NO_SPACE, "about ${needed / 1_000_000} MB are needed")
@@ -47,7 +53,7 @@ class LexpackInstaller(
             if (archive.manifestSha256 != summary.manifestSha256) {
                 throw PackRejected(PackError.DIGEST_MISMATCH, "the file changed after it was checked")
             }
-            db.withTransaction { write(archive, summary, context, progress) }
+            db.withTransaction { write(archive, summary, originalOrder, context, progress) }
         }
     }
 
@@ -66,6 +72,7 @@ class LexpackInstaller(
     private suspend fun write(
         archive: LexpackArchive,
         summary: PackSummary,
+        originalOrder: Boolean,
         context: CoroutineContext,
         progress: (Float) -> Unit,
     ): InstallResult {
@@ -154,7 +161,7 @@ class LexpackInstaller(
             val collectionId = SourceIds.packaged(packageId, collection.id)
             sources.saveSource(
                 LearningSourceEntity(
-                    collectionId, collection.title, PACKAGE, packageId, originalOrder = true, createdAt = now,
+                    collectionId, collection.title, PACKAGE, packageId, originalOrder = originalOrder, createdAt = now,
                     description = collection.description,
                 ),
             )

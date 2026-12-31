@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
-import com.arashsajjadi.vocabsprig.data.sources.PackSummary
 import com.arashsajjadi.vocabsprig.data.sources.PackSource
+import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -78,7 +78,7 @@ fun AddSourceScreen(graph: AppGraph, onOpenCollection: (String) -> Unit, onDone:
 
         is AddStep.ReviewList -> ListReview(current, model)
 
-        is AddStep.ReviewPackage -> PackageReview(current.summary, onInstall = model::install, onCancel = model::discard)
+        is AddStep.ReviewPackage -> PackageReview(current, model)
 
         is AddStep.Refused -> ScreenColumn {
             SectionTitle(current.title)
@@ -169,7 +169,8 @@ private fun ChooseStep(
 }
 
 @Composable
-private fun PackageReview(summary: PackSummary, onInstall: () -> Unit, onCancel: () -> Unit) {
+private fun PackageReview(review: AddStep.ReviewPackage, model: AddSourceViewModel) {
+    val summary = review.summary
     val manifest = summary.manifest
     ScreenColumn {
         SectionTitle(manifest.title)
@@ -187,11 +188,19 @@ private fun PackageReview(summary: PackSummary, onInstall: () -> Unit, onCancel:
         if (summary.collections.isNotEmpty()) {
             SectionTitle("Collections")
             summary.collections.forEach { ValueRow(it.title, "${it.items.size} words") }
+            ChoiceRow(
+                "Original order", review.originalOrder, { model.setOrder(true) },
+                detail = "Lessons follow the order of the package.",
+            )
+            ChoiceRow(
+                "Adaptive order", !review.originalOrder, { model.setOrder(false) },
+                detail = "Lessons choose the words that suit your goal and level first.",
+            )
         }
         SectionTitle("Sources and licences")
         summary.sources.forEach { source -> SourceCredit(source) }
-        PrimaryButton("Install", onClick = onInstall)
-        LinkButton("Cancel", onClick = onCancel)
+        PrimaryButton("Install", onClick = model::install)
+        LinkButton("Cancel", onClick = model::discard)
     }
 }
 
