@@ -1,3 +1,7 @@
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -61,10 +65,22 @@ ksp {
     arg("room.generateKotlin", "true")
 }
 
-/** Ships the notices shown inside the app, copied from the repository root so there is one source. */
+/**
+ * Ships the notices shown inside the app: the repository's own list, plus the notice files that libraries carry,
+ * which Android packaging would otherwise drop.
+ */
 abstract class CopyNoticesTask : DefaultTask() {
     @get:InputFile
     abstract val notices: RegularFileProperty
+
+    /** Notice files for code whose library archive carries none. */
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val extra: DirectoryProperty
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val libraries: ConfigurableFileCollection
 
     @get:OutputDirectory
     abstract val assets: DirectoryProperty
@@ -72,8 +88,24 @@ abstract class CopyNoticesTask : DefaultTask() {
     @TaskAction
     fun copy() {
         val out = assets.get().asFile.resolve("notices")
-        out.mkdirs()
-        notices.get().asFile.copyTo(out.resolve("THIRD_PARTY_NOTICES.md"), overwrite = true)
+        out.deleteRecursively()
+        val texts = out.resolve("libraries").apply { mkdirs() }
+        notices.get().asFile.copyTo(out.resolve("THIRD_PARTY_NOTICES.md"))
+        extra.get().asFile.listFiles().orEmpty().filter { it.isFile }.forEach { it.copyTo(texts.resolve(it.name)) }
+        val seen = mutableSetOf<String>()
+        val pattern = Regex("(META-INF/)?(THIRD_PARTY_NOTICE|NOTICE)(\\.txt|\\.md)?", RegexOption.IGNORE_CASE)
+        libraries.files.sortedBy { it.name }.forEach { archive ->
+            ZipFile(archive).use { zip ->
+                zip.entries().asSequence().filter { !it.isDirectory && pattern.matches(it.name) }.forEach { entry ->
+                    val bytes = zip.getInputStream(entry).use { it.readBytes() }
+                    val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+                    if (seen.add(digest)) {
+                        val kind = entry.name.substringAfterLast('/').substringBeforeLast('.')
+                        texts.resolve("${archive.nameWithoutExtension} $kind.txt").writeBytes(bytes)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -130,6 +162,14 @@ androidComponents {
         variant.sources.assets?.addGeneratedSourceDirectory(content, BuildContentTask::assets)
         val copyNotices = tasks.register<CopyNoticesTask>("copy${suffix}Notices") {
             notices.set(rootProject.layout.projectDirectory.file("../THIRD_PARTY_NOTICES.md"))
+            extra.set(rootProject.layout.projectDirectory.dir("../third_party/notices"))
+            listOf("aar", "jar").forEach { type ->
+                libraries.from(
+                    variant.runtimeConfiguration.incoming.artifactView {
+                        attributes.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, type)
+                    }.files,
+                )
+            }
         }
         variant.sources.assets?.addGeneratedSourceDirectory(copyNotices, CopyNoticesTask::assets)
     }

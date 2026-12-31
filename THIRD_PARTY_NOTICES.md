@@ -1,7 +1,9 @@
 # Third-party notices
 
 VocabSprig's own source code and lesson content are © 2026 Arash Sajjadi, licensed under Apache-2.0
-(see [LICENSE](LICENSE)). The components below keep their own licences.
+(see [LICENSE](LICENSE)). The components below keep their own licences. Their licence texts and the notice
+files that libraries carry are included in the app under About → Third-party notices, and the ones that do not
+come inside a library are in [third_party/notices](third_party/notices).
 
 ## Code
 
@@ -41,14 +43,61 @@ kotlinx.coroutines and kotlinx.serialization (© JetBrains s.r.o. and contributo
 [Tink](https://github.com/tink-crypto/tink-java) (`tink-android`, © Google LLC) encrypts progress and backup
 files. It is used under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as are the
 libraries it brings with it: Gson and Error Prone annotations (© Google LLC) and the FindBugs JSR-305
-annotations.
+annotations. Android's DataStore and Tink include parts of Protocol Buffers (© Google Inc., BSD-3-Clause).
+Guava, failureaccess and listenablefuture, J2ObjC annotations (© Google LLC), Okio (© Square, Inc.), JSpecify,
+and the JetBrains annotations are used under the Apache License 2.0.
+
+### Tutor runtime
+
+[LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) 0.21.0 and
+[LiteRT](https://github.com/google-ai-edge/LiteRT) 2.5.0 (© Google LLC), Apache License 2.0. Their native
+libraries include further components, listed in the notice files they ship, which the app shows.
+
+### Speech runtime
+
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4 (© Xiaomi Corporation and the sherpa-onnx
+authors), Apache License 2.0, in its build that links these statically:
+
+| Component | Licence |
+|---|---|
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.28.2, © Microsoft Corporation | MIT; its third-party notices are included |
+| kaldi-native-fbank, kaldi-native-io, kaldifst, kaldi-decoder, kaldi-hmm-gmm (© their authors) | Apache-2.0 |
+| [OpenFst](https://www.openfst.org/) (© Google and contributors) | Apache-2.0 |
+| [simple-sentencepiece](https://github.com/pkufool/simple-sentencepiece) | Apache-2.0 |
+| [KISS FFT](https://github.com/mborgerding/kissfft), © 2003–2010 Mark Borgerding | BSD-3-Clause |
+| [hclust-cpp](https://github.com/csukuangfj/hclust-cpp), © 2011 Daniel Müllner, © 2018 Christoph Dalitz | BSD-2-Clause |
+| [utf8proc](https://github.com/JuliaStrings/utf8proc), with Unicode data © Unicode, Inc. | MIT and Unicode licence |
+| [nlohmann/json](https://github.com/nlohmann/json) 3.12.0, © Niels Lohmann | MIT |
+| [Eigen](https://gitlab.com/libeigen/eigen/-/tree/5.0.1) 5.0.1 | MPL-2.0; source at the link |
+
+The 2.x releases of sherpa-onnx do not include eSpeak NG or any other GPL text-to-phoneme code.
+
+### Apache Commons
+
+Apache Commons Compress, IO, Codec and Lang (© The Apache Software Foundation), Apache License 2.0, unpack
+downloaded speech files. Their NOTICE files are included in the app.
+
+## Models and voices you add
+
+These are not part of the app. The learner downloads them from their publishers and adds them from a file;
+the app checks each file's exact size and SHA-256.
+
+| File | Publisher and licence |
+|---|---|
+| Gemma 4 E2B or E4B (tutor) | Google, converted by the LiteRT community; Apache-2.0 |
+| LJSpeech voice (Piper) | sherpa-onnx release; LJ Speech recordings are public domain, Piper model MIT |
+| Kokoro voices 0.19 | sherpa-onnx release; Apache-2.0 |
+| Moonshine tiny and base English recognisers | Moonshine AI, sherpa-onnx release; MIT |
+| Whisper base.en recogniser | OpenAI, sherpa-onnx release; MIT |
+| English pronunciation lexicon | Published with sherpa-onnx's voice models |
 
 ## Data
 
 ### CMU Pronouncing Dictionary
 
-Pronunciations in `dataset-builder/evidence/pronunciations.tsv` and the packaged database come from the
-[CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict).
+Pronunciations in `dataset-builder/evidence/pronunciations.tsv`, `dataset-builder/evidence/speech.tsv`, the
+packaged database and the voice lexicon supplement in the app come from the
+[CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), including forms derived from its entries.
 
 > Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
 >
