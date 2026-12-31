@@ -10,35 +10,40 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.arashsajjadi.vocabsprig.AppGraph
-import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import com.arashsajjadi.vocabsprig.BuildConfig
 import com.arashsajjadi.vocabsprig.data.content.ContentDatabase
 import com.arashsajjadi.vocabsprig.data.learner.LearnerDatabase
+import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.tutor.Compute
+import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.ValueRow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val DEVELOPER_URL = "https://github.com/arashsajjadi"
 private const val SOURCE_URL = "https://github.com/arashsajjadi/VocabSprig"
 private const val DOCS = "$SOURCE_URL/blob/main"
 private const val TEMPLATE_REVISION = "exercise-1"
 
-private data class Versions(val content: String, val voice: String)
+/** What this installation actually has, read when the screen opens. */
+private data class Installed(
+    val content: String,
+    val voice: String,
+    val recogniser: String,
+    val tutor: String,
+    val processor: String?,
+)
 
 /** U25. */
 @Composable
 fun AboutScreen(graph: AppGraph, onNotices: () -> Unit) {
-    val versions by produceState<Versions?>(null) {
-        val content = graph.content.database().dao().meta("content_version").orEmpty()
-        val voice = graph.speaker.awaitReady()
-        val engine = graph.speaker.engineName ?: "system"
-        val name = graph.speaker.voiceName.takeIf { voice == VoiceStatus.READY }
-        value = Versions(content, name?.let { "$engine · $it" } ?: "no working offline voice")
-    }
-    val shown = versions ?: return LoadingState()
+    val installed by produceState<Installed?>(null) { value = installed(graph) }
+    val shown = installed ?: return LoadingState()
     val uri = LocalUriHandler.current
     fun open(url: String) = runCatching { uri.openUri(url) }
 
@@ -55,8 +60,10 @@ fun AboutScreen(graph: AppGraph, onNotices: () -> Unit) {
         ValueRow("Data formats", "content ${ContentDatabase.SCHEMA_VERSION} · history ${LearnerDatabase.SCHEMA_VERSION}")
         ValueRow("Exercise templates", TEMPLATE_REVISION)
         ValueRow("Voice", shown.voice)
-        ValueRow("Speech recognition", "not included")
-        ValueRow("On-device tutor", "not included")
+        ValueRow("Speech recognition", shown.recogniser)
+        ValueRow("On-device tutor", shown.tutor)
+        shown.processor?.let { ValueRow("Tutor runs on", it) }
+        ValueRow("Tutor instructions", graph.tutor.promptVersion)
         Secondary("Runs entirely on this phone. The app has no internet permission.")
 
         SectionTitle("Links")
@@ -76,5 +83,28 @@ fun AboutScreen(graph: AppGraph, onNotices: () -> Unit) {
                 "exam provider. Practice tasks are original and do not reproduce official test material.",
         )
         Secondary("Developed with AI-assisted software engineering using ChatGPT and Claude.")
+    }
+}
+
+private suspend fun installed(graph: AppGraph): Installed {
+    val settings = graph.settings.current()
+    val content = graph.content.database().dao().meta("content_version").orEmpty()
+    val system = graph.speaker.awaitReady()
+    val embedded = graph.speech.voiceFor(settings)
+    val voice = when {
+        embedded != null -> "${embedded.pack.pack.name} · ${embedded.speaker.name}"
+        system == VoiceStatus.READY -> "${graph.speaker.engineName ?: "Phone"} · ${graph.speaker.voiceName ?: "default voice"}"
+        else -> "no working offline voice"
+    }
+    return withContext(Dispatchers.IO) {
+        val recogniser = graph.speech.recogniser(settings)?.pack?.name ?: "not installed"
+        val (tutor, processor) = when (val status = graph.tutor.service.status()) {
+            is TutorStatus.Ready -> "${status.model.spec.name} · revision ${status.model.spec.revision.take(8)}" to
+                (if (status.settings.compute == Compute.GPU) "graphics processor" else "main processor") +
+                (if (status.tuned) ", measured on this phone" else ", not yet tested")
+            TutorStatus.NoModel -> "no model installed" to null
+            TutorStatus.Unsupported -> "this phone cannot run it" to null
+        }
+        Installed(content, voice, recogniser, tutor, processor)
     }
 }
