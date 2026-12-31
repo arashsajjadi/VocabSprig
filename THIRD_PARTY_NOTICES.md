@@ -36,6 +36,13 @@ Lifecycle, Activity and Core (© The Android Open Source Project), and the Kotli
 kotlinx.coroutines and kotlinx.serialization (© JetBrains s.r.o. and contributors), are used under the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
+### Tink
+
+[Tink](https://github.com/tink-crypto/tink-java) (`tink-android`, © Google LLC) encrypts progress and backup
+files. It is used under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as are the
+libraries it brings with it: Gson and Error Prone annotations (© Google LLC) and the FindBugs JSR-305
+annotations.
+
 ## Data
 
 ### CMU Pronouncing Dictionary
