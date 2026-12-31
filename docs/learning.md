@@ -28,8 +28,18 @@ retention of 0.90 that you can change. The port is checked against reference res
 ## Planning a lesson
 
 Due reviews come first. Then the app asks about words before teaching them, so words you already know are
-not taught again. New words arrive in small groups. A topic is treated as weak only after enough first
-attempts show it, and every fifth theme choice checks a topic that has not been looked at lately.
+not taught again. New words arrive in small groups sized to the time left, and a word found missing is
+taught later if the lesson stops first. A topic is treated as weak only after enough unaided recalls show it,
+and every fifth theme choice checks a topic that has not been looked at lately. How this compares with
+plainer strategies for simulated learners is in [planner-evaluation.md](planner-evaluation.md).
+
+## The weekly check
+
+Reviews favour words you find hard, so they cannot show how much you still remember in general. Once a week
+the app offers a few words picked at random from those you knew before or have retained, taking turns
+between the two groups, between recognising and producing, and between topics and levels. Each uses a
+sentence you have not seen. The results are reported apart from reviews, never change a review date, and
+show as counts until there are at least 20. A retained word you miss is treated as forgotten and comes back.
 
 The optional starting-level check steps through frequency bands. It is a quick estimate to choose where new
 words start; it is not a calibrated computerised adaptive test and not a test score.

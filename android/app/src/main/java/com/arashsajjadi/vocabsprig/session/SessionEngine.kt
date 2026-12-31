@@ -20,6 +20,9 @@ import com.arashsajjadi.vocabsprig.exercises.Grader
 import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.exercises.Response
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
+import com.arashsajjadi.vocabsprig.learning.Audit
+import com.arashsajjadi.vocabsprig.learning.AuditCandidate
+import com.arashsajjadi.vocabsprig.learning.AuditRecord
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Durations
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
@@ -45,6 +48,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+/** The kind of a weekly audit session. */
+const val AUDIT_SESSION = "audit"
+
 /** Device capabilities that change which exercises can be asked. */
 data class Capabilities(val canSpeak: Boolean = true, val estimatedBand: Int = TierProbe.START_BAND)
 
@@ -60,6 +66,8 @@ data class SessionRequest(
     val channel: Channel? = null,
     /** Extra practice outside the review schedule; the other choices are then ignored. */
     val practice: Practice? = null,
+    /** The weekly audit: a random check of known and retained words; the other choices are then ignored. */
+    val audit: Boolean = false,
 )
 
 sealed interface StartResult {
@@ -96,6 +104,8 @@ data class ItemState(
     val readAsText: Boolean = false,
     /** Placement progress, carried by the placement checkpoints. */
     val tier: TierProbe? = null,
+    /** What a weekly audit sampled from, carried by its first item. */
+    val audit: AuditRecord? = null,
 )
 
 data class Feedback(
@@ -153,6 +163,7 @@ data class SessionSummary(
     val newlyRetained: Int,
     /** The word missed most often here, if any. */
     val focus: Sense?,
+    val kind: String = "lesson",
 )
 
 /** What the next lesson would contain, assuming every new word turns out to be new. */
@@ -193,6 +204,7 @@ class SessionEngine(
         val session = SessionEntity(
             id = ids.next(),
             kind = when {
+                request.audit -> AUDIT_SESSION
                 request.practice != null -> PRACTICE
                 opening.probed.isNotEmpty() -> "lesson"
                 else -> "review"
@@ -207,7 +219,7 @@ class SessionEngine(
             cursor = 0,
         )
         dao.saveSession(session)
-        append(session.id, 0, opening.steps)
+        append(session.id, 0, opening.steps, audit = opening.audit)
         StartResult.Started(session.id)
     }
 
@@ -240,11 +252,17 @@ class SessionEngine(
         )
     }
 
-    private data class Opening(val steps: List<PlannedStep>, val theme: String?, val probed: List<String>)
+    private data class Opening(
+        val steps: List<PlannedStep>,
+        val theme: String?,
+        val probed: List<String>,
+        val audit: AuditRecord? = null,
+    )
 
     /** Due work first, then checks on the words the lesson may teach. */
     private suspend fun opening(goal: GoalSpec, input: PlanInput, request: SessionRequest): Opening {
         val budget = (request.minutes ?: goal.minutesPerDay) * 60
+        if (request.audit) return auditOpening(input)
         request.practice?.let { return Opening(practiceSteps(input, it), theme = null, probed = emptyList()) }
         val targeted = request.senses
         val recovery = if (targeted == null) {
@@ -271,6 +289,44 @@ class SessionEngine(
             }
         }
         return Opening(steps, theme, probed)
+    }
+
+    /** Whether the weekly audit should be offered today. */
+    suspend fun auditDue(): Boolean {
+        if (store.activeGoal() == null) return false
+        val sessions = dao.recentSessions(1000)
+        val lastAudit = sessions.firstOrNull { it.kind == AUDIT_SESSION }?.studyDay
+        val today = StudyDay.of(clock.nowMs(), store.learner().zone)
+        if (!Audit.isDue(today, lastAudit, sessions.lastOrNull()?.studyDay)) return false
+        return store.allSenseStates().values.count { Audit.pool(it) != null } >= Audit.MIN_ELIGIBLE
+    }
+
+    private suspend fun auditOpening(input: PlanInput): Opening {
+        val candidates = auditCandidates(input)
+        val sample = Audit.sample(candidates, input.seed)
+        if (sample.size < Audit.MIN_ELIGIBLE) return Opening(emptyList(), theme = null, probed = emptyList())
+        val steps = sample.mapNotNull { (candidate, channel) ->
+            val exercise = content.exercise(candidate.prompts.getValue(channel)) ?: return@mapNotNull null
+            PlannedStep(StepKind.EXERCISE, Reason.WEEKLY_CHECK, Purpose.AUDIT, candidate.senseId, exercise.type, exercise.id)
+        }
+        val record = AuditRecord(input.seed, Audit.eligible(candidates), steps.size)
+        return Opening(steps, theme = null, probed = emptyList(), audit = record)
+    }
+
+    /** Words that may be audited, each with its held-out prompts that have not been seen. */
+    private suspend fun auditCandidates(input: PlanInput): List<AuditCandidate> {
+        val catalogue = input.candidates.associateBy { it.senseId }
+        return input.states.values.mapNotNull { state ->
+            val pool = Audit.pool(state) ?: return@mapNotNull null
+            val prompts = content.exercisesFor(state.senseId)
+                .filter { it.partition == "assessment" && it.family !in state.seenStems }
+                .mapNotNull { exercise -> exercise.channel?.let { it to exercise.id } }
+                .toMap()
+            if (prompts.isEmpty()) return@mapNotNull null
+            val known = catalogue[state.senseId]
+            val topic = known?.topic ?: content.detail(state.senseId)?.topics?.firstOrNull()?.id.orEmpty()
+            AuditCandidate(state.senseId, pool, topic, known?.band ?: content.sense(state.senseId)?.band, prompts)
+        }
     }
 
     private suspend fun practiceSteps(input: PlanInput, practice: Practice): List<PlannedStep> {
@@ -544,6 +600,7 @@ class SessionEngine(
             independentCorrect = unaided.count { it.result == AnswerResult.CORRECT.name },
             newlyRetained = newlyRetained,
             focus = missed?.let(senses::get),
+            kind = session.kind,
         )
     }
 
@@ -678,7 +735,13 @@ class SessionEngine(
         append(session.id, items.size, listOf(next, placementCheckpoint()), tier)
     }
 
-    private suspend fun append(sessionId: String, from: Int, steps: List<PlannedStep>, tier: TierProbe? = null) {
+    private suspend fun append(
+        sessionId: String,
+        from: Int,
+        steps: List<PlannedStep>,
+        tier: TierProbe? = null,
+        audit: AuditRecord? = null,
+    ) {
         dao.saveItems(
             steps.mapIndexed { index, step ->
                 SessionItemEntity(
@@ -690,7 +753,13 @@ class SessionEngine(
                     purpose = step.purpose.name,
                     attemptToken = "$sessionId:${from + index}",
                     status = PENDING,
-                    payload = encode(ItemState(step, step.exerciseId, tier = tier.takeIf { step.kind == StepKind.CHECKPOINT })),
+                    payload = encode(
+                        ItemState(
+                            step, step.exerciseId,
+                            tier = tier.takeIf { step.kind == StepKind.CHECKPOINT },
+                            audit = audit.takeIf { index == 0 },
+                        ),
+                    ),
                 )
             },
         )
@@ -876,7 +945,8 @@ class SessionEngine(
             correctAnswer = answer,
             explanation = payload.explanation,
             canRate = result == AnswerResult.CORRECT && evidence && !state.recorded && exercise.type != ExerciseType.MATCHING,
-            canRetry = result != AnswerResult.CORRECT && result != AnswerResult.SKIPPED && typedLike && state.attemptIndex < 3,
+            canRetry = result != AnswerResult.CORRECT && result != AnswerResult.SKIPPED && typedLike &&
+                state.attemptIndex < 3 && state.step.purpose != Purpose.AUDIT,
         )
     }
 
@@ -907,6 +977,7 @@ class SessionEngine(
 
     private suspend fun title(request: SessionRequest, theme: String?, steps: List<PlannedStep>): String {
         request.practice?.let { return practiceTitle(it) }
+        if (request.audit) return "Weekly check"
         request.collectionId?.let { id -> content.collections().firstOrNull { it.id == id }?.let { return it.title } }
         theme?.let { id -> content.topics().firstOrNull { it.id == id }?.let { return it.title } }
         return if (steps.all { it.kind == StepKind.EXERCISE }) "Review" else "Lesson"

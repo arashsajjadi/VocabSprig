@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.learning.TierProbe
+import com.arashsajjadi.vocabsprig.session.AUDIT_SESSION
 import com.arashsajjadi.vocabsprig.session.SessionSummary
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
@@ -49,7 +50,23 @@ fun SessionEndScreen(
     when (val end = data) {
         null -> LoadingState("Saving")
         is EndData.Placement -> PlacementResult(end, onStartWith, onDone)
-        is EndData.Lesson -> Summary(end.summary, onDone, onMore)
+        is EndData.Lesson ->
+            if (end.summary.kind == AUDIT_SESSION) AuditSummary(end.summary, onDone) else Summary(end.summary, onDone, onMore)
+    }
+}
+
+@Composable
+private fun AuditSummary(summary: SessionSummary, onDone: () -> Unit) {
+    ScreenColumn {
+        Heading("Weekly check done")
+        Panel {
+            Text("${summary.independentCorrect} of ${summary.independent} correct without help")
+            Secondary(
+                "These words were picked at random from those you knew or have retained, so they show what has stayed " +
+                    "without favouring difficult words. A retained word you missed comes back for review.",
+            )
+        }
+        PrimaryButton("Finish", onDone)
     }
 }
 

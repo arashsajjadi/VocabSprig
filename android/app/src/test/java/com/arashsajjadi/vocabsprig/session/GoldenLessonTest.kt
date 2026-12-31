@@ -176,6 +176,46 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun aWeekLaterTheAuditAsksKnownWordsWithUnseenPromptsAndSchedulesNothing() = runBlocking {
+        goal()
+        val engine = engine()
+        val lesson = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        repeat(5) {
+            calendar.tick()
+            val item = engine.view(lesson)!!.item as ItemView.Question
+            engine.answer(lesson, correct(item.exercise), 5_000, true)
+            engine.proceed(lesson)
+        }
+        play(engine, lesson)
+        engine.finish(lesson)
+        assertEquals(false, engine.auditDue())
+
+        calendar.at(8)
+        assertEquals(true, engine.auditDue())
+        val known = senseIds().filter { store.senseState(it).origin == Origin.PREVIOUSLY_KNOWN }
+        assertEquals(5, known.size)
+        val audit = (engine.start(SessionRequest(audit = true)) as StartResult.Started).sessionId
+        val asked = mutableListOf<String>()
+        while (true) {
+            calendar.tick()
+            val item = engine.view(audit)!!.item as? ItemView.Question ?: break
+            if (item.feedback == null) {
+                asked += item.exercise.id
+                engine.answer(audit, correct(item.exercise), 5_000, true)
+            } else {
+                engine.proceed(audit)
+            }
+        }
+        val summary = engine.finish(audit)!!
+        assertEquals("audit", summary.kind)
+        assertEquals(5, asked.size)
+        assertTrue(asked.all { it.endsWith(".e27-2") || it.endsWith(".e02-a") })
+        assertTrue(db.dao().allAttempts().filter { it.questionId in asked }.all { it.purpose == "AUDIT" })
+        assertTrue(known.all { store.senseState(it).memory.isEmpty() })
+        assertEquals(false, engine.auditDue())
+    }
+
+    @Test
     fun focusedPracticeRepeatsWordsWithoutMovingTheirDates() = runBlocking {
         goal()
         val engine = engine()

@@ -77,8 +77,8 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
 
     SectionTitle("Reviews")
     ValueRow("Lapse rate", rate(report.lapses, "missed"))
-    ValueRow("Spot checks", ReportText.tally(report.audit))
-    Secondary("Lapse rate counts first reviews of learned words. Spot checks are reported apart from them.")
+    ValueRow("Spot checks", ReportText.spotChecks(report.audit))
+    Secondary("Lapse rate counts first reviews of learned words. Spot checks are random weekly samples, reported apart from them.")
     ValueRow("Due now", ReportText.number(report.due.size))
     ValueRow("Due in the next 7 days", ReportText.number(report.dueNextWeek))
 

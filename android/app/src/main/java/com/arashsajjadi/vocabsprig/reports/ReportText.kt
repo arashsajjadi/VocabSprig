@@ -51,6 +51,15 @@ object ReportText {
         "${number(tally.correct)} of ${number(tally.total)} correct ($it%)"
     } ?: "Insufficient evidence"
 
+    /** Spot checks are few, so a percentage appears only once there are enough of them. */
+    fun spotChecks(tally: Tally): String = if (tally.total in 1 until MIN_FOR_SHARE) {
+        "${number(tally.correct)} of ${number(tally.total)} correct"
+    } else {
+        tally(tally)
+    }
+
+    private const val MIN_FOR_SHARE = 20
+
     fun changeLine(report: Report): String {
         val movement = report.movement
         val goal = report.goal?.takeIf { showsGoal(report, it) }

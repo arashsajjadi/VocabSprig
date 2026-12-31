@@ -53,6 +53,7 @@ private data class TodayData(
     val firstLesson: Boolean,
     val next: LessonPreview?,
     val placed: Boolean,
+    val auditDue: Boolean,
 )
 
 private val CONSOLIDATING = setOf(Lifecycle.LEARNING, Lifecycle.CONSOLIDATING, Lifecycle.RELEARNING)
@@ -66,6 +67,7 @@ fun TodayScreen(
     onReview: () -> Unit,
     onContinue: (sessionId: String) -> Unit,
     onPlacement: () -> Unit,
+    onAudit: () -> Unit,
     onEditGoal: () -> Unit,
 ) {
     val data by loadOnResume { load(graph) }
@@ -114,6 +116,12 @@ fun TodayScreen(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 if (today.due > 0) LinkButton("Smart review", onClick = onReview)
                 if (today.placed || today.introduced > 0) LinkButton("Quick assessment", onClick = onPlacement)
+            }
+        }
+        if (open == null && today.auditDue) {
+            Panel(onClick = onAudit) {
+                Text("Weekly check", style = MaterialTheme.typography.titleMedium)
+                Secondary("A few words picked at random, about 3 minutes. It shows what has stayed.")
             }
         }
         if (open == null && !today.placed && today.introduced == 0) {
@@ -217,6 +225,7 @@ private suspend fun load(graph: AppGraph): TodayData {
             graph.sessions.preview(SessionRequest(collectionId = STARTER_COLLECTION.takeIf { firstLesson }))
         },
         placed = graph.settings.current().placementCheckedAt != null,
+        auditDue = open == null && graph.sessions.auditDue(),
     )
 }
 

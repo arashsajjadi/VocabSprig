@@ -278,6 +278,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onReview = { startSession(SessionRequest(reviewOnly = true)) },
                             onContinue = { nav.navigate(SessionRoute(it)) },
                             onPlacement = { nav.navigate(PlacementRoute) },
+                            onAudit = { startSession(SessionRequest(audit = true)) },
                             onEditGoal = { nav.navigate(GoalRoute) },
                         )
                     }

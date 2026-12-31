@@ -9,7 +9,7 @@ The vocabulary, lessons and tasks in the app are built from `dataset-builder/con
 |---|---|
 | Word meanings (senses) eligible for study | 1,570 |
 | Words and phrases | 1,528 |
-| Exercise items generated from them | 30,452 |
+| Exercise items generated from them | 32,022 |
 | Reading and listening passages | 62 |
 | Writing and speaking tasks | 174 |
 | Minimal-pair items | 62 |
