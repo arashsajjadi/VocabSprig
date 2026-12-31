@@ -25,9 +25,9 @@ WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
 
 
 class Conversion(unittest.TestCase):
-    def test_symbols_are_separated_and_t_is_tapped_between_vowels(self):
-        self.assertEqual("s ˈ ɪ ɾ i", espeak_ipa("S IH1 T IY0"))
-        self.assertEqual("h o ʊ t ˈ ɛ l", espeak_ipa("HH OW0 T EH1 L"))  # Stressed vowel after: no tap.
+    def test_symbols_are_separated_and_t_is_never_tapped(self):
+        self.assertEqual("s ˈ ɪ t i", espeak_ipa("S IH1 T IY0"))
+        self.assertEqual("h o ʊ t ˈ ɛ l", espeak_ipa("HH OW0 T EH1 L"))
         self.assertEqual("ˈ o ː ɹ", espeak_ipa("AO1 R"))
         self.assertEqual("h ˈ ɜ ː", espeak_ipa("HH ER1"))
 

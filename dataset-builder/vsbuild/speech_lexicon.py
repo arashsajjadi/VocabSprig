@@ -88,8 +88,9 @@ PREFIXES = {"re": "R IY0", "un": "AH0 N", "de": "D IY0"}
 def espeak_ipa(arpabet: str) -> str:
     """The pronunciation as one space-separated symbol per code point, as the voice lexicon expects.
 
-    Only primary stress is marked: CMUdict's secondary stress differs from the eSpeak data the voices
-    learned from, and marking it made them less intelligible (tools/speech-eval).
+    Only primary stress is marked, and T stays t where Americans would tap it ("city"): CMUdict's secondary
+    stress differs from the eSpeak data the voices learned from, and both marking it and tapping T made a
+    voice less intelligible (tools/speech-eval).
     """
     phones = arpabet.split()
     bases = [split(p) for p in phones]
@@ -100,19 +101,9 @@ def espeak_ipa(arpabet: str) -> str:
             if base == "AO" and index + 1 < len(bases) and bases[index + 1][0] == "R":
                 symbol = "oː"
             symbols.append(("ˈ" if stress == 1 else "") + symbol)
-        elif base == "T" and _flapped(bases, index):
-            symbols.append("ɾ")
         else:
             symbols.append(CONSONANTS[base])
     return " ".join("".join(symbols))
-
-
-def _flapped(bases: list[tuple[str, int | None]], index: int) -> bool:
-    """American English taps a T between a vowel (or R) and an unstressed vowel: "city", "party"."""
-    if index == 0 or index + 1 >= len(bases):
-        return False
-    before, after = bases[index - 1][0], bases[index + 1]
-    return (before in VOWELS or before == "R") and after[0] in VOWELS and after[1] == 0
 
 
 class Derivations:
