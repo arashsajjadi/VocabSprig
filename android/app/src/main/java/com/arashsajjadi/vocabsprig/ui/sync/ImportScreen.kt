@@ -182,7 +182,7 @@ private fun Imported(graph: AppGraph, result: ImportResult, model: ImportViewMod
             ExportControls(
                 graph, TransferKind.SYNC, suggestedTitle = "VocabSprig updates", shareLabel = "Share updates",
                 write = { output ->
-                    val key = model.fileKey ?: graph.sync.keys.primaryOrCreate()
+                    val key = graph.sync.keys.replyKey(model.fileKey)
                     graph.sync.engine.export(output, key, ExportOptions(peerId, result.senderHolds))
                 },
                 onMessage = { message = it },

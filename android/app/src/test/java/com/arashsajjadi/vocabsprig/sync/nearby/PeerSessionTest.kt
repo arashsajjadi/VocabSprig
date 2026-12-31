@@ -131,6 +131,23 @@ class PeerSessionTest {
     }
 
     @Test
+    fun aReplacedKeyNeverComesBackFromADeviceThatKeptIt() = runBlocking {
+        val phone = endpoint("phone")
+        val tablet = endpoint("tablet")
+        val old = tablet.keys.primaryOrCreate()
+        tablet.device.studied(2, "a", "b")
+        // Replaced on the phone, which has less history, so the old rule would have preferred the tablet's key.
+        phone.keys.primaryOrCreate()
+        val new = phone.keys.rotate()
+
+        meet(tablet, phone).let { (a, b) -> a.getOrThrow(); b.getOrThrow() }
+
+        assertEquals(new, tablet.keys.primary())
+        assertEquals(new, phone.keys.primary())
+        assertEquals("the tablet no longer makes files with the old key", new, tablet.keys.replyKey(old))
+    }
+
+    @Test
     fun decliningOnEitherScreenExchangesNothing() = runBlocking {
         val phone = endpoint("phone")
         val tablet = endpoint("tablet")

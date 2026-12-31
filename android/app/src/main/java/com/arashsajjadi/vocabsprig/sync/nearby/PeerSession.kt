@@ -194,6 +194,7 @@ class PeerSession(
             words = dao.senseStates().size,
             eventSchema = SUPPORTED_EVENT_SCHEMA,
             keyId = keys.primaryOrCreate().id,
+            keyGeneration = keys.generation(),
             trusted = trusted,
             received = engine.holdings().toWire(),
         )
@@ -216,16 +217,23 @@ class PeerSession(
         )
     }
 
-    /** Both devices end up with one primary key: the one belonging to the history being joined. */
+    /**
+     * Both devices end up with one primary key: a replacement over the key it replaced, otherwise the one
+     * belonging to the history being joined.
+     */
     private fun agreeOnKey(frames: Frames, mine: Hello, theirs: Hello) {
         if (mine.keyId == theirs.keyId) return
-        val mineWins = if ((mine.events > 0) == (theirs.events > 0)) mine.keyId < theirs.keyId else mine.events > 0
+        val mineWins = when {
+            mine.keyGeneration != theirs.keyGeneration -> mine.keyGeneration > theirs.keyGeneration
+            (mine.events > 0) == (theirs.events > 0) -> mine.keyId < theirs.keyId
+            else -> mine.events > 0
+        }
         if (mineWins) {
             frames.send(Frame.KEY, checkNotNull(keys.find(mine.keyId)).bytes())
         } else {
             val bytes = frames.receive(Frame.KEY)
             if (bytes.size != RecoveryKey.SIZE) throw TransferException.Damaged()
-            keys.add(RecoveryKey.fromBytes(bytes), makePrimary = true)
+            keys.add(RecoveryKey.fromBytes(bytes), makePrimary = true, generation = theirs.keyGeneration)
         }
     }
 

@@ -21,6 +21,8 @@ internal data class Hello(
     val words: Int,
     val eventSchema: Int,
     val keyId: String,
+    /** How often this side's key has been replaced; see KeyRing. */
+    val keyGeneration: Int = 0,
     /** This side already trusts the other's certificate. */
     val trusted: Boolean,
     /** What this side holds, so only missing events are sent. */

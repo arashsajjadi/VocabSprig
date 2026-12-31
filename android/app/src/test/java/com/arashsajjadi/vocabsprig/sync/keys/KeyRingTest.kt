@@ -63,6 +63,17 @@ class KeyRingTest {
     }
 
     @Test
+    fun aReplacedKeyNeverMakesFilesAgain() {
+        val first = ring().primaryOrCreate()
+        val second = ring().rotate()
+        assertEquals(1, ring().generation())
+        assertEquals(second, ring().replyKey(first))
+        val other = RecoveryKey.generate()
+        assertEquals("another device's own key is fine", other, ring().replyKey(other))
+        assertEquals(second, ring().replyKey(null))
+    }
+
+    @Test
     fun aTypedKeyMustMatchTheFile() {
         val other = RecoveryKey.generate()
         assertThrows(TransferException.WrongKey::class.java) { ring().unlock("not a key", other.id) }

@@ -13,7 +13,14 @@ import java.util.Base64
  */
 class KeyRing(private val file: File, private val box: SecretBox) {
     @Serializable
-    private data class Stored(val primary: String? = null, val keys: List<String> = emptyList())
+    private data class Stored(
+        val primary: String? = null,
+        val keys: List<String> = emptyList(),
+        /** How often the key has been replaced. Between devices the higher count wins. */
+        val generation: Int = 0,
+        /** Replaced after removing a device that knows them: they still open old files but never make new ones. */
+        val retired: Set<String> = emptySet(),
+    )
 
     @Synchronized
     fun primary(): RecoveryKey? = read().let { stored -> stored.primary?.let { find(it) } }
@@ -26,13 +33,23 @@ class KeyRing(private val file: File, private val box: SecretBox) {
     fun find(id: String): RecoveryKey? = read().keys.firstNotNullOfOrNull { sealed -> open(sealed)?.takeIf { it.id == id } }
 
     @Synchronized
-    fun add(key: RecoveryKey, makePrimary: Boolean) {
+    fun generation(): Int = read().generation
+
+    /** The key for a file sent back to where [fileKey] made one: the same, unless it has been replaced here. */
+    @Synchronized
+    fun replyKey(fileKey: RecoveryKey?): RecoveryKey = fileKey?.takeIf { it.id !in read().retired } ?: primaryOrCreate()
+
+    /** A [generation] above the current one retires the primary it replaces. */
+    @Synchronized
+    fun add(key: RecoveryKey, makePrimary: Boolean, generation: Int? = null) {
         val stored = read()
         // Entries that can't be opened right now are kept: a keystore hiccup must not destroy a key.
         val others = stored.keys.filter { open(it)?.id != key.id }
         val sealed = Base64.getEncoder().encodeToString(box.seal(key.bytes()))
         val primary = if (makePrimary || stored.primary == null) key.id else stored.primary
-        write(Stored(primary, others + sealed))
+        val replaces = generation != null && generation > stored.generation
+        val retired = stored.retired + listOfNotNull(stored.primary.takeIf { replaces })
+        write(Stored(primary, others + sealed, if (replaces) generation!! else stored.generation, retired - primary))
     }
 
     /**
@@ -48,7 +65,7 @@ class KeyRing(private val file: File, private val box: SecretBox) {
 
     /** A new primary key, for after removing a device that knows the old one. */
     @Synchronized
-    fun rotate(): RecoveryKey = RecoveryKey.generate().also { add(it, makePrimary = true) }
+    fun rotate(): RecoveryKey = RecoveryKey.generate().also { add(it, makePrimary = true, generation = read().generation + 1) }
 
     @Synchronized
     fun clear() {
