@@ -35,8 +35,14 @@ def insert(db: sqlite3.Connection, table: str, rows: list[dict]) -> None:
 
 
 def digest(db: sqlite3.Connection) -> str:
-    """Hash of the logical contents, independent of page layout and SQLite version."""
+    """
+    Hash of the logical contents and Room's schema identity, independent of page layout and SQLite version.
+    The app reinstalls its catalogue when this changes, so a schema-only change must change it too.
+    """
     hasher = hashlib.sha256()
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'room_master_table'").fetchone():
+        for (identity,) in db.execute("SELECT identity_hash FROM room_master_table"):
+            hasher.update(identity.encode())
     tables = sorted(
         name for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         if name != "room_master_table" and not name.startswith(("sqlite_", "search_"))
