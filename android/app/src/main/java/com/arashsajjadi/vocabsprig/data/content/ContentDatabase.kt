@@ -35,6 +35,8 @@ data class CandidateRow(val id: String, val band: Int?, val relevance: Int, val 
 
 data class SenseTopicRow(val senseId: String, val topicId: String, val isPrimary: Boolean)
 
+data class CefrRow(val id: String, val cefr: String)
+
 private const val SENSE_SELECT = """
     SELECT s.id, s.lexemeId, l.lemma, l.pos, l.kind, s.definition, s.usageNote, s.register, s.band,
            l.dialect, l.arpabet, l.ipa, l.forms, l.variants, s.revision, s.quality, s.sourceId, s.sortKey
@@ -43,6 +45,10 @@ private const val SENSE_SELECT = """
 
 @Dao
 interface ContentDao {
+    /** Senses whose source gave a CEFR level; authored entries have none. */
+    @Query("SELECT id, cefr FROM sense WHERE cefr IS NOT NULL")
+    suspend fun cefrTags(): List<CefrRow>
+
     @Query("SELECT value FROM meta WHERE `key` = :key")
     suspend fun meta(key: String): String?
 

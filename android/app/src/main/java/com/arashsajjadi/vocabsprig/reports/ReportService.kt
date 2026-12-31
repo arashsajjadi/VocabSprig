@@ -74,6 +74,7 @@ class ReportService(
             topicTitles = topics.associate { it.id to it.title },
             bandOf = content.senses(history.states.keys.toList()).values
                 .mapNotNull { sense -> sense.band?.let { sense.id to it } }.toMap(),
+            cefrOf = content.database().dao().cefrTags().associate { it.id to it.cefr },
             goalScope = scope,
             goalCandidates = goal?.let { content.candidates(it).mapTo(mutableSetOf()) { c -> c.senseId } }.orEmpty(),
             collections = collections,

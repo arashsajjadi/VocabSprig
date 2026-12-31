@@ -161,7 +161,7 @@ class ProgressScreenTest {
             VocabSprigTheme(ThemeMode.LIGHT) { ReportDetailsScreen(graph, ReportRange.Days(30), ReportChoice(), actions) }
         }
         await("Estimated vocabulary profile")
-        compose.onNodeWithText("No CEFR level or exam score is shown", substring = true).assertExists()
+        compose.onNodeWithText("No CEFR level or exam score is estimated", substring = true).assertExists()
     }
 
     @Test

@@ -60,7 +60,7 @@ object ReportEngine {
             historyStartDay = history.firstEventAtMs?.let { StudyDay.of(it, zone) },
             window = window,
             movement = movement,
-            words = words(history, context, view, retainedEnd, checks.filter { it.atMs < windowEnd }),
+            words = words(history, context, view, retainedEnd, checks.filter { it.atMs < windowEnd }, due),
             recall = recall,
             recognition = recognition,
             headline = delays(headlineChecks).week,
@@ -241,7 +241,15 @@ object ReportEngine {
         }.sortedBy { it.title }
     }
 
-    private fun words(history: History, context: ReportContext, view: View, retained: Set<String>, checks: List<Check>): WordCounts {
+    private fun words(
+        history: History,
+        context: ReportContext,
+        view: View,
+        retained: Set<String>,
+        checks: List<Check>,
+        due: List<DuePrompt>,
+    ): WordCounts {
+        val dueSenses = due.mapTo(mutableSetOf()) { it.senseId }
         val states = history.states.values.filter { view.has(it.senseId) }
         val assessed = states.filter { it.origin != Origin.UNKNOWN || it.instructedAtMs != null }
             .mapTo(mutableSetOf()) { it.senseId }
@@ -256,6 +264,7 @@ object ReportEngine {
             recovered = states.count { it.recoveredAtMs != null },
             difficult = states.count { it.needsNewApproach },
             untested = context.goalCandidates.count { view.has(it) && it !in assessed },
+            retainedDue = states.count { it.lifecycle == Lifecycle.RETAINED && it.senseId in dueSenses },
             productiveUse = checks.filter { it.correct && it.channel == Channel.PRODUCTIVE }.distinctBy { it.senseId }.size,
             receptiveUse = checks.filter { it.correct && it.channel == Channel.RECEPTIVE }.distinctBy { it.senseId }.size,
         )
@@ -352,20 +361,24 @@ object ReportEngine {
     }
 
     private fun profile(history: History, context: ReportContext, view: View, checks: List<Check>, end: Long): VocabularyProfile {
-        fun latest(channel: Channel) = checks.filter { it.channel == channel && context.bandOf.containsKey(it.senseId) }
+        fun latest(channel: Channel) = checks.filter { it.channel == channel }
             .groupBy { it.senseId }.mapValues { (_, list) -> list.maxBy { it.atMs }.correct }
         val recalled = latest(Channel.PRODUCTIVE)
         val recognised = latest(Channel.RECEPTIVE)
-        val bands = (recalled.keys + recognised.keys).map { context.bandOf.getValue(it) }.distinct().sorted().map { band ->
-            fun tally(results: Map<String, Boolean>) = results.filterKeys { context.bandOf[it] == band }.values
-                .let { values -> Tally(values.count { it }, values.size) }
-            BandEvidence(band, tally(recalled), tally(recognised))
-        }
+        fun <K : Comparable<K>> grouped(keyOf: Map<String, K>): List<Triple<K, Tally, Tally>> =
+            (recalled.keys + recognised.keys).mapNotNull { keyOf[it] }.distinct().sorted().map { key ->
+                fun tally(results: Map<String, Boolean>) = results.filterKeys { keyOf[it] == key }.values
+                    .let { values -> Tally(values.count { it }, values.size) }
+                Triple(key, tally(recalled), tally(recognised))
+            }
+        val bands = grouped(context.bandOf).map { (band, recall, recognition) -> BandEvidence(band, recall, recognition) }
+        val tagged = grouped(context.cefrOf).map { (level, recall, recognition) -> TaggedEvidence(level, recall, recognition) }
         val productions = history.productions.filter { production ->
             production.occurredAtUtcMs < end && (!view.filter.narrowsWords || production.senseIds.any(view::has))
         }
         return VocabularyProfile(
             bands = bands,
+            tagged = tagged,
             reading = Tally.of(checks.filter { it.skill == Skill.READING }),
             listening = Tally.of(checks.filter { it.skill == Skill.LISTENING }),
             written = productions.count { !it.spoken },

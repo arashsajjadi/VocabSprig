@@ -62,6 +62,7 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
     ValueRow("Difficult, needs a new approach", ReportText.number(words.difficult))
     ValueRow("Known before", ReportText.number(words.knownBefore))
     if (words.untested > 0) ValueRow("In your goal, not checked yet", ReportText.number(words.untested))
+    if (words.retainedDue > 0) ValueRow("Retained, review due now", ReportText.number(words.retainedDue))
     ValueRow("Recalled at least once", ReportText.number(words.productiveUse))
     ValueRow("Recognised at least once", ReportText.number(words.receptiveUse))
 
@@ -158,11 +159,19 @@ private fun VocabularyProfileSection(report: Report, actions: ProgressActions) {
         ValueRow("Independently recalled", "${band.recalled.correct} of ${band.recalled.total}")
         ValueRow("Recognised", "${band.recognised.correct} of ${band.recognised.total}")
     }
+    profile.tagged.forEach { tag ->
+        if (tag.recalled.total > 0) {
+            Text("${tag.level}-tagged items · ${tag.recalled.correct} of ${tag.recalled.total} independently recalled")
+        }
+        if (tag.recognised.total > 0) {
+            Text("${tag.level}-tagged items · ${tag.recognised.correct} of ${tag.recognised.total} recognised")
+        }
+    }
     ValueRow("Vocabulary in reading context", ReportText.tally(profile.reading))
     ValueRow("Vocabulary in listening context", ReportText.tally(profile.listening))
     Secondary(
         "Band 1 is the most frequent English. Each word counts once, with its latest first answer. " +
-            "No CEFR level or exam score is shown: these tasks have not been calibrated against any exam.",
+            "No CEFR level or exam score is estimated for you: these tasks have not been calibrated against any exam.",
     )
     LinkButton("Check more words", actions.shortCheck)
 }

@@ -80,6 +80,21 @@ class ReportEngineTest {
     }
 
     @Test
+    fun sourcedTagsDescribeTheItemsAndDueRetainedWordsAreMarked() {
+        retain("a", 1)
+        retain("b", 1)
+        log.answer("b", log.at(12), correct = false)
+        val report = report(context(12).copy(cefrOf = mapOf("a" to "B2", "b" to "B2")))
+        val tag = report.profile.tagged.single()
+        assertEquals("B2", tag.level)
+        assertEquals(Tally(1, 2), tag.recalled)
+        assertEquals(0, report.words.retainedDue)
+        // Long after the last check the one still retained is due again.
+        assertEquals(1, report(context(400)).words.retainedDue)
+        assertTrue(report(context(12)).profile.tagged.isEmpty())
+    }
+
+    @Test
     fun aDeclineIsShownAsADecline() {
         listOf("a", "b", "c", "d").forEach { retain(it, 1) }
         log.answer("a", log.at(20), correct = false)

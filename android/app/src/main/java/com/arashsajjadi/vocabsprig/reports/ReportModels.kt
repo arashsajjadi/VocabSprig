@@ -72,6 +72,8 @@ data class ReportContext(
     val topicTitles: Map<String, String> = emptyMap(),
     /** Source-supported frequency band 1 (common) to 5 (rare). Not a test level. */
     val bandOf: Map<String, Int> = emptyMap(),
+    /** Sourced CEFR tags of the material. They describe the item, never the learner. */
+    val cefrOf: Map<String, String> = emptyMap(),
     /** Senses that count toward the goal's number; null counts every sense. */
     val goalScope: Set<String>? = null,
     /** Senses the goal can introduce, including ones already introduced. */
@@ -140,6 +142,8 @@ data class WordCounts(
     val recovered: Int,
     val difficult: Int,
     val untested: Int,
+    /** Retained words with a review due now, so the evidence for them is getting old. */
+    val retainedDue: Int,
     /** Distinct words recalled or recognised at least once on a first try. */
     val productiveUse: Int,
     val receptiveUse: Int,
@@ -191,6 +195,8 @@ data class Comparison(val fromDay: Long, val toDay: Long, val net: Int, val week
 
 data class BandEvidence(val band: Int, val recalled: Tally, val recognised: Tally)
 
+data class TaggedEvidence(val level: String, val recalled: Tally, val recognised: Tally)
+
 /** Answers in this app, described without any exam or CEFR claim. */
 data class VocabularyProfile(
     val bands: List<BandEvidence>,
@@ -198,6 +204,7 @@ data class VocabularyProfile(
     val listening: Tally,
     val written: Int,
     val spoken: Int,
+    val tagged: List<TaggedEvidence> = emptyList(),
 )
 
 data class SourceRow(val title: String, val size: Int, val introduced: Int, val retained: Int)
