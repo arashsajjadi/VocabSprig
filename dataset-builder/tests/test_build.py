@@ -88,6 +88,10 @@ class BuiltContent(unittest.TestCase):
             for answer in item["accepted"]:
                 self.assertNotIn(lookup_key(answer), lookup_key(item["text"]).split(), identifier)
 
+    def test_articles_do_not_rule_collocation_options_out(self):
+        for identifier, payload in self.rows("SELECT id, payload FROM exercise WHERE type = 'E10'"):
+            self.assertNotRegex(json.loads(payload)["text"], r"(?i)\ban? _____", identifier)
+
     def test_search_index_finds_every_sense(self):
         indexed = {s for (s,) in self.rows("SELECT senseId FROM search")}
         self.assertEqual(indexed, {s for (s,) in self.rows("SELECT id FROM sense")})

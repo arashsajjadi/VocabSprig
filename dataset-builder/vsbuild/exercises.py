@@ -7,6 +7,7 @@ Payload version 1: every exercise is one JSON object with the optional fields re
 from __future__ import annotations
 
 import random
+import re
 
 from .content import Entry, Sentence, collocation_gap
 from .spellings import Spellings
@@ -313,11 +314,14 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors, spellings: S
         phrase = entry.collocations[0]
         plain = phrase.replace("{", "").replace("}", "")
         start = phrase.index("{") if "{" in phrase else plain.lower().index(gap.lower())
+        # "a" or "an" before the gap would rule options in or out by their first sound.
+        before = re.sub(r"(?i)\b(a)n? $", r"\1(n) ", plain[:start])
+        shown = before + plain[start:]
         options, correct = _choice(_rng(sense_id, "e10"), gap, entry.collocation_distractors)
         # The meaning rules out other real phrases ("get cold hands" is English, but not the same idea).
         meaning = "" if contains_word(entry.definition, gap) else f" It goes with this meaning: {entry.definition}"
         add("E10", "", None, "collocation", {
-            "prompt": f"Complete the collocation.{meaning}", "text": blank(plain, start, start + len(gap)),
+            "prompt": f"Complete the collocation.{meaning}", "text": blank(shown, len(before), len(before) + len(gap)),
             "options": options, "correct": correct, "accepted": [gap], "explanation": plain,
         }, skill="collocation")
 
