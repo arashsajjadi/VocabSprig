@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.sync.nearby
 
+import android.annotation.SuppressLint
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.math.BigInteger
@@ -94,8 +95,10 @@ private class OneKeyManager(private val identity: PeerIdentity) : X509ExtendedKe
 
 /**
  * Accepts exactly one kind of certificate: a single EC certificate signed with its own key. Who it belongs to
- * is decided afterwards by its fingerprint, which the learner confirmed; nothing is sent before that.
+ * is decided afterwards by its fingerprint, which the learner confirms for a new device; only a greeting with
+ * the device name and counts is exchanged before that, never learning records.
  */
+@SuppressLint("CustomX509TrustManager") // Pinned by fingerprint in PeerSession, not by a certificate authority.
 private object SelfSignedTrust : X509ExtendedTrustManager() {
     private fun requireSelfSigned(chain: Array<out X509Certificate>?) {
         val certificate = chain?.singleOrNull() ?: throw CertificateException("Expected one device certificate")
