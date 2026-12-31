@@ -120,7 +120,8 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
             null
         } else {
             delay(150)
-            graph.content.search(query)
+            // Every match, so that the filters below never hide one.
+            graph.content.search(query, limit = Int.MAX_VALUE)
         }
     }
 
@@ -224,6 +225,16 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                     if (scoped.isNotEmpty()) {
                         item {
                             FilterChip(true, { collection = null; profile = null }, { Text("In ${scoped.joinToString()}  ✕") })
+                        }
+                    }
+                    val filtering = status != StatusFilter.ALL || topic != null || source != null || activeTask != null ||
+                        collection != null || profile != null
+                    if (filtering) {
+                        item {
+                            LinkButton("Clear filters", {
+                                status = StatusFilter.ALL; topic = null; source = null; task = null
+                                collection = null; profile = null
+                            })
                         }
                     }
                     item {
