@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.sync.share
 
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
@@ -53,6 +54,9 @@ class ShareAndReceiveTest {
         assertEquals("application/vnd.vocabsprig.lexsync", send.type)
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         assertEquals(0, send.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        @Suppress("DEPRECATION")
+        val excluded = chooser.getParcelableArrayExtra(Intent.EXTRA_EXCLUDE_COMPONENTS)!!
+        assertEquals(IncomingFileActivity::class.java.name, (excluded.single() as ComponentName).className)
         assertEquals("encrypted", app.contentResolver.openInputStream(uri)!!.use { it.reader().readText() })
 
         clock.at(3)

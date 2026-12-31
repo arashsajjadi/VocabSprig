@@ -1,6 +1,7 @@
 package com.arashsajjadi.vocabsprig.sync.share
 
 import android.content.ClipData
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -37,7 +38,11 @@ class TransferFiles(private val context: Context, private val clock: AppClock) {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         // The chooser and the preview read through the clip data's grant.
         send.clipData = ClipData.newUri(context.contentResolver, file.name, uri)
-        return Intent.createChooser(send, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Offering the file back to this app would only import what is already here.
+        val own = arrayOf(ComponentName(context, IncomingFileActivity::class.java))
+        return Intent.createChooser(send, null)
+            .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, own)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
     /** Old copies are removed once whatever they were shared with has had a day to read them. */
