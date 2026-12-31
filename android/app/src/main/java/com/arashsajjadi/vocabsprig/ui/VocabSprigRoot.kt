@@ -100,6 +100,7 @@ fun VocabSprigRoot(graph: AppGraph) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var profile by rememberSaveable { mutableStateOf<String?>(null) }
+    var dialect by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun message(text: String) {
         scope.launch { snackbar.showSnackbar(text) }
@@ -179,7 +180,10 @@ fun VocabSprigRoot(graph: AppGraph) {
                 NavHost(nav, startDestination = if (start) TodayRoute else WelcomeRoute) {
                     composable<WelcomeRoute> { WelcomeScreen(onStart = { nav.navigate(GoalRoute) }) }
                     composable<GoalRoute> {
-                        GoalScreen(graph, profile, onSelect = { profile = it }, onContinue = { nav.navigate(PlanRoute) })
+                        GoalScreen(
+                            graph, profile, onSelect = { profile = it }, dialect, onDialect = { dialect = it },
+                            onContinue = { nav.navigate(PlanRoute) },
+                        )
                     }
                     composable<PlanRoute> {
                         val chosen = profile
@@ -187,7 +191,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                         if (current == null) {
                             LoadingState()
                         } else {
-                            PlanScreen(graph, current, onSaved = {
+                            PlanScreen(graph, current, dialect, onSaved = {
                                 scope.launch {
                                     if (graph.settings.current().onboarded) {
                                         nav.popBackStack(TodayRoute, inclusive = false)
@@ -321,6 +325,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onGoal = {
                                 scope.launch {
                                     profile = graph.store.activeGoal()?.profileId
+                                    dialect = null
                                     nav.navigate(GoalRoute)
                                 }
                             },

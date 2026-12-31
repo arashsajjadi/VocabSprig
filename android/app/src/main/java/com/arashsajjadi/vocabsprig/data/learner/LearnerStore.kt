@@ -105,6 +105,11 @@ class LearnerStore(
 
     suspend fun today(): Long = StudyDay.of(clock.nowMs(), learner().zone)
 
+    /** The optional name used to greet the learner; blank removes it. */
+    suspend fun setDisplayName(name: String) = writes.withLock {
+        db.withTransaction { dao.saveLearner(ensureLearner().copy(displayName = name.trim().ifBlank { null })) }
+    }
+
     suspend fun setGoal(goal: GoalSpec) {
         append { envelope ->
             val heads = dao.eventJsonOfTypes(listOf(GOAL_TYPE)).map(EventCodec::decode)

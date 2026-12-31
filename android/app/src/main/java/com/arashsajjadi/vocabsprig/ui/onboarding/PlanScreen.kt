@@ -67,7 +67,7 @@ private data class PlanData(
 
 /** U03: target, time and source, with an honest feasibility check before anything is promised. */
 @Composable
-fun PlanScreen(graph: AppGraph, profileId: String, onSaved: () -> Unit) {
+fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSaved: () -> Unit) {
     val data by produceState<PlanData?>(null, profileId) {
         val collections = graph.content.collections()
         val states = graph.store.allSenseStates().values
@@ -119,7 +119,7 @@ fun PlanScreen(graph: AppGraph, profileId: String, onSaved: () -> Unit) {
         startDay = goal?.startDay ?: plan.today,
         deadlineDay = if (metric == GoalMetric.OPEN_PRACTICE) null else dayCount?.let { plan.today + it - 1 },
         collectionIds = listOfNotNull(collection),
-        dialect = goal?.dialect ?: "en-CA",
+        dialect = chosenDialect ?: goal?.dialect ?: "en-CA",
         retention = retention,
     )
     val done = when (metric) {
