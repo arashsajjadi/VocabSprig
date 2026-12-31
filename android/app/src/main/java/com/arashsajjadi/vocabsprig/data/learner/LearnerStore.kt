@@ -82,13 +82,13 @@ data class EventStamp(
  * transaction; a merge or an out-of-order event rebuilds them from the full history with the same rules.
  */
 class LearnerStore(
-    private val db: LearnerDatabase,
-    private val clock: AppClock,
-    private val ids: IdSource = IdSource.RANDOM,
+    internal val db: LearnerDatabase,
+    internal val clock: AppClock,
+    internal val ids: IdSource = IdSource.RANDOM,
     private val fsrs: Fsrs6 = Fsrs6(),
 ) {
-    private val dao = db.dao()
-    private val writes = Mutex()
+    internal val dao = db.dao()
+    internal val writes = Mutex()
     private val personal = PersonalProjection(db)
 
     suspend fun learner(): LearnerEntity = writes.withLock { db.withTransaction { ensureLearner() } }
@@ -270,7 +270,7 @@ class LearnerStore(
     private suspend fun <E : LearningEvent> append(build: suspend (EventStamp) -> E): E =
         writes.withLock { db.withTransaction { appendLocked(build) } }
 
-    private suspend fun <E : LearningEvent> appendLocked(build: suspend (EventStamp) -> E): E {
+    internal suspend fun <E : LearningEvent> appendLocked(build: suspend (EventStamp) -> E): E {
         // A wildly future-dated event must not make every later, correct one look like a clock rewind.
         val previous = dao.currentDevice()?.let {
             dao.latestEventAtFrom(it.originId, clock.nowMs() + Projector.IMPLAUSIBLE_AHEAD_MS)
@@ -301,7 +301,7 @@ class LearnerStore(
         return event
     }
 
-    private suspend fun ensureLearner(): LearnerEntity {
+    internal suspend fun ensureLearner(): LearnerEntity {
         val learner = dao.learner() ?: LearnerEntity(ids.next(), null, clock.nowMs(), clock.zone().id)
             .also { dao.insertLearner(it) }
         if (dao.currentDevice() == null) {
@@ -356,7 +356,7 @@ class LearnerStore(
         recordMilestones(before, after, event.occurredAtUtcMs)
     }
 
-    private suspend fun rebuildLocked() {
+    internal suspend fun rebuildLocked(): Projection {
         val projection = Projector.project(dao.allEventJson().map(EventCodec::decode), fsrs, clock.nowMs())
         dao.clearSenseStates()
         dao.clearAllMemory()
@@ -371,6 +371,7 @@ class LearnerStore(
         projection.studyZone?.let { zone ->
             dao.learner()?.takeIf { it.zone != zone }?.let { dao.saveLearner(it.copy(zone = zone)) }
         }
+        return projection
     }
 
     private suspend fun projectionOf(types: List<String>): Projection =
@@ -459,7 +460,7 @@ class LearnerStore(
         if (reached.isNotEmpty()) dao.addMilestones(reached)
     }
 
-    private fun attemptOf(event: AnswerRecorded) = AttemptEntity(
+    internal fun attemptOf(event: AnswerRecorded) = AttemptEntity(
         eventId = event.eventId,
         attemptToken = event.attemptToken ?: event.eventId,
         senseId = event.senseId,

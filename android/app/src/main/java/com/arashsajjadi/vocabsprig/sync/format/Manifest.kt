@@ -62,12 +62,11 @@ object SectionNames {
     const val COLLECTIONS = "collections.jsonl"
     const val GOALS = "goals.jsonl"
     const val MILESTONES = "milestones.jsonl"
-    const val PERSONAL = "personal.jsonl"
     const val CONVERSATIONS = "conversations.jsonl"
     const val MESSAGES = "messages.jsonl"
     const val DATABASE = "learner.db"
     const val PREFERENCES = "preferences.json"
 
-    val SYNC = setOf(EVENTS, COLLECTIONS, GOALS, MILESTONES, PERSONAL, CONVERSATIONS, MESSAGES)
+    val SYNC = setOf(EVENTS, COLLECTIONS, GOALS, MILESTONES, CONVERSATIONS, MESSAGES)
     val BACKUP = setOf(DATABASE, PREFERENCES)
 }

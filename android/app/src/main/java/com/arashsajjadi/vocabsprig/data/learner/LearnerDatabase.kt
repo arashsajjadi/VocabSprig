@@ -9,6 +9,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import com.arashsajjadi.vocabsprig.sync.merge.StoredEvent
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -31,6 +32,12 @@ interface LearnerDao {
     @Query("SELECT * FROM device")
     suspend fun devices(): List<DeviceEntity>
 
+    @Query("SELECT * FROM device WHERE originId = :originId")
+    suspend fun device(originId: String): DeviceEntity?
+
+    @Query("DELETE FROM learner")
+    suspend fun clearLearner()
+
     @Upsert
     suspend fun saveDevice(device: DeviceEntity)
 
@@ -50,6 +57,19 @@ interface LearnerDao {
 
     @Query("SELECT json FROM event ORDER BY occurredAt, originId, originSeq")
     suspend fun allEventJson(): List<String>
+
+    @Query("SELECT eventId, originId, originSeq, digest FROM event")
+    suspend fun eventIndex(): List<StoredEvent>
+
+    @Query("SELECT originId, originSeq, type, json FROM event ORDER BY originId, originSeq")
+    suspend fun eventRows(): List<EventRow>
+
+    /** Only for scrubbing deleted personal data; history is otherwise never rewritten. */
+    @Query("UPDATE event SET json = :json, digest = :digest WHERE eventId = :eventId")
+    suspend fun rewriteEvent(eventId: String, json: String, digest: String)
+
+    @Query("SELECT DISTINCT senseId FROM event WHERE senseId IS NOT NULL")
+    suspend fun eventSenseIds(): List<String>
 
     @Query("SELECT json FROM event WHERE senseId = :senseId")
     suspend fun eventJsonForSense(senseId: String): List<String>
@@ -322,6 +342,29 @@ interface LearnerDao {
     @Query("SELECT * FROM quarantine ORDER BY receivedAt DESC")
     suspend fun quarantined(): List<QuarantineEntity>
 
+    @Query("DELETE FROM quarantine")
+    suspend fun clearQuarantine()
+
+    @Query("DELETE FROM peer WHERE originId = :originId")
+    suspend fun deletePeer(originId: String)
+
+    @Query("SELECT * FROM sync_receipt ORDER BY createdAt DESC")
+    suspend fun allReceipts(): List<SyncReceiptEntity>
+
+    // Overlay rows and tutor history of one learner, for exchange and deletion
+
+    @Query("DELETE FROM overlay_sense WHERE id IN (:ids)")
+    suspend fun deleteOverlaySenses(ids: List<String>)
+
+    @Query("SELECT * FROM conversation WHERE id = :id")
+    suspend fun conversation(id: String): ConversationEntity?
+
+    @Query("SELECT * FROM message ORDER BY conversationId, createdAt")
+    suspend fun allMessages(): List<MessageEntity>
+
+    @Query("SELECT * FROM message WHERE id = :id")
+    suspend fun message(id: String): MessageEntity?
+
     // Device configuration
 
     @Upsert
@@ -335,6 +378,8 @@ interface LearnerDao {
 }
 
 data class OriginSeq(val originId: String, val originSeq: Long)
+
+data class EventRow(val originId: String, val originSeq: Long, val type: String, val json: String)
 
 data class ExerciseDuration(val exercise: String, val activeMs: Long)
 
