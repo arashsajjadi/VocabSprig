@@ -142,6 +142,8 @@ fun ProductionView(
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },
+                        // The answer as written, while it is compared with the model answer.
+                        readOnly = reviewing,
                         label = { Text("Your answer") },
                         minLines = if (LocalCompactHeight.current) 3 else 4,
                         modifier = Modifier.fillMaxWidth(),

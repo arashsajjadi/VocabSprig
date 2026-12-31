@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -15,6 +16,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
@@ -23,6 +25,8 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val SAMPLE = "The city plans to mitigate the risk of flooding."
 
@@ -39,6 +43,9 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
         val status = graph.speaker.status.value
         if (status != VoiceStatus.READY && status != VoiceStatus.STARTING) graph.speaker.retry()
         onPauseOrDispose {}
+    }
+    val checker by produceState<TutorStatus?>(null) {
+        value = withContext(Dispatchers.IO) { graph.tutor.service.status() }
     }
     ScreenColumn {
         Heading("Your phone")
@@ -79,6 +86,13 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
         }
         Panel {
             Text("Sentence checker (optional)", style = MaterialTheme.typography.titleMedium)
+            when (checker) {
+                null -> Secondary("Checking…")
+                is TutorStatus.Ready -> Secondary("A model is installed.")
+                TutorStatus.NoModel -> Secondary("Not set up.")
+                TutorStatus.Stopped -> Secondary("Off after the app closed while loading it. Test it again to use it.")
+                TutorStatus.Unsupported -> Secondary("This phone can't run it.")
+            }
             Secondary(
                 "Your practice sentences can be checked on this phone if you add a model file of about 2.5 GB. " +
                     "You can also do this later in Settings.",
