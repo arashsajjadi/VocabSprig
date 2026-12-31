@@ -75,7 +75,7 @@ suspend fun LearnerStore.merge(
         val cloned = incoming.any {
             it.originId == device.originId && (it.originSeq >= device.nextSeq || it.eventId in rejected)
         }
-        if (cloned) newOriginLocked()
+        if (cloned) newOriginLocked(dao.currentDevice()?.alias ?: DEFAULT_DEVICE_ALIAS)
         if (decision is Join.Link) linkLocked(decision.learnerIds)
         alongside(erasures)
         val projection = rebuildLocked()
@@ -107,16 +107,36 @@ suspend fun LearnerStore.erase(kind: String, targets: List<String>, alongside: s
 
 /**
  * Replaces the stored data with [change] (a restore) in one transaction. Later events get a new origin, so
- * they never collide with what the device that made the backup recorded afterwards.
+ * they never collide with what the device that made the backup recorded afterwards. This device keeps its
+ * own name.
  */
 suspend fun LearnerStore.replaceHistory(change: suspend () -> Unit) {
     writes.withLock {
         db.withTransaction {
+            val alias = dao.currentDevice()?.alias ?: DEFAULT_DEVICE_ALIAS
             change()
             ensureLearner()
-            newOriginLocked()
+            newOriginLocked(alias)
             rebuildLocked()
         }
+    }
+}
+
+/** Records tombstones that a restored copy predates, so what was deleted stays deleted. */
+internal suspend fun LearnerStore.reapplyDeletions(deletions: List<DataErased>) {
+    deletions.filter { dao.event(it.eventId) == null && dao.eventAt(it.originId, it.originSeq) == null }
+        .forEach { dao.insertEvent(entityOf(it)) }
+    val erasures = Erasures.of(storedDeletions())
+    scrubLocked(erasures)
+    dao.deleteErasedCopies(erasures)
+}
+
+/** Tombstones also remove the stored copies of deleted data, not only its history. */
+internal suspend fun LearnerDao.deleteErasedCopies(erasures: Erasures) {
+    erasures.personalEntries.chunked(500).forEach { deleteOverlaySenses(it) }
+    erasures.conversations.forEach {
+        deleteMessages(it)
+        deleteConversation(it)
     }
 }
 
@@ -144,8 +164,7 @@ private suspend fun LearnerStore.linkLocked(learnerIds: Set<String>) {
     }
 }
 
-private suspend fun LearnerStore.newOriginLocked() {
-    val alias = dao.currentDevice()?.alias ?: DEFAULT_DEVICE_ALIAS
+private suspend fun LearnerStore.newOriginLocked(alias: String) {
     dao.clearCurrentDevice()
     dao.saveDevice(DeviceEntity(ids.next(), alias, clock.nowMs(), isCurrent = true, nextSeq = 1))
 }

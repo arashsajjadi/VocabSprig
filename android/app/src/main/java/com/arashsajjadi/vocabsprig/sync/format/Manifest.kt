@@ -44,6 +44,8 @@ data class Manifest(
     val requested: WireRanges = emptyMap(),
     val included: WireRanges = emptyMap(),
     val packages: List<PackageRef> = emptyList(),
+    /** Tables a backup leaves out by choice; restoring it keeps whatever the device has in them. */
+    val omitted: List<String> = emptyList(),
     val sections: List<Section> = emptyList(),
 ) {
     companion object {

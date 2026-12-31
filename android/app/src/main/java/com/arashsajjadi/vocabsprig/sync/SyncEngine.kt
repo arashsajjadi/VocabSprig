@@ -15,6 +15,7 @@ import com.arashsajjadi.vocabsprig.data.learner.MilestoneEntity
 import com.arashsajjadi.vocabsprig.data.learner.PeerEntity
 import com.arashsajjadi.vocabsprig.data.learner.QuarantineEntity
 import com.arashsajjadi.vocabsprig.data.learner.SyncReceiptEntity
+import com.arashsajjadi.vocabsprig.data.learner.deleteErasedCopies
 import com.arashsajjadi.vocabsprig.data.learner.identity
 import com.arashsajjadi.vocabsprig.data.learner.merge
 import com.arashsajjadi.vocabsprig.learning.EventCodec
@@ -289,7 +290,7 @@ class SyncEngine(
                 staged.unreadable.forEach { quarantine(it) }
                 mergeMilestones(staged.milestones)
                 mergeConversations(staged.conversations, staged.messages, erasures)
-                applyDeletions(erasures)
+                dao.deleteErasedCopies(erasures)
                 rememberSender(manifest, holds)
             },
         )
@@ -504,15 +505,6 @@ class SyncEngine(
         }
     }
 
-    /** Tombstones also remove the stored copies of deleted data, not only its history. */
-    private suspend fun applyDeletions(erasures: Erasures) {
-        erasures.personalEntries.chunked(SQL_BATCH).forEach { dao.deleteOverlaySenses(it) }
-        erasures.conversations.forEach {
-            dao.deleteMessages(it)
-            dao.deleteConversation(it)
-        }
-    }
-
     private suspend fun rememberSender(manifest: Manifest, holds: Holdings) {
         val own = dao.currentDevice()?.originId
         val now = clock.nowMs()
@@ -562,7 +554,6 @@ class SyncEngine(
         const val LINK_TYPE = "learner_linked"
         const val MAX_ALIAS = 60
         const val MAX_KEPT = 4000
-        const val SQL_BATCH = 500
         val COLLECTION_TYPES = setOf("membership_added", "membership_removed", "personal_entry_saved", ERASE_TYPE)
         val rangesSerializer = MapSerializer(String.serializer(), ListSerializer(ListSerializer(Long.serializer())))
     }
