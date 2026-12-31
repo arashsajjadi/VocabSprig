@@ -57,6 +57,16 @@ android {
     testOptions {
         // Robolectric tests open the real packaged content through Room.
         unitTests.isIncludeAndroidResources = true
+        // The emulator CI runs the smoke test on.
+        managedDevices {
+            localDevices {
+                create("smokeApi36") {
+                    device = "Pixel 6"
+                    apiLevel = 36
+                    systemImageSource = "aosp-atd"
+                }
+            }
+        }
     }
 }
 
@@ -205,7 +215,9 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
-    // On-device probes of speech output and local inference; not part of the release app.
+    // The smoke flow and on-device measurements; not part of the release app.
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.kotlinx.coroutines.android)
