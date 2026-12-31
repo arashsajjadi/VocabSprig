@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.FilterChip
@@ -34,7 +36,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.CollectionEntity
@@ -92,6 +96,7 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     var source by rememberSaveable { mutableStateOf<String?>(null) }
     var moreFilters by rememberSaveable { mutableStateOf(false) }
     var matches by remember { mutableStateOf<List<Sense>?>(null) }
+    val focus = LocalFocusManager.current
 
     val catalogue by loadOnResume {
         LibraryData(
@@ -162,11 +167,15 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                         onValueChange = { query = it },
                         label = { Text("Search words and meanings") },
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
-            if (current != LibraryTab.PROFILES) item(key = "sources") { SourceLinks(onAddSource, onSources) }
+            // While searching, results come first; adding words waits until the search is cleared.
+            val searching = current == LibraryTab.VOCABULARY && query.isNotBlank()
+            if (current != LibraryTab.PROFILES && !searching) item(key = "sources") { SourceLinks(onAddSource, onSources) }
             if (data == null || progress == null) {
                 item(key = "loading") { Secondary("Loading your words…") }
                 return@LazyColumn
