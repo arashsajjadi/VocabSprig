@@ -109,7 +109,10 @@ fun VocabSprigRoot(graph: AppGraph) {
         scope.launch {
             when (val result = graph.sessions.start(request)) {
                 is StartResult.Started -> nav.navigate(SessionRoute(result.sessionId))
-                StartResult.NothingToLearn -> message("Nothing is due and there are no new words here. Try another topic.")
+                StartResult.NothingToLearn -> message(
+                    if (request.reviewOnly) "No reviews are due right now."
+                    else "Nothing is due and there are no new words here. Try another topic.",
+                )
                 StartResult.NoGoal -> nav.navigate(GoalRoute)
             }
         }
