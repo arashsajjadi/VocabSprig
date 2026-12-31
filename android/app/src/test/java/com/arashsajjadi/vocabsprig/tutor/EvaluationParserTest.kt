@@ -99,6 +99,20 @@ class EvaluationParserTest {
     }
 
     @Test
+    fun anUnchangedCorrectionOfAnOffTaskSentenceMeansItStands() {
+        val e = appeal(
+            record(
+                grammar = "incorrect", wording = "unnatural", required = true, usedAs = "noun", meaning = "different",
+                corrected = "The film has a wide appeal.",
+            ),
+            "The film has a wide appeal.",
+        )
+        assertEquals(false, e.correctionRequired)
+        assertNull(e.correctedSentence)
+        assertEquals(Outcome.OTHER_MEANING, Verdict.of(e, WordClass.NOUN, targeted = true))
+    }
+
+    @Test
     fun aRealErrorStaysAnErrorInAnyWordClass() {
         val e = appeal(
             record(grammar = "incorrect", required = true, usedAs = "verb", corrected = "We appealed the decision."),

@@ -146,18 +146,22 @@ object EvaluationParser {
     }
 
     /**
-     * Two kinds of "correction" are not corrections. One only swaps forms standard English allows: it becomes
-     * an optional alternative. The other changes a correct sentence to fit the task, when the word was used in
-     * another class or meaning: the sentence stands, and the verdict reports the mismatch.
+     * Some "corrections" are not corrections. One only swaps forms standard English allows: it becomes an
+     * optional alternative. Another changes a correct sentence to fit the task, when the word was used in
+     * another class or meaning, or repeats such a sentence unchanged: the sentence stands, and the verdict
+     * reports the mismatch.
      */
     private fun settle(e: Evaluation, attempt: String, expected: WordClass?): Evaluation {
         if (!e.correctionRequired) return e
         val correction = e.correctedSentence?.takeIf { it.isNotBlank() } ?: return e
-        // Grammatical English in another word class, or well worded in another meaning, is not wrong.
+        // Grammatical English in another word class, or well worded in another meaning, is not wrong. Nor is an
+        // off-task sentence the model could not change, whatever its other fields say.
         val correctButOffTask = e.grammar != Judgement.INCORRECT &&
-            (Verdict.otherClass(e.usedAs, expected) || e.meaning == SenseMatch.DIFFERENT && e.wordChoice != Wording.UNNATURAL)
+            (Verdict.otherClass(e.usedAs, expected) || e.meaning == SenseMatch.DIFFERENT && e.wordChoice != Wording.UNNATURAL) ||
+            offTask(e, expected) && spaced(correction) == spaced(corrected(attempt, correction))
         if (correctButOffTask) {
             return e.copy(
+                grammar = e.grammar.takeUnless { it == Judgement.INCORRECT } ?: Judgement.CORRECT,
                 wordChoice = Wording.NATURAL, correctionRequired = false, correctedSentence = null, meaningPreserved = true,
             )
         }
