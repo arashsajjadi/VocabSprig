@@ -81,10 +81,12 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
             val message = try {
                 val size = withContext(Dispatchers.IO) { sizeOf(resolver, uri) }
                 _ui.update { it.copy(installSize = size) }
-                val stream = withContext(Dispatchers.IO) { resolver.openInputStream(uri) } ?: throw IOException("no data")
-                val result = stream.use { source ->
-                    tutor.models.install(source, size) { copied -> _ui.update { it.copy(installing = copied) } }
-                }
+                // Opened and used in one block, so cancelling cannot leave the stream open.
+                val result = withContext(Dispatchers.IO) {
+                    resolver.openInputStream(uri)?.use { source ->
+                        tutor.models.install(source, size) { copied -> _ui.update { it.copy(installing = copied) } }
+                    }
+                } ?: throw IOException("no data")
                 when (result) {
                     is InstallResult.Installed -> "Installed ${result.model.spec.name}. Test it next."
                     InstallResult.UnknownFile ->
