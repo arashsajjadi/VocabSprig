@@ -18,12 +18,13 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -81,6 +82,11 @@ fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, mode
         var reportOpen by rememberSaveable { mutableStateOf(false) }
         val answered = item.feedback != null
         val order = arranged.split(',').mapNotNull { it.toIntOrNull() }
+        var matched by rememberSaveable {
+            mutableStateOf(item.state.matched.entries.joinToString(",") { "${it.key}:${it.value}" })
+        }
+        val matches = matched.split(',').filter { ':' in it }
+            .associate { pair -> pair.substringBefore(':').toInt() to pair.substringAfter(':').toInt() }
         // A retry of a missed gap offers choices. Retries are practice and never count as evidence.
         val scaffold = interaction == Interaction.TYPED && item.state.attemptIndex > 1 && exercise.payload.options.isNotEmpty()
 
@@ -89,6 +95,7 @@ fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, mode
             Interaction.TYPED, Interaction.DICTATION, Interaction.CORRECTION ->
                 typed.takeIf { it.isNotBlank() }?.let(Response::Typed)
             Interaction.ORDER -> if (order.size == exercise.payload.parts.size) Response.Order(order) else null
+            Interaction.MATCH -> if (matches.size == exercise.payload.parts.size) Response.Matches(matches) else null
             else -> null
         }
         fun check() = response()?.let { model.answer(it) } ?: Unit
@@ -138,6 +145,18 @@ fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, mode
                     exercise.payload.parts, item.state.order.ifEmpty { exercise.payload.parts.indices.toList() },
                     order, enabled = !answered,
                     onChange = { arranged = it.joinToString(",") },
+                )
+                Interaction.MATCH -> MatchAnswer(
+                    definitions = exercise.payload.parts,
+                    terms = exercise.payload.options,
+                    shown = item.state.order.ifEmpty { exercise.payload.parts.indices.toList() },
+                    chosen = if (answered) item.state.matched else matches,
+                    answered = answered,
+                    onChoose = { definition, term ->
+                        // A term fits one meaning only, so choosing it again moves it.
+                        val next = matches.filterValues { it != term }.filterKeys { it != definition } + (definition to term)
+                        matched = next.entries.joinToString(",") { "${it.key}:${it.value}" }
+                    },
                 )
                 else -> Unit
             }
@@ -338,4 +357,44 @@ private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String?) -> U
         confirmButton = { TextButton(onClick = { onSubmit(category, note.ifBlank { null }) }) { Text("Report") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/** Each meaning offers the words; the chosen word stays marked, and after checking, right or wrong. */
+@Composable
+private fun MatchAnswer(
+    definitions: List<String>,
+    terms: List<String>,
+    shown: List<Int>,
+    chosen: Map<Int, Int>,
+    answered: Boolean,
+    onChoose: (definition: Int, term: Int) -> Unit,
+) {
+    val status = LocalStatusColors.current
+    val order = terms.indices.sortedBy { terms[it].lowercase() }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        for (definition in shown) {
+            Panel {
+                Text(definitions[definition], style = MaterialTheme.typography.bodyLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    for (term in order) {
+                        FilterChip(
+                            selected = chosen[definition] == term,
+                            onClick = { onChoose(definition, term) },
+                            enabled = !answered,
+                            label = { Text(terms[term]) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                    }
+                }
+                if (answered) {
+                    val right = chosen[definition] == definition
+                    Text(
+                        if (right) "Correct" else "Correct word: ${terms[definition]}",
+                        color = if (right) status.success else status.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
+    }
 }

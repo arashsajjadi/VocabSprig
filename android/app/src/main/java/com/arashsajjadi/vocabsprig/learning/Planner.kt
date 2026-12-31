@@ -84,6 +84,8 @@ data class PlanInput(
 object Planner {
     const val MIN_NEW = 5
     const val MAX_NEW = 10
+    const val MIN_MATCH = 3
+    const val MAX_MATCH = 5
     private const val EXPOSURE_WAIT_MS = 24L * 60 * 60 * 1000
     private const val WEAK_ATTEMPTS = 8
     private const val WEAK_ACCURACY = 0.7
@@ -234,6 +236,13 @@ object Planner {
                 used += input.durations.of(question.second)
                 add(PlannedStep(StepKind.EXERCISE, Reason.LISTEN_IN_CONTEXT, Purpose.LEARNING, type = question.second, exerciseId = question.first))
             }
+        }
+
+        // One light first pass that links the new words to meanings, before they are tested one by one.
+        if (gaps.size >= MIN_MATCH && input.durations.of(ExerciseType.MATCHING) <= spare - used) {
+            used += input.durations.of(ExerciseType.MATCHING)
+            add(PlannedStep(StepKind.EXERCISE, Reason.PRACTISE_NEW_WORD, Purpose.PRACTICE, type = ExerciseType.MATCHING,
+                targets = gaps.take(MAX_MATCH)))
         }
 
         fun round(type: ExerciseType) = gaps.shuffled(random).map {

@@ -60,7 +60,7 @@ object Grader {
             Interaction.DICTATION -> gradeSentence((response as? Response.Typed)?.text.orEmpty(), payload.accepted)
             Interaction.MATCH -> {
                 val pairs = (response as? Response.Matches)?.pairs.orEmpty()
-                val correct = pairs.isNotEmpty() && pairs.all { (definition, term) -> definition == term }
+                val correct = pairs.size == payload.parts.size && pairs.all { (definition, term) -> definition == term }
                 Grade(if (correct) AnswerResult.CORRECT else AnswerResult.INCORRECT)
             }
             Interaction.WRITE, Interaction.SPEAK, Interaction.DIALOGUE ->

@@ -14,6 +14,7 @@ import com.arashsajjadi.vocabsprig.data.learner.SessionEntity
 import com.arashsajjadi.vocabsprig.data.learner.SessionItemEntity
 import com.arashsajjadi.vocabsprig.exercises.Closeness
 import com.arashsajjadi.vocabsprig.exercises.Exercise
+import com.arashsajjadi.vocabsprig.exercises.ExercisePayload
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Grader
 import com.arashsajjadi.vocabsprig.exercises.Interaction
@@ -76,6 +77,8 @@ data class ItemState(
     val attemptIndex: Int = 1,
     val activeMs: Long = 0,
     val recorded: Boolean = false,
+    /** Matching: the term chosen for each definition. */
+    val matched: Map<Int, Int> = emptyMap(),
     /** A listening passage was shown as text because no voice could read it. */
     val readAsText: Boolean = false,
     /** Placement progress, carried by the placement checkpoints. */
@@ -277,7 +280,7 @@ class SessionEngine(
     /** Grades a closed item. Misses are recorded at once; a correct answer waits for an optional rating. */
     suspend fun answer(sessionId: String, response: Response, activeMs: Long, canListen: Boolean = true): Feedback? = lock.withLock {
         val (item, state) = current(sessionId) ?: return null
-        val exercise = state.exerciseId?.let { content.exercise(it) } ?: return null
+        val exercise = exerciseOf(state) ?: return null
         if (state.result != null) return feedback(exercise, state)
         val grade = Grader.grade(exercise, response)
         var next = state.copy(
@@ -289,6 +292,7 @@ class SessionEngine(
             typed = (response as? Response.Typed)?.text,
             arranged = (response as? Response.Order)?.parts.orEmpty(),
             unchanged = response == Response.Unchanged,
+            matched = (response as? Response.Matches)?.pairs.orEmpty(),
             readAsText = !canListen && exercise.payload.skill == LISTENING_PASSAGE,
         )
         if (state.step.reason == Reason.PLACEMENT) {
@@ -304,7 +308,7 @@ class SessionEngine(
     /** Leaves the feedback screen, recording a correct answer with the learner's optional rating. */
     suspend fun proceed(sessionId: String, rating: Rating? = null): Unit = lock.withLock {
         val (item, state) = current(sessionId) ?: return
-        val exercise = state.exerciseId?.let { content.exercise(it) }
+        val exercise = exerciseOf(state)
         var next = state
         if (exercise != null && state.result != null && !state.recorded) next = record(item, state, exercise, rating)
         finishItem(item, next)
@@ -316,7 +320,7 @@ class SessionEngine(
         if (state.result == null || state.result == AnswerResult.CORRECT) return
         save(
             item,
-            state.copy(result = null, choice = null, typed = null, arranged = emptyList(), unchanged = false,
+            state.copy(result = null, choice = null, typed = null, arranged = emptyList(), unchanged = false, matched = emptyMap(),
                 closeness = Closeness.NONE, missed = emptyList(), recorded = false, attemptIndex = state.attemptIndex + 1),
             PENDING,
         )
@@ -324,7 +328,7 @@ class SessionEngine(
 
     suspend fun skip(sessionId: String): Unit = lock.withLock {
         val (item, state) = current(sessionId) ?: return
-        val exercise = state.exerciseId?.let { content.exercise(it) }
+        val exercise = exerciseOf(state)
         var next = state
         if (exercise != null && state.result == null && exercise.type.interaction != Interaction.WRITE &&
             exercise.type.interaction != Interaction.SPEAK
@@ -345,9 +349,17 @@ class SessionEngine(
     /** A disputed question stops counting and is kept in the local report list. */
     suspend fun report(sessionId: String, category: String, note: String?): Unit = lock.withLock {
         val (item, state) = current(sessionId) ?: return
-        val exercise = state.exerciseId?.let { content.exercise(it) } ?: return
-        dao.insertFlag(FlagEntity(ids.next(), "question", exercise.id, exercise.revision, category, note, clock.nowMs()))
-        store.invalidate(exercise.id, exercise.revision, category)
+        val exercise = exerciseOf(state) ?: return
+        // A matching item is built from one packaged item per word, which are what get disputed.
+        val disputed = if (exercise.type == ExerciseType.MATCHING) {
+            exercise.payload.targets.mapNotNull { matchingSource(it) }
+        } else {
+            listOf(exercise)
+        }
+        for (source in disputed) {
+            dao.insertFlag(FlagEntity(ids.next(), "question", source.id, source.revision, category, note, clock.nowMs()))
+            store.invalidate(source.id, source.revision, category)
+        }
         finishItem(item, state.copy(recorded = true))
     }
 
@@ -362,7 +374,7 @@ class SessionEngine(
         val items = dao.items(sessionId)
         for (item in items.filter { it.status == ANSWERED }) {
             val state = decode(item.payload)
-            val exercise = state.exerciseId?.let { content.exercise(it) } ?: continue
+            val exercise = exerciseOf(state) ?: continue
             if (!state.recorded) save(item, record(item, state, exercise, null), DONE)
         }
         val latest = dao.items(sessionId)
@@ -372,7 +384,8 @@ class SessionEngine(
         }
         val tokens = latest.map { it.attemptToken }
         val attempts = tokens.flatMap { token ->
-            listOfNotNull(dao.attemptByToken(token), dao.attemptByToken("$token#2"), dao.attemptByToken("$token#3"))
+            val pairs = (0 until Planner.MAX_MATCH).map { "$token:$it" }
+            (listOf(token, "$token#2", "$token#3") + pairs).mapNotNull { dao.attemptByToken(it) }
         }
         val scored = attempts.filter { it.result == AnswerResult.CORRECT.name || it.result == AnswerResult.INCORRECT.name || it.result == AnswerResult.DONT_KNOW.name }
         val introducedIds = latest.filter { it.kind == StepKind.STUDY.name && it.status == DONE }.mapNotNull { it.senseId }
@@ -536,15 +549,37 @@ class SessionEngine(
         )
     }
 
+    private suspend fun exerciseOf(state: ItemState): Exercise? =
+        if (state.step.type == ExerciseType.MATCHING) matching(state.step.targets) else state.exerciseId?.let { content.exercise(it) }
+
+    private suspend fun matchingSource(senseId: String): Exercise? =
+        content.exercisesFor(senseId).firstOrNull { it.type == ExerciseType.MATCHING }
+
+    /** One matching item over several words; index i of the terms belongs to index i of the definitions. */
+    private suspend fun matching(targets: List<String>): Exercise? {
+        val pairs = targets.take(Planner.MAX_MATCH).mapNotNull { senseId -> matchingSource(senseId)?.let { senseId to it } }
+        if (pairs.size < Planner.MIN_MATCH) return null
+        return Exercise(
+            id = MATCHING_ID, revision = 1, type = ExerciseType.MATCHING, senseId = null, passageId = null,
+            family = MATCHING_ID, partition = "practice",
+            payload = ExercisePayload(
+                prompt = pairs.first().second.payload.prompt,
+                parts = pairs.map { it.second.payload.definition.orEmpty() },
+                options = pairs.map { it.second.payload.term.orEmpty() },
+                targets = pairs.map { it.first },
+            ),
+        )
+    }
+
     private suspend fun question(item: SessionItemEntity, state: ItemState): ItemView? {
         var current = state
-        var exercise = current.exerciseId?.let { content.exercise(it) }
+        var exercise = exerciseOf(current)
         if (exercise == null) {
             exercise = choose(item, current) ?: return null
             current = current.copy(exerciseId = exercise.id, order = displayOrder(exercise, item))
             save(item, current)
-        } else if (current.order.isEmpty() && exercise.payload.parts.isNotEmpty()) {
-            current = current.copy(order = displayOrder(exercise, item))
+        } else if (current.exerciseId == null || current.order.isEmpty() && exercise.payload.parts.isNotEmpty()) {
+            current = current.copy(exerciseId = exercise.id, order = displayOrder(exercise, item))
             save(item, current)
         }
         val sense = (exercise.senseId ?: current.step.senseId)?.let { content.sense(it) }
@@ -594,7 +629,7 @@ class SessionEngine(
 
     private fun substitutes(type: ExerciseType): List<ExerciseType> = when (type) {
         ExerciseType.LISTEN_AND_CHOOSE -> listOf(ExerciseType.MEANING_IN_CONTEXT)
-        ExerciseType.MEANING_IN_CONTEXT -> listOf(ExerciseType.LISTEN_AND_CHOOSE, ExerciseType.MATCHING)
+        ExerciseType.MEANING_IN_CONTEXT -> listOf(ExerciseType.LISTEN_AND_CHOOSE)
         ExerciseType.CLOZE -> listOf(ExerciseType.DEFINITION_RECALL)
         ExerciseType.DEFINITION_RECALL -> listOf(ExerciseType.CLOZE)
         ExerciseType.DELAYED_RECALL -> listOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
@@ -604,6 +639,7 @@ class SessionEngine(
     }
 
     private suspend fun record(item: SessionItemEntity, state: ItemState, exercise: Exercise, rating: Rating?): ItemState {
+        if (exercise.type == ExerciseType.MATCHING) return recordPairs(item, state, exercise)
         val senseId = exercise.senseId ?: state.step.senseId ?: ""
         val token = if (state.attemptIndex == 1) item.attemptToken else "${item.attemptToken}#${state.attemptIndex}"
         store.recordAnswer(
@@ -634,12 +670,52 @@ class SessionEngine(
         return state.copy(recorded = true)
     }
 
+    /** Elimination can give a pair away, so matching is practice and never schedules a review. */
+    private suspend fun recordPairs(item: SessionItemEntity, state: ItemState, exercise: Exercise): ItemState {
+        val graded = state.result == AnswerResult.CORRECT || state.result == AnswerResult.INCORRECT
+        val targets = exercise.payload.targets
+        targets.forEachIndexed { index, senseId ->
+            val source = matchingSource(senseId) ?: return@forEachIndexed
+            val result = if (!graded) {
+                state.result ?: AnswerResult.SKIPPED
+            } else if (state.matched[index] == index) {
+                AnswerResult.CORRECT
+            } else {
+                AnswerResult.INCORRECT
+            }
+            store.recordAnswer(
+                AnswerInput(
+                    senseId = senseId,
+                    senseRevision = content.sense(senseId)?.revision ?: 1,
+                    questionId = source.id,
+                    questionRevision = source.revision,
+                    exercise = source.type.code,
+                    channel = source.channel,
+                    skill = null,
+                    purpose = Purpose.PRACTICE,
+                    result = result,
+                    hintUsed = state.hintUsed,
+                    attemptIndex = state.attemptIndex,
+                    independent = false,
+                    activeMs = state.activeMs / targets.size,
+                    stemId = source.family,
+                    responseMode = exercise.type.interaction.name.lowercase(),
+                    attemptToken = "${item.attemptToken}:$index",
+                    learnerRating = null,
+                ),
+            )
+        }
+        return state.copy(recorded = true)
+    }
+
     private fun feedback(exercise: Exercise, state: ItemState): Feedback {
         val result = state.result ?: AnswerResult.SKIPPED
         val payload = exercise.payload
         val answer = when (exercise.type.interaction) {
             Interaction.CHOICE -> payload.correct?.let { payload.options.getOrNull(it) }
             Interaction.ORDER -> payload.orders.firstOrNull()?.joinToString(" ") { payload.parts[it] }
+            Interaction.MATCH -> payload.parts.indices.filter { state.matched[it] != it }
+                .joinToString("\n") { "${payload.options[it]}: ${payload.parts[it]}" }.ifEmpty { null }
             else -> payload.accepted.firstOrNull()
         }
         val evidence = state.attemptIndex == 1 && !state.hintUsed &&
@@ -652,7 +728,7 @@ class SessionEngine(
             missed = state.missed,
             correctAnswer = answer,
             explanation = payload.explanation,
-            canRate = result == AnswerResult.CORRECT && evidence && !state.recorded,
+            canRate = result == AnswerResult.CORRECT && evidence && !state.recorded && exercise.type != ExerciseType.MATCHING,
             canRetry = result != AnswerResult.CORRECT && result != AnswerResult.SKIPPED && typedLike && state.attemptIndex < 3,
         )
     }
@@ -689,6 +765,7 @@ class SessionEngine(
         const val RETURN_GAP_DAYS = 3
         const val MAX_ITEM_MS = 5L * 60 * 1000
         const val LISTENING_PASSAGE = "listening"
+        const val MATCHING_ID = "vs.match"
         val AUDIO_REQUIRED = setOf(
             ExerciseType.LISTEN_AND_CHOOSE, ExerciseType.DICTATION, ExerciseType.LISTEN_AND_COMPLETE, ExerciseType.MINIMAL_PAIRS,
         )

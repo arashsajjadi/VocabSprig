@@ -70,6 +70,7 @@ class GoldenLessonTest {
             Interaction.CHOICE -> Response.Choice(payload.correct!!)
             Interaction.TYPED, Interaction.DICTATION -> Response.Typed(payload.accepted.first())
             Interaction.ORDER -> Response.Order(payload.orders.first())
+            Interaction.MATCH -> Response.Matches(payload.parts.indices.associateWith { it })
             Interaction.CORRECTION -> if (payload.unchanged) Response.Unchanged else Response.Typed(payload.accepted.first())
             else -> error("unexpected ${exercise.type}")
         }
@@ -131,6 +132,9 @@ class GoldenLessonTest {
         assertTrue("reading passage", "EXERCISE:E16" in seen)
         assertTrue("word order bridge", "EXERCISE:E07" in seen)
         assertTrue("recommendation", "production:E23" in seen)
+        val matched = db.dao().allAttempts().filter { it.exercise == "E04" }
+        assertEquals("one matching result per word", 5, matched.map { it.senseId }.distinct().size)
+        assertTrue(matched.all { it.result == "CORRECT" && it.purpose == "PRACTICE" })
 
         val summary = engine.finish(start.sessionId)!!
         assertEquals(golden, summary.introduced.map { it.lemma })

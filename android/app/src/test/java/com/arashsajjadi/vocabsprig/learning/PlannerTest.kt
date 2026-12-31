@@ -99,8 +99,11 @@ class PlannerTest {
         assertEquals(listOf("mitigate", "viable"), steps.single { it.kind == StepKind.PRODUCTION }.targets)
         assertEquals(List(5) { Reason.VERIFY }, steps.takeLast(5).map { it.reason })
         val retrieval = steps.filter { it.reason == Reason.PRACTISE_NEW_WORD }
-        assertEquals(10, retrieval.size)
-        assertTrue(retrieval.zipWithNext().none { (a, b) -> a.senseId == b.senseId })
+        assertEquals(ExerciseType.MATCHING, retrieval.first().type)
+        assertEquals(gaps, retrieval.first().targets)
+        val single = retrieval.drop(1)
+        assertEquals(10, single.size)
+        assertTrue(single.zipWithNext().none { (a, b) -> a.senseId == b.senseId })
     }
 
     @Test
