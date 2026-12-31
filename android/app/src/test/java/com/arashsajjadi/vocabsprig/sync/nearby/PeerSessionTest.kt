@@ -32,7 +32,8 @@ class PeerSessionTest {
         var identity = testIdentity()
         val session = PeerSession(
             device.engine, device.db, keys, { identity }, device.clock, File(directory, "${device.name}/work"),
-            idleTimeoutMs = 5_000, confirmTimeoutMs = 5_000,
+            // Generous, so a busy build machine can't fail a test; no test here waits for one to expire.
+            idleTimeoutMs = 30_000, confirmTimeoutMs = 30_000,
         )
         val asked = mutableListOf<PairingRequest>()
         var accepts = true
@@ -76,7 +77,7 @@ class PeerSessionTest {
             }
         val first = side(initiator, client, Role.INITIATOR) {}
         val second = side(listener, server, Role.LISTENER) { onListenerStep(it, server) }
-        withTimeout(30_000) { first.await() to second.await() }
+        withTimeout(90_000) { first.await() to second.await() }
     }
 
     private suspend fun TestDevice.studied(day: Int, vararg senses: String) {
