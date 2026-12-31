@@ -49,7 +49,8 @@ class ReminderNotifier(private val context: Context) {
             // A reminder nobody saw in time should not linger into the next day.
             .setTimeoutAfter(ReminderPolicy.FRESH_MS)
         if (message is Message.Due) {
-            builder.addAction(0, "Start a short review", open(REVIEW_REQUEST, ACTION_SHORT_REVIEW))
+            val label = if (message.unfinished) "Continue" else "Start a short review"
+            builder.addAction(0, label, open(REVIEW_REQUEST, ACTION_SHORT_REVIEW))
         }
         builder.addAction(0, "Snooze", snooze())
         manager.notify(ID, builder.build())

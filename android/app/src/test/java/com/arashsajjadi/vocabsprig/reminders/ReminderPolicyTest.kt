@@ -99,7 +99,8 @@ class ReminderPolicyTest {
     fun dueReviewsComeFirstAndNothingWaitingSendsNothing() {
         fun message(situation: Situation) = (decide(at(2, 18), situation = situation) as Decision.Post).message
         val open = waiting.copy(lessonOpen = true, behindPlan = true)
-        assertEquals(Message.Due(4, 3), message(open))
+        assertEquals(Message.Due(4, 3, unfinished = true), message(open))
+        assertEquals(Message.Due(4, 3), message(waiting))
         assertEquals(Message.LessonWaiting, message(open.copy(due = 0)))
         assertEquals(Message.PlanBehind, message(open.copy(due = 0, lessonOpen = false)))
         assertEquals(Message.NewLesson, message(waiting.copy(due = 0)))

@@ -46,7 +46,8 @@ data class Situation(
 )
 
 sealed interface Message {
-    data class Due(val count: Int, val minutes: Int?) : Message
+    /** [unfinished]: an open session has to be continued before a new review can start. */
+    data class Due(val count: Int, val minutes: Int?, val unfinished: Boolean = false) : Message
     data object LessonWaiting : Message
     data object PlanBehind : Message
     data object NewLesson : Message
@@ -148,7 +149,7 @@ object ReminderPolicy {
             if (recent || posted.any { it >= slot }) return Decision.Skip("already reminded")
         }
         val message = when {
-            situation.due > 0 -> Message.Due(situation.due, situation.estimatedMinutes)
+            situation.due > 0 -> Message.Due(situation.due, situation.estimatedMinutes, situation.lessonOpen)
             situation.lessonOpen -> Message.LessonWaiting
             situation.behindPlan -> Message.PlanBehind
             situation.newWordsReady -> Message.NewLesson
