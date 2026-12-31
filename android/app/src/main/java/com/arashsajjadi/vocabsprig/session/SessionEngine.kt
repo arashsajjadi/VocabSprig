@@ -331,7 +331,14 @@ class SessionEngine(
         val lastAudit = sessions.firstOrNull { it.kind == AUDIT_SESSION }?.studyDay
         val today = StudyDay.of(clock.nowMs(), store.learner().zone)
         if (!Audit.isDue(today, lastAudit, sessions.lastOrNull()?.studyDay)) return false
-        return store.allSenseStates().values.count { Audit.pool(it) != null } >= Audit.MIN_ELIGIBLE
+        val disputed = store.invalidations()
+        var ready = 0
+        for (state in store.allSenseStates().values) {
+            if (Audit.pool(state) != null && unseenPrompts(state, disputed).isNotEmpty() && ++ready == Audit.MIN_ELIGIBLE) {
+                return true
+            }
+        }
+        return false
     }
 
     private suspend fun auditOpening(input: PlanInput): Opening {
@@ -352,17 +359,21 @@ class SessionEngine(
         val disputed = store.invalidations()
         return input.states.values.mapNotNull { state ->
             val pool = Audit.pool(state) ?: return@mapNotNull null
-            val prompts = content.exercisesFor(state.senseId)
-                .filter { it.partition == "assessment" && it.family !in state.seenStems }
-                .filter { QuestionKey(it.id, it.revision) !in disputed }
-                .mapNotNull { exercise -> exercise.channel?.let { it to exercise.id } }
-                .toMap()
+            val prompts = unseenPrompts(state, disputed)
             if (prompts.isEmpty()) return@mapNotNull null
             val known = catalogue[state.senseId]
             val topic = known?.topic ?: content.detail(state.senseId)?.topics?.firstOrNull()?.id.orEmpty()
             AuditCandidate(state.senseId, pool, topic, known?.band ?: content.sense(state.senseId)?.band, prompts)
         }
     }
+
+    /** The held-out prompts, by channel, that the audit can still ask about a word. */
+    private suspend fun unseenPrompts(state: SenseState, disputed: Set<QuestionKey>): Map<Channel, String> =
+        content.exercisesFor(state.senseId)
+            .filter { it.partition == "assessment" && it.family !in state.seenStems }
+            .filter { QuestionKey(it.id, it.revision) !in disputed }
+            .mapNotNull { exercise -> exercise.channel?.let { it to exercise.id } }
+            .toMap()
 
     private suspend fun practiceSteps(input: PlanInput, practice: Practice): List<PlannedStep> {
         val canSpeak = capabilities().canSpeak

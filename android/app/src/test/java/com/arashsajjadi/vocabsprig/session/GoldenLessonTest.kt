@@ -341,6 +341,18 @@ class GoldenLessonTest {
         assertTrue(db.dao().allAttempts().filter { it.questionId in asked }.all { it.purpose == "AUDIT" })
         assertTrue(known.all { store.senseState(it).memory.isEmpty() })
         assertEquals(false, engine.auditDue())
+
+        // Later weeks: the check is offered only while unused prompts remain, never as an empty session.
+        var day = 15
+        calendar.at(day)
+        while (engine.auditDue() && day < 100) {
+            val again = (engine.start(SessionRequest(audit = true)) as StartResult.Started).sessionId
+            assertTrue(play(engine, again).isNotEmpty())
+            engine.finish(again)
+            day += 7
+            calendar.at(day)
+        }
+        assertTrue(day < 100)
     }
 
     @Test
