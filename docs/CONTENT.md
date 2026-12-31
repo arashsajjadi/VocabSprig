@@ -1,0 +1,62 @@
+# Content record
+
+The vocabulary, lessons and tasks in the app are built from `dataset-builder/content/` by
+`dataset-builder/build.py`. Every build writes its counts to `android/app/build/reports/content/`.
+
+## What ships (content version 2026.12.1)
+
+| Item | Count |
+|---|---|
+| Word meanings (senses) eligible for study | 1,570 |
+| Words and phrases | 1,528 |
+| Exercise items generated from them | 30,452 |
+| Reading and listening passages | 62 |
+| Writing and speaking tasks | 174 |
+| Minimal-pair items | 62 |
+| Topics / goal profiles | 24 / 18 |
+
+Frequency evidence comes from wordfreq (CC BY-SA 4.0) and pronunciations from CMUdict (BSD-2); 446 senses
+have no frequency band (mostly phrases) and 32 have no dictionary pronunciation. See
+[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+## How it was made
+
+Definitions, examples, passages and tasks were written for this project with AI assistance, not copied from
+dictionaries, coursebooks or test materials. Originality has not been checked with a plagiarism tool.
+
+## Automated checks
+
+An entry that breaks a rule is quarantined and never reaches the app. The rules include: known parts of
+speech, registers, tags and topics; a definition of sensible length that does not contain the answer; two
+study sentences, one practice sentence and two held-back check sentences, each containing a listed form and
+not repeating the word elsewhere; no near-duplicate or reused sentences; at least one collocation;
+distractors that are not synonyms or forms of the answer; unique meanings; and, for passages and tasks,
+target words that really appear and answer keys that are consistent. Wrong options are never duplicates of
+the right definition or forms.
+
+## Review status
+
+- **Human review: none** (0 of 1,570 entries).
+- **Psychometric calibration: none.** Difficulty bands are frequency-based.
+
+## Known limitations
+
+- Synonym lists are loose; some multiple-choice items may have a defensible second answer (they affect only
+  practice, and every question can be reported).
+- Canadian civic, traffic, tenancy and science facts come from general knowledge and were not checked
+  against official sources; several vary by province.
+- Usage and regional notes were not checked against a dictionary.
+- Passages had no second reader, and invented names were not searched for.
+- Task timings and length limits are the app's own settings, not official exam rules; only some model
+  answers were proofread.
+- Picture tasks describe the scene in words. Repeat, dictation and lecture tasks in exam sets say there is no
+  recording and use read-then-look-away instead.
+- Polysemy levels are our own judgement.
+
+## Rebuild and check
+
+```bash
+python3 dataset-builder/check_content.py      # every rule, per entry
+python3 dataset-builder/assign_ids.py         # stable ids for new items
+python3 -m unittest discover -s dataset-builder/tests
+```
