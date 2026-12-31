@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "runtime": "LiteRT-LM 0.21.0",
+  "models": [
+    {
+      "id": "gemma-4-e2b-it",
+      "name": "Gemma 4 E2B",
+      "role": "default",
+      "fileName": "gemma-4-E2B-it.litertlm",
+      "bytes": 2481831936,
+      "sha256": "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
+      "revision": "c6a1202a829ddd234650c1adaebfa7215c935c8b",
+      "licence": "Apache-2.0",
+      "source": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm",
+      "minimumRamMb": 5500
+    },
+    {
+      "id": "gemma-4-e4b-it",
+      "name": "Gemma 4 E4B",
+      "role": "larger",
+      "fileName": "gemma-4-E4B-it.litertlm",
+      "bytes": 3486040064,
+      "sha256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
+      "revision": "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
+      "licence": "Apache-2.0",
+      "source": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm",
+      "minimumRamMb": 7500
+    }
+  ]
+}
