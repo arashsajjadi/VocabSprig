@@ -22,6 +22,17 @@ class GuardsTest {
     }
 
     @Test
+    fun aRegularEndingTheCatalogueDoesNotListStillCounts() {
+        assertTrue(TargetWord("congestion").usedIn("Thank you for your congestions."))
+        assertTrue(TargetWord("agree").usedIn("We agreed at once."))
+        assertTrue(TargetWord("carry").usedIn("The work carried on."))
+        assertTrue(TargetWord("stop").usedIn("The rain stopped."))
+        assertTrue(TargetWord("reach").usedIn("She reaches the summit."))
+        assertFalse(TargetWord("ten").usedIn("I tend to agree."))
+        assertFalse(mitigate.usedIn("The mitigation plan is late."))
+    }
+
+    @Test
     fun aSentenceWithoutItsTargetIsCaughtBeforeTheModel() {
         assertEquals(mitigate, InputGuard.missingTarget("The dam helped.", listOf(mitigate)))
         assertNull(InputGuard.missingTarget("Trees mitigate heat.", listOf(mitigate, goOver)))
