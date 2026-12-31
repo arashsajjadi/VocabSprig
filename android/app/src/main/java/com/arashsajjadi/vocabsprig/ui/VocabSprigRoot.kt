@@ -111,8 +111,11 @@ fun VocabSprigRoot(graph: AppGraph) {
             when (val result = graph.sessions.start(request)) {
                 is StartResult.Started -> nav.navigate(SessionRoute(result.sessionId))
                 StartResult.NothingToLearn -> message(
-                    if (request.reviewOnly) "No reviews are due right now."
-                    else "Nothing is due and there are no new words here. Try another topic.",
+                    when {
+                        request.practice != null -> "None of those words has a matching exercise yet."
+                        request.reviewOnly -> "No reviews are due right now."
+                        else -> "Nothing is due and there are no new words here. Try another topic."
+                    },
                 )
                 StartResult.NoGoal -> nav.navigate(GoalRoute)
             }
@@ -247,6 +250,8 @@ fun VocabSprigRoot(graph: AppGraph) {
                             graph,
                             onStartLesson = { collection, theme -> startSession(SessionRequest(collection, theme)) },
                             onReview = { startSession(SessionRequest(reviewOnly = true)) },
+                            onPractise = { startSession(SessionRequest(practice = it)) },
+                            onContinue = { nav.navigate(SessionRoute(it)) },
                             onPlacement = { nav.navigate(PlacementRoute) },
                         )
                     }

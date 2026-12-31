@@ -3,40 +3,115 @@ package com.arashsajjadi.vocabsprig.ui.learn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.CollectionEntity
 import com.arashsajjadi.vocabsprig.data.content.TopicEntity
+import com.arashsajjadi.vocabsprig.learning.Practice
+import com.arashsajjadi.vocabsprig.learning.Skill
+import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.session.LessonPreview
+import com.arashsajjadi.vocabsprig.session.SessionRequest
+import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
+import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
-import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
+import com.arashsajjadi.vocabsprig.ui.today.lessonFacts
+import com.arashsajjadi.vocabsprig.ui.today.plural
 
-private data class LearnData(val topics: List<TopicEntity>, val collections: List<CollectionEntity>)
+private data class OpenSession(val id: String, val title: String)
 
-/** U09: the same course, entered by topic, by collection or for review. */
+private data class LearnData(
+    val topics: List<TopicEntity>,
+    val collections: List<CollectionEntity>,
+    val open: OpenSession?,
+    val next: LessonPreview?,
+    val due: Int,
+    val difficult: Int,
+    val learned: Boolean,
+)
+
+private val SKILLS = listOf(
+    Skill.LISTENING to "Listening",
+    Skill.SPELLING to "Spelling",
+    Skill.USAGE to "Usage",
+    Skill.COLLOCATION to "Collocations",
+    Skill.WORD_FORMATION to "Word forms",
+)
+
+private val SPOKEN_SKILLS = setOf(Skill.LISTENING, Skill.SPELLING)
+
+/** U09: the current lesson first, then review, targeted practice, assessment and other ways in. */
 @Composable
 fun LearnScreen(
     graph: AppGraph,
     onStartLesson: (collectionId: String?, theme: String?) -> Unit,
     onReview: () -> Unit,
+    onPractise: (Practice) -> Unit,
+    onContinue: (sessionId: String) -> Unit,
     onPlacement: () -> Unit,
 ) {
-    val data by loadOnResume {
-        val topicsWithWords = graph.content.database().dao().allSenseTopics().filter { it.isPrimary }.map { it.topicId }.toSet()
-        LearnData(graph.content.topics().filter { it.id in topicsWithWords }, graph.content.collections())
-    }
+    val data by loadOnResume { load(graph) }
+    val voice by graph.speaker.status.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { graph.speaker.start() }
     val learn = data ?: return LoadingState()
+
     ScreenColumn {
-        PrimaryButton("Start lesson", onClick = { onStartLesson(null, null) })
-        SecondaryButton("Review only", onClick = onReview)
+        val open = learn.open
+        if (open != null) {
+            Panel {
+                Text("You have a session in progress", style = MaterialTheme.typography.titleMedium)
+                Secondary(open.title)
+            }
+            PrimaryButton("Resume", onClick = { onContinue(open.id) })
+            Secondary("Finish it, or stop it for today, to start something else.")
+            return@ScreenColumn
+        }
+
+        DailyLesson(learn.next) { onStartLesson(null, null) }
+
+        SectionTitle("Review and practise")
+        if (learn.due > 0) {
+            NavRow("Smart review", onReview, detail = "${learn.due} ${plural(learn.due, "word")} due")
+        } else {
+            Secondary("Smart review: nothing is due now.")
+        }
+        if (learn.difficult > 0) {
+            NavRow(
+                "Difficult words", { onPractise(Practice.Difficult) },
+                detail = "${learn.difficult} ${plural(learn.difficult, "word")} you keep missing",
+            )
+        } else {
+            Secondary("Difficult words: none yet. A word appears here after repeated misses.")
+        }
+        if (learn.learned) {
+            Text("Practise one skill", style = MaterialTheme.typography.titleSmall)
+            val spoken = voice == VoiceStatus.READY
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                SKILLS.filter { spoken || it.first !in SPOKEN_SKILLS }.forEach { (skill, title) ->
+                    AssistChip(onClick = { onPractise(Practice.OneSkill(skill)) }, label = { Text(title) })
+                }
+            }
+            if (!spoken && voice != VoiceStatus.STARTING) {
+                Secondary("Listening and spelling practice need an offline English voice on this phone.")
+            }
+            Secondary("Extra practice never moves a review date.")
+        } else {
+            Secondary("Skill practice opens after your first lesson.")
+        }
+        NavRow("Adaptive assessment", onPlacement, detail = "Changes where new words start, not your history.")
+
         SectionTitle("Choose a topic")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             learn.topics.forEach { topic ->
@@ -47,8 +122,37 @@ fun LearnScreen(
         learn.collections.forEach { collection ->
             NavRow(collection.title, { onStartLesson(collection.id, null) }, detail = collection.description)
         }
-        SectionTitle("Level")
-        NavRow("Check your level again", onPlacement, detail = "Changes where new words start, not your history.")
         Secondary("Your goal decides which words come first. Change it in Settings.")
     }
+}
+
+@Composable
+private fun DailyLesson(next: LessonPreview?, onStart: () -> Unit) {
+    if (next == null) {
+        Secondary("Daily lesson: nothing is due and this goal has no new words left.")
+        return
+    }
+    Panel {
+        Secondary("Daily lesson")
+        Text(next.title, style = MaterialTheme.typography.titleMedium)
+        next.task?.let { Secondary("You will work towards: $it") }
+        Secondary(lessonFacts(next))
+    }
+    PrimaryButton("Start lesson", onClick = onStart)
+}
+
+private suspend fun load(graph: AppGraph): LearnData {
+    val topicsWithWords = graph.content.database().dao().allSenseTopics().filter { it.isPrimary }.map { it.topicId }.toSet()
+    val open = graph.sessions.openSession()
+    val states = graph.store.allSenseStates().values
+    val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
+    return LearnData(
+        topics = graph.content.topics().filter { it.id in topicsWithWords },
+        collections = graph.content.collections(),
+        open = open?.let { OpenSession(it.id, it.title) },
+        next = if (open == null) graph.sessions.preview(SessionRequest()) else null,
+        due = graph.learnerDatabase.dao().dueCount(today),
+        difficult = states.count { it.instructedAtMs != null && it.isDifficult },
+        learned = states.any { it.instructedAtMs != null },
+    )
 }
