@@ -1,6 +1,7 @@
 package com.arashsajjadi.vocabsprig.speech
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -148,7 +149,7 @@ class SpeechPackStore(
             total to digest.digest().joinToString("") { "%02x".format(it) }
         }
 
-    private fun extract(archive: File, pack: SpeechPack, file: PackFile) {
+    private suspend fun extract(archive: File, pack: SpeechPack, file: PackFile) {
         val target = folder(pack)
         val partial = File(directory, "${pack.id}.part")
         partial.deleteRecursively()
@@ -156,6 +157,7 @@ class SpeechPackStore(
         val wanted = file.extract.toMutableSet()
         TarArchiveInputStream(BZip2CompressorInputStream(archive.inputStream().buffered())).use { tar ->
             while (wanted.isNotEmpty()) {
+                currentCoroutineContext().ensureActive()
                 val entry = tar.nextEntry ?: break
                 // Only "<folder>/<listed name>" files are written, so an entry can't escape the folder.
                 val parts = entry.name.removePrefix("./").split('/')

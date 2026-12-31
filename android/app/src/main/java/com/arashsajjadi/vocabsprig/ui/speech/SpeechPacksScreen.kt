@@ -65,6 +65,7 @@ fun SpeechPacksScreen(graph: AppGraph) {
             Panel {
                 Text("Copying and checking $name", style = MaterialTheme.typography.titleMedium)
                 LinearProgressIndicator()
+                LinkButton("Cancel", model::cancelInstall)
             }
         }
         PrimaryButton("Add files", { pick.launch(arrayOf("*/*")) }, enabled = ui.installing == null)

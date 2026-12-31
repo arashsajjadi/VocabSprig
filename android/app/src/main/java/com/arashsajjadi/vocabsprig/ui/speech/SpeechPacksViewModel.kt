@@ -14,6 +14,8 @@ import com.arashsajjadi.vocabsprig.speech.SpeechCheck
 import com.arashsajjadi.vocabsprig.speech.SpeechPack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,10 +52,12 @@ class SpeechPacksViewModel(private val graph: AppGraph) : ViewModel() {
         _ui.update { it.copy(rows = rows, voices = speech.neuralVoices()) }
     }
 
+    private var installing: Job? = null
+
     /** Installs each chosen file, then says what became ready and what is still missing. */
     fun install(resolver: ContentResolver, files: List<Uri>) {
         if (_ui.value.installing != null) return
-        viewModelScope.launch {
+        installing = viewModelScope.launch {
             val completed = mutableSetOf<String>()
             val waiting = mutableMapOf<String, List<String>>()
             val refused = mutableListOf<String>()
@@ -75,6 +79,9 @@ class SpeechPacksViewModel(private val graph: AppGraph) : ViewModel() {
                     }
                 }
             } catch (e: CancellationException) {
+                // Shown once the copy has really stopped, so another one can't start beside it.
+                _ui.update { it.copy(installing = null, message = "Stopped.") }
+                withContext(NonCancellable) { refresh() }
                 throw e
             } catch (e: Exception) {
                 refused.add("A file could not be read")
@@ -88,6 +95,10 @@ class SpeechPacksViewModel(private val graph: AppGraph) : ViewModel() {
             refresh()
             if (completed.isNotEmpty()) check()
         }
+    }
+
+    fun cancelInstall() {
+        installing?.cancel()
     }
 
     /** Checks the installed engines, so a pack that does not work on this phone is found straight away. */
