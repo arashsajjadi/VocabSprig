@@ -782,14 +782,18 @@ class SessionEngine(
             LessonRules.measuresKnowledge(channel, Purpose.valueOf(it.purpose), AnswerResult.valueOf(it.result), it.independent, it.attemptIndex)
         }
         val taught = dao.senseStates().filter { it.instructedAt != null }.map { it.senseId }
-        val topics = (attempts.map { it.senseId } + taught).filter { it.isNotEmpty() }.distinct()
-            .associateWith { content.detail(it)?.topics?.firstOrNull()?.id }
+        val details = (attempts.map { it.senseId } + taught).filter { it.isNotEmpty() }.distinct()
+            .associateWith { content.detail(it) }
+        fun topic(senseId: String) = details[senseId]?.topics?.firstOrNull()?.id
         return LessonRules.topicStats(
             attempts.mapNotNull { attempt ->
-                val topic = topics[attempt.senseId] ?: return@mapNotNull null
-                TopicAnswer(attempt.senseId, topic, attempt.result == AnswerResult.CORRECT.name, attempt.occurredAt)
+                TopicAnswer(
+                    attempt.senseId, topic(attempt.senseId) ?: return@mapNotNull null,
+                    attempt.result == AnswerResult.CORRECT.name, attempt.occurredAt,
+                    channel = attempt.channel?.let(Channel::valueOf), band = details[attempt.senseId]?.sense?.band,
+                )
             },
-            taught.mapNotNull { topics[it] },
+            taught.mapNotNull(::topic),
         )
     }
 

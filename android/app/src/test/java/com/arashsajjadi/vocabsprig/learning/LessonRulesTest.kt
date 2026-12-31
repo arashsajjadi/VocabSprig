@@ -20,7 +20,19 @@ class LessonRulesTest {
             TopicAnswer("b", "water", correct = false, atMs = 3),
             TopicAnswer("a", "water", correct = false, atMs = 86_400_000),
         )
-        assertEquals(mapOf("water" to TopicStat(3, 1, 1), "law" to TopicStat(0, 0, 1)), LessonRules.topicStats(answers, listOf("water", "law")))
+        val stats = LessonRules.topicStats(answers, listOf("water", "law"))
+        assertEquals(3 to 1, stats.getValue("water").let { it.attempts to it.correct })
+        assertEquals(1.0 / 3, stats.getValue("water").accuracy, 1e-9)
+        assertEquals(TopicStat(0, 0, 1), stats.getValue("law"))
+
+        // Failing hard recall says nothing about a topic next to passing easy recognition of another.
+        val mixed = listOf(
+            TopicAnswer("c", "water", correct = false, atMs = 1, channel = Channel.PRODUCTIVE, band = 4),
+            TopicAnswer("d", "law", correct = true, atMs = 2, channel = Channel.RECEPTIVE, band = 1),
+            TopicAnswer("e", "law", correct = true, atMs = 3, channel = Channel.RECEPTIVE, band = 1),
+        )
+        val compared = LessonRules.topicStats(mixed, emptyList())
+        assertEquals(compared.getValue("water").accuracy, compared.getValue("law").accuracy, 1e-9)
     }
 
     @Test

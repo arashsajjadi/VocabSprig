@@ -96,7 +96,7 @@ internal class Simulation(
     private var unnecessary = 0
     private val skippedKnown = HashSet<String>()
 
-    private data class Attempt(val day: Long, val senseId: String, val correct: Boolean, val atMs: Long)
+    private data class Attempt(val day: Long, val senseId: String, val correct: Boolean, val atMs: Long, val channel: Channel?)
 
     private val start = LocalDate.of(2027, 3, 1).toEpochDay()
     private val zone = "UTC"
@@ -287,7 +287,7 @@ internal class Simulation(
             )
         }
         if (LessonRules.measuresKnowledge(type.channel, step.purpose, result, independent = true, attemptIndex = 1)) {
-            attempts += Attempt(start + day, id, result == AnswerResult.CORRECT, nowMs())
+            attempts += Attempt(start + day, id, result == AnswerResult.CORRECT, nowMs(), type.channel)
         }
         return result
     }
@@ -298,11 +298,14 @@ internal class Simulation(
     }
 
     private val topicOfSense = candidates.associate { it.senseId to it.topic }
+    private val bandOfSense = candidates.associate { it.senseId to it.band }
 
     private fun topicStats(): Map<String, TopicStat> {
         val since = start + day - 30
         return LessonRules.topicStats(
-            attempts.filter { it.day >= since }.map { TopicAnswer(it.senseId, topicOfSense.getValue(it.senseId), it.correct, it.atMs) },
+            attempts.filter { it.day >= since }.map {
+                TopicAnswer(it.senseId, topicOfSense.getValue(it.senseId), it.correct, it.atMs, it.channel, bandOfSense[it.senseId])
+            },
             states.values.filter { it.instructedAtMs != null }.map { topicOfSense.getValue(it.senseId) },
         )
     }

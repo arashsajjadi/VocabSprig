@@ -45,8 +45,15 @@ data class PlannedStep(
     val collectionId: String? = null,
 )
 
-data class TopicStat(val attempts: Int = 0, val correct: Int = 0, val introduced: Int = 0, val lastStudiedDay: Long = 0) {
-    val accuracy: Double get() = if (attempts == 0) 0.0 else correct.toDouble() / attempts
+data class TopicStat(
+    val attempts: Int = 0,
+    val correct: Int = 0,
+    val introduced: Int = 0,
+    val lastStudiedDay: Long = 0,
+    /** The success rate allowing for how hard the questions were, when it was measured that way. */
+    val comparable: Double? = null,
+) {
+    val accuracy: Double get() = comparable ?: if (attempts == 0) 0.0 else correct.toDouble() / attempts
 }
 
 /** A reading or listening passage, or a production task, that can carry a group of new words. */
@@ -307,8 +314,10 @@ object Planner {
             ExerciseType.SENTENCE_BUILDING, ExerciseType.COLLOCATION,
             ExerciseType.ERROR_CORRECTION, ExerciseType.WORD_FORMATION,
         )
+        // The starting format rotates from lesson to lesson, so each one gets its turn.
+        val first = random.nextInt(guided.size)
         for ((index, senseId) in gaps.take(3).withIndex()) {
-            val type = guided[index % guided.size]
+            val type = guided[(first + index) % guided.size]
             if (input.durations.of(type) > spare - used) break
             used += input.durations.of(type)
             add(PlannedStep(StepKind.EXERCISE, Reason.USE_IT, Purpose.PRACTICE, senseId = senseId, type = type))
@@ -316,14 +325,16 @@ object Planner {
 
         val task = materials.filter { it.kind == Material.Kind.TASK && it.targets.any(targetSet::contains) }
             .maxByOrNull { it.targets.count(targetSet::contains) }
-        val production = task?.let {
+        val longTask = task?.let {
             PlannedStep(StepKind.PRODUCTION, Reason.PRODUCE, Purpose.PRACTICE, type = it.types.first(),
                 exerciseId = it.exerciseIds.first(), targets = it.targets.filter(targetSet::contains))
-        } ?: PlannedStep(StepKind.PRODUCTION, Reason.PRODUCE, Purpose.PRACTICE, senseId = gaps.first(),
+        }
+        val sentence = PlannedStep(StepKind.PRODUCTION, Reason.PRODUCE, Purpose.PRACTICE, senseId = gaps.first(),
             type = ExerciseType.ORIGINAL_SENTENCE, targets = listOf(gaps.first()))
-        if (input.durations.of(production.type) <= spare - used) {
-            used += input.durations.of(production.type)
-            add(production)
+        // A task too long for the time left gives way to one sentence of the learner's own.
+        listOfNotNull(longTask, sentence).firstOrNull { input.durations.of(it.type) <= spare - used }?.let {
+            used += input.durations.of(it.type)
+            add(it)
         }
 
         gaps.shuffled(random).forEach {

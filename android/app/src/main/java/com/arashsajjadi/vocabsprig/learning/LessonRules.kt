@@ -3,7 +3,14 @@ package com.arashsajjadi.vocabsprig.learning
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 
 /** An unaided first recall of a word, used to judge how well its topic is known. */
-data class TopicAnswer(val senseId: String, val topic: String, val correct: Boolean, val atMs: Long)
+data class TopicAnswer(
+    val senseId: String,
+    val topic: String,
+    val correct: Boolean,
+    val atMs: Long,
+    val channel: Channel? = null,
+    val band: Int? = null,
+)
 
 /**
  * How a lesson is put together around the [Planner]: whether to open a new block, how many words to check
@@ -50,13 +57,26 @@ object LessonRules {
 
     /** Per topic, each word's latest answer of each day (repeats within a day add no weight) and the words taught. */
     fun topicStats(answers: List<TopicAnswer>, taughtTopics: List<String>): Map<String, TopicStat> {
-        val latest = answers.sortedBy { it.atMs }.associateBy { it.senseId to it.atMs / 86_400_000 }.values.groupBy { it.topic }
+        val counted = answers.sortedBy { it.atMs }
+            .associateBy { Triple(it.senseId, it.channel, it.atMs / 86_400_000) }.values
+        // Recall of rare words must not make a topic look weak next to recognition of common ones, so each answer
+        // is compared with all answers of its channel and difficulty tier.
+        val usual = counted.groupBy { it.channel to it.band }.mapValues { (_, same) -> share(same) }
+        val overall = share(counted)
+        val latest = counted.groupBy { it.topic }
         val taught = taughtTopics.groupingBy { it }.eachCount()
         return (latest.keys + taught.keys).associateWith { topic ->
             val mine = latest[topic].orEmpty()
-            TopicStat(attempts = mine.size, correct = mine.count { it.correct }, introduced = taught[topic] ?: 0)
+            val against = mine.map { (if (it.correct) 1.0 else 0.0) - usual.getValue(it.channel to it.band) }
+            TopicStat(
+                attempts = mine.size, correct = mine.count { it.correct }, introduced = taught[topic] ?: 0,
+                comparable = if (mine.isEmpty()) null else overall + against.average(),
+            )
         }
     }
+
+    private fun share(answers: Collection<TopicAnswer>): Double =
+        if (answers.isEmpty()) 0.0 else answers.count { it.correct }.toDouble() / answers.size
 
     /** A checked word the learner does not know yet, so it is taught. */
     fun isGap(state: SenseState): Boolean = state.instructedAtMs == null &&
