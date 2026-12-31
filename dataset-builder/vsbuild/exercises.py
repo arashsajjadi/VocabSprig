@@ -269,6 +269,18 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors) -> list[dict
         add("E27", f"-{index + 1}", "productive", f"check{index + 1}", payload,
             partition="verification" if index == 0 else "assessment")
 
+    # A held-out receptive check for audits, on the same family as the second recall check so that
+    # only one of the two is ever fresh.
+    held_out = entry.checks[1]
+    rng = _rng(sense_id, "e02-audit")
+    wrong = distractors.definitions(entry, rng)
+    if len(wrong) == CHOICES - 1:
+        options, correct = _choice(rng, entry.definition, wrong)
+        add("E02", "-a", "receptive", "check2", {
+            "prompt": f"What does “{held_out.target}” mean here?", "text": held_out.text,
+            "options": options, "correct": correct, "explanation": entry.definition,
+        }, partition="assessment")
+
     if entry.chunks:
         add("E07", "", None, "chunks", {
             "prompt": "Arrange the parts to make a sentence.", "parts": entry.chunks,
