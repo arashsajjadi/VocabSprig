@@ -1,0 +1,19 @@
+{
+  "package_id": "7f3a9c2e-5b14-4d8e-9c1a-2e6b8d4f0a11",
+  "revision": "1.0.0",
+  "title": "Community garden",
+  "locale": "en-CA",
+  "rights_record": "vocabsprig.original",
+  "sources": [
+    {
+      "id": "vocabsprig.original",
+      "title": "VocabSprig original test content",
+      "license": "Apache-2.0",
+      "classification": "bundle",
+      "license_file": "LICENSES/Apache-2.0.txt"
+    }
+  ],
+  "licenses": {
+    "LICENSES/Apache-2.0.txt": "../../../../LICENSE"
+  }
+}

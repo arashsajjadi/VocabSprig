@@ -1,0 +1,19 @@
+[
+ {
+  "id": "community-garden",
+  "title": "Community garden",
+  "description": "Words for planning and tending a shared garden.",
+  "items": [
+   "trellis.noun.1",
+   "mulch.noun.1",
+   "mulch.verb.1",
+   "compost.noun.1",
+   "seedling.noun.1",
+   "perennial.noun.1",
+   "allotment.noun.1",
+   "thin_out.phrasal_verb.1",
+   "harden_off.phrasal_verb.1",
+   "prune.verb.1"
+  ]
+ }
+]

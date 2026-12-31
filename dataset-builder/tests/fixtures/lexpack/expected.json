@@ -1,0 +1,131 @@
+{
+  "invalid/absolute_path.lexpack": {
+    "error": "absolute_path"
+  },
+  "invalid/answer_shown.lexpack": {
+    "error": "invalid_exercise"
+  },
+  "invalid/broken_reference.lexpack": {
+    "error": "broken_reference"
+  },
+  "invalid/catalogue_conflict.lexpack": {
+    "error": "catalogue_conflict"
+  },
+  "invalid/confusable_case.lexpack": {
+    "error": "confusable_member"
+  },
+  "invalid/confusable_lookalike.lexpack": {
+    "error": "confusable_member"
+  },
+  "invalid/count_mismatch.lexpack": {
+    "error": "count_mismatch"
+  },
+  "invalid/digest_mismatch.lexpack": {
+    "error": "digest_mismatch"
+  },
+  "invalid/duplicate_id.lexpack": {
+    "error": "duplicate_id"
+  },
+  "invalid/duplicate_key.lexpack": {
+    "error": "duplicate_key"
+  },
+  "invalid/duplicate_member.lexpack": {
+    "error": "duplicate_member"
+  },
+  "invalid/encrypted.lexpack": {
+    "error": "unsupported_archive"
+  },
+  "invalid/held_out_leak.lexpack": {
+    "error": "held_out_leak"
+  },
+  "invalid/held_out_leak_gap.lexpack": {
+    "error": "held_out_leak"
+  },
+  "invalid/hidden_archive.lexpack": {
+    "error": "nested_archive"
+  },
+  "invalid/invalid_exercise.lexpack": {
+    "error": "invalid_exercise"
+  },
+  "invalid/invalid_field.lexpack": {
+    "error": "invalid_field"
+  },
+  "invalid/invalid_json.lexpack": {
+    "error": "invalid_json"
+  },
+  "invalid/invalid_utf8.lexpack": {
+    "error": "invalid_utf8"
+  },
+  "invalid/missing_member.lexpack": {
+    "error": "missing_member"
+  },
+  "invalid/nested_archive.lexpack": {
+    "error": "nested_archive"
+  },
+  "invalid/not_a_package.lexpack": {
+    "error": "not_a_package"
+  },
+  "invalid/path_traversal.lexpack": {
+    "error": "path_traversal"
+  },
+  "invalid/record_too_large.lexpack": {
+    "error": "record_too_large",
+    "policy": {
+      "maxRecordBytes": 200
+    }
+  },
+  "invalid/rights_no_licence.lexpack": {
+    "error": "rights_refused"
+  },
+  "invalid/rights_reference_only.lexpack": {
+    "error": "rights_refused"
+  },
+  "invalid/script_content.lexpack": {
+    "error": "script"
+  },
+  "invalid/script_file.lexpack": {
+    "error": "script"
+  },
+  "invalid/size_mismatch.lexpack": {
+    "error": "size_mismatch"
+  },
+  "invalid/symlink.lexpack": {
+    "error": "symlink"
+  },
+  "invalid/too_large_expanded.lexpack": {
+    "error": "expanded_too_large",
+    "policy": {
+      "maxExpandedBytes": 1000
+    }
+  },
+  "invalid/too_large_file.lexpack": {
+    "error": "archive_too_large",
+    "policy": {
+      "maxArchiveBytes": 500
+    }
+  },
+  "invalid/too_many_members.lexpack": {
+    "error": "too_many_members",
+    "policy": {
+      "maxMembers": 4
+    }
+  },
+  "invalid/truncated.lexpack": {
+    "error": "corrupt_archive"
+  },
+  "invalid/unexpected_member.lexpack": {
+    "error": "unexpected_member"
+  },
+  "invalid/unknown_feature.lexpack": {
+    "error": "unknown_feature"
+  },
+  "invalid/unsafe_text.lexpack": {
+    "error": "unsafe_text"
+  },
+  "invalid/unsupported_app.lexpack": {
+    "error": "unsupported_version"
+  },
+  "invalid/unsupported_schema.lexpack": {
+    "error": "unsupported_version"
+  }
+}

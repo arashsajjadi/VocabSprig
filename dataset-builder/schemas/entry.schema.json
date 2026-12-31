@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/arashsajjadi/VocabSprig/blob/main/dataset-builder/schemas/entry.schema.json",
+  "title": "lexpack entries.jsonl record",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "sense_id": {
+      "type": "string",
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f]{1,128}$"
+    },
+    "lexeme_id": {
+      "type": "string",
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f]{1,128}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "lemma": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "kind": {
+      "enum": [
+        "word",
+        "phrase",
+        "collocation",
+        "phrasal_verb",
+        "idiom",
+        "expression",
+        "frame"
+      ]
+    },
+    "pos": {
+      "enum": [
+        "noun",
+        "verb",
+        "adjective",
+        "adverb",
+        "preposition",
+        "conjunction",
+        "determiner",
+        "pronoun",
+        "interjection",
+        "phrase",
+        "phrasal verb",
+        "idiom",
+        "expression",
+        "frame"
+      ]
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "forms": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "variants": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "topics": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]{1,40}$"
+      }
+    },
+    "functions": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "register": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "formal",
+        "neutral",
+        "informal",
+        null
+      ]
+    },
+    "usage_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 600
+    },
+    "cefr": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1",
+        "C2",
+        null
+      ]
+    },
+    "difficulty_evidence": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "measure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "value": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[^\\s\\u0000-\\u001f\\u007f]{1,128}$"
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "population": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "modality": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "measure",
+          "unit",
+          "value",
+          "source"
+        ]
+      }
+    },
+    "collocations": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "examples": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "study",
+              "practice",
+              "evaluation"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ]
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^[^\\s\\u0000-\\u001f\\u007f]{1,128}$"
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "source",
+          "field"
+        ]
+      }
+    },
+    "quality": {
+      "enum": [
+        "raw",
+        "normalised",
+        "draft",
+        "checked",
+        "eligible"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "sense_id",
+    "lexeme_id",
+    "revision",
+    "lemma",
+    "kind",
+    "pos",
+    "definition",
+    "provenance",
+    "quality"
+  ]
+}

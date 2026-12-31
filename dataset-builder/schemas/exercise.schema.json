@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/arashsajjadi/VocabSprig/blob/main/dataset-builder/schemas/exercise.schema.json",
+  "title": "lexpack exercises.jsonl record",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f]{1,128}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "sense_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\s\\u0000-\\u001f\\u007f]{1,128}$"
+      }
+    },
+    "type": {
+      "enum": [
+        "word_recognition",
+        "meaning_in_context",
+        "definition_recall",
+        "matching",
+        "word_formation",
+        "cloze",
+        "sentence_builder",
+        "error_correction",
+        "paraphrase",
+        "collocation",
+        "dictation",
+        "listen_and_choose",
+        "listen_and_complete",
+        "listen_and_summarise",
+        "reading_comprehension",
+        "infer_meaning",
+        "read_aloud",
+        "repeat_after_model",
+        "shadowing",
+        "minimal_pairs",
+        "original_sentence",
+        "spoken_sentence",
+        "situational_response",
+        "conversation",
+        "paragraph",
+        "presentation",
+        "delayed_recall"
+      ]
+    },
+    "purpose": {
+      "enum": [
+        "practice",
+        "assessment",
+        "verification"
+      ]
+    },
+    "family": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6000
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "correct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "accepted": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "parts": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      }
+    },
+    "accepted_orders": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      }
+    },
+    "unchanged": {
+      "type": "boolean"
+    },
+    "hint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "audio": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6000
+    },
+    "term": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "points": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "feedback": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "skill": {
+      "enum": [
+        "listening",
+        "reading",
+        "usage",
+        "collocation",
+        "spelling",
+        "word_formation",
+        "pronunciation",
+        "register"
+      ]
+    },
+    "quality": {
+      "enum": [
+        "raw",
+        "normalised",
+        "draft",
+        "checked",
+        "eligible"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "sense_ids",
+    "type",
+    "purpose",
+    "prompt",
+    "quality"
+  ]
+}
