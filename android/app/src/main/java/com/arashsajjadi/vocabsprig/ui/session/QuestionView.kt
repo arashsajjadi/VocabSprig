@@ -374,6 +374,10 @@ private fun FeedbackSummary(feedback: Feedback) {
         if (!correct) feedback.correctAnswer?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         if (feedback.missed.isNotEmpty()) Secondary("Missed: ${feedback.missed.joinToString()}")
         feedback.explanation?.takeIf { it != feedback.correctAnswer }?.let { Secondary(it) }
+        if (feedback.closerLook.isNotEmpty()) {
+            Text("This one keeps slipping. Look at how it is used:")
+            feedback.closerLook.forEach { Secondary(it) }
+        }
     }
 }
 

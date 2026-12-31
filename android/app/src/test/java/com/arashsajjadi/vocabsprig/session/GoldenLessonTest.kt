@@ -188,6 +188,49 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun aWordMissedRepeatedlyShowsItsUseAndIsReAskedOnce() = runBlocking {
+        goal()
+        val sense = senseIds().first()
+        store.introduce(sense, content.sense(sense)!!.revision)
+        repeat(3) { i ->
+            store.recordAnswer(
+                AnswerInput(
+                    senseId = sense, senseRevision = content.sense(sense)!!.revision, questionId = "seed-$i",
+                    questionRevision = 1, exercise = ExerciseType.CLOZE.code, channel = Channel.PRODUCTIVE, skill = null,
+                    purpose = Purpose.LEARNING, result = AnswerResult.INCORRECT, hintUsed = false, attemptIndex = 1,
+                    independent = true, activeMs = 5_000, stemId = "seed-$i", responseMode = "typed",
+                    attemptToken = "seed-$i",
+                ),
+            )
+        }
+        assertTrue(store.senseState(sense).needsNewApproach)
+
+        calendar.at(3)
+        val engine = engine()
+        val id = (engine.start(SessionRequest()) as StartResult.Started).sessionId
+        var closerLook: List<String>? = null
+        var reAsked = 0
+        repeat(200) {
+            calendar.tick()
+            when (val item = engine.view(id)!!.item ?: return@repeat) {
+                is ItemView.Study -> engine.studied(id)
+                is ItemView.Production -> engine.productionDone(id, spoken = false, activeMs = 60_000)
+                is ItemView.Question -> if (item.feedback != null) {
+                    engine.proceed(id)
+                } else {
+                    val step = item.state.step
+                    if (step.reason == Reason.RELEARN && step.senseId == sense) reAsked++
+                    val miss = step.kind == StepKind.PROBE || step.senseId == sense
+                    val feedback = engine.answer(id, if (miss) Response.DontKnow else correct(item.exercise), 5_000, true)
+                    if (step.senseId == sense && closerLook == null) closerLook = feedback!!.closerLook
+                }
+            }
+        }
+        assertTrue("$closerLook", closerLook!!.isNotEmpty())
+        assertEquals(1, reAsked)
+    }
+
+    @Test
     fun aCheckOffersNoHint() = runBlocking {
         goal()
         val engine = engine()
