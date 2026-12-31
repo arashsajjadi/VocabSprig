@@ -1,0 +1,135 @@
+package com.arashsajjadi.vocabsprig.tutor
+
+import com.arashsajjadi.vocabsprig.exercises.Grader
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+@Serializable
+enum class Judgement {
+    @SerialName("correct") CORRECT,
+    @SerialName("incorrect") INCORRECT,
+    @SerialName("uncertain") UNCERTAIN,
+    @SerialName("not_applicable") NOT_APPLICABLE,
+}
+
+@Serializable
+enum class Naturalness {
+    @SerialName("natural") NATURAL,
+    @SerialName("acceptable") ACCEPTABLE,
+    @SerialName("unnatural") UNNATURAL,
+    @SerialName("uncertain") UNCERTAIN,
+}
+
+@Serializable
+enum class Formality {
+    @SerialName("formal") FORMAL,
+    @SerialName("neutral") NEUTRAL,
+    @SerialName("informal") INFORMAL,
+    @SerialName("uncertain") UNCERTAIN,
+    @SerialName("not_applicable") NOT_APPLICABLE,
+}
+
+/** The model's formative judgement of one sentence or paragraph. It never changes scores or schedules. */
+@Serializable
+data class Evaluation(
+    val grammar: Judgement,
+    @SerialName("target_usage") val targetUsage: Judgement,
+    val naturalness: Naturalness,
+    val register: Formality,
+    @SerialName("correction_required") val correctionRequired: Boolean,
+    @SerialName("corrected_sentence") val correctedSentence: String?,
+    @SerialName("meaning_preserved") val meaningPreserved: Boolean,
+    @SerialName("optional_improvement") val optionalImprovement: String?,
+    val explanation: String,
+)
+
+sealed interface Parsed {
+    data class Valid(val evaluation: Evaluation) : Parsed
+    data class Invalid(val reason: String) : Parsed
+}
+
+object EvaluationParser {
+    private const val MAX_SENTENCE = 700
+    private const val MAX_EXPLANATION = 400
+
+    /** A correction may change about half the words; more than that is a rewrite, not a correction. */
+    private const val MIN_ALLOWED_EDITS = 4
+
+    /** Closed schema: every key, no others. */
+    private val json = Json { ignoreUnknownKeys = false; isLenient = false }
+
+    /** The same shape, given to the runtime so that decoding can only produce it. */
+    val schema: String = """
+        {"type":"object","additionalProperties":false,
+         "required":["grammar","target_usage","naturalness","register","correction_required","corrected_sentence",
+                     "meaning_preserved","optional_improvement","explanation"],
+         "properties":{
+          "grammar":{"type":"string","enum":["correct","incorrect","uncertain","not_applicable"]},
+          "target_usage":{"type":"string","enum":["correct","incorrect","uncertain","not_applicable"]},
+          "naturalness":{"type":"string","enum":["natural","acceptable","unnatural","uncertain"]},
+          "register":{"type":"string","enum":["formal","neutral","informal","uncertain","not_applicable"]},
+          "correction_required":{"type":"boolean"},
+          "corrected_sentence":{"anyOf":[{"type":"string"},{"type":"null"}]},
+          "meaning_preserved":{"type":"boolean"},
+          "optional_improvement":{"anyOf":[{"type":"string"},{"type":"null"}]},
+          "explanation":{"type":"string"}
+         }}
+    """.trimIndent()
+
+    fun parse(raw: String, attempt: String, targets: List<TargetWord>): Parsed {
+        val text = unfence(raw)
+        val evaluation = runCatching { json.decodeFromString(Evaluation.serializer(), text) }
+            .getOrElse { return Parsed.Invalid("not the expected record") }
+        problem(evaluation, attempt, targets)?.let { return Parsed.Invalid(it) }
+        return Parsed.Valid(evaluation)
+    }
+
+    private fun problem(e: Evaluation, attempt: String, targets: List<TargetWord>): String? {
+        val texts = listOfNotNull(e.correctedSentence, e.optionalImprovement, e.explanation)
+        if (texts.any { OutputGuard.clean(it) == null }) return "unsafe or malformed text"
+        if (e.explanation.isBlank() || e.explanation.length > MAX_EXPLANATION) return "explanation missing or too long"
+        if (texts.any { it.length > MAX_SENTENCE }) return "text too long"
+        if (e.optionalImprovement != null && e.optionalImprovement.isBlank()) return "empty improvement"
+        val wrong = e.grammar == Judgement.INCORRECT || e.targetUsage == Judgement.INCORRECT
+        if (!e.correctionRequired) {
+            if (e.correctedSentence != null) return "a correction without a required change"
+            if (wrong) return "an error without a correction"
+            return null
+        }
+        val corrected = e.correctedSentence?.takeIf { it.isNotBlank() } ?: return "a required change without a correction"
+        if (!wrong) return "a change to a correct sentence"
+        if (!e.meaningPreserved) return "the correction changes the meaning"
+        // Capitals and punctuation are real corrections, so only an identical text counts as no change.
+        if (spaced(corrected) == spaced(attempt)) return "the correction changes nothing"
+        val before = Grader.words(attempt)
+        val after = Grader.words(corrected)
+        if (wordEdits(before, after) > maxOf(MIN_ALLOWED_EDITS, before.size / 2)) return "the correction rewrites the sentence"
+        if (targets.any { it.usedIn(attempt) && !it.usedIn(corrected) } && e.targetUsage != Judgement.INCORRECT) {
+            return "the correction drops the word being practised"
+        }
+        return null
+    }
+
+    private fun wordEdits(a: List<String>, b: List<String>): Int {
+        var previous = IntArray(b.size + 1) { it }
+        for (i in 1..a.size) {
+            val row = IntArray(b.size + 1)
+            row[0] = i
+            for (j in 1..b.size) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                row[j] = minOf(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + cost)
+            }
+            previous = row
+        }
+        return previous[b.size]
+    }
+
+    private fun spaced(text: String) = text.trim().replace(Regex("\\s+"), " ")
+
+    /** A model may wrap the record in a code fence; anything else around it is rejected. */
+    private fun unfence(raw: String): String = raw.trim()
+        .removePrefix("```json").removePrefix("```")
+        .removeSuffix("```")
+        .trim()
+}
