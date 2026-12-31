@@ -1,0 +1,341 @@
+package com.arashsajjadi.vocabsprig.ui.session
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.arashsajjadi.vocabsprig.exercises.Closeness
+import com.arashsajjadi.vocabsprig.exercises.ExerciseType
+import com.arashsajjadi.vocabsprig.exercises.Interaction
+import com.arashsajjadi.vocabsprig.exercises.Response
+import com.arashsajjadi.vocabsprig.learning.AnswerResult
+import com.arashsajjadi.vocabsprig.learning.Rating
+import com.arashsajjadi.vocabsprig.session.Feedback
+import com.arashsajjadi.vocabsprig.session.ItemView
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
+import com.arashsajjadi.vocabsprig.ui.common.Panel
+import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
+import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
+import com.arashsajjadi.vocabsprig.ui.common.Secondary
+import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
+import com.arashsajjadi.vocabsprig.ui.theme.LocalStatusColors
+import com.arashsajjadi.vocabsprig.ui.theme.Spacing
+
+@Composable
+fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, model: SessionViewModel, modifier: Modifier) {
+    val exercise = item.exercise
+    val interaction = exercise.type.interaction
+    if (interaction == Interaction.WRITE || interaction == Interaction.SPEAK || interaction == Interaction.DIALOGUE) {
+        val production = ItemView.Production(exercise, item.state, listOfNotNull(item.sense), item.passage)
+        ProductionView(production, position, canSpeak, model, modifier)
+        return
+    }
+    // Keyed by item and attempt so typed input survives rotation but not the next question.
+    key(position, exercise.id, item.state.attemptIndex) {
+        var choice by rememberSaveable { mutableIntStateOf(item.state.choice ?: -1) }
+        var typed by rememberSaveable {
+            mutableStateOf(item.state.typed ?: if (interaction == Interaction.CORRECTION) exercise.payload.text.orEmpty() else "")
+        }
+        var arranged by rememberSaveable { mutableStateOf(item.state.arranged.joinToString(",")) }
+        var explainOpen by rememberSaveable { mutableStateOf(false) }
+        var reportOpen by rememberSaveable { mutableStateOf(false) }
+        val answered = item.feedback != null
+        val order = arranged.split(',').mapNotNull { it.toIntOrNull() }
+        // A retry of a missed gap offers choices. Retries are practice and never count as evidence.
+        val scaffold = interaction == Interaction.TYPED && item.state.attemptIndex > 1 && exercise.payload.options.isNotEmpty()
+
+        fun response(): Response? = if (scaffold) choice.takeIf { it >= 0 }?.let(Response::Choice) else when (interaction) {
+            Interaction.CHOICE -> if (choice >= 0) Response.Choice(choice) else null
+            Interaction.TYPED, Interaction.DICTATION, Interaction.CORRECTION ->
+                typed.takeIf { it.isNotBlank() }?.let(Response::Typed)
+            Interaction.ORDER -> if (order.size == exercise.payload.parts.size) Response.Order(order) else null
+            else -> null
+        }
+        fun check() = response()?.let { model.answer(it) } ?: Unit
+
+        ScreenColumn(modifier) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Secondary(item.state.step.reason.label(), Modifier.weight(1f))
+                TextButton(onClick = { explainOpen = !explainOpen }) { Text("Why this item?") }
+            }
+            if (explainOpen) Secondary(item.state.step.reason.explain())
+            item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", answered, canSpeak, model) }
+            Text(exercise.payload.prompt, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+
+            val audio = exercise.payload.audio
+            // Showing the words of an audio-only item would give its answer away, so it can only be skipped.
+            val unheard = audio != null && !canSpeak && !answered && exercise.type.usesAudio
+            if (audio != null) {
+                when {
+                    canSpeak -> AudioButtons(onPlay = { model.speak(audio) }, onSlow = { model.speak(audio, slow = true) })
+                    unheard -> Secondary("Audio isn't available, so skip this one. Skipping doesn't count against you.")
+                    !exercise.type.usesAudio -> Secondary("Audio isn't available, so the text is shown: $audio")
+                }
+            }
+            val shownText = exercise.payload.text?.takeIf { interaction != Interaction.CORRECTION && exercise.type != ExerciseType.DICTATION }
+            shownText?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+
+            if (unheard) {
+                SecondaryButton("Skip", onClick = { model.skip() })
+            } else if (scaffold) {
+                Choices(exercise.payload.options, choice, answered, exercise.payload.correct, onSelect = { choice = it })
+            } else when (interaction) {
+                Interaction.CHOICE -> Choices(
+                    exercise.payload.options, choice, answered, exercise.payload.correct,
+                    onSelect = { choice = it },
+                )
+                Interaction.TYPED, Interaction.DICTATION -> AnswerField(
+                    typed, { typed = it }, enabled = !answered,
+                    label = if (interaction == Interaction.DICTATION) "Type what you hear" else "Your answer",
+                    singleLine = interaction == Interaction.TYPED,
+                    onDone = ::check,
+                )
+                Interaction.CORRECTION -> AnswerField(
+                    typed, { typed = it }, enabled = !answered, label = "Corrected sentence", singleLine = false,
+                    onDone = ::check,
+                )
+                Interaction.ORDER -> OrderAnswer(
+                    exercise.payload.parts, item.state.order.ifEmpty { exercise.payload.parts.indices.toList() },
+                    order, enabled = !answered,
+                    onChange = { arranged = it.joinToString(",") },
+                )
+                else -> Unit
+            }
+
+            val hint = exercise.payload.hint
+            if (item.state.hintUsed && hint != null) Secondary("Hint: $hint")
+
+            if (!answered && !unheard) {
+                PrimaryButton("Check answer", onClick = ::check, enabled = response() != null)
+                if (interaction == Interaction.CORRECTION) {
+                    SecondaryButton("No change needed", onClick = { model.answer(Response.Unchanged) })
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    if (hint != null && !item.state.hintUsed) LinkButton("Hint", { model.hint() })
+                    LinkButton("I don't know", { model.answer(Response.DontKnow) })
+                    LinkButton("Skip", { model.skip() })
+                }
+            } else if (answered) {
+                FeedbackPanel(item.feedback!!, onProceed = { model.proceed(it) }, onRetry = { model.retry() })
+            }
+            LinkButton("Report question", { reportOpen = true })
+        }
+        if (reportOpen) ReportDialog(onDismiss = { reportOpen = false }) { category, note ->
+            reportOpen = false
+            model.report(category, note)
+        }
+    }
+}
+
+@Composable
+fun AudioButtons(onPlay: () -> Unit, onSlow: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        androidx.compose.material3.FilledTonalButton(onClick = onPlay, modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Default.PlayArrow, contentDescription = null)
+            Text("Play")
+        }
+        TextButton(onClick = onSlow, modifier = Modifier.heightIn(min = 48.dp)) { Text("Play slowly") }
+    }
+}
+
+@Composable
+internal fun PassageBlock(
+    title: String,
+    text: String,
+    listening: Boolean,
+    answered: Boolean,
+    canSpeak: Boolean,
+    model: SessionViewModel,
+) {
+    Panel {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        if (listening && canSpeak) {
+            AudioButtons(onPlay = { model.speak(text) }, onSlow = { model.speak(text, slow = true) })
+            if (answered) Text(text, style = MaterialTheme.typography.bodyLarge) else Secondary("Listen, then answer. The transcript appears afterwards.")
+        } else {
+            if (listening) Secondary("Audio isn't available, so this is shown as text.")
+            Text(text, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun Choices(options: List<String>, selected: Int, answered: Boolean, correct: Int?, onSelect: (Int) -> Unit) {
+    val status = LocalStatusColors.current
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        options.forEachIndexed { index, option ->
+            val isCorrect = answered && index == correct
+            val isWrong = answered && index == selected && index != correct
+            val border = when {
+                isCorrect -> BorderStroke(2.dp, status.success)
+                isWrong -> BorderStroke(2.dp, status.error)
+                index == selected -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                else -> BorderStroke(1.dp, status.boundary)
+            }
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = if (index == selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth().border(border, MaterialTheme.shapes.medium)
+                    .selectable(selected = index == selected, enabled = !answered, role = Role.RadioButton) { onSelect(index) },
+            ) {
+                Row(Modifier.padding(Spacing.md).heightIn(min = 24.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Text(option, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    if (isCorrect) Icon(Icons.Default.Check, "Correct answer", tint = status.success)
+                    if (isWrong) Icon(Icons.Default.Close, "Your answer, not correct", tint = status.error)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnswerField(
+    value: String,
+    onChange: (String) -> Unit,
+    enabled: Boolean,
+    label: String,
+    singleLine: Boolean,
+    onDone: () -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        enabled = enabled,
+        label = { Text(label) },
+        singleLine = singleLine,
+        modifier = Modifier.fillMaxWidth(),
+        // Autocorrect would answer the spelling question for the learner.
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+    )
+}
+
+@Composable
+private fun OrderAnswer(parts: List<String>, display: List<Int>, chosen: List<Int>, enabled: Boolean, onChange: (List<Int>) -> Unit) {
+    Panel {
+        if (chosen.isEmpty()) Secondary("Tap the parts in order.")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            chosen.forEach { index ->
+                InputChip(
+                    selected = true, enabled = enabled, onClick = { onChange(chosen - index) },
+                    label = { Text(parts[index]) },
+                )
+            }
+        }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        display.filterNot { it in chosen }.forEach { index ->
+            SuggestionChip(enabled = enabled, onClick = { onChange(chosen + index) }, label = { Text(parts[index]) })
+        }
+    }
+    if (enabled && chosen.isNotEmpty()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            LinkButton("Undo", { onChange(chosen.dropLast(1)) })
+            LinkButton("Reset", { onChange(emptyList()) })
+        }
+    }
+}
+
+@Composable
+fun FeedbackPanel(feedback: Feedback, onProceed: (Rating?) -> Unit, onRetry: () -> Unit) {
+    val status = LocalStatusColors.current
+    val correct = feedback.result == AnswerResult.CORRECT
+    Panel(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        val headline = when (feedback.result) {
+            AnswerResult.CORRECT -> "Correct"
+            AnswerResult.DONT_KNOW -> "Here it is"
+            else -> if (feedback.closeness == Closeness.SPELLING) "Almost: check the spelling" else "Not yet"
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                if (correct) Icons.Default.Check else Icons.Default.Close, contentDescription = null,
+                tint = if (correct) status.success else status.error,
+            )
+            Text(headline, style = MaterialTheme.typography.titleMedium, color = if (correct) status.success else status.error)
+        }
+        if (!correct) feedback.correctAnswer?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        if (feedback.missed.isNotEmpty()) Secondary("Missed: ${feedback.missed.joinToString()}")
+        feedback.explanation?.takeIf { it != feedback.correctAnswer }?.let { Secondary(it) }
+    }
+    if (feedback.canRate) {
+        PrimaryButton("Continue", onClick = { onProceed(null) })
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            SecondaryButton("That was hard", onClick = { onProceed(Rating.Hard) }, modifier = Modifier.weight(1f))
+            SecondaryButton("That was easy", onClick = { onProceed(Rating.Easy) }, modifier = Modifier.weight(1f))
+        }
+    } else {
+        PrimaryButton("Continue", onClick = { onProceed(null) })
+        if (feedback.canRetry) SecondaryButton("Try again (practice)", onClick = onRetry)
+    }
+}
+
+@Composable
+private fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String?) -> Unit) {
+    var note by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("wrong_answer") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Report this question") },
+        text = {
+            Column {
+                listOf(
+                    "wrong_answer" to "The answer is wrong",
+                    "ambiguous" to "More than one answer fits",
+                    "language" to "Unnatural or incorrect English",
+                    "other" to "Something else",
+                ).forEach { (value, label) ->
+                    com.arashsajjadi.vocabsprig.ui.common.ChoiceRow(label, category == value, { category = value })
+                }
+                OutlinedTextField(note, { note = it }, label = { Text("Note (optional)") }, modifier = Modifier.fillMaxWidth())
+                Secondary("Reported questions stop counting. Reports stay on this device.")
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSubmit(category, note.ifBlank { null }) }) { Text("Report") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}

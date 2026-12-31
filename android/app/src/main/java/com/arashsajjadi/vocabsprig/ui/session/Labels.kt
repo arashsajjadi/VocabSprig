@@ -1,0 +1,39 @@
+package com.arashsajjadi.vocabsprig.ui.session
+
+import com.arashsajjadi.vocabsprig.learning.Reason
+
+/** Short label shown above an item. */
+fun Reason.label(): String = when (this) {
+    Reason.DUE_REVIEW -> "Review"
+    Reason.OVERDUE -> "Overdue review"
+    Reason.REVALIDATE_LAPSE -> "You missed this recently"
+    Reason.DELAYED_CHECK -> "A week later"
+    Reason.CHECK_WHAT_YOU_KNOW -> "Checking what you know"
+    Reason.CHECK_YOUR_CLAIM -> "Checking a word you said you know"
+    Reason.NEW_TO_YOU -> "New for you"
+    Reason.PRACTISE_NEW_WORD -> "Practising a new word"
+    Reason.READ_IN_CONTEXT -> "In a notice"
+    Reason.LISTEN_IN_CONTEXT -> "By ear"
+    Reason.USE_IT -> "Use it"
+    Reason.PRODUCE -> "Your turn"
+    Reason.VERIFY -> "Final check"
+    Reason.PLACEMENT -> "Placement"
+}
+
+/** Answer to "Why this item?". */
+fun Reason.explain(): String = when (this) {
+    Reason.DUE_REVIEW -> "Your memory of this word is due to be refreshed today. Recalling it now keeps it longer."
+    Reason.OVERDUE -> "This review was due before today, so it comes first."
+    Reason.REVALIDATE_LAPSE -> "You missed this word recently. A success on a later day restores it."
+    Reason.DELAYED_CHECK -> "At least a week has passed since you learned it. A fresh sentence shows whether it has stayed."
+    Reason.CHECK_WHAT_YOU_KNOW -> "A quick check before teaching, so you do not spend time on words you already know."
+    Reason.CHECK_YOUR_CLAIM -> "You said you already know this. One unaided recall settles it."
+    Reason.NEW_TO_YOU -> "The check showed this one is new, so here it is."
+    Reason.PRACTISE_NEW_WORD -> "Mixing new words makes you choose between them, which strengthens each one."
+    Reason.READ_IN_CONTEXT -> "Meeting new words in a real kind of text shows how they behave."
+    Reason.LISTEN_IN_CONTEXT -> "Hearing the words in connected speech builds listening recognition."
+    Reason.USE_IT -> "Putting the word to use builds the patterns around it."
+    Reason.PRODUCE -> "Using new words in your own message is the real goal. This is practice and is not marked."
+    Reason.VERIFY -> "One last recall before you finish."
+    Reason.PLACEMENT -> "Placement finds a sensible starting level. It is not a test score."
+}
