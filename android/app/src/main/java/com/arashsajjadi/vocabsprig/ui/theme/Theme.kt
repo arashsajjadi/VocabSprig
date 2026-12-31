@@ -1,6 +1,5 @@
 package com.arashsajjadi.vocabsprig.ui.theme
 
-import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -11,10 +10,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,9 +30,6 @@ internal val LightStatus = StatusColors(Color(0xFF286B55), Color(0xFF7F201E), Co
 internal val DarkStatus = StatusColors(Color(0xFF9CDBBD), Color(0xFFFFB4AB), Color(0xFFFFD486), Color(0xFF94AE9D))
 
 val LocalStatusColors = staticCompositionLocalOf { LightStatus }
-
-/** True when the learner asked the system for less animation. */
-val LocalReducedMotion = staticCompositionLocalOf { false }
 
 internal val LightColors = lightColorScheme(
     primary = Color(0xFF286B55),
@@ -135,14 +129,7 @@ fun VocabSprigTheme(mode: ThemeMode, content: @Composable () -> Unit) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val context = LocalContext.current
-    val reducedMotion = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
-    CompositionLocalProvider(
-        LocalStatusColors provides if (dark) DarkStatus else LightStatus,
-        LocalReducedMotion provides reducedMotion,
-    ) {
+    CompositionLocalProvider(LocalStatusColors provides if (dark) DarkStatus else LightStatus) {
         MaterialTheme(
             colorScheme = if (dark) DarkColors else LightColors,
             typography = AppTypography,

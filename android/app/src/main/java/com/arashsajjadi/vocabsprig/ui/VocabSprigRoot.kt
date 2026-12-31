@@ -1,5 +1,8 @@
 package com.arashsajjadi.vocabsprig.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -92,6 +95,8 @@ import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
 import com.arashsajjadi.vocabsprig.ui.tutor.TutorScreen
 import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
+
+private const val SCREEN_FADE_MS = 150
 
 private enum class Tab(val label: String, val route: Any, val type: KClass<*>, val icon: @Composable () -> ImageVector) {
     TODAY("Today", TodayRoute, TodayRoute::class, { Icons.Default.Home }),
@@ -201,7 +206,13 @@ fun VocabSprigRoot(graph: AppGraph) {
             // The session screen draws its own bar and insets.
             val inSession = entry?.destination?.hasRoute(SessionRoute::class) == true
             Box(if (inSession) Modifier.fillMaxSize() else Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
-                NavHost(nav, startDestination = if (start) TodayRoute else WelcomeRoute) {
+                // One short fade between screens; Compose follows the system's animator scale, so "off" means none.
+                NavHost(
+                    nav,
+                    startDestination = if (start) TodayRoute else WelcomeRoute,
+                    enterTransition = { fadeIn(tween(SCREEN_FADE_MS)) },
+                    exitTransition = { fadeOut(tween(SCREEN_FADE_MS)) },
+                ) {
                     composable<WelcomeRoute> {
                         WelcomeScreen(onStart = { nav.navigate(GoalRoute) }, onRestore = { nav.navigate(JoinRoute) })
                     }
