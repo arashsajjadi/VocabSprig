@@ -226,8 +226,9 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                         }
                     }
                     item {
+                        val count = if (shown.size == 1) "1 meaning" else "${shown.size} meanings"
                         Secondary(
-                            if (shown.isEmpty()) "No match. Try another filter or a shorter part of the word." else "${shown.size} meanings",
+                            if (shown.isEmpty()) "No match. Try another filter or a shorter part of the word." else count,
                             Modifier.padding(vertical = Spacing.xs),
                         )
                     }
