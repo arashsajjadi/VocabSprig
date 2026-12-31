@@ -3,6 +3,7 @@ package com.arashsajjadi.vocabsprig.sync.backup
 import com.arashsajjadi.vocabsprig.data.ThemeMode
 import com.arashsajjadi.vocabsprig.data.learner.ConversationEntity
 import com.arashsajjadi.vocabsprig.data.learner.Join
+import com.arashsajjadi.vocabsprig.data.learner.MessageEntity
 import com.arashsajjadi.vocabsprig.data.learner.erase
 import com.arashsajjadi.vocabsprig.data.learner.merge
 import com.arashsajjadi.vocabsprig.learning.PersonalEntrySaved
@@ -154,6 +155,28 @@ class BackupServiceTest {
 
         assertTrue(runCatching { tablet.backups.restore(staged) }.isFailure)
         assertEquals(before, tablet.canonical())
+    }
+
+    @Test
+    fun undoingARestoreKeepsWhatWasDoneSince() = runBlocking {
+        val phone = device("phone").studied("a", "b")
+        val tablet = device("tablet").studied("z")
+        tablet.backups.restore(tablet.inspect(phone.backup()))
+
+        tablet.clock.at(10)
+        tablet.store.introduce("c", 1)
+        tablet.answer("c")
+        tablet.db.dao().saveConversation(ConversationEntity("chat", null, "Tutor", 1, 2))
+        tablet.db.dao().saveMessage(MessageEntity("m1", "chat", "learner", "Hello", 2, null, null, false, false))
+        tablet.store.erase(Erasures.COLLECTION, listOf("unused"))
+
+        tablet.backups.undoRestore()
+
+        assertEquals(setOf("z", "c"), tablet.store.allSenseStates().keys)
+        assertEquals(1, tablet.db.dao().conversations().size)
+        assertEquals(listOf("m1"), tablet.db.dao().allMessages().map { it.id })
+        assertTrue(tablet.db.dao().allAttempts().any { it.senseId == "c" })
+        assertTrue(tablet.db.dao().allEventJson().any { "data_erased" in it })
     }
 
     @Test

@@ -122,10 +122,15 @@ suspend fun LearnerStore.replaceHistory(change: suspend () -> Unit) {
     }
 }
 
-/** Records tombstones that a restored copy predates, so what was deleted stays deleted. */
-internal suspend fun LearnerStore.reapplyDeletions(deletions: List<DataErased>) {
-    deletions.filter { dao.event(it.eventId) == null && dao.eventAt(it.originId, it.originSeq) == null }
-        .forEach { dao.insertEvent(entityOf(it)) }
+/**
+ * Records events that a replaced copy predates, inside [replaceHistory]: deletions after a restore, so what
+ * was deleted stays deleted, and everything recorded since a restore when it is undone.
+ */
+internal suspend fun LearnerStore.reapply(events: List<LearningEvent>) {
+    val fresh = events.filter { dao.event(it.eventId) == null && dao.eventAt(it.originId, it.originSeq) == null }
+    fresh.forEach { dao.insertEvent(entityOf(it)) }
+    val zone = dao.learner()?.zone
+    fresh.filterIsInstance<AnswerRecorded>().forEach { insertForeignAttempt(it, zone) }
     val erasures = Erasures.of(storedDeletions())
     scrubLocked(erasures)
     db.deleteErasedCopies(erasures)

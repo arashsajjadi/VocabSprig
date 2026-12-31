@@ -132,7 +132,10 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
     }
     if (undoing) {
         ConfirmDialog(
-            "Undo the last restore?", "What was restored is replaced by the safety copy.", confirm = "Undo restore",
+            "Undo the last restore?",
+            "Your data and settings from before the restore come back. What you studied, chatted about or " +
+                "deleted since the restore is kept.",
+            confirm = "Undo restore",
             onConfirm = {
                 undoing = false
                 act {

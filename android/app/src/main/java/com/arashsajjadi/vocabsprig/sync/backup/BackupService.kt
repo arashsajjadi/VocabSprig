@@ -12,7 +12,7 @@ import com.arashsajjadi.vocabsprig.data.learner.HistoryIdentity
 import com.arashsajjadi.vocabsprig.data.learner.LearnerDatabase
 import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
 import com.arashsajjadi.vocabsprig.data.learner.identity
-import com.arashsajjadi.vocabsprig.data.learner.reapplyDeletions
+import com.arashsajjadi.vocabsprig.data.learner.reapply
 import com.arashsajjadi.vocabsprig.data.learner.replaceHistory
 import com.arashsajjadi.vocabsprig.learning.DataErased
 import com.arashsajjadi.vocabsprig.learning.EventCodec
@@ -141,7 +141,16 @@ class BackupService(
     suspend fun restore(staged: StagedBackup, keepDeletions: Boolean = true): RestoreResult =
         withContext(Dispatchers.IO) {
             saveSafetyCopy()
-            val result = replaceWith(staged.directory, staged.manifest.omitted, staged.preferences, keepDeletions)
+            val deletions = if (keepDeletions) {
+                dao.eventJsonOfTypes(listOf(ERASE_TYPE)).map(EventCodec::decode)
+            } else {
+                emptyList()
+            }
+            val result = replaceWith(staged.directory, staged.manifest.omitted) {
+                store.reapply(deletions)
+            }
+            // What the restore put in place, so undoing it can keep everything added afterwards.
+            File(safety, RESTORED).writeText(storedIds().joinToString("\n"))
             staged.preferences?.let { saved -> updateSettings { saved.applyTo(it) } }
             discard(staged)
             result.copy(askAboutReminders = staged.preferences?.remindersEnabled == true)
@@ -154,11 +163,26 @@ class BackupService(
     /** When the safety copy of the last restore was taken, or null without one. */
     fun safetyCopyAt(): Long? = File(safety, TAKEN_AT).takeIf { it.isFile }?.readText()?.toLongOrNull()
 
-    /** Puts back what the last restore replaced. */
+    /**
+     * Puts back what the last restore replaced. What was studied, chatted about, reported or deleted since
+     * the restore is kept.
+     */
     suspend fun undoRestore(): RestoreResult = withContext(Dispatchers.IO) {
         check(safetyCopyAt() != null) { "There is no safety copy to return to" }
+        val restored = File(safety, RESTORED).readText().lineSequence().toHashSet()
+        val events = dao.allEventJson().map(EventCodec::decode).filter { it.eventId !in restored }
+        val messages = dao.allMessages().filter { it.id !in restored }
+        val withMessages = messages.mapTo(HashSet()) { it.conversationId }
+        val conversations = dao.conversations().filter { it.id !in restored || it.id in withMessages }
+        val flags = dao.flags().filter { it.id !in restored }
         val preferences = readPreferences(File(safety, SectionNames.PREFERENCES))
-        val result = replaceWith(safety, emptyList(), preferences, keepDeletions = false)
+        val result = replaceWith(safety, emptyList()) {
+            conversations.forEach { dao.saveConversation(it) }
+            messages.forEach { dao.saveMessage(it) }
+            val present = dao.flags().mapTo(HashSet()) { it.id }
+            flags.filter { it.id !in present }.forEach { dao.insertFlag(it) }
+            store.reapply(events)
+        }
         // The settings return exactly as they were; this is the same device.
         preferences?.let { saved ->
             updateSettings { saved.applyTo(it).copy(remindersEnabled = saved.remindersEnabled) }
@@ -270,17 +294,15 @@ class BackupService(
         runCatching { preferencesJson.decodeFromString(BackupPreferences.serializer(), it.readText()) }.getOrNull()
     }
 
+    private suspend fun storedIds(): List<String> = dao.eventIndex().map { it.eventId } +
+        dao.conversations().map { it.id } + dao.allMessages().map { it.id } + dao.flags().map { it.id }
+
+    /** Replaces the learner tables with those in [directory], then runs [reapply] in the same transaction. */
     private suspend fun replaceWith(
         directory: File,
         omitted: List<String>,
-        preferences: BackupPreferences?,
-        keepDeletions: Boolean,
+        reapply: suspend () -> Unit,
     ): RestoreResult {
-        val deletions = if (keepDeletions) {
-            dao.eventJsonOfTypes(listOf(ERASE_TYPE)).map(EventCodec::decode).filterIsInstance<DataErased>()
-        } else {
-            emptyList()
-        }
         val source = LearnerDatabase.open(context, File(directory, SectionNames.DATABASE).absolutePath)
         try {
             val from = source.openHelper.writableDatabase
@@ -293,7 +315,7 @@ class BackupService(
                     if (table in available && table !in NEVER_RESTORED) TableCopy.copy(from, to, table)
                 }
                 closeSessions(to)
-                store.reapplyDeletions(deletions)
+                reapply()
             }
         } finally {
             source.close()
@@ -369,6 +391,7 @@ class BackupService(
 
     private companion object {
         const val TAKEN_AT = "taken-at"
+        const val RESTORED = "restored-ids"
         const val ERASE_TYPE = "data_erased"
         const val SAFETY_KEPT_MS = 7L * 24 * 60 * 60 * 1000
         val CONVERSATION_TABLES = listOf("conversation", "message", "flag")

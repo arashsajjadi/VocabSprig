@@ -81,7 +81,7 @@ fun ImportScreen(graph: AppGraph, onDone: () -> Unit, onClose: () -> Unit) {
                 SecondaryButton("Undo this restore", model::undoRestore)
             }
             ImportStep.Undone -> {
-                Panel { Text("The restore was undone. Your data is as it was before.") }
+                Panel { Text("The restore was undone. Your data is as it was before, with what you did since.") }
                 PrimaryButton("Done", onClose)
             }
             is ImportStep.Failed -> {
