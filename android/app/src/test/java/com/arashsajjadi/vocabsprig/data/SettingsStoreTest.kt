@@ -16,6 +16,8 @@ class SettingsStoreTest {
 
     @Test
     fun defaultsThenUpdatesKeepOtherValuesAndCanClearOptionalOnes() = runBlocking {
+        // An earlier test in this process may have changed the shared preferences.
+        store.clear()
         val defaults = store.current()
         assertEquals(Settings(), defaults)
 
