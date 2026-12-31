@@ -9,6 +9,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -23,6 +24,7 @@ import com.arashsajjadi.vocabsprig.learning.Feasibility
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
+import com.arashsajjadi.vocabsprig.learning.SchedulerConfig
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.Heading
@@ -38,11 +40,19 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlin.math.roundToInt
 
 private const val DEFAULT_TARGET = 1200
 private const val DEFAULT_DAYS = 30
 private const val DEFAULT_MINUTES = 60
 private val MINUTE_CHOICES = listOf(15, 30, 45, 60, 90)
+
+/** Interval ratios follow from the FSRS-6 forgetting curve with its default parameters. */
+private val RETENTION_CHOICES = listOf(
+    0.85 to "Less work: gaps between reviews almost twice as long, and more forgotten words.",
+    SchedulerConfig.DEFAULT_RETENTION to "Recommended balance.",
+    0.95 to "Much more work: gaps between reviews are about 40% as long.",
+)
 private val DAY_NAMES = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 private data class PlanData(
@@ -86,6 +96,7 @@ fun PlanScreen(graph: AppGraph, profileId: String, onSaved: () -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(goal?.minutesPerDay ?: DEFAULT_MINUTES) }
     var mask by rememberSaveable { mutableIntStateOf(goal?.daysMask ?: 0x7F) }
     var collection by rememberSaveable { mutableStateOf(goal?.collectionIds?.firstOrNull()) }
+    var retention by rememberSaveable { mutableDoubleStateOf(goal?.retention ?: SchedulerConfig.DEFAULT_RETENTION) }
     val scope = rememberCoroutineScope()
 
     val dayCount = days.toIntOrNull()?.takeIf { it in 1..3650 }
@@ -109,6 +120,7 @@ fun PlanScreen(graph: AppGraph, profileId: String, onSaved: () -> Unit) {
         deadlineDay = if (metric == GoalMetric.OPEN_PRACTICE) null else dayCount?.let { plan.today + it - 1 },
         collectionIds = listOfNotNull(collection),
         dialect = goal?.dialect ?: "en-CA",
+        retention = retention,
     )
     val done = when (metric) {
         GoalMetric.RETAINED -> plan.retained
@@ -163,6 +175,11 @@ fun PlanScreen(graph: AppGraph, profileId: String, onSaved: () -> Unit) {
             DAY_NAMES.forEachIndexed { index, name ->
                 FilterChip(mask and (1 shl index) != 0, { mask = mask xor (1 shl index) }, { Text(name) })
             }
+        }
+
+        SectionTitle("How well to remember")
+        RETENTION_CHOICES.forEach { (value, note) ->
+            ChoiceRow("${(value * 100).roundToInt()}% recall at review time", retention == value, { retention = value }, note)
         }
 
         if (valid && metric != GoalMetric.OPEN_PRACTICE) {
