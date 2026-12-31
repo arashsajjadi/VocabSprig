@@ -110,17 +110,17 @@ class LearnerStore(
         db.withTransaction { dao.saveLearner(ensureLearner().copy(displayName = name.trim().ifBlank { null })) }
     }
 
+    /** A new goal replaces every goal this device knows of, which also settles a conflict after a merge. */
     suspend fun setGoal(goal: GoalSpec) {
         append { envelope ->
-            val heads = dao.eventJsonOfTypes(listOf(GOAL_TYPE)).map(EventCodec::decode)
-            val current = Projector.project(heads, fsrs).goals[goal.goalId]
-            val supersedes = current?.let { listOf(it.activeEventId) + it.concurrent.map { pair -> pair.first } }
+            val heads = Projector.goalHeadEvents(dao.eventJsonOfTypes(listOf(GOAL_TYPE)).map(EventCodec::decode))
+            val current = heads.lastOrNull { it.goal.goalId == goal.goalId }?.goal
             GoalSet(
                 eventId = envelope.eventId, learnerId = envelope.learnerId, originId = envelope.originId,
                 originSeq = envelope.originSeq, occurredAtUtcMs = envelope.atMs, studyZone = envelope.zone,
                 offsetMinutes = envelope.offsetMinutes,
-                goal = goal.copy(revision = (current?.active?.revision ?: 0) + 1),
-                supersedes = supersedes.orEmpty(),
+                goal = goal.copy(revision = (current?.revision ?: 0) + 1),
+                supersedes = heads.map { it.eventId },
             )
         }
     }
@@ -271,7 +271,10 @@ class LearnerStore(
         writes.withLock { db.withTransaction { appendLocked(build) } }
 
     private suspend fun <E : LearningEvent> appendLocked(build: suspend (EventStamp) -> E): E {
-        val previous = dao.currentDevice()?.let { dao.latestEventAtFrom(it.originId) }
+        // A wildly future-dated event must not make every later, correct one look like a clock rewind.
+        val previous = dao.currentDevice()?.let {
+            dao.latestEventAtFrom(it.originId, clock.nowMs() + Projector.IMPLAUSIBLE_AHEAD_MS)
+        }
         val event = appendRaw(build)
         project(event, previous)
         return event
@@ -354,7 +357,7 @@ class LearnerStore(
     }
 
     private suspend fun rebuildLocked() {
-        val projection = Projector.project(dao.allEventJson().map(EventCodec::decode), fsrs)
+        val projection = Projector.project(dao.allEventJson().map(EventCodec::decode), fsrs, clock.nowMs())
         dao.clearSenseStates()
         dao.clearAllMemory()
         projection.senses.values.forEach { writeState(it) }
@@ -363,6 +366,11 @@ class LearnerStore(
         saveMemberships(projection)
         personal.replaceAll(projection.personalEntries)
         dao.addMilestones(projection.milestones.map { MilestoneEntity(it.key, it.value, seen = false) })
+        // Two devices can award the same milestone at different times; the earliest one is kept everywhere.
+        projection.milestones.forEach { dao.moveMilestoneEarlier(it.key, it.value) }
+        projection.studyZone?.let { zone ->
+            dao.learner()?.takeIf { it.zone != zone }?.let { dao.saveLearner(it.copy(zone = zone)) }
+        }
     }
 
     private suspend fun projectionOf(types: List<String>): Projection =

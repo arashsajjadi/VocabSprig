@@ -356,6 +356,25 @@ data class DataErased(
     val ids: List<String>,
 ) : LearningEvent()
 
+/**
+ * The learner confirmed that histories started separately are one person's. Events keep the learner id they
+ * were recorded with; [zone] becomes the single study-day zone of the combined history.
+ */
+@Serializable
+@SerialName("learner_linked")
+data class LearnerLinked(
+    override val schema: Int = 1,
+    override val eventId: String,
+    override val learnerId: String,
+    override val originId: String,
+    override val originSeq: Long,
+    override val occurredAtUtcMs: Long,
+    override val studyZone: String,
+    override val offsetMinutes: Int,
+    val learnerIds: List<String>,
+    val zone: String,
+) : LearningEvent()
+
 /** Encoding, canonical form and digests shared by storage, export and merge. */
 object EventCodec {
     val json: Json = Json {

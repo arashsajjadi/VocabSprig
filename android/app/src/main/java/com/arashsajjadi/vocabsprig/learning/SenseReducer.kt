@@ -26,6 +26,7 @@ object SenseReducer {
         fsrs: Fsrs6,
         invalidated: Set<QuestionKey> = emptySet(),
         untrusted: Set<String> = emptySet(),
+        zone: String? = null,
     ): SenseState {
         val next = when (event) {
             is AnswerRecorded ->
@@ -34,9 +35,9 @@ object SenseReducer {
                     // The device clock cannot be trusted: keep the stem as seen, defer all evidence.
                     event.eventId in untrusted ->
                         state.copy(seenStems = state.seenStems + (event.stemId ?: event.questionId))
-                    else -> applyAnswer(state, event, fsrs)
+                    else -> applyAnswer(state, event, fsrs, zone ?: event.studyZone)
                 }
-            is SenseIntroduced -> applyInstruction(state, event)
+            is SenseIntroduced -> applyInstruction(state, event, zone ?: event.studyZone)
             is SenseExposed -> state.copy(exposedAtMs = event.occurredAtUtcMs)
             is KnowledgeClaimed -> state.copy(blindCheckPending = true)
             is SenseSaved -> state.copy(saved = event.saved)
@@ -45,7 +46,7 @@ object SenseReducer {
         return if (next === state) state else next.copy(lastEventAtMs = maxOf(state.lastEventAtMs, event.occurredAtUtcMs))
     }
 
-    private fun applyInstruction(state: SenseState, event: SenseIntroduced): SenseState {
+    private fun applyInstruction(state: SenseState, event: SenseIntroduced, zone: String): SenseState {
         if (state.instructedAtMs != null) {
             // Showing the lesson again after a lapse is corrective learning.
             return if (state.lifecycle == Lifecycle.LAPSED) state.copy(lifecycle = Lifecycle.RELEARNING) else state
@@ -54,12 +55,12 @@ object SenseReducer {
             origin = if (state.origin == Origin.UNKNOWN) Origin.PREVIOUSLY_EXPOSED else state.origin,
             lifecycle = Lifecycle.LEARNING,
             instructedAtMs = event.occurredAtUtcMs,
-            introducedDay = StudyDay.of(event.occurredAtUtcMs, event.studyZone),
+            introducedDay = StudyDay.of(event.occurredAtUtcMs, zone),
             blindCheckPending = false,
         )
     }
 
-    private fun applyAnswer(state: SenseState, event: AnswerRecorded, fsrs: Fsrs6): SenseState {
+    private fun applyAnswer(state: SenseState, event: AnswerRecorded, fsrs: Fsrs6, zone: String): SenseState {
         val stem = event.stemId ?: event.questionId
         val freshStem = stem !in state.seenStems
         var next = state.copy(seenStems = state.seenStems + stem)
@@ -93,7 +94,7 @@ object SenseReducer {
 
         if (next.instructedAtMs == null) return applyBaseline(next, event, channel, correct)
 
-        val day = StudyDay.of(event.occurredAtUtcMs, event.studyZone)
+        val day = StudyDay.of(event.occurredAtUtcMs, zone)
         if (event.purpose in schedulingPurposes && event.rating != null) {
             next = schedule(next, event, channel, day, fsrs)
         }

@@ -25,6 +25,8 @@ data class Projection(
     val personalEntries: Map<String, PersonalEntrySaved> = emptyMap(),
     val invalidated: Set<QuestionKey> = emptySet(),
     val clockSuspect: Set<String> = emptySet(),
+    /** The one study-day zone of a linked history; null keeps each event's own zone. */
+    val studyZone: String? = null,
 ) {
     val activeGoal: GoalSpec? get() = activeGoalId?.let { goals[it]?.active }
     fun sense(id: String): SenseState = senses[id] ?: SenseState(id)
@@ -33,6 +35,15 @@ data class Projection(
 object Projector {
     /** A clock that jumps back further than this within one device's history is not trusted. */
     const val REGRESSION_TOLERANCE_MS = 10L * 60 * 1000
+
+    /** An event dated further ahead of the evaluating clock than this is deferred. */
+    const val FUTURE_TOLERANCE_MS = 24L * 60 * 60 * 1000
+
+    /**
+     * Further ahead still, the date is simply wrong rather than a clock to measure later events against. A
+     * smaller jump stays ambiguous: the later clock may be the one that was set back.
+     */
+    const val IMPLAUSIBLE_AHEAD_MS = 30 * FUTURE_TOLERANCE_MS
 
     val MILESTONE_STEPS = listOf(10, 25, 50, 100, 250, 500, 750, 1000)
     private const val RECOVERY_STEP = 10
@@ -57,16 +68,19 @@ object Projector {
         )
     }
 
-    fun clockSuspects(events: Collection<LearningEvent>): Set<String> {
+    /**
+     * Events whose time can't be trusted: those after a device's clock ran backwards, and those dated in the
+     * future of [nowMs].
+     */
+    fun clockSuspects(events: Collection<LearningEvent>, nowMs: Long? = null): Set<String> {
         val suspects = mutableSetOf<String>()
         events.groupBy { it.originId }.values.forEach { list ->
             var high = Long.MIN_VALUE
             list.sortedBy { it.originSeq }.forEach { event ->
-                if (high != Long.MIN_VALUE && event.occurredAtUtcMs < high - REGRESSION_TOLERANCE_MS) {
-                    suspects += event.eventId
-                } else {
-                    high = maxOf(high, event.occurredAtUtcMs)
-                }
+                val ahead = if (nowMs == null) 0 else event.occurredAtUtcMs - nowMs
+                val rewound = high != Long.MIN_VALUE && event.occurredAtUtcMs < high - REGRESSION_TOLERANCE_MS
+                if (rewound || ahead > FUTURE_TOLERANCE_MS) suspects += event.eventId
+                if (!rewound && ahead <= IMPLAUSIBLE_AHEAD_MS) high = maxOf(high, event.occurredAtUtcMs)
             }
         }
         return suspects
@@ -76,10 +90,24 @@ object Projector {
         events.filterIsInstance<ItemInvalidated>()
             .mapTo(mutableSetOf()) { QuestionKey(it.questionId, it.questionRevision) }
 
-    fun project(events: Collection<LearningEvent>, fsrs: Fsrs6 = Fsrs6()): Projection {
+    /** Revisions no later revision has replaced. More than one distinct goal among them needs a choice. */
+    fun goalHeadEvents(events: Collection<LearningEvent>): List<GoalSet> {
+        val sets = ordered(events.distinctBy { it.eventId }).filterIsInstance<GoalSet>()
+        val superseded = sets.flatMapTo(mutableSetOf()) { it.supersedes }
+        return sets.filter { it.eventId !in superseded }
+    }
+
+    /** The goals a learner would have to choose between, the one currently in force last. */
+    fun goalChoices(events: Collection<LearningEvent>): List<GoalSpec> =
+        goalHeadEvents(events).map { it.goal }.asReversed()
+            .distinctBy { it.copy(goalId = "", revision = 0, startDay = 0) }
+            .asReversed()
+
+    fun project(events: Collection<LearningEvent>, fsrs: Fsrs6 = Fsrs6(), nowMs: Long? = null): Projection {
         val ordered = ordered(events.distinctBy { it.eventId })
         val invalidated = invalidations(ordered)
-        val suspects = clockSuspects(ordered)
+        val suspects = clockSuspects(ordered, nowMs)
+        val zone = ordered.filterIsInstance<LearnerLinked>().firstOrNull()?.zone
         val senses = HashMap<String, SenseState>()
         val milestones = LinkedHashMap<String, Long>()
         val newlyRetained = HashSet<String>()
@@ -90,7 +118,7 @@ object Projector {
             if (event is GoalSet && event.goal.metric == GoalMetric.RETAINED) goalTarget = event.goal.target
             val senseId = event.senseKey ?: continue
             val before = senses[senseId] ?: SenseState(senseId)
-            val after = SenseReducer.apply(before, event, fsrs, invalidated, suspects)
+            val after = SenseReducer.apply(before, event, fsrs, invalidated, suspects, zone)
             senses[senseId] = after
             if (after.isNewlyRetained && newlyRetained.add(senseId)) {
                 for (step in (MILESTONE_STEPS + listOfNotNull(goalTarget.takeIf { it > 0 }))) {
@@ -121,6 +149,7 @@ object Projector {
             personalEntries = personalEntries(ordered),
             invalidated = invalidated,
             clockSuspect = suspects,
+            studyZone = zone,
         )
     }
 

@@ -66,8 +66,8 @@ interface LearnerDao {
     @Query("SELECT COUNT(*) FROM event")
     suspend fun eventCount(): Int
 
-    @Query("SELECT MAX(occurredAt) FROM event WHERE originId = :originId")
-    suspend fun latestEventAtFrom(originId: String): Long?
+    @Query("SELECT MAX(occurredAt) FROM event WHERE originId = :originId AND occurredAt <= :upTo")
+    suspend fun latestEventAtFrom(originId: String, upTo: Long): Long?
 
     /** Senses that have ever met retention after a documented gap; milestones count these once. */
     @Query("SELECT COUNT(*) FROM sense_state WHERE origin = 'NEW' AND firstRetainedAt IS NOT NULL")
@@ -203,6 +203,9 @@ interface LearnerDao {
 
     @Query("UPDATE milestone SET seen = 1")
     suspend fun markMilestonesSeen()
+
+    @Query("UPDATE milestone SET achievedAt = :at WHERE `key` = :key AND achievedAt > :at")
+    suspend fun moveMilestoneEarlier(key: String, at: Long)
 
     @Query("DELETE FROM membership")
     suspend fun clearMemberships()
