@@ -136,7 +136,8 @@ object Projector {
         senses.keys.removeAll(erased(ordered, "personal_entry"))
 
         val goals = goalHeads(ordered)
-        val activeGoal = ordered.filterIsInstance<GoalSet>().lastOrNull()?.goal?.goalId
+        // A superseded revision can carry a later time when another device's clock was behind.
+        val activeGoal = goalHeadEvents(ordered).lastOrNull()?.goal?.goalId
         return Projection(
             senses = senses,
             goals = goals,

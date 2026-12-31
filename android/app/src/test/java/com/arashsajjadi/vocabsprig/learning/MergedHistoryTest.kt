@@ -18,6 +18,15 @@ class MergedHistoryTest {
         )
 
     @Test
+    fun aRevisionMadeOnADeviceWithASlowClockStaysTheCurrentGoal() {
+        val first = goal("g1", "a", "phone", 1, at = 2_000, target = 300)
+        val revised = goal("g2", "b", "tablet", 1, at = 1_000, target = 500, supersedes = listOf("a"))
+        val projection = Projector.project(listOf(first, revised))
+        assertEquals("g2", projection.activeGoalId)
+        assertEquals(500, projection.activeGoal?.target)
+    }
+
+    @Test
     fun aLinkedHistoryCountsStudyDaysInOneZone() {
         // 23:30 in Regina and 09:30 the next morning in Tehran are fifteen minutes apart.
         val regina = History("phone", "America/Regina")
