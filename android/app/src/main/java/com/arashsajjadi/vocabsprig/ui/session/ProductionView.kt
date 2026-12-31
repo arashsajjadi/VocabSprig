@@ -108,7 +108,7 @@ fun ProductionView(
                     val seconds = payload.speakSeconds
                     Secondary(
                         "Say it aloud" + (seconds?.let { " in about $it seconds" } ?: "") +
-                            ". Pronunciation scoring is unavailable, so compare by ear.",
+                            ". Pronunciation scoring unavailable: compare by ear.",
                     )
                     seconds?.let { Countdown("Start speaking timer", it, "Time.") }
                     val limit = ((seconds ?: DEFAULT_SECONDS) + SPARE_SECONDS).coerceAtMost(LONGEST_SECONDS)

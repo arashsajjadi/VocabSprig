@@ -68,7 +68,7 @@ fun PronunciationScreen(graph: AppGraph, senseId: String) {
             Secondary("There is no offline voice yet. You can still record and listen to yourself.")
         }
         SpeakingPanel(graph, recorder, maxSeconds = if (sentence) SENTENCE_SECONDS else WORD_SECONDS, model = target)
-        Secondary("Pronunciation scoring is unavailable, so compare by ear: stress first, then the sounds.")
+        Secondary("Pronunciation scoring unavailable. Compare by ear: stress first, then the sounds.")
     }
 }
 
