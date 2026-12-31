@@ -196,6 +196,9 @@ object Projector {
         return ordered.filterIsInstance<PersonalEntrySaved>().filter { it.entryId !in gone }.associateBy { it.entryId }
     }
 
+    /** Entries the learner deleted; nothing about them is reviewed or reported. */
+    fun erasedEntries(ordered: List<LearningEvent>): Set<String> = erased(ordered, "personal_entry")
+
     private fun erased(ordered: List<LearningEvent>, kind: String): Set<String> =
         ordered.filterIsInstance<DataErased>().filter { it.kind == kind }.flatMapTo(mutableSetOf()) { it.ids }
 }

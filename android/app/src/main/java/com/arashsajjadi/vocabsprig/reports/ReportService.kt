@@ -39,7 +39,7 @@ class ReportService(
 
     suspend fun load(): Data = withContext(Dispatchers.Default) {
         val zone = StudyDay.zoneOf(store.learner().zone)
-        val history = History.replay(store.events(), zone)
+        val history = History.replay(store.events(), zone, clock.nowMs())
         Data(history, context(history))
     }
 

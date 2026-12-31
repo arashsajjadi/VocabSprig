@@ -3,6 +3,9 @@ package com.arashsajjadi.vocabsprig.reports
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.DataErased
+import com.arashsajjadi.vocabsprig.learning.LearnerLinked
+import com.arashsajjadi.vocabsprig.learning.Projector
 import com.arashsajjadi.vocabsprig.learning.LearningEvent
 import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.StudyDay
@@ -274,4 +277,27 @@ class ReportEngineTest {
         assertEquals(Outlook.PastDeadline, Forecast.outlook(goal.copy(deadlineDay = 99), 0, 50, none))
         assertEquals(Outlook.NotApplicable, Forecast.outlook(goal.copy(deadlineDay = null), 0, 50, none))
     }
+
+    @Test
+    fun theReplayAgreesWithTheProjectionThatSchedulesReviews() {
+        val regina = EventLog(origin = "phone", zone = "America/Regina")
+        regina.answer("a", regina.at(1, 9), correct = false, purpose = Purpose.DIAGNOSTIC)
+        regina.introduce("a", regina.at(1, 10))
+        regina.answer("a", regina.at(2, 23), purpose = Purpose.LEARNING)
+        val tokyo = EventLog(origin = "tablet", zone = "Asia/Tokyo")
+        tokyo.answer("a", regina.at(2, 23, 30), purpose = Purpose.SCHEDULED_REVIEW)
+        // Dated after the clock that reads it: not trusted by either.
+        regina.answer("a", regina.at(40), purpose = Purpose.SCHEDULED_REVIEW)
+        retain("gone", 1)
+        val extra = listOf(
+            LearnerLinked(1, "link", "learner-1", "phone", 90, regina.at(3), "America/Regina", -360, listOf("x"), "America/Regina"),
+            DataErased(1, "erase", "learner-1", "phone", 91, regina.at(12), "America/Regina", -360, "personal_entry", listOf("gone")),
+        )
+        val all = events + tokyo.events + regina.events + extra
+        val now = regina.at(20)
+        val projected = Projector.project(all, nowMs = now).senses
+        assertEquals(projected, History.replay(all, zone, now).states)
+        assertTrue("gone" !in projected)
+    }
+
 }

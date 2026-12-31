@@ -3,6 +3,7 @@ package com.arashsajjadi.vocabsprig.reports
 import com.arashsajjadi.vocabsprig.learning.AnswerRecorded
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Fsrs6
+import com.arashsajjadi.vocabsprig.learning.LearnerLinked
 import com.arashsajjadi.vocabsprig.learning.LearningEvent
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.Origin
@@ -94,10 +95,14 @@ class History(
         intervals.sumOf { (start, end) -> (minOf(end, toMs) - maxOf(start, fromMs)).coerceAtLeast(0) }
 
     companion object {
-        fun replay(events: Collection<LearningEvent>, zone: ZoneId, fsrs: Fsrs6 = Fsrs6()): History {
-            val ordered = Projector.ordered(events.distinctBy { it.eventId })
-            val invalidated = Projector.invalidations(ordered)
-            val suspects = Projector.clockSuspects(ordered)
+        /** Replays as the projection does, so reports and the review plan agree. */
+        fun replay(events: Collection<LearningEvent>, zone: ZoneId, nowMs: Long? = null, fsrs: Fsrs6 = Fsrs6()): History {
+            val all = Projector.ordered(events.distinctBy { it.eventId })
+            val invalidated = Projector.invalidations(all)
+            val suspects = Projector.clockSuspects(all, nowMs)
+            val studyZone = all.filterIsInstance<LearnerLinked>().firstOrNull()?.zone
+            val erased = Projector.erasedEntries(all)
+            val ordered = all.filterNot { it.senseKey in erased }
             val states = HashMap<String, SenseState>()
             val lastContact = HashMap<String, Long>()
             val changes = mutableListOf<Change>()
@@ -143,7 +148,7 @@ class History(
                         if (senseId != null && event.result.isScored) lastContact[senseId] = at
                     }
                     is ProductionRecorded -> {
-                        productions += event
+                        productions += event.copy(senseIds = event.senseIds - erased)
                         if (trusted) tries += Try(event.questionId, null, at, day)
                         event.senseIds.forEach { lastContact[it] = at }
                     }
@@ -153,7 +158,7 @@ class History(
 
                 val senseId = event.senseKey ?: continue
                 val before = states[senseId] ?: SenseState(senseId)
-                val after = SenseReducer.apply(before, event, fsrs, invalidated, suspects)
+                val after = SenseReducer.apply(before, event, fsrs, invalidated, suspects, studyZone)
                 states[senseId] = after
                 fun change(kind: ChangeKind) {
                     changes += Change(senseId, at, day, kind)
