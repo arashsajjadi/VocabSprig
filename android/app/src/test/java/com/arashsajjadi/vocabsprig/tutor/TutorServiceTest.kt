@@ -87,6 +87,20 @@ class TutorServiceTest {
     }
 
     @Test
+    fun theRetrySaysWhyTheFirstRecordWasRejected() = runTest {
+        install()
+        var calls = 0
+        loader.reply = { _, _, _ ->
+            val unchanged = record(grammar = "incorrect", required = true, corrected = "Trees mitigate heat.")
+            flow { emit(if (calls++ == 0) unchanged else record()) }
+        }
+        assertTrue(service().assess(request("Trees mitigate heat."), target) is Assessment.Judged)
+        val (first, second) = loader.prompts.map { it.first.message }
+        assertTrue(first, "repeated the learner's words" !in first)
+        assertTrue(second, "repeated the learner's words" in second)
+    }
+
+    @Test
     fun twoBadAnswersLeaveTheSentenceUnresolved() = runTest {
         install()
         loader.answer("I think it is good.")

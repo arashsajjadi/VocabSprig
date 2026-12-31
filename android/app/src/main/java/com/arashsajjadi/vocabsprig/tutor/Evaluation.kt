@@ -56,6 +56,25 @@ object EvaluationParser {
     /** A correction may change about half the words; more than that is a rewrite, not a correction. */
     private const val MIN_ALLOWED_EDITS = 4
 
+    // Why a record is rejected, with what the retry asks for instead.
+    private const val SHORT = "Keep every value short."
+    private val advice = mapOf(
+        "a correction without a required change" to "When correction_required is false, corrected_sentence must be null.",
+        "an error without a correction" to
+            "If grammar or target_usage is incorrect, set correction_required to true and give corrected_sentence.",
+        "a required change without a correction" to "Give corrected_sentence, or set correction_required to false.",
+        "a change to a correct sentence" to
+            "If grammar and target_usage are both correct, set correction_required to false.",
+        "the correction changes the meaning" to "Keep the learner's meaning in corrected_sentence.",
+        "the correction changes nothing" to
+            "Your corrected_sentence repeated the learner's words. Change the wrong words, or if nothing is wrong " +
+            "set correction_required to false and corrected_sentence to null.",
+        "the correction rewrites the sentence" to "Change only the words that are wrong.",
+        "the correction drops the word being practised" to "Keep the Selected word in corrected_sentence.",
+    )
+
+    fun retryAdvice(rejection: String): String = advice[rejection] ?: SHORT
+
     /** Closed schema: every key, no others. */
     private val json = Json { ignoreUnknownKeys = false; isLenient = false }
 

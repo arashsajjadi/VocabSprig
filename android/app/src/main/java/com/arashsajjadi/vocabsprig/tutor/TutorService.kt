@@ -82,7 +82,8 @@ class TutorService(
         var reason = "no answer"
         var constrained = true
         repeat(ATTEMPTS) { round ->
-            val ask = if (round == 0) CHECK else "$CHECK Keep every value short."
+            // At zero temperature the same request gets the same answer, so the retry says what was wrong.
+            val ask = if (round == 0) CHECK else "$CHECK ${EvaluationParser.retryAdvice(reason)}"
             val prompt = context.build(request.copy(attempt = attempt, message = ask, history = emptyList()))
             val raw = try {
                 use(ready) { model ->
