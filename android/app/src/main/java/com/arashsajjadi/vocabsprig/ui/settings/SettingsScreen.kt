@@ -90,6 +90,8 @@ fun SettingsScreen(
         TimeField("Wake-up time", settings.wakeMinute) { minute -> update { it.copy(wakeMinute = minute) } }
         TimeField("Bedtime", settings.sleepMinute) { minute -> update { it.copy(sleepMinute = minute) } }
 
+        RemindersSection(graph)
+
         SectionTitle("About")
         NavRow("About VocabSprig", onAbout)
         NavRow("Third-party notices", onNotices)

@@ -11,6 +11,7 @@ import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.TimeField
+import com.arashsajjadi.vocabsprig.ui.settings.ReminderOptIn
 import kotlinx.coroutines.launch
 
 /** U04: the learner's usual day. Times may cross midnight. */
@@ -20,13 +21,14 @@ fun RoutineScreen(graph: AppGraph, onContinue: () -> Unit) {
     val scope = rememberCoroutineScope()
     ScreenColumn {
         Heading("Your day")
-        Secondary("Reminders, if you turn them on later, stay inside these hours.")
+        Secondary("Reminders, if you turn them on, stay inside these hours.")
         TimeField("I usually wake up at", settings.wakeMinute) { minute ->
             scope.launch { graph.settings.update { it.copy(wakeMinute = minute) } }
         }
         TimeField("I usually go to sleep at", settings.sleepMinute) { minute ->
             scope.launch { graph.settings.update { it.copy(sleepMinute = minute) } }
         }
+        ReminderOptIn(graph)
         PrimaryButton("Continue", onContinue)
     }
 }
