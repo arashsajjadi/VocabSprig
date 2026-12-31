@@ -23,8 +23,7 @@ fun TimeField(label: String, minute: Int, onChange: (Int) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val is24 = DateFormat.is24HourFormat(LocalContext.current)
     val time = LocalTime.of((minute / 60) % 24, minute % 60)
-    val formatted = time.format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a"))
-    NavRow(label, { open = true }, detail = formatted)
+    NavRow(label, { open = true }, detail = formatMinute(minute, is24))
     if (open) {
         val state = rememberTimePickerState(time.hour, time.minute, is24)
         AlertDialog(
@@ -41,3 +40,7 @@ fun TimeField(label: String, minute: Int, onChange: (Int) -> Unit) {
         )
     }
 }
+
+/** A time of day, given in minutes after midnight. */
+fun formatMinute(minute: Int, is24: Boolean): String =
+    LocalTime.of((minute / 60) % 24, minute % 60).format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a"))
