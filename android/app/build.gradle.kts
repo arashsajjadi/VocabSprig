@@ -46,6 +46,8 @@ android {
     packaging {
         // The tutor runtime has no 32-bit build, so its support libraries would be dead weight there.
         jniLibs.excludes += setOf("**/armeabi-v7a/libLiteRt*.so", "**/armeabi-v7a/liblitert_jni.so")
+        // Speech ships for 32- and 64-bit ARM and x86-64; 32-bit x86 devices are practically extinct.
+        jniLibs.excludes += setOf("**/x86/libsherpa-onnx-jni.so", "**/x86/libonnxruntime.so")
     }
 
     testOptions {
@@ -154,6 +156,8 @@ dependencies {
     testImplementation(libs.androidx.work.testing)
     implementation(libs.tink.android)
     implementation(libs.litertlm)
+    implementation(variantOf(libs.sherpa.onnx) { artifactType("aar") })
+    implementation(libs.commons.compress)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 
