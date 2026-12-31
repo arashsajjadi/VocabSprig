@@ -24,6 +24,15 @@ class TutorRoutingTest {
     }
 
     @Test
+    fun `asking for a different example is not a comparison`() {
+        assertEquals(TutorTask.EXPLAIN_DIFFERENTLY, task("Give me a different example.", inThread = true))
+        assertEquals(TutorTask.EXPLAIN_DIFFERENTLY, task("Explain it differently.", inThread = true))
+        assertEquals(TutorTask.COMPARE_WORDS, task("Is it different from or different than?"))
+        assertEquals(TutorTask.COMPARE_WORDS, task("How do economic and economical differ?"))
+        assertEquals(TutorTask.COMPARE_WORDS, task("affect vs effect"))
+    }
+
+    @Test
     fun `a reply is an attempt unless it asks something or gives up`() {
         assertTrue(TutorRouting.isAttempt("We reached a compromise.", awaitingAnswer = true))
         assertFalse(TutorRouting.isAttempt("We reached a compromise.", awaitingAnswer = false))

@@ -11,13 +11,19 @@ object TutorRouting {
 
     private val sentenceEnd = Regex("(?<=[.!?])\\s+")
 
+    /** "different" alone is not a comparison: "a different example" asks for another one. */
+    private val comparison = Regex(
+        "(?i)\\b(differ|differs|difference|compare|versus)\\b|\\bvs\\b|\\bdifferent (from|than)\\b|\\bhow (is|are)\\b.*\\bdifferent\\b",
+    )
+
     fun taskFor(message: String, inThread: Boolean, hasWord: Boolean): TutorTask {
         val text = " ${message.lowercase()} "
         fun says(vararg phrases: String) = phrases.any { it in text }
         return when {
             says("test me", "quiz me", "give me a task") -> TutorTask.PRACTICE
             says("don't understand", "do not understand", "still confused", "not clear", "simpler") -> TutorTask.SIMPLIFY
-            says("differ", " vs ", " vs. ", "versus", "compare") -> TutorTask.COMPARE_WORDS
+            says("differently", "different example", "another example", "another way") -> TutorTask.EXPLAIN_DIFFERENTLY
+            comparison.containsMatchIn(message) -> TutorTask.COMPARE_WORDS
             says("collocation", "goes with", "go with") -> TutorTask.EXPLAIN_COLLOCATION
             says("grammar") -> TutorTask.CHECK_GRAMMAR
             says("in detail", "explain more", "longer explanation") -> TutorTask.DETAILED
