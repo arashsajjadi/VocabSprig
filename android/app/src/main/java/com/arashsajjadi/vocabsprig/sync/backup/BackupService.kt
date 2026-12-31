@@ -319,6 +319,8 @@ class BackupService(
                     // Trust in other devices and exchange bookkeeping start over after a restore.
                     if (table in available && table !in NEVER_RESTORED) TableCopy.copy(from, to, table)
                 }
+                // A backup without chats still carries the reported questions, which add to the ones here.
+                if ("flag" in omitted && "flag" in available) TableCopy.copy(from, to, "flag", QUESTION_FLAGS)
                 closeSessions(to)
                 reapply()
             }
@@ -344,6 +346,8 @@ class BackupService(
                     TableCopy.tables(source)
                         .filter { it !in NEVER_RESTORED && it !in omitted }
                         .forEach { TableCopy.copy(source, target, it) }
+                    // Question reports have nothing to do with chats, and keep bad questions from returning.
+                    if ("flag" in omitted) TableCopy.copy(source, target, "flag", QUESTION_FLAGS)
                     target.setTransactionSuccessful()
                 } finally {
                     target.endTransaction()
@@ -400,6 +404,7 @@ class BackupService(
         const val ERASE_TYPE = "data_erased"
         const val SAFETY_KEPT_MS = 7L * 24 * 60 * 60 * 1000
         val CONVERSATION_TABLES = listOf("conversation", "message", "flag")
+        const val QUESTION_FLAGS = "kind = 'question'"
 
         /** Device-bound: trust in peers, exchange receipts and measured device settings. */
         val NEVER_RESTORED = setOf("peer", "sync_receipt", "device_config")

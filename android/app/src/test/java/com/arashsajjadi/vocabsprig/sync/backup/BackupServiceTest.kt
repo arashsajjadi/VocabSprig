@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.sync.backup
 
 import com.arashsajjadi.vocabsprig.data.ThemeMode
 import com.arashsajjadi.vocabsprig.data.learner.ConversationEntity
+import com.arashsajjadi.vocabsprig.data.learner.FlagEntity
 import com.arashsajjadi.vocabsprig.data.learner.Join
 import com.arashsajjadi.vocabsprig.data.learner.MessageEntity
 import com.arashsajjadi.vocabsprig.data.learner.erase
@@ -264,6 +265,17 @@ class BackupServiceTest {
         assertNull(staged.preview.conversations)
         tablet.backups.restore(staged)
         assertEquals(listOf("mine"), tablet.db.dao().conversations().map { it.id })
+    }
+
+    @Test
+    fun reportedQuestionsStayReportedWithoutChats() = runBlocking {
+        val phone = device("phone").studied("a")
+        phone.db.dao().insertFlag(FlagEntity("q", "question", "exercise-1", 1, "wrong", null, 5))
+        phone.db.dao().insertFlag(FlagEntity("r", "ai_response", "message-1", 1, "wrong", null, 5))
+        val tablet = device("tablet")
+        tablet.db.dao().insertFlag(FlagEntity("t", "question", "exercise-2", 1, "wrong", null, 5))
+        tablet.backups.restore(tablet.inspect(phone.backup(includeConversations = false)))
+        assertEquals(setOf("q", "t"), tablet.db.dao().flags().map { it.id }.toSet())
     }
 
     @Test

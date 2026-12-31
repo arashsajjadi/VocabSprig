@@ -25,13 +25,15 @@ internal object TableCopy {
 
     fun clear(db: SupportSQLiteDatabase, table: String) = db.execSQL("DELETE FROM `$table`")
 
-    fun copy(from: SupportSQLiteDatabase, to: SupportSQLiteDatabase, table: String) {
+    /** Copies the rows of [table] matching [where], replacing any with the same key. */
+    fun copy(from: SupportSQLiteDatabase, to: SupportSQLiteDatabase, table: String, where: String? = null) {
         // Full-text rows are addressed by a row id that a plain SELECT * leaves out.
         val virtual = from.query("SELECT sql FROM sqlite_master WHERE name = '$table'").use {
             it.moveToFirst() && it.getString(0).orEmpty().startsWith("CREATE VIRTUAL", ignoreCase = true)
         }
         val columns = if (virtual) "rowid, *" else "*"
-        from.query("SELECT $columns FROM `$table`").use { cursor ->
+        val filter = where?.let { " WHERE $it" }.orEmpty()
+        from.query("SELECT $columns FROM `$table`$filter").use { cursor ->
             val names = cursor.columnNames
             while (cursor.moveToNext()) {
                 val values = ContentValues(names.size)
