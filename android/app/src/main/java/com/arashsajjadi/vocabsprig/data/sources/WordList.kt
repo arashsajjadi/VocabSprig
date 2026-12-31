@@ -21,8 +21,8 @@ data class ListRow(
     val note: String? = null,
 )
 
-/** A row that cannot be imported, with the reason. */
-data class InvalidRow(val line: Int, val text: String, val reason: String)
+/** A row that cannot be imported as written, with the reason. */
+data class InvalidRow(val line: Int, val text: String, val reason: String, val position: Int)
 
 data class ParsedList(val rows: List<ListRow>, val invalid: List<InvalidRow>) {
     val size: Int get() = rows.size + invalid.size
@@ -212,7 +212,7 @@ object WordLists {
             val values = if (columns == null) positional(record.cells) else named(columns, record.cells)
             val reason = record.error ?: problem(values, policy)
             if (reason != null) {
-                invalid += InvalidRow(record.line, record.raw.take(160), reason)
+                invalid += InvalidRow(record.line, record.raw.take(160), reason, values.order ?: (index + 1))
             } else {
                 rows += ListRow(
                     line = record.line,
@@ -305,6 +305,10 @@ object WordLists {
     }
 
     private fun posOf(value: String): String? = POS[value.trim().lowercase(Locale.ROOT).trimEnd('.').replace(". ", " ")]
+
+    /** Why a term and meaning cannot be used, for rows the learner edits in the preview. */
+    fun problem(term: String, hint: String?, policy: FormatPolicy = FormatPolicy()): String? =
+        problem(Values(term = term, hint = hint), policy)
 
     private fun problem(values: Values, policy: FormatPolicy): String? {
         val term = values.term

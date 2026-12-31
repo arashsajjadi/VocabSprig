@@ -6,6 +6,7 @@ import com.arashsajjadi.vocabsprig.data.learner.OverlayExerciseEntity
 import com.arashsajjadi.vocabsprig.data.learner.OverlaySenseEntity
 import com.arashsajjadi.vocabsprig.data.learner.SourceDao
 import com.arashsajjadi.vocabsprig.data.sources.SourceIds
+import com.arashsajjadi.vocabsprig.data.sources.Terms
 import com.arashsajjadi.vocabsprig.exercises.Exercise
 import com.arashsajjadi.vocabsprig.exercises.ExercisePayload
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
@@ -76,6 +77,18 @@ class ContentRepository(
         learnerDao.overlaySense(id)?.let { return it.toSense() }
         val resolved = dao().alias(id) ?: id
         return dao().sense(resolved)?.toSense()
+    }
+
+    /**
+     * Every sense a word could mean: catalogue headwords and inflections, then the learner's own and package
+     * words. Reference-only package words are offered only when nothing else matches.
+     */
+    suspend fun matches(term: String): List<Sense> {
+        val key = Terms.lookupKey(term)
+        val public = dao().sensesByForm(key).map { it.toSense() }
+        val overlay = learnerDao.overlayByLookup(key).map { it.toSense() }
+        val (reference, usable) = overlay.partition { it.id.startsWith(SourceIds.PACKAGE_PREFIX) && !it.practisable }
+        return (public + usable).ifEmpty { reference }
     }
 
     suspend fun senses(ids: List<String>): Map<String, Sense> {
@@ -151,12 +164,17 @@ class ContentRepository(
         return (packaged + installed + personal).distinct()
     }
 
+    /** Catalogue ids with their headwords, so packages link to catalogue words instead of copying them. */
+    suspend fun catalogueWords(): List<Sense> = dao().sensePage(Int.MAX_VALUE, 0).map { it.toSense() }
+
     /** Catalogue collections keep their authored order; learner sources keep the choice made for them. */
     suspend fun originalOrder(collectionId: String): Boolean = sourceDao?.source(collectionId)?.originalOrder ?: true
 
     /** Candidates for a goal: its chosen collections if any, otherwise the profile's senses. */
     suspend fun candidates(goal: GoalSpec, collectionId: String? = null): List<SenseCandidate> {
-        val collections = collectionId?.let(::listOf) ?: goal.collectionIds
+        // A goal may still name a list that has since been removed; a removed list is simply ignored.
+        val existing = if (collectionId == null && goal.collectionIds.isNotEmpty()) collections().map { it.id }.toSet() else emptySet()
+        val collections = collectionId?.let(::listOf) ?: goal.collectionIds.filter { it in existing }
         val dao = dao()
         val topics = dao.allSenseTopics().filter { it.isPrimary }.associate { it.senseId to it.topicId }
         val profile = dao.candidates(goal.profileId).associateBy { it.id }
