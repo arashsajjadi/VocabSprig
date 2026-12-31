@@ -50,6 +50,7 @@ import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.session.StartResult
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.ui.about.AboutScreen
 import com.arashsajjadi.vocabsprig.ui.about.NoticesScreen
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
@@ -131,6 +132,11 @@ fun VocabSprigRoot(graph: AppGraph) {
                 StartResult.NoGoal -> nav.navigate(GoalRoute)
             }
         }
+    }
+
+    fun askTutor(handoff: TutorHandoff) {
+        graph.tutorHandoff = handoff
+        nav.navigate(TutorRoute(handoff.senseId))
     }
 
     fun backToToday() {
@@ -323,6 +329,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                                 nav.navigate(SessionEndRoute(id)) { popUpTo<SessionRoute> { inclusive = true } }
                             },
                             onExit = { backToToday() },
+                            onAskTutor = ::askTutor,
                         )
                     }
                     composable<TutorRoute> {

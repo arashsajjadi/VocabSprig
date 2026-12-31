@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +26,7 @@ import com.arashsajjadi.vocabsprig.ui.theme.Spacing
  * the rest on request.
  */
 @Composable
-fun StudyCard(item: ItemView.Study, canSpeak: Boolean, model: SessionViewModel, modifier: Modifier) {
+fun StudyCard(item: ItemView.Study, canSpeak: Boolean, model: SessionViewModel, onAskTutor: ((TutorHandoff) -> Unit)?, modifier: Modifier) {
     val detail = item.detail
     val sense = detail.sense
     var more by rememberSaveable(sense.id) { mutableStateOf(false) }
@@ -68,6 +69,7 @@ fun StudyCard(item: ItemView.Study, canSpeak: Boolean, model: SessionViewModel, 
                     detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
                 if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = Modifier.weight(1f))
             }
+            if (onAskTutor != null) LinkButton("Ask the tutor", onClick = { onAskTutor(TutorHandoff(sense.id)) })
             LinkButton("I already know this", onClick = { model.claimKnown() })
             Secondary("A check in a later session confirms it, because you have now seen the meaning.")
         },

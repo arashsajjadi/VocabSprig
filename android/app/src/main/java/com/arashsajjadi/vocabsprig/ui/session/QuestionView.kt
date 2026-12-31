@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -66,12 +67,12 @@ import com.arashsajjadi.vocabsprig.ui.theme.LocalStatusColors
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 @Composable
-fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, model: SessionViewModel, modifier: Modifier) {
+fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, model: SessionViewModel, onAskTutor: ((TutorHandoff) -> Unit)?, modifier: Modifier) {
     val exercise = item.exercise
     val interaction = exercise.type.interaction
     if (interaction == Interaction.WRITE || interaction == Interaction.SPEAK || interaction == Interaction.DIALOGUE) {
         val production = ItemView.Production(exercise, item.state, listOfNotNull(item.sense), item.passage)
-        ProductionView(production, position, canSpeak, model, modifier)
+        ProductionView(production, position, canSpeak, model, onAskTutor, modifier)
         return
     }
     // Keyed by item and attempt so typed input survives rotation but not the next question.
@@ -170,6 +171,18 @@ fun QuestionView(item: ItemView.Question, position: Int, canSpeak: Boolean, mode
                 val hint = exercise.payload.hint
                 if (item.state.hintUsed && hint != null) Secondary("Hint: $hint")
                 item.feedback?.let { Revealed { FeedbackSummary(it) } }
+                val helpWith = item.sense?.id ?: exercise.senseId
+                val feedback = item.feedback
+                if (feedback != null && helpWith != null && onAskTutor != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        LinkButton("Why?", {
+                            onAskTutor(tutorContext(helpWith, exercise, item.state, feedback.correctAnswer, "Why is that the answer?"))
+                        })
+                        LinkButton("Ask a follow-up", {
+                            onAskTutor(tutorContext(helpWith, exercise, item.state, feedback.correctAnswer, question = null))
+                        })
+                    }
+                }
                 LinkButton("Report question", { reportOpen = true })
             },
             primary = {

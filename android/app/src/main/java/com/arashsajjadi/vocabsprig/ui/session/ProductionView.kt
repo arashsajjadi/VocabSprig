@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +43,7 @@ import kotlinx.coroutines.delay
  * with a model and a checklist. Typed text stays on the screen and is never stored in history.
  */
 @Composable
-fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, model: SessionViewModel, modifier: Modifier) {
+fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, model: SessionViewModel, onAskTutor: ((TutorHandoff) -> Unit)?, modifier: Modifier) {
     val exercise = item.exercise
     val payload = exercise.payload
     val spoken = exercise.type.interaction == Interaction.SPEAK || payload.speakSeconds != null
@@ -119,6 +120,13 @@ fun ProductionView(item: ItemView.Production, position: Int, canSpeak: Boolean, 
                         SectionTitle(if (dialogue) "A model conversation" else "One good answer")
                         Panel { Text(it, style = MaterialTheme.typography.bodyLarge) }
                         Secondary("Yours can be quite different and still be good.")
+                    }
+                    val target = item.targets.firstOrNull()
+                    val written = if (dialogue) replies.joinToString(" ") else text
+                    if (onAskTutor != null && target != null && !spoken && written.isNotBlank()) {
+                        LinkButton("Check my sentence with the tutor", {
+                            onAskTutor(TutorHandoff(target.id, exercise = payload.prompt, attempt = written.trim()))
+                        })
                     }
                 }
             },

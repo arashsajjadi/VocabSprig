@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -43,13 +44,28 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
+import com.arashsajjadi.vocabsprig.tutor.TutorStatus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NoticeState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SessionScreen(graph: AppGraph, sessionId: String, onFinished: () -> Unit, onExit: () -> Unit) {
+fun SessionScreen(
+    graph: AppGraph,
+    sessionId: String,
+    onFinished: () -> Unit,
+    onExit: () -> Unit,
+    onAskTutor: (TutorHandoff) -> Unit,
+) {
+    // Offered in the lesson only when a model is installed, so it never adds clutter without one.
+    val tutorReady by produceState(false) {
+        value = withContext(Dispatchers.IO) { graph.tutor.service.status() is TutorStatus.Ready }
+    }
+    val askTutor = onAskTutor.takeIf { tutorReady }
     val model: SessionViewModel = viewModel(key = sessionId) { SessionViewModel(graph, sessionId) }
     val state by model.state.collectAsStateWithLifecycle()
     var confirmStop by rememberSaveable { mutableStateOf(false) }
@@ -104,9 +120,9 @@ fun SessionScreen(graph: AppGraph, sessionId: String, onFinished: () -> Unit, on
         when {
             state.missing -> NoticeState("This session is gone", "It may have been finished already.", "Back to Today", onExit, body)
             item == null -> LoadingState("Preparing")
-            item is ItemView.Study -> StudyCard(item, state.canSpeak, model, body)
-            item is ItemView.Question -> QuestionView(item, view.position, state.canSpeak, model, body)
-            item is ItemView.Production -> ProductionView(item, view.position, state.canSpeak, model, body)
+            item is ItemView.Study -> StudyCard(item, state.canSpeak, model, askTutor, body)
+            item is ItemView.Question -> QuestionView(item, view.position, state.canSpeak, model, askTutor, body)
+            item is ItemView.Production -> ProductionView(item, view.position, state.canSpeak, model, askTutor, body)
         }
     }
 
