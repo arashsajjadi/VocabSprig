@@ -22,10 +22,9 @@ import com.arashsajjadi.vocabsprig.exercises.Response
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Durations
-import com.arashsajjadi.vocabsprig.learning.Feasibility
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
-import com.arashsajjadi.vocabsprig.learning.Origin
+import com.arashsajjadi.vocabsprig.learning.LessonRules
 import com.arashsajjadi.vocabsprig.learning.PlanInput
 import com.arashsajjadi.vocabsprig.learning.PlannedStep
 import com.arashsajjadi.vocabsprig.learning.Planner
@@ -257,7 +256,7 @@ class SessionEngine(
         val steps = recovery.toMutableList()
         var theme = request.theme
         var probed = emptyList<String>()
-        if (!request.reviewOnly && targeted == null && budget - spent >= MIN_BLOCK_SECONDS) {
+        if (!request.reviewOnly && targeted == null && budget - spent >= LessonRules.MIN_BLOCK_SECONDS) {
             if (theme == null && request.collectionId == null) {
                 theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), dao.recentSessions(1000).size)
             }
@@ -588,12 +587,9 @@ class SessionEngine(
     }
 
     private suspend fun newLimit(goal: GoalSpec, seconds: Int): Int {
-        val byTime = (seconds / Feasibility.SECONDS_PER_NEW_SENSE).coerceIn(Planner.MIN_NEW, Planner.MAX_NEW)
         val last = dao.recentSessions(1).firstOrNull()
-        val returning = last != null && StudyDay.of(clock.nowMs(), store.learner().zone) - last.studyDay > RETURN_GAP_DAYS
-        // A cold start begins with one five-word block; so does the first day back after a break.
-        if (last == null || returning || goal.metric == GoalMetric.OPEN_PRACTICE) return Planner.MIN_NEW
-        return byTime
+        val daysSinceLast = last?.let { StudyDay.of(clock.nowMs(), store.learner().zone) - it.studyDay }
+        return LessonRules.newLimit(goal.metric, seconds, daysSinceLast)
     }
 
     private fun checkpoint(probed: List<String>) =
@@ -604,15 +600,15 @@ class SessionEngine(
         val goal = store.activeGoal()
         val probed = state.step.targets
         val states = probed.associateWith { store.senseState(it) }
-        val gaps = probed.filter { isGap(states.getValue(it)) }
+        val gaps = probed.filter { LessonRules.isGap(states.getValue(it)) }
         dao.saveItems(listOf(item.copy(status = DONE)))
         if (goal == null) return
 
         val budget = goal.minutesPerDay * 60
         val spent = items.sumOf { decode(it.payload).activeMs }.toInt() / 1000
         val input = planInput(goal, SessionRequest()).copy(seed = session.seed)
-        val moreRounds = items.count { decode(it.payload).step.kind == StepKind.CHECKPOINT } < MAX_PROBE_ROUNDS
-        if (gaps.size < Planner.MIN_NEW && moreRounds && spent < budget / 2) {
+        val rounds = items.count { decode(it.payload).step.kind == StepKind.CHECKPOINT }
+        if (LessonRules.needsMoreChecks(gaps.size, rounds, spent, budget)) {
             val more = Planner.probeCandidates(input.copy(theme = session.topicId), Planner.MIN_NEW, probed.toSet())
             if (more.isNotEmpty()) {
                 append(session.id, items.size, Planner.probes(more, input.states) + checkpoint(probed + more.map { it.senseId }))
@@ -672,9 +668,6 @@ class SessionEngine(
         val next = placementProbe(goal, tier, session.seed, used) ?: return
         append(session.id, items.size, listOf(next, placementCheckpoint()), tier)
     }
-
-    private fun isGap(state: SenseState): Boolean =
-        state.instructedAtMs == null && (state.origin == Origin.NEW || state.origin == Origin.PREVIOUSLY_EXPOSED)
 
     private suspend fun append(sessionId: String, from: Int, steps: List<PlannedStep>, tier: TierProbe? = null) {
         dao.saveItems(
@@ -933,9 +926,6 @@ class SessionEngine(
         const val ANSWERED = "answered"
         const val DONE = "done"
         const val SKIPPED = "skipped"
-        const val MIN_BLOCK_SECONDS = 5 * 60
-        const val MAX_PROBE_ROUNDS = 2
-        const val RETURN_GAP_DAYS = 3
         const val MAX_ITEM_MS = 5L * 60 * 1000
         const val LISTENING_PASSAGE = "listening"
         const val MATCHING_ID = "vs.match"
