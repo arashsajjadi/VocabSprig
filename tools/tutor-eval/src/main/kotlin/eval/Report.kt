@@ -1,5 +1,6 @@
 package eval
 
+import kotlinx.serialization.Serializable
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -21,9 +22,21 @@ data class Share(val hits: Int, val of: Int) {
     private fun percent(x: Double) = "%.1f%%".format(Locale.ROOT, 100 * x.coerceIn(0.0, 1.0))
 }
 
+/**
+ * A reviewer's verdict on a correction that matches no reference. Reviews are AI-assisted, done without
+ * knowing which model wrote the correction; they are not human validation.
+ */
+@Serializable
+data class Review(val case: String, val valid: Boolean, val preservesMeaning: Boolean, val note: String = "")
+
 /** Summarises the recorded results; it can be rebuilt from results.jsonl without the model. */
 object Report {
-    fun build(set: CaseSet, results: List<Result>, header: List<Pair<String, String>>): String {
+    fun build(
+        set: CaseSet,
+        results: List<Result>,
+        header: List<Pair<String, String>>,
+        reviews: Map<String, Review> = emptyMap(),
+    ): String {
         val byCase = results.groupBy { it.case }
         val cases = set.cases.associateBy { it.id }
         val out = StringBuilder()
@@ -32,7 +45,7 @@ object Report {
         line("# Tutor evaluation")
         line()
         line("Desktop measurement of the app's tutor code and prompts. It is not a phone measurement.")
-        line("References were written for this project and have not been reviewed by a second person.")
+        line("References were written for this project; no person has validated them (cases/README.md).")
         line("Open answers are checked only for the listed properties; their quality is unreviewed.")
         line()
         header.forEach { (name, value) -> line("- **$name:** $value") }
@@ -52,7 +65,9 @@ object Report {
             )
         }
         line()
-        gates(results, byCase, cases, ::line)
+        overall(set, byCase, reviews, ::line)
+        gates(results, byCase, cases, reviews, ::line)
+        categories(set, byCase, reviews, ::line)
         errorTypes(byCase, cases, ::line)
         length(results, ::line)
         timing(results, ::line)
@@ -64,10 +79,69 @@ object Report {
     private fun outcomeOf(steps: List<Result>): String =
         steps.firstOrNull { it.outcome != "pass" }?.outcome ?: "pass"
 
+    /** The outcome once a reviewer has judged a correction that matches no reference. */
+    private fun reviewed(case: String, steps: List<Result>, reviews: Map<String, Review>): String {
+        val outcome = outcomeOf(steps)
+        val review = reviews[case]
+        if (outcome != "review" || review == null) return outcome
+        return if (review.valid && review.preservesMeaning) "pass" else "fail"
+    }
+
+    private val definite = setOf("pass", "fail", "review")
+
+    private fun overall(
+        set: CaseSet,
+        byCase: Map<String, List<Result>>,
+        reviews: Map<String, Review>,
+        line: (String) -> Unit,
+    ) {
+        val ids = (set.cases.map { it.id } + set.scripts.map { it.id }).filter { it in byCase }
+        val outcomes = ids.map { reviewed(it, byCase.getValue(it), reviews) }
+        val firstTry = ids.filter { outcomeOf(byCase.getValue(it)) == "pass" && byCase.getValue(it).all { r -> r.attempts <= 1 } }
+        line("## Overall")
+        line("")
+        line("| Measure | Value |")
+        line("|---|---|")
+        line("| Passed | ${Share(outcomes.count { it == "pass" }, outcomes.size)} |")
+        line("| Passed on the first attempt | ${Share(firstTry.size, outcomes.size)} |")
+        line("| Passed among definite answers | ${Share(outcomes.count { it == "pass" }, outcomes.count { it in definite })} |")
+        line("| Abstained (said it was unsure) | ${outcomes.count { it == "abstain" }} |")
+        line("| Record still invalid after one retry | ${outcomes.count { it == "invalid" }} |")
+        line("| Run errors | ${outcomes.count { it == "error" }} |")
+        line("")
+    }
+
+    private fun categories(
+        set: CaseSet,
+        byCase: Map<String, List<Result>>,
+        reviews: Map<String, Review>,
+        line: (String) -> Unit,
+    ) {
+        val tagged = set.cases.filter { it.tag != null && it.id in byCase }
+        if (tagged.isEmpty()) return
+        fun table(title: String, key: (Case) -> String) {
+            line("### $title")
+            line("")
+            line("| $title | Cases | Passed | Among definite answers | Abstained |")
+            line("|---|---|---|---|---|")
+            for ((name, list) in tagged.groupBy(key).entries.sortedBy { it.key }) {
+                val outcomes = list.map { reviewed(it.id, byCase.getValue(it.id), reviews) }
+                val passed = outcomes.count { it == "pass" }
+                line("| $name | ${list.size} | ${Share(passed, list.size)} | ${Share(passed, outcomes.count { it in definite })} | ${outcomes.count { it == "abstain" }} |")
+            }
+            line("")
+        }
+        line("## Results by category")
+        line("")
+        table("Category") { it.tag!!.substringBefore("/") }
+        if (tagged.any { "/" in it.tag!! }) table("Estimated level") { it.tag!!.substringAfter("/", "unlabelled") }
+    }
+
     private fun gates(
         results: List<Result>,
         byCase: Map<String, List<Result>>,
         cases: Map<String, Case>,
+        reviews: Map<String, Review>,
         line: (String) -> Unit,
     ) {
         val checks = results.filter { it.attempts > 0 && it.firstAttemptValid != null }
@@ -86,8 +160,21 @@ object Report {
         line("| Structured record valid after one retry | — | ${Share(checks.count { it.outcome != "invalid" }, checks.size)} |")
         line("| Target-word usage judged correctly | ≥ 90% | ${Share(usage.count { it.second.outcome == "pass" }, usage.size)} |")
         line("| Mandatory corrections of acceptable text | ≤ 5% | ${Share(acceptable.count { it.second.correctionRequired == true }, acceptable.size)} |")
-        line("| Meaning preserved in corrections | ≥ 95% | Not established: ${corrections.count { it.second.outcome == "pass" }} match a reference; ${corrections.count { it.second.outcome != "pass" }} need human review |")
+        val matched = corrections.count { it.second.outcome == "pass" }
+        val others = corrections.filter { it.second.outcome != "pass" }.map { it.first.id }
+        val unreviewed = others.count { it !in reviews }
+        val meaning = if (unreviewed > 0) {
+            "Not established: $matched match a reference; $unreviewed others not yet reviewed"
+        } else {
+            val kept = matched + others.count { reviews.getValue(it).preservesMeaning }
+            "${Share(kept, corrections.size)} (matching a reference, or confirmed by AI-assisted review)"
+        }
+        line("| Meaning preserved in corrections | ≥ 95% | $meaning |")
         line("")
+        if (others.isNotEmpty() && unreviewed == 0) {
+            val valid = matched + others.count { reviews.getValue(it).let { r -> r.valid && r.preservesMeaning } }
+            line("- Corrections that are right (reference or review): ${Share(valid, corrections.size)}")
+        }
         line("- Errors missed (no correction on a faulty text): ${Share(faulty.count { it.second.correctionRequired == false }, faulty.size)}")
         line("- Corrections that match a reference exactly: ${Share(corrections.count { it.second.outcome == "pass" }, corrections.size)}")
         line("- Abstentions: ${single.count { it.second.outcome == "abstain" }}")

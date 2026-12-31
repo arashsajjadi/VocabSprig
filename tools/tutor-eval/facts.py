@@ -25,7 +25,9 @@ def rows(name, directory=HERE / "cases"):
 def terms():
     """Every word a case or thread could make the app look up."""
     found, messages = set(), []
-    for directory in (HERE / "cases", HERE / "cases/dev"):
+    for directory in (HERE / "cases", HERE / "cases/dev", HERE / "cases/v2", HERE / "cases/holdout"):
+        if not directory.is_dir():
+            continue
         found |= {row[0] for name in ("usage.txt", "practice.txt") for row in rows(name, directory)}
         messages += [row[0] for row in rows("contrasts.txt", directory)]
         for thread in json.loads((directory / "threads.json").read_text()):
@@ -74,7 +76,14 @@ def main():
     present = {term: value for term, value in found.items() if value}
     out = HERE / "cases/facts.json"
     out.write_text(json.dumps(present, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
-    missing = [row[0] for name in ("usage.txt", "practice.txt") for row in rows(name) if row[0].lower() not in present]
+    missing = [
+        row[0]
+        for directory in (HERE / "cases", HERE / "cases/dev", HERE / "cases/v2", HERE / "cases/holdout")
+        for name in ("usage.txt", "practice.txt")
+        if (directory / name).is_file()
+        for row in rows(name, directory)
+        if row[0].lower() not in present
+    ]
     print(f"{len(present)} of {len(found)} terms are in the catalogue -> {out}")
     if missing:
         raise SystemExit(f"Case targets missing from the catalogue: {sorted(set(missing))}")

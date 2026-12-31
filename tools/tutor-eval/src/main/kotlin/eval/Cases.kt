@@ -61,27 +61,50 @@ val BUCKETS = listOf(
     "ambiguous",
 )
 
-/** With a [limit], the frozen smoke subset: the first cases of each task and the mandatory thread. */
-class CaseSet(private val directory: File, private val limit: Int = Int.MAX_VALUE) {
+/**
+ * The cases of one split. With a [limit], the frozen smoke subset: the first cases of each task and the
+ * mandatory thread. With a [sample], that many cases of each task spread evenly through its file, for
+ * screening. A "## tag: name/level" line labels the cases below it; levels are estimates.
+ */
+class CaseSet(
+    private val directory: File,
+    private val limit: Int = Int.MAX_VALUE,
+    sample: Map<String, Int>? = null,
+    private val prefix: String = "",
+) {
     val scripts: List<Script> = File(directory, "threads.json").takeIf(File::isFile)
         ?.let { Json.decodeFromString<List<Script>>(it.readText()) }
         .orEmpty()
-        .let { if (limit == Int.MAX_VALUE) it else it.take(1) }
+        .let { if (limit == Int.MAX_VALUE && sample == null) it else it.take(1) }
 
     val cases: List<Case> = BUCKETS.flatMap { bucket ->
-        rows(bucket).mapIndexed { index, row -> parse(bucket, index, row) }.take(limit)
+        val all = rows(bucket).mapIndexed { index, (row, tag) ->
+            val case = parse(bucket, index, row, tag)
+            if (tag == null) case else case.copy(tag = tag)
+        }
+        sample?.let { spread(all, it[bucket] ?: 0) } ?: all.take(limit)
     }
 
     fun count(bucket: String): Int = cases.count { it.bucket == bucket } + scripts.count { it.bucket == bucket }
 
-    private fun rows(bucket: String): List<List<String>> = File(directory, "$bucket.txt").takeIf(File::isFile)
-        ?.readLines()
-        ?.filter { it.isNotBlank() && !it.startsWith("#") }
-        ?.map { it.split(" ~ ") }
-        .orEmpty()
+    private fun <T> spread(list: List<T>, n: Int): List<T> = if (list.size <= n) list else List(n) { list[it * list.size / n] }
 
-    private fun parse(bucket: String, index: Int, row: List<String>): Case {
-        val id = "%s-%03d".format(bucket, index + 1)
+    private fun rows(bucket: String): List<Pair<List<String>, String?>> {
+        var tag: String? = null
+        return File(directory, "$bucket.txt").takeIf(File::isFile)?.readLines().orEmpty().mapNotNull { line ->
+            when {
+                line.startsWith(TAG) -> {
+                    tag = line.removePrefix(TAG).trim()
+                    null
+                }
+                line.isBlank() || line.startsWith("#") -> null
+                else -> line.split(" ~ ") to tag
+            }
+        }
+    }
+
+    private fun parse(bucket: String, index: Int, row: List<String>, section: String?): Case {
+        val id = "%s%s-%03d".format(prefix, bucket, index + 1)
         fun need(size: Int) = require(row.size == size) { "$id: expected $size fields, found ${row.size}" }
         return when (bucket) {
             "questions" -> {
@@ -91,8 +114,8 @@ class CaseSet(private val directory: File, private val limit: Int = Int.MAX_VALU
             "valid" -> Case(id, bucket, row[0], Expect.NoChange)
             "regional" -> Case(id, bucket, row[0], Expect.NoChange, tag = row.getOrNull(1))
             "errors" -> {
-                need(3)
-                Case(id, bucket, row[0], Expect.Correction(row[1].split("|")), tag = row[2])
+                if (section == null) need(3) else need(2)
+                Case(id, bucket, row[0], Expect.Correction(row[1].split("|")), tag = row.getOrNull(2))
             }
             "usage" -> {
                 need(3)
@@ -115,6 +138,10 @@ class CaseSet(private val directory: File, private val limit: Int = Int.MAX_VALU
             "ambiguous" -> ambiguous(id, row)
             else -> error("Unknown bucket $bucket")
         }
+    }
+
+    private companion object {
+        const val TAG = "## tag:"
     }
 
     private fun check(id: String, text: String): Expect = when {

@@ -41,7 +41,8 @@ import java.time.temporal.ChronoUnit
 
 private const val USAGE = """tutor-eval --model FILE --out DIR [options]
   --root DIR        repository root (default: current directory)
-  --split NAME      full (default), smoke or dev
+  --split NAME      full (default), smoke, screen, dev, v2 or holdout
+  --catalog FILE    model files to accept, for candidates the app does not list
   --bucket A,B      only these tasks
   --limit N         at most N cases per task
   --backend NAME    auto (default: the app's optimiser), gpu or cpu
@@ -83,22 +84,27 @@ fun main(args: Array<String>) {
     }
     val rows = results.readLines().filter { it.isNotBlank() }.map { json.decodeFromString(Result.serializer(), it) }
     val run = Json.parseToJsonElement(runFile.readText()).jsonObject
+    val reviews = File(out, "reviews.jsonl").takeIf(File::isFile)?.readLines().orEmpty()
+        .filter { it.isNotBlank() }.map { json.decodeFromString(Review.serializer(), it) }.associateBy { it.case }
     val report = File(out, "report.md")
-    report.writeText(Report.build(set, rows, header(run, split)))
+    report.writeText(Report.build(set, rows, header(run, split), reviews))
     println("Report: $report")
 }
 
 fun load(eval: File, split: String): CaseSet = when (split) {
     "full" -> CaseSet(File(eval, "cases"))
     "smoke" -> CaseSet(File(eval, "cases"), limit = SMOKE_PER_BUCKET)
-    "dev" -> CaseSet(File(eval, "cases/dev"))
+    "screen" -> CaseSet(File(eval, "cases"), sample = SCREEN_SAMPLE)
+    "dev" -> CaseSet(File(eval, "cases/dev"), prefix = "dev-")
+    "v2" -> CaseSet(File(eval, "cases/v2"), prefix = "v2-")
+    "holdout" -> CaseSet(File(eval, "cases/holdout"), prefix = "holdout-")
     else -> error(USAGE)
 }
 
 private suspend fun evaluate(options: Map<String, String>, root: File, set: CaseSet, results: File, runFile: File) {
     val assets = File(root, "android/app/src/main/assets/tutor")
     val prompts = PromptRegistry((options["--prompts"]?.let(::File) ?: File(assets, "prompts.json")).readText())
-    val catalog = ModelCatalog(File(assets, "models.json").readText())
+    val catalog = ModelCatalog((options["--catalog"]?.let(::File) ?: File(assets, "models.json")).readText())
     val model = File(requireNotNull(options["--model"]) { USAGE }).absoluteFile
     val spec = requireNotNull(catalog.models.firstOrNull { it.bytes == model.length() }) { "Not a catalogued model file" }
     println("Checking the model file…")
@@ -287,3 +293,6 @@ private fun machine(): String {
 
 private const val OS_BUILD = "desktop"
 const val SMOKE_PER_BUCKET = 5
+
+/** Screening compares many models, so it weights the judged sentences, where the gates are measured. */
+val SCREEN_SAMPLE = BUCKETS.associateWith { if (it in setOf("errors", "valid", "usage", "ambiguous")) 60 else 20 }
