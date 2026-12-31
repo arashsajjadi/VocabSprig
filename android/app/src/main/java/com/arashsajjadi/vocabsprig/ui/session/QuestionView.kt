@@ -219,7 +219,9 @@ fun QuestionView(
             },
             extra = {
                 if (item.feedback == null && !unheard) {
-                    if (exercise.payload.hint != null && !item.state.hintUsed) LinkButton("Hint", { model.hint() })
+                    if (exercise.payload.hint != null && !item.state.hintUsed && item.state.hintAllowed) {
+                        LinkButton("Hint", { model.hint() })
+                    }
                     LinkButton("I don't know", { model.answer(Response.DontKnow) })
                     LinkButton("Skip", { model.skip() })
                 }

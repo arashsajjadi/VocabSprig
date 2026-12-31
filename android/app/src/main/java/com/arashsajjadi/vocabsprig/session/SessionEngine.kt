@@ -79,6 +79,8 @@ sealed interface StartResult {
     data object NoGoal : StartResult
 }
 
+private val HINTABLE = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.PRACTICE)
+
 /** Everything frozen for one item, so recreation never reshuffles or regrades it. */
 @Serializable
 data class ItemState(
@@ -111,7 +113,10 @@ data class ItemState(
     val tier: TierProbe? = null,
     /** What a weekly audit sampled from, carried by its first item. */
     val audit: AuditRecord? = null,
-)
+) {
+    /** Checks, placement and audits measure what is known without help, so they offer no hint. */
+    val hintAllowed: Boolean get() = step.purpose in HINTABLE
+}
 
 data class Feedback(
     val result: AnswerResult,
@@ -489,7 +494,7 @@ class SessionEngine(
 
     suspend fun hint(sessionId: String): Unit = lock.withLock {
         val (item, state) = current(sessionId) ?: return
-        if (state.result == null) save(item, state.copy(hintUsed = true))
+        if (state.result == null && state.hintAllowed) save(item, state.copy(hintUsed = true))
     }
 
     /** Grades a closed item. Misses are recorded at once; a correct answer waits for an optional rating. */

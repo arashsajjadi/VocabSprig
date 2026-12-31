@@ -27,6 +27,7 @@ import com.arashsajjadi.vocabsprig.learning.StudyDay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -149,6 +150,17 @@ class GoldenLessonTest {
         assertTrue(golden.all { "study:$it" in seen })
         val checks = db.dao().allAttempts().filter { it.senseId in senseIds() && it.purpose == "DIAGNOSTIC" }
         assertEquals("each word checked once", 5, checks.size)
+    }
+
+    @Test
+    fun aCheckOffersNoHint() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val probe = engine.view(id)!!.item as ItemView.Question
+        assertEquals(StepKind.PROBE, probe.state.step.kind)
+        engine.hint(id)
+        assertFalse((engine.view(id)!!.item as ItemView.Question).state.hintUsed)
     }
 
     @Test
