@@ -7,7 +7,9 @@ import com.arashsajjadi.vocabsprig.learning.AnswerRecorded
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.DataErased
+import com.arashsajjadi.vocabsprig.learning.Durations
 import com.arashsajjadi.vocabsprig.learning.EventCodec
+import com.arashsajjadi.vocabsprig.learning.Feasibility
 import com.arashsajjadi.vocabsprig.learning.Fsrs6
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSet
@@ -123,6 +125,15 @@ class LearnerStore(
                 supersedes = heads.map { it.eventId },
             )
         }
+    }
+
+    /** The learner's own seconds of study per new word over the last [days], or null without enough history. */
+    suspend fun studyPace(nowMs: Long, days: Int = 30): Int? {
+        val since = nowMs - days * 24L * 60 * 60 * 1000
+        val attempts = dao.attemptsBetween(since, nowMs + 1)
+        val introduced = allSenseStates().values.count { state -> state.instructedAtMs?.let { it >= since } == true }
+        val seconds = attempts.sumOf { it.activeMs } / 1000 + introduced * Durations.STUDY_SECONDS.toLong()
+        return Feasibility.observedPace(seconds, introduced, attempts.map { it.studyDay }.distinct().size)
     }
 
     suspend fun introduce(senseId: String, revision: Int) {

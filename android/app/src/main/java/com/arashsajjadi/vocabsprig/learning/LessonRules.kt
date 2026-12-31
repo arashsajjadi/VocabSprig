@@ -15,6 +15,8 @@ object LessonRules {
     const val MIN_BLOCK_SECONDS = 5 * 60
     const val MAX_PROBE_ROUNDS = 2
     private const val RETURN_GAP_DAYS = 3
+    /** Time per word that a lesson of ten asks for; with less, blocks are smaller. */
+    private const val BLOCK_PACE_SECONDS = 200
 
     /** What teaching one word takes within its lesson: a card and three retrievals. */
     fun teachSeconds(durations: Durations): Int = Durations.STUDY_SECONDS +
@@ -32,7 +34,7 @@ object LessonRules {
      * the first session.
      */
     fun newLimit(metric: GoalMetric, seconds: Int, daysSinceLast: Long?, durations: Durations): Int {
-        val byTime = (seconds / Feasibility.SECONDS_PER_NEW_SENSE).coerceIn(Planner.MIN_NEW, Planner.MAX_NEW)
+        val byTime = (seconds / BLOCK_PACE_SECONDS).coerceIn(Planner.MIN_NEW, Planner.MAX_NEW)
         val returning = daysSinceLast != null && daysSinceLast > RETURN_GAP_DAYS
         val wanted = if (daysSinceLast == null || returning || metric == GoalMetric.OPEN_PRACTICE) Planner.MIN_NEW else byTime
         return minOf(wanted, wordsThatFit(seconds, newWordSeconds(durations)))

@@ -63,6 +63,8 @@ private data class PlanData(
     val retained: Int,
     val introduced: Int,
     val today: Long,
+    /** Measured from the learner's history, or null. */
+    val secondsPerNew: Int?,
 )
 
 /** U03: target, time and source, with an honest feasibility check before anything is promised. */
@@ -83,6 +85,7 @@ fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSav
             retained = states.count { it.lifecycle == Lifecycle.RETAINED && it.isNewlyRetained },
             introduced = states.count { it.instructedAtMs != null },
             today = StudyDay.of(graph.clock.nowMs(), zone),
+            secondsPerNew = graph.store.studyPace(graph.clock.nowMs()),
         )
     }
     val plan = data ?: return LoadingState()
@@ -128,7 +131,7 @@ fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSav
         GoalMetric.OPEN_PRACTICE -> 0
     }
     val remaining = (draft.target - done).coerceAtLeast(0)
-    val assessment = Feasibility.assess(draft, remaining, plan.today)
+    val assessment = Feasibility.assess(draft, remaining, plan.today, plan.secondsPerNew ?: Feasibility.SECONDS_PER_NEW_SENSE)
     val valid = mask and 0x7F != 0 && (!numeric || targetCount != null) &&
         (metric == GoalMetric.OPEN_PRACTICE || dayCount != null) &&
         (metric != GoalMetric.COLLECTION_COVERAGE || collection != null)
@@ -186,7 +189,7 @@ fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSav
             Panel {
                 if (assessment.feasible) {
                     Text("About ${assessment.newPerDayNeeded} new words per study day.")
-                    Secondary("Your time allows about ${assessment.newPerDayPossible}. Reviews of earlier words share the same time.")
+                    Secondary("Your time allows about ${assessment.newPerDayPossible}, counting the reviews that follow.")
                 } else {
                     Text(
                         "This does not fit: it needs ${assessment.newPerDayNeeded} new words a day, " +

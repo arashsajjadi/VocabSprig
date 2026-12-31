@@ -9,9 +9,21 @@ import kotlin.math.floor
  * a week after it is introduced, so the last introductions happen seven days before the deadline.
  */
 object Feasibility {
-    /** Probe, study, recognition, recall, use and verification, plus about three later reviews. */
-    const val SECONDS_PER_NEW_SENSE = 200
+    /**
+     * Study time one new word takes over a month, its check, lesson and reviews included, until the learner's
+     * own pace is known. From the planner simulation (docs/planner-evaluation.md), not yet from learners.
+     */
+    const val SECONDS_PER_NEW_SENSE = 450
     private const val DELAY_DAYS = 7
+
+    /** The learner needs this much history before their own pace replaces the estimate. */
+    private const val PACE_WORDS = 30
+    private const val PACE_DAYS = 7
+    private val PACE_SECONDS = 150..1200
+
+    /** Seconds of study per new word over a recent period, or null while there is too little history. */
+    fun observedPace(studySeconds: Long, introduced: Int, studyDays: Int): Int? =
+        if (introduced < PACE_WORDS || studyDays < PACE_DAYS) null else (studySeconds / introduced).toInt().coerceIn(PACE_SECONDS)
 
     sealed interface Option {
         data class SmallerTarget(val target: Int) : Option

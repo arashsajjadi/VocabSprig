@@ -20,25 +20,25 @@ class FeasibilityTest {
         assertEquals(23, result.introductionDays)
         assertEquals(53, result.newPerDayNeeded)
         assertFalse(result.feasible)
-        assertTrue(result.options.any { it is Feasibility.Option.SmallerTarget && it.target == 410 })
-        assertTrue(result.options.any { it is Feasibility.Option.MoreMinutes && it.minutesPerDay > 150 })
+        assertTrue(result.options.any { it is Feasibility.Option.SmallerTarget && it.target == 180 })
+        assertTrue(result.options.any { it is Feasibility.Option.MoreMinutes && it.minutesPerDay > 300 })
         assertTrue(result.options.any { it is Feasibility.Option.LaterDeadline })
         assertEquals(Feasibility.Option.OpenPractice, result.options.last())
     }
 
     @Test
     fun aModestGoalFitsAndWeekdaysReduceTheAvailableDays() {
-        assertTrue(Feasibility.assess(goal(target = 200), 200, day1).feasible)
-        val weekdays = Feasibility.assess(goal(target = 200, mask = 0b0011111), 200, day1)
+        assertTrue(Feasibility.assess(goal(target = 150), 150, day1).feasible)
+        val weekdays = Feasibility.assess(goal(target = 150, mask = 0b0011111), 150, day1)
         assertEquals(17, weekdays.introductionDays)
     }
 
     @Test
     fun aMissedWeekRaisesTheDailyNeedInsteadOfPretendingNothingHappened() {
-        val start = Feasibility.assess(goal(target = 300), 300, day1)
-        val later = Feasibility.assess(goal(target = 300), 300, day1 + 7)
-        assertEquals(14, start.newPerDayNeeded)
-        assertEquals(19, later.newPerDayNeeded)
+        val start = Feasibility.assess(goal(target = 150), 150, day1)
+        val later = Feasibility.assess(goal(target = 150), 150, day1 + 7)
+        assertEquals(7, start.newPerDayNeeded)
+        assertEquals(10, later.newPerDayNeeded)
         assertFalse(later.feasible)
     }
 
@@ -47,6 +47,15 @@ class FeasibilityTest {
         val open = goal().copy(metric = GoalMetric.OPEN_PRACTICE, target = 0, deadlineDay = null)
         val result = Feasibility.assess(open, 0, day1)
         assertTrue(result.feasible)
-        assertEquals(18, result.newPerDayPossible)
+        assertEquals(8, result.newPerDayPossible)
+    }
+
+    @Test
+    fun theLearnersOwnPaceReplacesTheEstimateOnceThereIsEnoughHistory() {
+        assertEquals(null, Feasibility.observedPace(studySeconds = 9_000, introduced = 29, studyDays = 10))
+        assertEquals(null, Feasibility.observedPace(studySeconds = 20_000, introduced = 40, studyDays = 6))
+        assertEquals(300, Feasibility.observedPace(studySeconds = 12_000, introduced = 40, studyDays = 10))
+        assertEquals(150, Feasibility.observedPace(studySeconds = 1_000, introduced = 40, studyDays = 10))
+        assertTrue(Feasibility.assess(goal(target = 250), 250, day1, secondsPerNew = 300).feasible)
     }
 }
