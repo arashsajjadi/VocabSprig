@@ -1,0 +1,81 @@
+{
+  "sources": [
+    {
+      "id": "vocabsprig.original",
+      "title": "VocabSprig original learner content",
+      "revision": "1",
+      "url": "https://github.com/arashsajjadi/VocabSprig",
+      "accessed": "2026-12-31",
+      "license": "Apache-2.0",
+      "classification": "bundle",
+      "permittedUses": "Use, redistribution and adaptation under the Apache License 2.0, keeping its notices.",
+      "changes": "Authored for this project with AI assistance. Checked by automated rules; see docs/CONTENT.md for the review record."
+    },
+    {
+      "id": "cmudict",
+      "title": "The CMU Pronouncing Dictionary",
+      "revision": "74790861f652b15e4ac49015a90074ad62a27690",
+      "url": "https://github.com/cmusphinx/cmudict",
+      "accessed": "2026-12-31",
+      "license": "BSD-2-Clause",
+      "classification": "bundle",
+      "permittedUses": "Redistribution with the copyright notice and disclaimer.",
+      "changes": "Only entries for curriculum words are copied; ARPAbet is converted to IPA for display."
+    },
+    {
+      "id": "wordfreq",
+      "title": "wordfreq 3.1.1 (Robyn Speer), including SUBTLEX data by Marc Brysbaert et al.",
+      "revision": "3.1.1",
+      "url": "https://github.com/rspeer/wordfreq",
+      "accessed": "2026-12-31",
+      "license": "CC-BY-SA-4.0",
+      "classification": "bundle",
+      "permittedUses": "Redistribution and adaptation with attribution and share-alike. SUBTLEX is freely available data.",
+      "changes": "English Zipf frequencies of curriculum lemmas, rounded to two decimals and banded."
+    },
+    {
+      "id": "oewn",
+      "title": "Open English WordNet",
+      "revision": "2025",
+      "url": "https://github.com/globalwordnet/english-wordnet",
+      "accessed": "2026-12-31",
+      "license": "CC-BY-4.0",
+      "classification": "separate licensed supplement",
+      "permittedUses": "Redistribution and adaptation with attribution.",
+      "changes": "Used to build the optional reference dictionary pack and to screen distractors."
+    },
+    {
+      "id": "english-profile",
+      "title": "English Vocabulary Profile and Oxford word lists",
+      "revision": "n/a",
+      "url": "https://englishprofile.org/",
+      "accessed": "2026-12-31",
+      "license": "Restricted",
+      "classification": "reference only",
+      "permittedUses": "Teaching reference. Not copied into any package.",
+      "changes": "None."
+    },
+    {
+      "id": "efllex",
+      "title": "EFLLex",
+      "revision": "n/a",
+      "url": "https://cental.uclouvain.be/cefrlex/efllex/download/",
+      "accessed": "2026-12-31",
+      "license": "CC-BY-NC-SA-4.0",
+      "classification": "exclude",
+      "permittedUses": "Non-commercial only; excluded from the open package.",
+      "changes": "None."
+    },
+    {
+      "id": "lancslex",
+      "title": "LancsLex",
+      "revision": "n/a",
+      "url": "https://lancslex.lancaster.ac.uk/",
+      "accessed": "2026-12-31",
+      "license": "CC-BY-NC-ND-4.0",
+      "classification": "exclude",
+      "permittedUses": "No adaptations; excluded.",
+      "changes": "None."
+    }
+  ]
+}

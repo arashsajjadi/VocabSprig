@@ -1,0 +1,20 @@
+# wordfreq 3.1.1 English Zipf frequencies (CC BY-SA 4.0; includes SUBTLEX, Brysbaert et al.)
+# lemma<TAB>zipf
+allocate	3.31
+contingency	3.44
+drainage	3.77
+evacuate	3.53
+floodplain	2.73
+infrastructure	4.46
+levee	2.79
+mitigate	3.54
+overflow	3.39
+prioritize	3.31
+reinforce	3.68
+resilient	3.50
+retention	3.81
+runoff	3.53
+saturated	3.66
+sustainable	4.19
+viable	3.96
+vulnerable	4.21

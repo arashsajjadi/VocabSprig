@@ -1,0 +1,97 @@
+"""Invariants of the built content database.
+
+    python3 -m unittest discover -s dataset-builder/tests
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import sqlite3
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import build  # noqa: E402
+from vsbuild.text import lookup_key  # noqa: E402
+
+SCHEMA = ROOT.parent / "android/app/schemas/com.arashsajjadi.vocabsprig.data.content.ContentDatabase/1.json"
+
+
+@unittest.skipUnless(build.has_fts4(), "needs an SQLite with FTS4 (use the system python3)")
+class BuiltContent(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = tempfile.TemporaryDirectory()
+        out = pathlib.Path(cls.directory.name)
+        assert build.build(SCHEMA, out / "one", out / "one.json") == 0
+        assert build.build(SCHEMA, out / "two", None) == 0
+        cls.report = json.loads((out / "one.json").read_text())
+        cls.db = sqlite3.connect(out / "one/content/content.db")
+        cls.second_digest = (out / "two/content/version.txt").read_text().strip()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close()
+        cls.directory.cleanup()
+
+    def rows(self, query: str, *args):
+        return self.db.execute(query, args).fetchall()
+
+    def test_build_is_deterministic(self):
+        self.assertEqual(self.report["contentDigest"], self.second_digest)
+
+    def test_database_is_sound_and_matches_room(self):
+        schema = json.loads(SCHEMA.read_text())["database"]
+        self.assertEqual(self.rows("PRAGMA integrity_check")[0][0], "ok")
+        self.assertEqual(self.rows("PRAGMA user_version")[0][0], schema["version"])
+        identity = self.rows("SELECT identity_hash FROM room_master_table WHERE id = 42")[0][0]
+        self.assertEqual(identity, schema["identityHash"])
+
+    def test_nothing_is_quarantined(self):
+        self.assertEqual(self.report["quarantined"], [])
+
+    def test_every_eligible_sense_has_receptive_productive_and_delayed_items(self):
+        for (sense,) in self.rows("SELECT id FROM sense WHERE quality = 'eligible'"):
+            types = [t for (t,) in self.rows("SELECT type FROM exercise WHERE senseId = ?", sense)]
+            self.assertIn("E02", types, sense)
+            self.assertIn("E03", types, sense)
+            self.assertEqual(types.count("E27"), 2, sense)
+
+    def test_study_practice_and_delayed_sentences_are_separate(self):
+        for sense, roles in self.rows("SELECT senseId, group_concat(role) FROM example GROUP BY senseId"):
+            self.assertEqual(sorted(roles.split(",")), ["evaluation", "evaluation", "practice", "study", "study"])
+
+    def test_examples_mark_a_listed_form(self):
+        forms: dict[str, set[str]] = {}
+        for sense, form in self.rows(
+                "SELECT s.id, f.lookup FROM sense s JOIN word_form f ON f.lexemeId = s.lexemeId"):
+            forms.setdefault(sense, set()).add(form)
+        for sense, text, start, end in self.rows("SELECT senseId, text, answerStart, answerEnd FROM example"):
+            self.assertIn(lookup_key(text[start:end]), forms[sense], text)
+
+    def test_choice_items_have_one_marked_option_among_distinct_ones(self):
+        for identifier, payload in self.rows("SELECT id, payload FROM exercise"):
+            item = json.loads(payload)
+            if "options" in item:
+                options = [lookup_key(o) for o in item["options"]]
+                self.assertEqual(len(options), len(set(options)), identifier)
+                self.assertTrue(0 <= item["correct"] < len(options), identifier)
+
+    def test_answers_are_not_given_away(self):
+        for identifier, payload in self.rows("SELECT id, payload FROM exercise WHERE type IN ('E06', 'E27')"):
+            item = json.loads(payload)
+            self.assertIn("_____", item["text"], identifier)
+            for answer in item["accepted"]:
+                self.assertNotIn(lookup_key(answer), lookup_key(item["text"]).split(), identifier)
+
+    def test_search_index_finds_every_sense(self):
+        indexed = {s for (s,) in self.rows("SELECT senseId FROM search")}
+        self.assertEqual(indexed, {s for (s,) in self.rows("SELECT id FROM sense")})
+
+
+if __name__ == "__main__":
+    unittest.main()

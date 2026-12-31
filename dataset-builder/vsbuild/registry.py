@@ -63,4 +63,5 @@ class Registry:
             f"{r.kind}\t{r.key}\t{r.id}\t{r.hash}\t{r.revision}\n"
             for r in sorted(self.records.values(), key=lambda r: (r.kind, r.id))
         ]
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(HEADER + "".join(lines), encoding="utf-8")
