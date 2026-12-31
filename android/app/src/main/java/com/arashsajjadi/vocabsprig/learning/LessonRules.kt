@@ -59,8 +59,8 @@ object LessonRules {
     }
 
     /** A checked word the learner does not know yet, so it is taught. */
-    fun isGap(state: SenseState): Boolean =
-        state.instructedAtMs == null && (state.origin == Origin.NEW || state.origin == Origin.PREVIOUSLY_EXPOSED)
+    fun isGap(state: SenseState): Boolean = state.instructedAtMs == null &&
+        (state.origin == Origin.NEW || state.origin == Origin.PREVIOUSLY_EXPOSED || state.missedSinceKnown)
 
     /** Further words to check after a round that found too few gaps; zero when it is time to teach. */
     fun moreChecks(gaps: Int, rounds: Int, spentSeconds: Int, lessonSeconds: Int, durations: Durations): Int {

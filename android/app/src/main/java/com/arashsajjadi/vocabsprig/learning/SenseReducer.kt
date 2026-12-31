@@ -117,6 +117,9 @@ object SenseReducer {
 
     /** Evidence from before instruction only decides what the learner already knew. */
     private fun applyBaseline(state: SenseState, event: AnswerRecorded, channel: Channel, correct: Boolean): SenseState {
+        if (event.purpose == Purpose.AUDIT && !correct && state.origin == Origin.PREVIOUSLY_KNOWN) {
+            return state.copy(missedSinceKnown = true)
+        }
         val exposed = state.exposedAtMs
         // Seeing it after answering doesn't undo the answer.
         if (exposed != null && event.evidenceAtMs - exposed in 0 until EXPOSURE_DEFERRAL_MS) return state

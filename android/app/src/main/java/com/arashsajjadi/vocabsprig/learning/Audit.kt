@@ -40,7 +40,8 @@ object Audit {
     /** Which group a word belongs to, or null when it cannot be audited. */
     fun pool(state: SenseState): AuditPool? = when {
         state.lifecycle == Lifecycle.RETAINED -> AuditPool.RETAINED
-        state.origin == Origin.PREVIOUSLY_KNOWN && state.instructedAtMs == null -> AuditPool.KNOWN_BEFORE
+        state.origin == Origin.PREVIOUSLY_KNOWN && state.instructedAtMs == null && !state.missedSinceKnown ->
+            AuditPool.KNOWN_BEFORE
         else -> null
     }
 

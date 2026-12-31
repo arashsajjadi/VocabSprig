@@ -129,6 +129,17 @@ class RetentionRulesTest {
     }
 
     @Test
+    fun anAuditMissOnAWordKnownBeforeMakesItAGapThatStaysKnownBefore() {
+        val h = History()
+        h.answer(s, h.at(1), purpose = Purpose.DIAGNOSTIC, rating = null)
+        h.answer(s, h.at(9), correct = false, purpose = Purpose.AUDIT, rating = null)
+        val state = h.project().sense(s)
+        assertEquals(Origin.PREVIOUSLY_KNOWN, state.origin)
+        assertTrue(LessonRules.isGap(state))
+        assertNull(Audit.pool(state))
+    }
+
+    @Test
     fun aVerifiedLapseRemovesCreditUntilTheFailedChannelIsRevalidatedLater() {
         val h = qualifyingHistory()
         val retainedAt = h.project().sense(s).firstRetainedAtMs

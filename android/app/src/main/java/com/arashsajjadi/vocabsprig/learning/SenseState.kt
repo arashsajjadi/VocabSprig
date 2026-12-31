@@ -53,6 +53,8 @@ data class SenseState(
     val needsNewApproach: Boolean = false,
     val needsFreshCheck: Boolean = false,
     val blindCheckPending: Boolean = false,
+    /** A held-out audit missed a word known before teaching: it is taught like any gap, its origin unchanged. */
+    val missedSinceKnown: Boolean = false,
     val seenStems: Set<String> = emptySet(),
     val memory: Map<Channel, ChannelMemory> = emptyMap(),
     val skills: Map<Skill, SkillTally> = emptyMap(),
