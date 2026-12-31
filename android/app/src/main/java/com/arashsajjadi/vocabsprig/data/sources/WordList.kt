@@ -304,7 +304,8 @@ object WordLists {
         return match.groupValues[1].trim() to pos
     }
 
-    private fun posOf(value: String): String? = POS[value.trim().lowercase(Locale.ROOT).trimEnd('.').replace(". ", " ")]
+    /** Maps abbreviations such as "v." to the names senses use; null when unrecognised. */
+    fun posOf(value: String): String? = POS[value.trim().lowercase(Locale.ROOT).trimEnd('.').replace(". ", " ")]
 
     /** Why a term and meaning cannot be used, for rows the learner edits in the preview. */
     fun problem(term: String, hint: String?, policy: FormatPolicy = FormatPolicy()): String? =

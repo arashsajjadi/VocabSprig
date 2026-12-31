@@ -23,3 +23,7 @@ import kotlinx.serialization.Serializable
 @Serializable object SettingsRoute
 @Serializable object AboutRoute
 @Serializable object NoticesRoute
+@Serializable object SourcesRoute
+@Serializable object AddSourceRoute
+@Serializable data class CollectionRoute(val collectionId: String)
+@Serializable data class EntryRoute(val entryId: String)

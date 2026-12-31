@@ -258,6 +258,7 @@ class SourceRepository(
         val previous = requireNotNull(entry(entryId)) { "This entry no longer exists." }
         val clean = draft.copy(
             lemma = Terms.clean(draft.lemma),
+            pos = draft.pos?.let(Terms::clean)?.ifEmpty { null }?.let { WordLists.posOf(it) ?: Terms.lookupKey(it) },
             gloss = draft.gloss?.let(Terms::clean)?.ifEmpty { null },
             example = draft.example?.let(Terms::clean)?.ifEmpty { null },
             checkExample = draft.checkExample?.let(Terms::clean)?.ifEmpty { null },

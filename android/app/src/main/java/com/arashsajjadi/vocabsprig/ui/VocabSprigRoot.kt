@@ -66,6 +66,10 @@ import com.arashsajjadi.vocabsprig.ui.progress.ProgressScreen
 import com.arashsajjadi.vocabsprig.ui.session.SessionEndScreen
 import com.arashsajjadi.vocabsprig.ui.session.SessionScreen
 import com.arashsajjadi.vocabsprig.ui.settings.SettingsScreen
+import com.arashsajjadi.vocabsprig.ui.sources.AddSourceScreen
+import com.arashsajjadi.vocabsprig.ui.sources.CollectionScreen
+import com.arashsajjadi.vocabsprig.ui.sources.EntryScreen
+import com.arashsajjadi.vocabsprig.ui.sources.SourcesScreen
 import com.arashsajjadi.vocabsprig.ui.today.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
 import kotlin.reflect.KClass
@@ -227,15 +231,42 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onPlacement = { nav.navigate(PlacementRoute) },
                         )
                     }
-                    composable<LibraryRoute> { LibraryScreen(graph) { nav.navigate(SenseRoute(it)) } }
+                    composable<LibraryRoute> {
+                        LibraryScreen(
+                            graph,
+                            onAddSource = { nav.navigate(AddSourceRoute) },
+                            onSources = { nav.navigate(SourcesRoute) },
+                        ) { nav.navigate(SenseRoute(it)) }
+                    }
                     composable<ProgressRoute> { ProgressScreen(graph) }
                     composable<SenseRoute> {
                         SenseScreen(
                             graph, it.toRoute<SenseRoute>().senseId,
                             onBack = { nav.popBackStack() },
                             onOpen = { other -> nav.navigate(SenseRoute(other)) },
+                            onEdit = { id -> nav.navigate(EntryRoute(id)) },
                         )
                     }
+                    composable<SourcesRoute> {
+                        SourcesScreen(graph, onAdd = { nav.navigate(AddSourceRoute) }) { nav.navigate(CollectionRoute(it)) }
+                    }
+                    composable<AddSourceRoute> {
+                        AddSourceScreen(
+                            graph,
+                            onOpenCollection = { nav.navigate(CollectionRoute(it)) { popUpTo<AddSourceRoute> { inclusive = true } } },
+                            onDone = { nav.popBackStack() },
+                        )
+                    }
+                    composable<CollectionRoute> {
+                        CollectionScreen(
+                            graph, it.toRoute<CollectionRoute>().collectionId,
+                            onOpenWord = { id -> nav.navigate(SenseRoute(id)) },
+                            onEditEntry = { id -> nav.navigate(EntryRoute(id)) },
+                            onStartLesson = { id -> startSession(SessionRequest(collectionId = id)) },
+                            onRemoved = { nav.popBackStack() },
+                        )
+                    }
+                    composable<EntryRoute> { EntryScreen(graph, it.toRoute<EntryRoute>().entryId) { nav.popBackStack() } }
                     composable<SessionRoute> { backStack ->
                         val id = backStack.toRoute<SessionRoute>().sessionId
                         SessionScreen(
@@ -319,6 +350,10 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(SettingsRoute::class) -> "Settings"
         destination.hasRoute(AboutRoute::class) -> "About"
         destination.hasRoute(NoticesRoute::class) -> "Third-party notices"
+        destination.hasRoute(SourcesRoute::class) -> "My sources"
+        destination.hasRoute(AddSourceRoute::class) -> "Add a learning source"
+        destination.hasRoute(CollectionRoute::class) -> "List"
+        destination.hasRoute(EntryRoute::class) -> "Your entry"
         else -> ""
     }
     TopAppBar(

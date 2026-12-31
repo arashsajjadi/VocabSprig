@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -45,7 +46,7 @@ import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.Origin
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
-import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
@@ -78,14 +79,14 @@ private data class LibraryData(
 
 /** U17: search and browse the catalogue, filtered by what you have done with each word. */
 @Composable
-fun LibraryScreen(graph: AppGraph, onOpen: (String) -> Unit) {
+fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Unit, onOpen: (String) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     var status by rememberSaveable { mutableStateOf(StatusFilter.ALL) }
     var topic by rememberSaveable { mutableStateOf<String?>(null) }
     var collection by rememberSaveable { mutableStateOf<String?>(null) }
     var profile by rememberSaveable { mutableStateOf<String?>(null) }
-    var matches by remember { mutableStateOf<List<String>?>(null) }
+    var matches by remember { mutableStateOf<List<Sense>?>(null) }
     val voice by graph.speaker.status.collectAsStateWithLifecycle()
 
     val catalogue by loadOnResume {
@@ -105,24 +106,29 @@ fun LibraryScreen(graph: AppGraph, onOpen: (String) -> Unit) {
             null
         } else {
             delay(150)
-            graph.content.search(query).map { it.id }
+            graph.content.search(query)
         }
     }
 
-    val data = catalogue ?: return LoadingState()
-    val progress = states ?: return LoadingState()
+    // Loaded per collection: a package collection can hold words that browsing all words leaves out.
+    val scopedWords by produceState<List<Sense>?>(null, collection) {
+        value = collection?.let { id ->
+            val ids = graph.content.collectionSenseIds(id)
+            val found = graph.content.senses(ids)
+            ids.mapNotNull(found::get)
+        }
+    }
+    val data = catalogue
+    val progress = states
     val speak: ((String) -> Unit)? = if (voice == VoiceStatus.READY) { text -> graph.speaker.speak(text) } else null
 
-    val byId = remember(data) { data.senses.associateBy { it.id } }
-    val inScope = remember(data, matches, topic, collection, profile) {
-        val base = matches?.mapNotNull(byId::get)
-            ?: collection?.let { id -> data.collections.first { it.first.id == id }.second.mapNotNull(byId::get) }
-            ?: data.senses
-        val topicIds = topic?.let { data.members[it].orEmpty() }
-        val profileIds = profile?.let { id -> data.profiles.firstOrNull { it.first.id == id }?.second }
+    val inScope = remember(data, matches, scopedWords, topic, collection, profile) {
+        val base = matches ?: if (collection != null) scopedWords.orEmpty() else data?.senses.orEmpty()
+        val topicIds = topic?.let { data?.members?.get(it).orEmpty() }
+        val profileIds = profile?.let { id -> data?.profiles?.firstOrNull { it.first.id == id }?.second }
         base.filter { (topicIds == null || it.id in topicIds) && (profileIds == null || it.id in profileIds) }
     }
-    val shown = remember(inScope, status, progress) { inScope.filter { status.matches(progress[it.id]) } }
+    val shown = remember(inScope, status, progress) { inScope.filter { status.matches(progress?.get(it.id)) } }
 
     Column(Modifier.fillMaxSize()) {
         SecondaryTabRow(selectedTabIndex = tab) {
@@ -131,17 +137,26 @@ fun LibraryScreen(graph: AppGraph, onOpen: (String) -> Unit) {
             }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.sm)) {
-            when (LibraryTab.entries[tab]) {
+            val current = LibraryTab.entries[tab]
+            // Searching and adding work before the word list has loaded.
+            if (current == LibraryTab.VOCABULARY) {
+                item(key = "search") {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        label = { Text("Search words and meanings") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            if (current != LibraryTab.PROFILES) item(key = "sources") { SourceLinks(onAddSource, onSources) }
+            if (data == null || progress == null) {
+                item(key = "loading") { Secondary("Loading your words…") }
+                return@LazyColumn
+            }
+            when (current) {
                 LibraryTab.VOCABULARY -> {
-                    item {
-                        OutlinedTextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            label = { Text("Search words and meanings") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
                     item {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                             StatusFilter.entries.forEach { filter ->
@@ -194,6 +209,14 @@ fun LibraryScreen(graph: AppGraph, onOpen: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SourceLinks(onAddSource: () -> Unit, onSources: () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        LinkButton("Add a learning source", onClick = onAddSource)
+        LinkButton("My sources", onClick = onSources)
     }
 }
 

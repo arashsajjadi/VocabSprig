@@ -7,6 +7,9 @@ import com.arashsajjadi.vocabsprig.data.SettingsStore
 import com.arashsajjadi.vocabsprig.data.content.ContentRepository
 import com.arashsajjadi.vocabsprig.data.learner.LearnerDatabase
 import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
+import com.arashsajjadi.vocabsprig.data.sources.ImportStaging
+import com.arashsajjadi.vocabsprig.data.sources.SourceRepository
+import com.arashsajjadi.vocabsprig.data.sources.TrustList
 import com.arashsajjadi.vocabsprig.learning.TierProbe
 import com.arashsajjadi.vocabsprig.session.Capabilities
 import com.arashsajjadi.vocabsprig.session.SessionEngine
@@ -16,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
 
 /** The app's small object graph. Everything heavy is created on first use. */
 class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
@@ -28,6 +32,15 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     val speaker by lazy { Speaker(application) }
     val sessions by lazy {
         SessionEngine(store, content, learnerDatabase.dao(), clock, capabilities = ::capabilities)
+    }
+
+    val sources by lazy {
+        SourceRepository(learnerDatabase, store, content, clock, trust = { trustList }, freeBytes = { app.filesDir.usableSpace })
+    }
+    val importStaging by lazy { ImportStaging(File(app.noBackupFilesDir, "import")) }
+
+    private val trustList by lazy {
+        app.assets.open(TrustList.ASSET).bufferedReader().use { TrustList.parse(it.readText()) }
     }
 
     private suspend fun capabilities(): Capabilities {
