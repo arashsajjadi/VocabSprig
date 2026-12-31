@@ -6,6 +6,7 @@ import com.arashsajjadi.vocabsprig.VocabSprigApp
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.tutor.FakeLoader
 import com.arashsajjadi.vocabsprig.tutor.FakeModelFiles
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import com.arashsajjadi.vocabsprig.tutor.record
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelState
@@ -194,4 +195,23 @@ class TutorConversationTest {
         assertTrue(loader.prompts.isEmpty())
         assertTrue(loader.loads.isEmpty())
     }
+
+    @Test
+    fun aFollowUpAfterAQuizWaitsForTheQuestionAndKeepsTheExercise() {
+        val imply = senseId("imply")
+        graph.tutorHandoff = TutorHandoff(imply, exercise = "Her silence ___ agreement. Expected answer: implied", attempt = "inferred")
+        val thread = open(imply)
+        assertTrue("the quiz answer is not graded as the learner's writing", loader.prompts.isEmpty())
+        loader.answer("Infer is what a listener does.")
+        thread.say("Why is inferred wrong?")
+        assertTrue("Current exercise: Her silence ___ agreement." in lastPrompt().message)
+        assertTrue("Learner's text: \"inferred\"" in lastPrompt().message)
+        loader.answer("A speaker implies.")
+        thread.say("Can you show me another way?")
+        assertTrue("Current exercise:" in lastPrompt().message)
+        loader.answer("Write a sentence with imply.")
+        thread.say("Test me")
+        assertTrue("a new task replaces the quiz item", "Current exercise:" !in lastPrompt().message)
+    }
+
 }

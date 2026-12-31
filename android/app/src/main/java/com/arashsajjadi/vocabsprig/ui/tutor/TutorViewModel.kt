@@ -72,6 +72,8 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
     private var job: Job? = null
     private var handoff: TutorHandoff? = graph.tutorHandoff?.takeIf { it.senseId == senseId }
     private var lastRequest: Pair<String, TutorTask>? = null
+    /** The quiz item the learner came from, so follow-up questions stay about it. */
+    private var about: TutorHandoff? = null
     private val opened: Job
 
     init {
@@ -173,14 +175,21 @@ class TutorViewModel(private val graph: AppGraph, private val senseId: String?) 
     private fun startHandoff() {
         val context = handoff ?: return
         handoff = null
+        val writing = context.attempt.takeIf { context.checkAttempt }
+        if (writing != null) return check(writing, context)
+        about = context.takeIf { it.exercise != null }
         val question = context.question
-        when {
-            question != null -> ask(question, TutorTask.FOLLOW_UP, context)
-            context.attempt != null -> check(context.attempt, context)
+        if (question != null) {
+            ask(question, TutorTask.FOLLOW_UP)
+        } else if (about != null) {
+            notice("Type your question about the exercise.")
         }
     }
 
-    private fun ask(message: String, task: TutorTask, context: TutorHandoff? = null, repeated: Boolean = false) {
+    private fun ask(message: String, task: TutorTask, repeated: Boolean = false) {
+        // A new task replaces the quiz item that led here.
+        if (task == TutorTask.PRACTICE || task == TutorTask.CHECK_UNDERSTANDING) about = null
+        val context = about
         lastRequest = message to task
         start {
             // A repeated question keeps only what came before it.

@@ -156,7 +156,9 @@ fun ProductionView(
                     val written = if (dialogue) replies.joinToString(" ") else text
                     if (onAskTutor != null && target != null && !speaking && written.isNotBlank()) {
                         LinkButton("Check my sentence with the tutor", {
-                            onAskTutor(TutorHandoff(target.id, exercise = payload.prompt, attempt = written.trim()))
+                            onAskTutor(
+                                TutorHandoff(target.id, exercise = payload.prompt, attempt = written.trim(), checkAttempt = true),
+                            )
                         })
                     }
                 }
