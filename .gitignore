@@ -1,0 +1,66 @@
+# Build output
+build/
+out/
+*.apk
+*.aab
+*.aar
+*.class
+.gradle/
+.kotlin/
+captures/
+
+# Local machine configuration
+local.properties
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Secrets and signing material. Never commit these.
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+signing.properties
+keystore.properties
+
+# Models, voices and large native assets are installed separately
+*.litertlm
+*.gguf
+*.onnx
+*.ort
+*.tflite
+*.bin
+!android/gradle/wrapper/gradle-wrapper.jar
+
+# Raw downloads, local corpora, recordings, learner state and logs
+/downloads/
+/data-cache/
+/local/
+*.wav
+*.pcm
+*.m4a
+*.db
+*.db-wal
+*.db-shm
+*.lexsync
+*.lexbackup
+*.log
+hs_err_pid*
+
+# Private owner instructions and notes
+/private/
+*PRIVATE*
+*Master_Prompt*
+
+# Python tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Claude Code local settings
+.claude/
