@@ -110,9 +110,12 @@ object SenseReducer {
     private fun applyBaseline(state: SenseState, event: AnswerRecorded, channel: Channel, correct: Boolean): SenseState {
         val exposed = state.exposedAtMs
         if (exposed != null && event.occurredAtUtcMs - exposed < EXPOSURE_DEFERRAL_MS) return state
+        // A claim confirmed blind before any teaching outweighs an earlier miss; it can only lower the count of new words.
+        val confirmedClaim = state.blindCheckPending && state.origin == Origin.NEW
         val origin = when {
             !correct && state.origin == Origin.UNKNOWN -> Origin.NEW
-            correct && channel == Channel.PRODUCTIVE && state.origin == Origin.UNKNOWN -> Origin.PREVIOUSLY_KNOWN
+            correct && channel == Channel.PRODUCTIVE && (state.origin == Origin.UNKNOWN || confirmedClaim) ->
+                Origin.PREVIOUSLY_KNOWN
             else -> state.origin
         }
         val resolved = channel == Channel.PRODUCTIVE || !correct

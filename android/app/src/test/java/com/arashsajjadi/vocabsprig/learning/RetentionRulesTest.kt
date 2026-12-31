@@ -98,6 +98,22 @@ class RetentionRulesTest {
     }
 
     @Test
+    fun aClaimConfirmedBlindBeforeTeachingOutweighsAnEarlierMiss() {
+        val h = History()
+        h.answer(s, h.at(1, 9), correct = false, purpose = Purpose.DIAGNOSTIC, rating = null)
+        h.claim(s, h.at(1, 9, 1))
+        h.answer(s, h.at(1, 9, 2), purpose = Purpose.DIAGNOSTIC, rating = null)
+        val state = h.project().sense(s)
+        assertEquals(Origin.PREVIOUSLY_KNOWN, state.origin)
+        assertFalse(state.blindCheckPending)
+
+        val unclaimed = History()
+        unclaimed.answer(s, unclaimed.at(1, 9), correct = false, purpose = Purpose.DIAGNOSTIC, rating = null)
+        unclaimed.answer(s, unclaimed.at(1, 9, 2), purpose = Purpose.DIAGNOSTIC, rating = null)
+        assertEquals("a second guess alone does not erase the gap", Origin.NEW, unclaimed.project().sense(s).origin)
+    }
+
+    @Test
     fun seeingTheDefinitionDefersTheBlindCheck() {
         val h = History()
         h.claim(s, h.at(1, 9))
