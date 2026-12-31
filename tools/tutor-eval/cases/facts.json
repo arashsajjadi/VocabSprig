@@ -1,0 +1,3632 @@
+{
+ "absorb": {
+  "collocations": [
+   "absorb heat",
+   "absorb moisture"
+  ],
+  "example": "Dark roofs absorb more heat than light ones.",
+  "forms": [
+   "absorbs",
+   "absorbed",
+   "absorbing"
+  ],
+  "lemma": "absorb",
+  "meaning": "to take in liquid, heat or another form of energy and hold it",
+  "pos": "verb",
+  "senseId": "vs.s.001317",
+  "usageNote": null
+ },
+ "abstain": {
+  "collocations": [
+   "abstain from alcohol"
+  ],
+  "example": "Many people abstain from meat on certain religious days.",
+  "forms": [
+   "abstains",
+   "abstained",
+   "abstaining"
+  ],
+  "lemma": "abstain",
+  "meaning": "to choose not to have or do something enjoyable, such as drinking alcohol or eating certain foods",
+  "pos": "verb",
+  "senseId": "vs.s.000933",
+  "usageNote": null
+ },
+ "abundant": {
+  "collocations": [
+   "abundant wildlife",
+   "an abundant supply"
+  ],
+  "example": "Salmon were once abundant in these waters.",
+  "forms": [],
+  "lemma": "abundant",
+  "meaning": "existing in very large amounts, more than enough",
+  "pos": "adjective",
+  "senseId": "vs.s.001364",
+  "usageNote": null
+ },
+ "accommodate": {
+  "collocations": [
+   "accommodate a request",
+   "accommodate an employee"
+  ],
+  "example": "The employer adjusted her desk to accommodate her back injury.",
+  "forms": [
+   "accommodates",
+   "accommodated",
+   "accommodating"
+  ],
+  "lemma": "accommodate",
+  "meaning": "to change arrangements so that someone's needs, such as a disability or schedule, can be met",
+  "pos": "verb",
+  "senseId": "vs.s.000660",
+  "usageNote": null
+ },
+ "accredited": {
+  "collocations": [
+   "fully accredited",
+   "an accredited program"
+  ],
+  "example": "The office asked for a translation done by an accredited translator.",
+  "forms": [],
+  "lemma": "accredited",
+  "meaning": "officially recognized as meeting a required standard",
+  "pos": "adjective",
+  "senseId": "vs.s.001115",
+  "usageNote": null
+ },
+ "acknowledge": {
+  "collocations": [
+   "widely acknowledged"
+  ],
+  "example": "The authors acknowledge that their study has several limitations.",
+  "forms": [
+   "acknowledges",
+   "acknowledged",
+   "acknowledging"
+  ],
+  "lemma": "acknowledge",
+  "meaning": "to accept or admit openly that something exists or is true",
+  "pos": "verb",
+  "senseId": "vs.s.000429",
+  "usageNote": null
+ },
+ "additive": {
+  "collocations": [
+   "food additives",
+   "free of additives"
+  ],
+  "example": "This bread contains no artificial additives.",
+  "forms": [
+   "additives"
+  ],
+  "lemma": "additive",
+  "meaning": "a substance put into food in small amounts to improve its colour, taste or shelf life",
+  "pos": "noun",
+  "senseId": "vs.s.000894",
+  "usageNote": null
+ },
+ "affluent": {
+  "collocations": [
+   "an affluent neighbourhood",
+   "increasingly affluent"
+  ],
+  "example": "The new school is in an affluent neighbourhood on the hill.",
+  "forms": [],
+  "lemma": "affluent",
+  "meaning": "having plenty of money and a comfortable way of life",
+  "pos": "adjective",
+  "senseId": "vs.s.001150",
+  "usageNote": null
+ },
+ "affordable": {
+  "collocations": [
+   "affordable housing",
+   "at an affordable price"
+  ],
+  "example": "Finding an affordable apartment near downtown took them months.",
+  "forms": [],
+  "lemma": "affordable",
+  "meaning": "cheap enough for most people to be able to pay for",
+  "pos": "adjective",
+  "senseId": "vs.s.000257",
+  "usageNote": null
+ },
+ "agenda": {
+  "collocations": [
+   "set the agenda",
+   "an item on the agenda"
+  ],
+  "example": "The budget is the first item on the agenda.",
+  "forms": [
+   "agendas"
+  ],
+  "lemma": "agenda",
+  "meaning": "a list of the topics to be discussed at a meeting, usually in order",
+  "pos": "noun",
+  "senseId": "vs.s.000678",
+  "usageNote": null
+ },
+ "albeit": {
+  "collocations": [
+   "albeit briefly"
+  ],
+  "example": "The experiment was a success, albeit a modest one.",
+  "forms": [],
+  "lemma": "albeit",
+  "meaning": "although; used to add a fact that limits what you have just said",
+  "pos": "conjunction",
+  "senseId": "vs.s.000455",
+  "usageNote": "Usually followed by a word or short phrase rather than a full clause."
+ },
+ "alleviate": {
+  "collocations": [
+   "alleviate pain",
+   "alleviate stress"
+  ],
+  "example": "A warm bath may alleviate sore muscles.",
+  "forms": [
+   "alleviates",
+   "alleviated",
+   "alleviating"
+  ],
+  "lemma": "alleviate",
+  "meaning": "to make pain or a difficulty less severe",
+  "pos": "verb",
+  "senseId": "vs.s.000856",
+  "usageNote": null
+ },
+ "allocate": {
+  "collocations": [
+   "allocate funds",
+   "allocate time to"
+  ],
+  "example": "Council voted to allocate funds for new storm sewers.",
+  "forms": [
+   "allocates",
+   "allocated",
+   "allocating"
+  ],
+  "lemma": "allocate",
+  "meaning": "to set aside money, time or space for a particular purpose",
+  "pos": "verb",
+  "senseId": "vs.s.000003",
+  "usageNote": null
+ },
+ "allocated": {
+  "collocations": [
+   "allocate funds",
+   "allocate time to"
+  ],
+  "example": "Council voted to allocate funds for new storm sewers.",
+  "forms": [
+   "allocates",
+   "allocated",
+   "allocating"
+  ],
+  "lemma": "allocate",
+  "meaning": "to set aside money, time or space for a particular purpose",
+  "pos": "verb",
+  "senseId": "vs.s.000003",
+  "usageNote": null
+ },
+ "ambiguous": {
+  "collocations": [
+   "deliberately ambiguous"
+  ],
+  "example": "The question was so ambiguous that half the class misread it.",
+  "forms": [],
+  "lemma": "ambiguous",
+  "meaning": "having more than one possible meaning, and therefore unclear",
+  "pos": "adjective",
+  "senseId": "vs.s.000494",
+  "usageNote": null
+ },
+ "analogous": {
+  "collocations": [
+   "analogous to"
+  ],
+  "example": "The way memory stores information is analogous to a filing system.",
+  "forms": [],
+  "lemma": "analogous",
+  "meaning": "similar in certain ways, so that a useful comparison can be made",
+  "pos": "adjective",
+  "senseId": "vs.s.000516",
+  "usageNote": null
+ },
+ "anonymity": {
+  "collocations": [
+   "request anonymity",
+   "on condition of anonymity"
+  ],
+  "example": "The source agreed to talk only if guaranteed anonymity.",
+  "forms": [],
+  "lemma": "anonymity",
+  "meaning": "the state of having your name kept secret or unknown",
+  "pos": "noun",
+  "senseId": "vs.s.001194",
+  "usageNote": null
+ },
+ "appetite": {
+  "collocations": [
+   "lose your appetite",
+   "a healthy appetite"
+  ],
+  "example": "A long walk by the lake gave us a huge appetite.",
+  "forms": [
+   "appetites"
+  ],
+  "lemma": "appetite",
+  "meaning": "the natural wish to eat",
+  "pos": "noun",
+  "senseId": "vs.s.000919",
+  "usageNote": null
+ },
+ "appliance": {
+  "collocations": [
+   "household appliances",
+   "major appliances"
+  ],
+  "example": "All the kitchen appliances, including the dishwasher, are only two years old.",
+  "forms": [
+   "appliances"
+  ],
+  "lemma": "appliance",
+  "meaning": "a machine used at home for a particular job, such as cooking, cleaning or washing",
+  "pos": "noun",
+  "senseId": "vs.s.000259",
+  "usageNote": null
+ },
+ "arise": {
+  "collocations": [
+   "problems arise"
+  ],
+  "example": "Problems arise when instructions are unclear.",
+  "forms": [
+   "arises",
+   "arose",
+   "arisen",
+   "arising"
+  ],
+  "lemma": "arise",
+  "meaning": "to begin to exist or to appear, especially as a difficulty or a question",
+  "pos": "verb",
+  "senseId": "vs.s.000598",
+  "usageNote": null
+ },
+ "arrogant": {
+  "collocations": [
+   "come across as arrogant"
+  ],
+  "example": "He sounded arrogant when he dismissed her suggestion.",
+  "forms": [],
+  "lemma": "arrogant",
+  "meaning": "behaving as if you are more important or know more than other people",
+  "pos": "adjective",
+  "senseId": "vs.s.000976",
+  "usageNote": null
+ },
+ "assertive": {
+  "collocations": [
+   "an assertive tone",
+   "more assertive"
+  ],
+  "example": "She learned to be assertive when asking for what she needed.",
+  "forms": [],
+  "lemma": "assertive",
+  "meaning": "confident in saying what you want or think, without being aggressive",
+  "pos": "adjective",
+  "senseId": "vs.s.000837",
+  "usageNote": null
+ },
+ "attribute": {
+  "collocations": [
+   "attribute success to hard work"
+  ],
+  "example": "Researchers attribute the improvement to smaller class sizes.",
+  "forms": [
+   "attributes",
+   "attributed",
+   "attributing"
+  ],
+  "lemma": "attribute",
+  "meaning": "to say that something was caused, written or made by a particular person or thing",
+  "pos": "verb",
+  "senseId": "vs.s.000436",
+  "usageNote": "Usually used in the pattern 'attribute something to'."
+ },
+ "authorize": {
+  "collocations": [
+   "authorize a payment",
+   "authorized personnel only"
+  ],
+  "example": "Only the treasurer can authorize payments over five hundred dollars.",
+  "forms": [
+   "authorizes",
+   "authorized",
+   "authorizing",
+   "authorises",
+   "authorised",
+   "authorising"
+  ],
+  "lemma": "authorize",
+  "meaning": "to give official permission for something to happen",
+  "pos": "verb",
+  "senseId": "vs.s.001068",
+  "usageNote": null
+ },
+ "bandwidth": {
+  "collocations": [
+   "consume bandwidth",
+   "bandwidth usage"
+  ],
+  "example": "Video calls keep freezing because the building does not have enough bandwidth.",
+  "forms": [],
+  "lemma": "bandwidth",
+  "meaning": "the amount of data that an internet connection can carry in a given time",
+  "pos": "noun",
+  "senseId": "vs.s.001251",
+  "usageNote": null
+ },
+ "binding": {
+  "collocations": [
+   "a binding agreement",
+   "legally binding"
+  ],
+  "example": "The offer becomes binding once both parties have signed it.",
+  "forms": [],
+  "lemma": "binding",
+  "meaning": "legally or officially required to be obeyed",
+  "pos": "adjective",
+  "senseId": "vs.s.000812",
+  "usageNote": null
+ },
+ "blunt": {
+  "collocations": [
+   "blunt honesty"
+  ],
+  "example": "To be blunt, your soup needs more salt.",
+  "forms": [],
+  "lemma": "blunt",
+  "meaning": "saying what you think very directly, without trying to be polite or gentle",
+  "pos": "adjective",
+  "senseId": "vs.s.000983",
+  "usageNote": null
+ },
+ "bolster": {
+  "collocations": [
+   "bolster an argument"
+  ],
+  "example": "Adding a concrete example will bolster your argument.",
+  "forms": [
+   "bolsters",
+   "bolstered",
+   "bolstering"
+  ],
+  "lemma": "bolster",
+  "meaning": "to make something such as a case, a feeling or a system stronger",
+  "pos": "verb",
+  "senseId": "vs.s.000426",
+  "usageNote": null
+ },
+ "bottleneck": {
+  "collocations": [
+   "create a bottleneck",
+   "remove a bottleneck"
+  ],
+  "example": "Approving invoices has become a bottleneck in our office.",
+  "forms": [
+   "bottlenecks"
+  ],
+  "lemma": "bottleneck",
+  "meaning": "a point in a process where work slows down and delays everything else",
+  "pos": "noun",
+  "senseId": "vs.s.000685",
+  "usageNote": null
+ },
+ "breakthrough": {
+  "collocations": [
+   "make a breakthrough",
+   "a major breakthrough"
+  ],
+  "example": "Chemists announced a breakthrough in the design of cheaper batteries.",
+  "forms": [
+   "breakthroughs"
+  ],
+  "lemma": "breakthrough",
+  "meaning": "an important discovery or development that helps solve a problem after much effort",
+  "pos": "noun",
+  "senseId": "vs.s.001308",
+  "usageNote": null
+ },
+ "bursary": {
+  "collocations": [
+   "award a bursary"
+  ],
+  "example": "She received a bursary that covered her books and bus pass.",
+  "forms": [
+   "bursaries"
+  ],
+  "lemma": "bursary",
+  "meaning": "money given to a student to help pay for studies, usually because of financial need",
+  "pos": "noun",
+  "senseId": "vs.s.000529",
+  "usageNote": "A scholarship usually rewards high marks; a bursary usually responds to need."
+ },
+ "bylaw": {
+  "collocations": [
+   "violate a bylaw",
+   "a noise bylaw"
+  ],
+  "example": "A city bylaw limits how early construction crews can start working.",
+  "forms": [
+   "bylaws",
+   "by-laws"
+  ],
+  "lemma": "bylaw",
+  "meaning": "a rule made by a city or town that applies only within its own area",
+  "pos": "noun",
+  "senseId": "vs.s.001039",
+  "usageNote": "Common in Canada for municipal rules on noise, parking, pets and property."
+ },
+ "candid": {
+  "collocations": [
+   "a candid discussion",
+   "candid with someone"
+  ],
+  "example": "May I be candid about your performance?",
+  "forms": [],
+  "lemma": "candid",
+  "meaning": "honest and open, even when the truth is uncomfortable",
+  "pos": "adjective",
+  "senseId": "vs.s.000818",
+  "usageNote": null
+ },
+ "causal": {
+  "collocations": [
+   "a causal link",
+   "causal relationship"
+  ],
+  "example": "The study could not establish a causal link between the two trends.",
+  "forms": [],
+  "lemma": "causal",
+  "meaning": "involving a situation in which one thing directly makes another happen",
+  "pos": "adjective",
+  "senseId": "vs.s.001294",
+  "usageNote": null
+ },
+ "cherish": {
+  "collocations": [
+   "cherish the memory"
+  ],
+  "example": "I cherish the afternoons that I spend with my grandchildren.",
+  "forms": [
+   "cherishes",
+   "cherished",
+   "cherishing"
+  ],
+  "lemma": "cherish",
+  "meaning": "to love someone or something deeply and treat it as very precious",
+  "pos": "verb",
+  "senseId": "vs.s.001013",
+  "usageNote": null
+ },
+ "circumvent": {
+  "collocations": [
+   "circumvent the rules"
+  ],
+  "example": "Some users circumvent the website's limits by creating several accounts.",
+  "forms": [
+   "circumvents",
+   "circumvented",
+   "circumventing"
+  ],
+  "lemma": "circumvent",
+  "meaning": "to find a way of avoiding a rule, difficulty or obstacle, often cleverly",
+  "pos": "verb",
+  "senseId": "vs.s.000611",
+  "usageNote": null
+ },
+ "citizenship": {
+  "collocations": [
+   "dual citizenship",
+   "apply for citizenship"
+  ],
+  "example": "Hassan is studying for his Canadian citizenship test.",
+  "forms": [],
+  "lemma": "citizenship",
+  "meaning": "the legal status of being a full member of a country, with the rights it gives",
+  "pos": "noun",
+  "senseId": "vs.s.001176",
+  "usageNote": null
+ },
+ "clinch": {
+  "collocations": [
+   "clinch victory",
+   "clinch a deal"
+  ],
+  "example": "A late goal clinched the championship for the home side.",
+  "forms": [
+   "clinches",
+   "clinched",
+   "clinching"
+  ],
+  "lemma": "clinch",
+  "meaning": "to finally succeed in winning or getting something, often after a struggle",
+  "pos": "verb",
+  "senseId": "vs.s.001241",
+  "usageNote": null
+ },
+ "collision": {
+  "collocations": [
+   "a head-on collision",
+   "avoid a collision"
+  ],
+  "example": "A minor collision at the roundabout slowed traffic for an hour.",
+  "forms": [
+   "collisions"
+  ],
+  "lemma": "collision",
+  "meaning": "an accident in which a moving vehicle or object hits another",
+  "pos": "noun",
+  "senseId": "vs.s.000354",
+  "usageNote": null
+ },
+ "commute": {
+  "collocations": [
+   "commute to work",
+   "commute by bus"
+  ],
+  "example": "She commutes from Surrey to Vancouver by train every day.",
+  "forms": [
+   "commutes",
+   "commuted",
+   "commuting"
+  ],
+  "lemma": "commute",
+  "meaning": "to travel regularly between your home and your workplace or school",
+  "pos": "verb",
+  "senseId": "vs.s.000359",
+  "usageNote": null
+ },
+ "commuting": {
+  "collocations": [
+   "commute to work",
+   "commute by bus"
+  ],
+  "example": "She commutes from Surrey to Vancouver by train every day.",
+  "forms": [
+   "commutes",
+   "commuted",
+   "commuting"
+  ],
+  "lemma": "commute",
+  "meaning": "to travel regularly between your home and your workplace or school",
+  "pos": "verb",
+  "senseId": "vs.s.000359",
+  "usageNote": null
+ },
+ "compassionate": {
+  "collocations": [
+   "a compassionate response"
+  ],
+  "example": "The hospice staff were gentle and compassionate.",
+  "forms": [],
+  "lemma": "compassionate",
+  "meaning": "caring about the suffering of others and wanting to help them",
+  "pos": "adjective",
+  "senseId": "vs.s.000964",
+  "usageNote": null
+ },
+ "compensate": {
+  "collocations": [
+   "compensate for a loss",
+   "fully compensate"
+  ],
+  "example": "The airline offered vouchers to compensate passengers.",
+  "forms": [
+   "compensates",
+   "compensated",
+   "compensating"
+  ],
+  "lemma": "compensate",
+  "meaning": "to give someone money or another benefit to make up for loss, harm or extra work",
+  "pos": "verb",
+  "senseId": "vs.s.000772",
+  "usageNote": null
+ },
+ "compile": {
+  "collocations": [
+   "compile a list"
+  ],
+  "example": "She compiled a list of useful phrases for the speaking test.",
+  "forms": [
+   "compiles",
+   "compiled",
+   "compiling"
+  ],
+  "lemma": "compile",
+  "meaning": "to collect information from different places and arrange it in a list, book or report",
+  "pos": "verb",
+  "senseId": "vs.s.000594",
+  "usageNote": null
+ },
+ "complimentary": {
+  "collocations": [
+   "complimentary breakfast",
+   "a complimentary drink"
+  ],
+  "example": "All guests receive a complimentary breakfast.",
+  "forms": [],
+  "lemma": "complimentary",
+  "meaning": "given to customers without payment, as a friendly extra",
+  "pos": "adjective",
+  "senseId": "vs.s.000320",
+  "usageNote": "Also means praising. It is spelled with an i, unlike complementary."
+ },
+ "comply": {
+  "collocations": [
+   "fail to comply",
+   "comply with regulations"
+  ],
+  "example": "All food vendors must comply with health and safety standards.",
+  "forms": [
+   "complies",
+   "complied",
+   "complying"
+  ],
+  "lemma": "comply",
+  "meaning": "to act in the way that a rule, order or request requires",
+  "pos": "verb",
+  "senseId": "vs.s.001062",
+  "usageNote": "Followed by 'with': comply with the rules."
+ },
+ "compound": {
+  "collocations": [
+   "a chemical compound",
+   "organic compound"
+  ],
+  "example": "Table salt is a compound of sodium and chlorine.",
+  "forms": [
+   "compounds"
+  ],
+  "lemma": "compound",
+  "meaning": "a chemical substance made of two or more elements joined together",
+  "pos": "noun",
+  "senseId": "vs.s.001511",
+  "usageNote": null
+ },
+ "comprehensive": {
+  "collocations": [
+   "a comprehensive review"
+  ],
+  "example": "The guide offers a comprehensive overview of the application process.",
+  "forms": [],
+  "lemma": "comprehensive",
+  "meaning": "including everything, or nearly everything, that is needed",
+  "pos": "adjective",
+  "senseId": "vs.s.000509",
+  "usageNote": null
+ },
+ "compromise": {
+  "collocations": [
+   "reach a compromise",
+   "a fair compromise"
+  ],
+  "example": "After hours of talks, they reached a compromise.",
+  "forms": [
+   "compromises"
+  ],
+  "lemma": "compromise",
+  "meaning": "an agreement in which each side gives up part of what it wanted",
+  "pos": "noun",
+  "senseId": "vs.s.000806",
+  "usageNote": null
+ },
+ "concede": {
+  "collocations": [
+   "concede a point"
+  ],
+  "example": "After seeing the data, Ngozi had to concede that her first estimate was too low.",
+  "forms": [
+   "concedes",
+   "conceded",
+   "conceding"
+  ],
+  "lemma": "concede",
+  "meaning": "to admit, often unwillingly, that something is true or that another person is right",
+  "pos": "verb",
+  "senseId": "vs.s.000421",
+  "usageNote": null
+ },
+ "concern": {
+  "collocations": [
+   "raise a concern",
+   "growing concern"
+  ],
+  "example": "Residents raised concerns about the speed of traffic near the park.",
+  "forms": [
+   "concerns"
+  ],
+  "lemma": "concern",
+  "meaning": "a feeling of worry about something important, or something that causes it",
+  "pos": "noun",
+  "senseId": "vs.s.001503",
+  "usageNote": null
+ },
+ "concise": {
+  "collocations": [
+   "clear and concise"
+  ],
+  "example": "Keep your introduction concise and save the details for later.",
+  "forms": [],
+  "lemma": "concise",
+  "meaning": "giving a lot of information clearly in only a few words",
+  "pos": "adjective",
+  "senseId": "vs.s.000493",
+  "usageNote": null
+ },
+ "concrete": {
+  "collocations": [
+   "a concrete example",
+   "concrete evidence"
+  ],
+  "example": "The committee wants concrete proposals, not just general complaints.",
+  "forms": [],
+  "lemma": "concrete",
+  "meaning": "definite and based on real facts or actions rather than on ideas or guesses",
+  "pos": "adjective",
+  "senseId": "vs.s.001513",
+  "usageNote": null
+ },
+ "conscientious": {
+  "collocations": [
+   "a conscientious worker"
+  ],
+  "example": "She is a conscientious student who hands in every assignment early.",
+  "forms": [],
+  "lemma": "conscientious",
+  "meaning": "careful to do things properly and to meet your responsibilities",
+  "pos": "adjective",
+  "senseId": "vs.s.000963",
+  "usageNote": null
+ },
+ "consecutive": {
+  "collocations": [
+   "three consecutive years"
+  ],
+  "example": "Attendance rose for the third consecutive year.",
+  "forms": [],
+  "lemma": "consecutive",
+  "meaning": "following one after another without a break",
+  "pos": "adjective",
+  "senseId": "vs.s.000588",
+  "usageNote": null
+ },
+ "consensus": {
+  "collocations": [
+   "reach a consensus",
+   "a growing consensus"
+  ],
+  "example": "After a long discussion, the team reached a consensus.",
+  "forms": [],
+  "lemma": "consensus",
+  "meaning": "general agreement among the members of a group",
+  "pos": "noun",
+  "senseId": "vs.s.000682",
+  "usageNote": null
+ },
+ "considerate": {
+  "collocations": [
+   "considerate of others"
+  ],
+  "example": "It was considerate of you to keep the music down.",
+  "forms": [],
+  "lemma": "considerate",
+  "meaning": "careful not to upset or cause trouble for other people",
+  "pos": "adjective",
+  "senseId": "vs.s.000973",
+  "usageNote": null
+ },
+ "consultation": {
+  "collocations": [
+   "public consultation",
+   "in consultation with"
+  ],
+  "example": "The city is holding public consultations on the new transit route.",
+  "forms": [
+   "consultations"
+  ],
+  "lemma": "consultation",
+  "meaning": "a process of asking the public or experts for their views before deciding",
+  "pos": "noun",
+  "senseId": "vs.s.001106",
+  "usageNote": null
+ },
+ "contaminate": {
+  "collocations": [
+   "contaminate the water supply",
+   "contaminated soil"
+  ],
+  "example": "A fuel leak can contaminate the water underground for years.",
+  "forms": [
+   "contaminates",
+   "contaminated",
+   "contaminating"
+  ],
+  "lemma": "contaminate",
+  "meaning": "to make water, food or soil unsafe by adding something harmful or dirty",
+  "pos": "verb",
+  "senseId": "vs.s.001346",
+  "usageNote": null
+ },
+ "convene": {
+  "collocations": [
+   "convene a meeting",
+   "convene a committee"
+  ],
+  "example": "The board will convene a special session to discuss the merger.",
+  "forms": [
+   "convenes",
+   "convened",
+   "convening"
+  ],
+  "lemma": "convene",
+  "meaning": "to bring people together for a formal meeting, or to gather for one",
+  "pos": "verb",
+  "senseId": "vs.s.000694",
+  "usageNote": null
+ },
+ "cope": {
+  "collocations": [
+   "cope with stress"
+  ],
+  "example": "How do you cope with stress at work?",
+  "forms": [
+   "copes",
+   "coped",
+   "coping"
+  ],
+  "lemma": "cope",
+  "meaning": "to manage to deal successfully with something difficult",
+  "pos": "verb",
+  "senseId": "vs.s.001030",
+  "usageNote": null
+ },
+ "correlation": {
+  "collocations": [
+   "a strong correlation",
+   "a correlation between"
+  ],
+  "example": "The survey found a clear correlation between income and internet access.",
+  "forms": [
+   "correlations"
+  ],
+  "lemma": "correlation",
+  "meaning": "a connection between two things in which they tend to change together",
+  "pos": "noun",
+  "senseId": "vs.s.001293",
+  "usageNote": null
+ },
+ "corroborate": {
+  "collocations": [
+   "corroborate the findings"
+  ],
+  "example": "Two independent studies corroborate the link between sleep and memory.",
+  "forms": [
+   "corroborates",
+   "corroborated",
+   "corroborating"
+  ],
+  "lemma": "corroborate",
+  "meaning": "to strengthen a statement or finding by adding separate evidence",
+  "pos": "verb",
+  "senseId": "vs.s.000424",
+  "usageNote": null
+ },
+ "courteous": {
+  "collocations": [
+   "courteous service",
+   "a courteous reply"
+  ],
+  "example": "The driver was courteous and helped us load the boxes.",
+  "forms": [],
+  "lemma": "courteous",
+  "meaning": "polite and considerate in the way you treat other people",
+  "pos": "adjective",
+  "senseId": "vs.s.000322",
+  "usageNote": null
+ },
+ "coverage": {
+  "collocations": [
+   "insurance coverage",
+   "extend coverage"
+  ],
+  "example": "Does your policy include coverage for sewer backup?",
+  "forms": [],
+  "lemma": "coverage",
+  "meaning": "the protection that an insurance policy gives, including which events it pays for",
+  "pos": "noun",
+  "senseId": "vs.s.000760",
+  "usageNote": null
+ },
+ "credential": {
+  "collocations": [
+   "recognize credentials",
+   "professional credentials"
+  ],
+  "example": "Newcomers often need to have their foreign credentials assessed.",
+  "forms": [
+   "credentials"
+  ],
+  "lemma": "credential",
+  "meaning": "a diploma, licence or other official proof that you are trained to do a particular job",
+  "pos": "noun",
+  "senseId": "vs.s.000644",
+  "usageNote": "Usually plural."
+ },
+ "cuisine": {
+  "collocations": [
+   "local cuisine",
+   "Italian cuisine"
+  ],
+  "example": "The city has restaurants serving cuisine from all over the world.",
+  "forms": [
+   "cuisines"
+  ],
+  "lemma": "cuisine",
+  "meaning": "a style of cooking, especially one connected with a particular country or region",
+  "pos": "noun",
+  "senseId": "vs.s.000918",
+  "usageNote": null
+ },
+ "curb": {
+  "collocations": [
+   "curb the spread of"
+  ],
+  "example": "The school introduced a rule to curb the use of phones in class.",
+  "forms": [
+   "curbs",
+   "curbed",
+   "curbing"
+  ],
+  "lemma": "curb",
+  "meaning": "to limit or control something that is unwanted",
+  "pos": "verb",
+  "senseId": "vs.s.000615",
+  "usageNote": "As a noun, a curb is also the raised edge of a sidewalk."
+ },
+ "cyberattack": {
+  "collocations": [
+   "launch a cyberattack",
+   "a major cyberattack"
+  ],
+  "example": "A cyberattack forced the city to shut down its online payment system.",
+  "forms": [
+   "cyberattacks"
+  ],
+  "lemma": "cyberattack",
+  "meaning": "a deliberate attempt to break into or damage computer systems",
+  "pos": "noun",
+  "senseId": "vs.s.001260",
+  "usageNote": null
+ },
+ "decline": {
+  "collocations": [
+   "decline an invitation",
+   "decline to comment"
+  ],
+  "example": "I had to decline the invitation because I was working that weekend.",
+  "forms": [
+   "declines",
+   "declined",
+   "declining"
+  ],
+  "lemma": "decline",
+  "meaning": "to say politely that you will not accept an invitation, offer or request",
+  "pos": "verb",
+  "senseId": "vs.s.001489",
+  "usageNote": null
+ },
+ "deductible": {
+  "collocations": [
+   "pay the deductible",
+   "a high deductible"
+  ],
+  "example": "My home policy has a deductible of one thousand dollars.",
+  "forms": [
+   "deductibles"
+  ],
+  "lemma": "deductible",
+  "meaning": "the part of a loss or bill that you must pay yourself before your insurer pays the rest",
+  "pos": "noun",
+  "senseId": "vs.s.000759",
+  "usageNote": "In British English this is often called an 'excess'."
+ },
+ "deficit": {
+  "collocations": [
+   "run a deficit",
+   "budget deficit"
+  ],
+  "example": "Spending outpaced income, so the city ran a deficit.",
+  "forms": [
+   "deficits"
+  ],
+  "lemma": "deficit",
+  "meaning": "the amount by which money spent is greater than money received",
+  "pos": "noun",
+  "senseId": "vs.s.000726",
+  "usageNote": null
+ },
+ "deforestation": {
+  "collocations": [
+   "halt deforestation",
+   "the rate of deforestation"
+  ],
+  "example": "Deforestation destroys the habitat of thousands of species.",
+  "forms": [],
+  "lemma": "deforestation",
+  "meaning": "the cutting down or burning of large areas of trees, usually to use the land differently",
+  "pos": "noun",
+  "senseId": "vs.s.001349",
+  "usageNote": null
+ },
+ "demonstrate": {
+  "collocations": [
+   "demonstrate a technique",
+   "demonstrate how to"
+  ],
+  "example": "The instructor will demonstrate how to use a fire extinguisher.",
+  "forms": [
+   "demonstrates",
+   "demonstrated",
+   "demonstrating"
+  ],
+  "lemma": "demonstrate",
+  "meaning": "to show clearly how something works or how to do something",
+  "pos": "verb",
+  "senseId": "vs.s.001491",
+  "usageNote": null
+ },
+ "depart": {
+  "collocations": [
+   "depart from the station",
+   "departing flights"
+  ],
+  "example": "The train for Jasper departs at 8:40 from platform 2.",
+  "forms": [
+   "departs",
+   "departed",
+   "departing"
+  ],
+  "lemma": "depart",
+  "meaning": "to leave a place, especially at the start of a journey",
+  "pos": "verb",
+  "senseId": "vs.s.000397",
+  "usageNote": null
+ },
+ "deplete": {
+  "collocations": [
+   "deplete natural resources",
+   "badly depleted"
+  ],
+  "example": "Overfishing has depleted cod stocks in the region.",
+  "forms": [
+   "depletes",
+   "depleted",
+   "depleting"
+  ],
+  "lemma": "deplete",
+  "meaning": "to use something up so that very little of it is left",
+  "pos": "verb",
+  "senseId": "vs.s.001362",
+  "usageNote": null
+ },
+ "deposit": {
+  "collocations": [
+   "deposit a cheque",
+   "deposit money"
+  ],
+  "example": "I deposited the cheque using the banking app on my phone.",
+  "forms": [
+   "deposits",
+   "deposited",
+   "depositing"
+  ],
+  "lemma": "deposit",
+  "meaning": "to put money or a cheque into a bank account",
+  "pos": "verb",
+  "senseId": "vs.s.001519",
+  "usageNote": null
+ },
+ "deteriorate": {
+  "collocations": [
+   "rapidly deteriorate",
+   "a deteriorating condition"
+  ],
+  "example": "His eyesight began to deteriorate in his sixties.",
+  "forms": [
+   "deteriorates",
+   "deteriorated",
+   "deteriorating"
+  ],
+  "lemma": "deteriorate",
+  "meaning": "to become steadily worse over time",
+  "pos": "verb",
+  "senseId": "vs.s.000857",
+  "usageNote": null
+ },
+ "detrimental": {
+  "collocations": [
+   "a detrimental effect"
+  ],
+  "example": "A lack of sleep is detrimental to memory.",
+  "forms": [],
+  "lemma": "detrimental",
+  "meaning": "causing harm or damage",
+  "pos": "adjective",
+  "senseId": "vs.s.000635",
+  "usageNote": null
+ },
+ "devise": {
+  "collocations": [
+   "devise a strategy"
+  ],
+  "example": "She devised a simple system for remembering irregular verbs.",
+  "forms": [
+   "devises",
+   "devised",
+   "devising"
+  ],
+  "lemma": "devise",
+  "meaning": "to invent a plan, system or method by thinking carefully about it",
+  "pos": "verb",
+  "senseId": "vs.s.000612",
+  "usageNote": null
+ },
+ "diligent": {
+  "collocations": [
+   "a diligent worker",
+   "diligent about"
+  ],
+  "example": "Nadia is a diligent worker who double-checks every order.",
+  "forms": [],
+  "lemma": "diligent",
+  "meaning": "working carefully and with steady effort",
+  "pos": "adjective",
+  "senseId": "vs.s.000668",
+  "usageNote": null
+ },
+ "discreet": {
+  "collocations": [
+   "a discreet inquiry"
+  ],
+  "example": "Can you be discreet about the surprise party?",
+  "forms": [],
+  "lemma": "discreet",
+  "meaning": "careful about what you say or do, so that private matters do not attract attention",
+  "pos": "adjective",
+  "senseId": "vs.s.000984",
+  "usageNote": null
+ },
+ "discrepancy": {
+  "collocations": [
+   "a discrepancy between"
+  ],
+  "example": "There is a discrepancy between the figures in the text and those in the table.",
+  "forms": [
+   "discrepancies"
+  ],
+  "lemma": "discrepancy",
+  "meaning": "a difference between two things that should be the same",
+  "pos": "noun",
+  "senseId": "vs.s.000574",
+  "usageNote": null
+ },
+ "dispatch": {
+  "collocations": [
+   "dispatch an order",
+   "dispatch a crew"
+  ],
+  "example": "Your order was dispatched this morning and should arrive on Thursday.",
+  "forms": [
+   "dispatches",
+   "dispatched",
+   "dispatching"
+  ],
+  "lemma": "dispatch",
+  "meaning": "to send goods, a vehicle or a worker somewhere to complete an order or do a job",
+  "pos": "verb",
+  "senseId": "vs.s.000309",
+  "usageNote": null
+ },
+ "diverse": {
+  "collocations": [
+   "a diverse range of",
+   "culturally diverse"
+  ],
+  "example": "Toronto is one of the most diverse cities in the world.",
+  "forms": [],
+  "lemma": "diverse",
+  "meaning": "including many different types of people or things",
+  "pos": "adjective",
+  "senseId": "vs.s.001144",
+  "usageNote": null
+ },
+ "domestic": {
+  "collocations": [
+   "domestic flights",
+   "the domestic market"
+  ],
+  "example": "Domestic flights leave from a different terminal than international ones.",
+  "forms": [],
+  "lemma": "domestic",
+  "meaning": "happening or made inside one particular country, not abroad",
+  "pos": "adjective",
+  "senseId": "vs.s.001515",
+  "usageNote": null
+ },
+ "drawback": {
+  "collocations": [
+   "a major drawback"
+  ],
+  "example": "The main drawback of the course is its early start time.",
+  "forms": [
+   "drawbacks"
+  ],
+  "lemma": "drawback",
+  "meaning": "a disadvantage that makes something less attractive or useful",
+  "pos": "noun",
+  "senseId": "vs.s.000622",
+  "usageNote": null
+ },
+ "drought": {
+  "collocations": [
+   "a severe drought",
+   "drought conditions"
+  ],
+  "example": "The drought forced ranchers to buy hay from other provinces.",
+  "forms": [
+   "droughts"
+  ],
+  "lemma": "drought",
+  "meaning": "a long period with little or no rain, leaving too little water",
+  "pos": "noun",
+  "senseId": "vs.s.001351",
+  "usageNote": null
+ },
+ "dwindle": {
+  "collocations": [
+   "dwindling numbers"
+  ],
+  "example": "The group's numbers dwindled from thirty to eight over the term.",
+  "forms": [
+   "dwindles",
+   "dwindled",
+   "dwindling"
+  ],
+  "lemma": "dwindle",
+  "meaning": "to become gradually smaller in number, size or strength",
+  "pos": "verb",
+  "senseId": "vs.s.000554",
+  "usageNote": null
+ },
+ "easygoing": {
+  "collocations": [
+   "an easygoing personality"
+  ],
+  "example": "My roommate is so easygoing that nothing seems to bother him.",
+  "forms": [],
+  "lemma": "easygoing",
+  "meaning": "relaxed and not easily upset or worried",
+  "pos": "adjective",
+  "senseId": "vs.s.000966",
+  "usageNote": null
+ },
+ "eligible": {
+  "collocations": [
+   "eligible for benefits",
+   "eligible to apply"
+  ],
+  "example": "Part-time staff become eligible for benefits after one year.",
+  "forms": [],
+  "lemma": "eligible",
+  "meaning": "allowed to have or do something because you meet the conditions",
+  "pos": "adjective",
+  "senseId": "vs.s.000672",
+  "usageNote": null
+ },
+ "elusive": {
+  "collocations": [
+   "an elusive creature",
+   "remain elusive"
+  ],
+  "example": "The lynx is an elusive animal that few hikers ever see.",
+  "forms": [],
+  "lemma": "elusive",
+  "meaning": "difficult to find, see or catch",
+  "pos": "adjective",
+  "senseId": "vs.s.001409",
+  "usageNote": null
+ },
+ "emit": {
+  "collocations": [
+   "emit greenhouse gases",
+   "emit light"
+  ],
+  "example": "Older furnaces emit far more carbon than newer models.",
+  "forms": [
+   "emits",
+   "emitted",
+   "emitting"
+  ],
+  "lemma": "emit",
+  "meaning": "to send out gas, heat, light or sound",
+  "pos": "verb",
+  "senseId": "vs.s.001332",
+  "usageNote": null
+ },
+ "encrypt": {
+  "collocations": [
+   "an encrypted connection",
+   "encrypt data"
+  ],
+  "example": "The clinic encrypts patient records before sending them to another office.",
+  "forms": [
+   "encrypts",
+   "encrypted",
+   "encrypting"
+  ],
+  "lemma": "encrypt",
+  "meaning": "to turn information into a secret code so that only authorized people can read it",
+  "pos": "verb",
+  "senseId": "vs.s.001252",
+  "usageNote": null
+ },
+ "endorse": {
+  "collocations": [
+   "endorse a candidate",
+   "publicly endorse"
+  ],
+  "example": "Several unions have endorsed the candidate for mayor.",
+  "forms": [
+   "endorses",
+   "endorsed",
+   "endorsing"
+  ],
+  "lemma": "endorse",
+  "meaning": "to say publicly that you support a person, plan or product",
+  "pos": "verb",
+  "senseId": "vs.s.001135",
+  "usageNote": null
+ },
+ "enforce": {
+  "collocations": [
+   "enforce the law",
+   "strictly enforced"
+  ],
+  "example": "Police say they will strictly enforce speed limits near schools.",
+  "forms": [
+   "enforces",
+   "enforced",
+   "enforcing"
+  ],
+  "lemma": "enforce",
+  "meaning": "to make sure that people obey a rule or law",
+  "pos": "verb",
+  "senseId": "vs.s.001064",
+  "usageNote": null
+ },
+ "entitled": {
+  "collocations": [
+   "entitled to benefits",
+   "be fully entitled to"
+  ],
+  "example": "At our firm, full-time staff are entitled to three weeks of paid vacation.",
+  "forms": [],
+  "lemma": "entitled",
+  "meaning": "having the official right to receive or do something",
+  "pos": "adjective",
+  "senseId": "vs.s.001098",
+  "usageNote": "Used as 'be entitled to'. Calling a person entitled means they expect special treatment."
+ },
+ "erosion": {
+  "collocations": [
+   "prevent erosion",
+   "soil erosion"
+  ],
+  "example": "Coastal erosion has swallowed several metres of the beach.",
+  "forms": [],
+  "lemma": "erosion",
+  "meaning": "the gradual wearing away of soil or rock by water, wind or ice",
+  "pos": "noun",
+  "senseId": "vs.s.001358",
+  "usageNote": null
+ },
+ "escalate": {
+  "collocations": [
+   "escalate a complaint",
+   "escalate an issue to a manager"
+  ],
+  "example": "The agent could not fix my bill, so she escalated the case to a supervisor.",
+  "forms": [
+   "escalates",
+   "escalated",
+   "escalating"
+  ],
+  "lemma": "escalate",
+  "meaning": "to pass a problem to someone with more authority because it has not been solved",
+  "pos": "verb",
+  "senseId": "vs.s.000305",
+  "usageNote": "Also means to become more serious, which is a different sense."
+ },
+ "evacuate": {
+  "collocations": [
+   "evacuate residents"
+  ],
+  "example": "Residents were asked to evacuate before the river peaked.",
+  "forms": [
+   "evacuates",
+   "evacuated",
+   "evacuating"
+  ],
+  "lemma": "evacuate",
+  "meaning": "to leave a dangerous place, or to move people away from it",
+  "pos": "verb",
+  "senseId": "vs.s.000018",
+  "usageNote": null
+ },
+ "exacerbate": {
+  "collocations": [
+   "exacerbate the problem"
+  ],
+  "example": "Cutting library hours would exacerbate the shortage of study space.",
+  "forms": [
+   "exacerbates",
+   "exacerbated",
+   "exacerbating"
+  ],
+  "lemma": "exacerbate",
+  "meaning": "to make a bad situation or problem even worse",
+  "pos": "verb",
+  "senseId": "vs.s.000614",
+  "usageNote": null
+ },
+ "excerpt": {
+  "collocations": [
+   "read an excerpt"
+  ],
+  "example": "The exam includes an excerpt from a speech about conservation.",
+  "forms": [
+   "excerpts"
+  ],
+  "lemma": "excerpt",
+  "meaning": "a short part taken from a longer piece of writing, film or music",
+  "pos": "noun",
+  "senseId": "vs.s.000549",
+  "usageNote": null
+ },
+ "exempt": {
+  "collocations": [
+   "exempt from tax",
+   "tax-exempt"
+  ],
+  "example": "Basic groceries are exempt from sales tax in many places.",
+  "forms": [],
+  "lemma": "exempt",
+  "meaning": "officially not required to pay a particular tax or follow a particular rule",
+  "pos": "adjective",
+  "senseId": "vs.s.000782",
+  "usageNote": null
+ },
+ "expedite": {
+  "collocations": [
+   "expedite the process",
+   "expedite a request"
+  ],
+  "example": "For an extra fee, the office can expedite your passport application.",
+  "forms": [
+   "expedites",
+   "expedited",
+   "expediting"
+  ],
+  "lemma": "expedite",
+  "meaning": "to make an official process or task happen more quickly",
+  "pos": "verb",
+  "senseId": "vs.s.001117",
+  "usageNote": null
+ },
+ "exploit": {
+  "collocations": [
+   "exploit workers",
+   "be exploited by"
+  ],
+  "example": "The report warned that some landlords exploit newcomers who do not know the rules.",
+  "forms": [
+   "exploits",
+   "exploited",
+   "exploiting"
+  ],
+  "lemma": "exploit",
+  "meaning": "to treat someone unfairly in order to get an advantage or money from them",
+  "pos": "verb",
+  "senseId": "vs.s.001535",
+  "usageNote": null
+ },
+ "facilitate": {
+  "collocations": [
+   "facilitate a discussion",
+   "facilitate access to"
+  ],
+  "example": "A trained moderator will facilitate the discussion.",
+  "forms": [
+   "facilitates",
+   "facilitated",
+   "facilitating"
+  ],
+  "lemma": "facilitate",
+  "meaning": "to make a process or discussion easier and help it move forward",
+  "pos": "verb",
+  "senseId": "vs.s.000695",
+  "usageNote": null
+ },
+ "feasible": {
+  "collocations": [
+   "economically feasible"
+  ],
+  "example": "Is it feasible to finish the project in a month?",
+  "forms": [],
+  "lemma": "feasible",
+  "meaning": "possible and practical to do",
+  "pos": "adjective",
+  "senseId": "vs.s.000637",
+  "usageNote": null
+ },
+ "ferment": {
+  "collocations": [
+   "fermented foods"
+  ],
+  "example": "The cabbage is left to ferment for several weeks to make sauerkraut.",
+  "forms": [
+   "ferments",
+   "fermented",
+   "fermenting"
+  ],
+  "lemma": "ferment",
+  "meaning": "to change chemically through the action of yeast or bacteria, as when making bread or yogurt",
+  "pos": "verb",
+  "senseId": "vs.s.000905",
+  "usageNote": null
+ },
+ "fine": {
+  "collocations": [
+   "pay a fine",
+   "a heavy fine"
+  ],
+  "example": "He got a sixty-dollar fine for parking in front of a fire hydrant.",
+  "forms": [
+   "fines"
+  ],
+  "lemma": "fine",
+  "meaning": "an amount of money you must pay as punishment for breaking a rule or law",
+  "pos": "noun",
+  "senseId": "vs.s.001455",
+  "usageNote": null
+ },
+ "fixture": {
+  "collocations": [
+   "light fixtures",
+   "bathroom fixtures"
+  ],
+  "example": "The sale price includes all fixtures, such as the blinds and the ceiling lights.",
+  "forms": [
+   "fixtures"
+  ],
+  "lemma": "fixture",
+  "meaning": "an item such as a sink or built-in light that is attached to a building and normally stays there",
+  "pos": "noun",
+  "senseId": "vs.s.000260",
+  "usageNote": null
+ },
+ "fluctuate": {
+  "collocations": [
+   "prices fluctuate",
+   "fluctuate between"
+  ],
+  "example": "Gas prices fluctuate from week to week.",
+  "forms": [
+   "fluctuates",
+   "fluctuated",
+   "fluctuating"
+  ],
+  "lemma": "fluctuate",
+  "meaning": "to keep changing, going up and down, often unpredictably",
+  "pos": "verb",
+  "senseId": "vs.s.000740",
+  "usageNote": null
+ },
+ "footage": {
+  "collocations": [
+   "security footage",
+   "archive footage"
+  ],
+  "example": "Security footage showed the van leaving the lot at midnight.",
+  "forms": [],
+  "lemma": "footage",
+  "meaning": "recorded film or video showing an event",
+  "pos": "noun",
+  "senseId": "vs.s.001185",
+  "usageNote": "Uncountable: say 'some footage' or 'a clip', not 'a footage'."
+ },
+ "frugal": {
+  "collocations": [
+   "a frugal lifestyle",
+   "frugal with"
+  ],
+  "example": "My grandmother was frugal and saved every spare coin.",
+  "forms": [],
+  "lemma": "frugal",
+  "meaning": "careful to spend only what is necessary and to avoid waste",
+  "pos": "adjective",
+  "senseId": "vs.s.000748",
+  "usageNote": null
+ },
+ "furnished": {
+  "collocations": [
+   "fully furnished",
+   "a furnished apartment"
+  ],
+  "example": "He rented a furnished room, so he arrived with just two suitcases.",
+  "forms": [],
+  "lemma": "furnished",
+  "meaning": "already supplied with beds, tables, chairs and other large household items",
+  "pos": "adjective",
+  "senseId": "vs.s.000250",
+  "usageNote": null
+ },
+ "glitch": {
+  "collocations": [
+   "a technical glitch",
+   "fix a glitch"
+  ],
+  "example": "A software glitch charged some riders twice for the same trip.",
+  "forms": [
+   "glitches"
+  ],
+  "lemma": "glitch",
+  "meaning": "a small, usually temporary fault that stops a system from working properly",
+  "pos": "noun",
+  "senseId": "vs.s.001255",
+  "usageNote": null
+ },
+ "gregarious": {
+  "collocations": [
+   "a gregarious personality"
+  ],
+  "example": "My uncle is a gregarious man who knows everyone in town.",
+  "forms": [],
+  "lemma": "gregarious",
+  "meaning": "very fond of company and happiest when surrounded by other people",
+  "pos": "adjective",
+  "senseId": "vs.s.000995",
+  "usageNote": null
+ },
+ "gullible": {
+  "collocations": [
+   "gullible enough to believe anything"
+  ],
+  "example": "He is so gullible that he believed the story about a free cruise.",
+  "forms": [],
+  "lemma": "gullible",
+  "meaning": "too ready to believe what people tell you, and so easy to trick",
+  "pos": "adjective",
+  "senseId": "vs.s.000974",
+  "usageNote": null
+ },
+ "hearing": {
+  "collocations": [
+   "attend a hearing",
+   "a public hearing"
+  ],
+  "example": "A public hearing will be held before the council changes the zoning.",
+  "forms": [
+   "hearings"
+  ],
+  "lemma": "hearing",
+  "meaning": "an official meeting where evidence or opinions are presented before a decision",
+  "pos": "noun",
+  "senseId": "vs.s.001107",
+  "usageNote": null
+ },
+ "hinder": {
+  "collocations": [
+   "seriously hinder"
+  ],
+  "example": "Poor lighting can hinder concentration.",
+  "forms": [
+   "hinders",
+   "hindered",
+   "hindering"
+  ],
+  "lemma": "hinder",
+  "meaning": "to make it more difficult for someone to do something or for something to develop",
+  "pos": "verb",
+  "senseId": "vs.s.000613",
+  "usageNote": null
+ },
+ "homesick": {
+  "collocations": [
+   "feel homesick"
+  ],
+  "example": "I felt homesick during my first winter in Winnipeg.",
+  "forms": [],
+  "lemma": "homesick",
+  "meaning": "sad because you are away from your family and the place you come from",
+  "pos": "adjective",
+  "senseId": "vs.s.000959",
+  "usageNote": null
+ },
+ "hypothesis": {
+  "collocations": [
+   "test a hypothesis",
+   "support a hypothesis"
+  ],
+  "example": "The students set out to test the hypothesis that music helps plants grow.",
+  "forms": [
+   "hypotheses"
+  ],
+  "lemma": "hypothesis",
+  "meaning": "an idea that has not yet been proved and that researchers test with evidence",
+  "pos": "noun",
+  "senseId": "vs.s.001291",
+  "usageNote": null
+ },
+ "implement": {
+  "collocations": [
+   "implement a policy",
+   "implement changes"
+  ],
+  "example": "The company will implement the new safety rules in May.",
+  "forms": [
+   "implements",
+   "implemented",
+   "implementing"
+  ],
+  "lemma": "implement",
+  "meaning": "to put a plan, policy or system into action",
+  "pos": "verb",
+  "senseId": "vs.s.000700",
+  "usageNote": null
+ },
+ "imply": {
+  "collocations": [
+   "strongly imply"
+  ],
+  "example": "The graph does not say so outright, but it implies that demand will keep rising.",
+  "forms": [
+   "implies",
+   "implied",
+   "implying"
+  ],
+  "lemma": "imply",
+  "meaning": "to suggest that something is true without saying it directly",
+  "pos": "verb",
+  "senseId": "vs.s.000427",
+  "usageNote": null
+ },
+ "incentive": {
+  "collocations": [
+   "offer an incentive",
+   "a financial incentive"
+  ],
+  "example": "The company offers a cash incentive for meeting sales targets.",
+  "forms": [
+   "incentives"
+  ],
+  "lemma": "incentive",
+  "meaning": "something, such as money or a reward, that encourages people to act or to work harder",
+  "pos": "noun",
+  "senseId": "vs.s.000690",
+  "usageNote": null
+ },
+ "incrementally": {
+  "collocations": [
+   "improve incrementally",
+   "build incrementally"
+  ],
+  "example": "We are moving to the new system incrementally, one department at a time.",
+  "forms": [],
+  "lemma": "incrementally",
+  "meaning": "in a series of small steps rather than all at once",
+  "pos": "adverb",
+  "senseId": "vs.s.001413",
+  "usageNote": null
+ },
+ "inevitable": {
+  "collocations": [
+   "an inevitable consequence"
+  ],
+  "example": "With so many students and so few seats, long waits were inevitable.",
+  "forms": [],
+  "lemma": "inevitable",
+  "meaning": "certain to happen and impossible to avoid",
+  "pos": "adjective",
+  "senseId": "vs.s.000636",
+  "usageNote": null
+ },
+ "infer": {
+  "collocations": [
+   "infer something from the evidence"
+  ],
+  "example": "From the empty seats, we can infer that the lecture was not popular.",
+  "forms": [
+   "infers",
+   "inferred",
+   "inferring"
+  ],
+  "lemma": "infer",
+  "meaning": "to reach a conclusion from clues or evidence rather than from a direct statement",
+  "pos": "verb",
+  "senseId": "vs.s.000428",
+  "usageNote": "A speaker implies something; a listener infers it."
+ },
+ "inferred": {
+  "collocations": [
+   "infer something from the evidence"
+  ],
+  "example": "From the empty seats, we can infer that the lecture was not popular.",
+  "forms": [
+   "infers",
+   "inferred",
+   "inferring"
+  ],
+  "lemma": "infer",
+  "meaning": "to reach a conclusion from clues or evidence rather than from a direct statement",
+  "pos": "verb",
+  "senseId": "vs.s.000428",
+  "usageNote": "A speaker implies something; a listener infers it."
+ },
+ "insomnia": {
+  "collocations": [
+   "suffer from insomnia",
+   "a bout of insomnia"
+  ],
+  "example": "Stress at work gave him insomnia for weeks.",
+  "forms": [],
+  "lemma": "insomnia",
+  "meaning": "a problem in which a person regularly cannot fall asleep or stay asleep",
+  "pos": "noun",
+  "senseId": "vs.s.000876",
+  "usageNote": null
+ },
+ "integrate": {
+  "collocations": [
+   "integrate into society",
+   "fully integrated"
+  ],
+  "example": "Language classes help newcomers integrate into their communities.",
+  "forms": [
+   "integrates",
+   "integrated",
+   "integrating"
+  ],
+  "lemma": "integrate",
+  "meaning": "to become, or help someone become, a full member of a community",
+  "pos": "verb",
+  "senseId": "vs.s.001128",
+  "usageNote": null
+ },
+ "intersection": {
+  "collocations": [
+   "a busy intersection",
+   "at the intersection"
+  ],
+  "example": "Turn left at the second intersection after the gas station.",
+  "forms": [
+   "intersections"
+  ],
+  "lemma": "intersection",
+  "meaning": "the place where two or more roads meet and cross each other",
+  "pos": "noun",
+  "senseId": "vs.s.000345",
+  "usageNote": null
+ },
+ "issue": {
+  "collocations": [
+   "issue a statement",
+   "issue a warning"
+  ],
+  "example": "The passport office issued my new document within two weeks.",
+  "forms": [
+   "issues",
+   "issued",
+   "issuing"
+  ],
+  "lemma": "issue",
+  "meaning": "to officially give someone a document, warning or instruction",
+  "pos": "verb",
+  "senseId": "vs.s.001101",
+  "usageNote": null
+ },
+ "lag": {
+  "collocations": [
+   "a time lag",
+   "reduce lag"
+  ],
+  "example": "There is a slight lag between pressing the button and seeing the door open.",
+  "forms": [
+   "lags"
+  ],
+  "lemma": "lag",
+  "meaning": "a noticeable pause between an action and the result of that action",
+  "pos": "noun",
+  "senseId": "vs.s.001266",
+  "usageNote": null
+ },
+ "leach": {
+  "collocations": [
+   "leach into the soil",
+   "leach out of"
+  ],
+  "example": "Nitrogen from fertilizer can leach into nearby wells.",
+  "forms": [
+   "leaches",
+   "leached",
+   "leaching"
+  ],
+  "lemma": "leach",
+  "meaning": "to be slowly washed out of soil or a material by water passing through it",
+  "pos": "verb",
+  "senseId": "vs.s.001347",
+  "usageNote": null
+ },
+ "lease": {
+  "collocations": [
+   "sign a lease",
+   "a one-year lease",
+   "break a lease"
+  ],
+  "example": "We signed a twelve-month lease on a two-bedroom apartment near the library.",
+  "forms": [
+   "leases"
+  ],
+  "lemma": "lease",
+  "meaning": "a contract that lets someone use a property for a fixed time in return for regular payments",
+  "pos": "noun",
+  "senseId": "vs.s.000221",
+  "usageNote": null
+ },
+ "legislation": {
+  "collocations": [
+   "pass legislation",
+   "proposed legislation"
+  ],
+  "example": "The government introduced legislation to protect renters from sudden rent increases.",
+  "forms": [],
+  "lemma": "legislation",
+  "meaning": "laws, or a set of laws, passed by a parliament or similar body",
+  "pos": "noun",
+  "senseId": "vs.s.001038",
+  "usageNote": "Uncountable: say 'a piece of legislation', not 'a legislation'."
+ },
+ "leverage": {
+  "collocations": [
+   "gain leverage",
+   "use as leverage"
+  ],
+  "example": "A competing job offer gave her leverage in the salary talks.",
+  "forms": [],
+  "lemma": "leverage",
+  "meaning": "an advantage that gives you more power to get what you want",
+  "pos": "noun",
+  "senseId": "vs.s.000808",
+  "usageNote": null
+ },
+ "listing": {
+  "collocations": [
+   "post a listing",
+   "rental listings"
+  ],
+  "example": "The listing showed a sunny bedroom, but the photos were clearly old.",
+  "forms": [
+   "listings"
+  ],
+  "lemma": "listing",
+  "meaning": "an advertisement, usually online, that offers a home or item for rent or sale",
+  "pos": "noun",
+  "senseId": "vs.s.000236",
+  "usageNote": null
+ },
+ "lucrative": {
+  "collocations": [
+   "a lucrative contract",
+   "a lucrative career"
+  ],
+  "example": "He left teaching for a more lucrative career in sales.",
+  "forms": [],
+  "lemma": "lucrative",
+  "meaning": "producing a large amount of money or profit",
+  "pos": "adjective",
+  "senseId": "vs.s.000671",
+  "usageNote": null
+ },
+ "magnitude": {
+  "collocations": [
+   "the sheer magnitude",
+   "an order of magnitude"
+  ],
+  "example": "Few people understood the magnitude of the task ahead.",
+  "forms": [],
+  "lemma": "magnitude",
+  "meaning": "the great size, strength or importance of something",
+  "pos": "noun",
+  "senseId": "vs.s.001324",
+  "usageNote": null
+ },
+ "marginally": {
+  "collocations": [
+   "marginally better"
+  ],
+  "example": "The second group scored marginally higher than the first.",
+  "forms": [],
+  "lemma": "marginally",
+  "meaning": "only by a very small amount",
+  "pos": "adverb",
+  "senseId": "vs.s.000567",
+  "usageNote": null
+ },
+ "methodology": {
+  "collocations": [
+   "adopt a methodology",
+   "research methodology"
+  ],
+  "example": "The first chapter describes the methodology of the study in detail.",
+  "forms": [
+   "methodologies"
+  ],
+  "lemma": "methodology",
+  "meaning": "the system of methods and principles used to carry out research",
+  "pos": "noun",
+  "senseId": "vs.s.001306",
+  "usageNote": null
+ },
+ "meticulous": {
+  "collocations": [
+   "meticulous attention to detail"
+  ],
+  "example": "She keeps meticulous records of every family recipe.",
+  "forms": [],
+  "lemma": "meticulous",
+  "meaning": "paying very close attention to every small detail",
+  "pos": "adjective",
+  "senseId": "vs.s.000971",
+  "usageNote": null
+ },
+ "migrate": {
+  "collocations": [
+   "migrate south",
+   "migrating birds"
+  ],
+  "example": "Monarch butterflies migrate thousands of kilometres to Mexico.",
+  "forms": [
+   "migrates",
+   "migrated",
+   "migrating"
+  ],
+  "lemma": "migrate",
+  "meaning": "to travel regularly from one region to another with the changing seasons",
+  "pos": "verb",
+  "senseId": "vs.s.001382",
+  "usageNote": null
+ },
+ "misinformation": {
+  "collocations": [
+   "spread misinformation",
+   "combat misinformation"
+  ],
+  "example": "Officials warned about misinformation circulating on social media.",
+  "forms": [],
+  "lemma": "misinformation",
+  "meaning": "false or inaccurate information, especially when it is widely passed on",
+  "pos": "noun",
+  "senseId": "vs.s.001189",
+  "usageNote": null
+ },
+ "mitigate": {
+  "collocations": [
+   "mitigate the risk",
+   "mitigate the impact of"
+  ],
+  "example": "The city is building ponds to mitigate the risk of flooding.",
+  "forms": [
+   "mitigates",
+   "mitigated",
+   "mitigating"
+  ],
+  "lemma": "mitigate",
+  "meaning": "to make a harmful effect less severe or less likely",
+  "pos": "verb",
+  "senseId": "vs.s.000001",
+  "usageNote": "Usually takes a risk, impact or effect as its object."
+ },
+ "mitigates": {
+  "collocations": [
+   "mitigate the risk",
+   "mitigate the impact of"
+  ],
+  "example": "The city is building ponds to mitigate the risk of flooding.",
+  "forms": [
+   "mitigates",
+   "mitigated",
+   "mitigating"
+  ],
+  "lemma": "mitigate",
+  "meaning": "to make a harmful effect less severe or less likely",
+  "pos": "verb",
+  "senseId": "vs.s.000001",
+  "usageNote": "Usually takes a risk, impact or effect as its object."
+ },
+ "morale": {
+  "collocations": [
+   "boost morale",
+   "low morale"
+  ],
+  "example": "Free coffee will not fix low morale in the office.",
+  "forms": [],
+  "lemma": "morale",
+  "meaning": "the level of confidence and enthusiasm felt by a group of people",
+  "pos": "noun",
+  "senseId": "vs.s.000688",
+  "usageNote": null
+ },
+ "mutually": {
+  "collocations": [
+   "mutually beneficial",
+   "mutually agreed"
+  ],
+  "example": "We look forward to a mutually beneficial partnership.",
+  "forms": [],
+  "lemma": "mutually",
+  "meaning": "in a way that is shared by or affects both sides equally",
+  "pos": "adverb",
+  "senseId": "vs.s.000811",
+  "usageNote": null
+ },
+ "negligible": {
+  "collocations": [
+   "a negligible effect"
+  ],
+  "example": "The difference between the two groups was negligible.",
+  "forms": [],
+  "lemma": "negligible",
+  "meaning": "so small or unimportant that it can be ignored",
+  "pos": "adjective",
+  "senseId": "vs.s.000506",
+  "usageNote": null
+ },
+ "net-zero": {
+  "collocations": [
+   "a net-zero target",
+   "net-zero emissions"
+  ],
+  "example": "The city council has set a net-zero target for 2050.",
+  "forms": [],
+  "lemma": "net-zero",
+  "meaning": "releasing no more greenhouse gases than are removed from the atmosphere",
+  "pos": "adjective",
+  "senseId": "vs.s.001338",
+  "usageNote": null
+ },
+ "norm": {
+  "collocations": [
+   "social norms",
+   "become the norm"
+  ],
+  "example": "Arriving a few minutes late is the norm at these gatherings.",
+  "forms": [
+   "norms"
+  ],
+  "lemma": "norm",
+  "meaning": "a standard of behaviour that most people in a group treat as usual",
+  "pos": "noun",
+  "senseId": "vs.s.001142",
+  "usageNote": null
+ },
+ "nosy": {
+  "collocations": [
+   "nosy questions",
+   "a nosy neighbour"
+  ],
+  "example": "Our nosy neighbour watches everyone who comes and goes.",
+  "forms": [
+   "nosier",
+   "nosiest"
+  ],
+  "lemma": "nosy",
+  "meaning": "too interested in other people's private business",
+  "pos": "adjective",
+  "senseId": "vs.s.000987",
+  "usageNote": null
+ },
+ "nurture": {
+  "collocations": [
+   "nurture a child's talent"
+  ],
+  "example": "Good parents nurture their children's curiosity.",
+  "forms": [
+   "nurtures",
+   "nurtured",
+   "nurturing"
+  ],
+  "lemma": "nurture",
+  "meaning": "to care for and encourage someone or something while it grows and develops",
+  "pos": "verb",
+  "senseId": "vs.s.001010",
+  "usageNote": null
+ },
+ "obsolete": {
+  "collocations": [
+   "become obsolete",
+   "obsolete technology"
+  ],
+  "example": "Fax machines are almost obsolete in many modern offices.",
+  "forms": [],
+  "lemma": "obsolete",
+  "meaning": "no longer used because something newer and better has replaced it",
+  "pos": "adjective",
+  "senseId": "vs.s.001269",
+  "usageNote": null
+ },
+ "off-peak": {
+  "collocations": [
+   "off-peak hours",
+   "off-peak travel"
+  ],
+  "example": "Off-peak fares apply after 6:30 p.m. and on weekends.",
+  "forms": [],
+  "lemma": "off-peak",
+  "meaning": "relating to a time when fewer people are travelling or using a service",
+  "pos": "adjective",
+  "senseId": "vs.s.000374",
+  "usageNote": null
+ },
+ "out-of-pocket": {
+  "collocations": [
+   "out-of-pocket expenses",
+   "out-of-pocket costs"
+  ],
+  "example": "Dental work can mean large out-of-pocket costs.",
+  "forms": [],
+  "lemma": "out-of-pocket",
+  "meaning": "paid directly from your own money, not covered by insurance or an employer",
+  "pos": "adjective",
+  "senseId": "vs.s.000781",
+  "usageNote": null
+ },
+ "outpatient": {
+  "collocations": [
+   "treated as an outpatient",
+   "an outpatient clinic"
+  ],
+  "example": "The operation is so quick that most people are treated as outpatients.",
+  "forms": [
+   "outpatients"
+  ],
+  "lemma": "outpatient",
+  "meaning": "a person who receives hospital treatment but does not stay overnight",
+  "pos": "noun",
+  "senseId": "vs.s.000854",
+  "usageNote": null
+ },
+ "outreach": {
+  "collocations": [
+   "community outreach",
+   "an outreach program"
+  ],
+  "example": "The health unit runs an outreach program for isolated seniors.",
+  "forms": [],
+  "lemma": "outreach",
+  "meaning": "efforts to bring services or information to people who might not come looking",
+  "pos": "noun",
+  "senseId": "vs.s.001110",
+  "usageNote": "Often used before another noun: outreach program, outreach worker."
+ },
+ "overhead": {
+  "collocations": [
+   "cut overhead",
+   "overhead costs"
+  ],
+  "example": "Working from home helps us keep overhead low.",
+  "forms": [
+   "overheads"
+  ],
+  "lemma": "overhead",
+  "meaning": "the regular costs of running a business, such as rent and power, not tied to one product",
+  "pos": "noun",
+  "senseId": "vs.s.000735",
+  "usageNote": "British English often uses the plural, 'overheads'."
+ },
+ "overwrite": {
+  "collocations": [
+   "overwrite a file",
+   "overwrite data"
+  ],
+  "example": "Saving with the same name will overwrite the earlier file.",
+  "forms": [
+   "overwrites",
+   "overwrote",
+   "overwritten",
+   "overwriting"
+  ],
+  "lemma": "overwrite",
+  "meaning": "to replace stored information with new information so that the old version is lost",
+  "pos": "verb",
+  "senseId": "vs.s.001283",
+  "usageNote": null
+ },
+ "peak": {
+  "collocations": [
+   "peak at"
+  ],
+  "example": "Bicycle traffic peaks between eight and nine in the morning.",
+  "forms": [
+   "peaks",
+   "peaked",
+   "peaking"
+  ],
+  "lemma": "peak",
+  "meaning": "to reach the highest point or level before starting to go down",
+  "pos": "verb",
+  "senseId": "vs.s.000557",
+  "usageNote": null
+ },
+ "penalty": {
+  "collocations": [
+   "face a penalty",
+   "a late penalty"
+  ],
+  "example": "There is a penalty for cancelling the contract early.",
+  "forms": [
+   "penalties"
+  ],
+  "lemma": "penalty",
+  "meaning": "a punishment, often a sum of money, for breaking a rule or agreement",
+  "pos": "noun",
+  "senseId": "vs.s.001085",
+  "usageNote": null
+ },
+ "permafrost": {
+  "collocations": [
+   "thawing permafrost",
+   "permafrost regions"
+  ],
+  "example": "Warmer summers are causing the permafrost to thaw across the Arctic.",
+  "forms": [],
+  "lemma": "permafrost",
+  "meaning": "ground that stays frozen all year round, found in very cold regions",
+  "pos": "noun",
+  "senseId": "vs.s.001355",
+  "usageNote": null
+ },
+ "persevere": {
+  "collocations": [
+   "persevere with your studies"
+  ],
+  "example": "The course is hard at first, but if you persevere, it gets easier.",
+  "forms": [
+   "perseveres",
+   "persevered",
+   "persevering"
+  ],
+  "lemma": "persevere",
+  "meaning": "to continue trying to do something even though it is difficult",
+  "pos": "verb",
+  "senseId": "vs.s.000542",
+  "usageNote": null
+ },
+ "persevered": {
+  "collocations": [
+   "persevere with your studies"
+  ],
+  "example": "The course is hard at first, but if you persevere, it gets easier.",
+  "forms": [
+   "perseveres",
+   "persevered",
+   "persevering"
+  ],
+  "lemma": "persevere",
+  "meaning": "to continue trying to do something even though it is difficult",
+  "pos": "verb",
+  "senseId": "vs.s.000542",
+  "usageNote": null
+ },
+ "pertinent": {
+  "collocations": [
+   "pertinent to the discussion"
+  ],
+  "example": "A reporter asked several pertinent questions.",
+  "forms": [],
+  "lemma": "pertinent",
+  "meaning": "directly connected with the subject being discussed",
+  "pos": "adjective",
+  "senseId": "vs.s.000504",
+  "usageNote": null
+ },
+ "picky": {
+  "collocations": [
+   "a picky eater"
+  ],
+  "example": "My nephew is a picky eater who will only touch plain pasta.",
+  "forms": [
+   "pickier",
+   "pickiest"
+  ],
+  "lemma": "picky",
+  "meaning": "hard to please and willing to accept only certain things, especially food",
+  "pos": "adjective",
+  "senseId": "vs.s.000925",
+  "usageNote": null
+ },
+ "plausible": {
+  "collocations": [
+   "a plausible explanation"
+  ],
+  "example": "That is a plausible explanation, but we have not tested it.",
+  "forms": [],
+  "lemma": "plausible",
+  "meaning": "seeming reasonable and likely to be true",
+  "pos": "adjective",
+  "senseId": "vs.s.000486",
+  "usageNote": null
+ },
+ "plumbing": {
+  "collocations": [
+   "indoor plumbing",
+   "plumbing problems"
+  ],
+  "example": "The plumbing in this old house bangs every time someone runs hot water.",
+  "forms": [],
+  "lemma": "plumbing",
+  "meaning": "the pipes, taps and tanks that carry water around a building",
+  "pos": "noun",
+  "senseId": "vs.s.000265",
+  "usageNote": null
+ },
+ "pose": {
+  "collocations": [
+   "pose a challenge"
+  ],
+  "example": "The lack of reliable data poses a problem for researchers.",
+  "forms": [
+   "poses",
+   "posed",
+   "posing"
+  ],
+  "lemma": "pose",
+  "meaning": "to create or present a difficulty, risk or question",
+  "pos": "verb",
+  "senseId": "vs.s.000616",
+  "usageNote": "A different sense means to sit or stand for a picture."
+ },
+ "precede": {
+  "collocations": [
+   "precede the main event"
+  ],
+  "example": "A short introduction precedes each chapter.",
+  "forms": [
+   "precedes",
+   "preceded",
+   "preceding"
+  ],
+  "lemma": "precede",
+  "meaning": "to happen or come before something else",
+  "pos": "verb",
+  "senseId": "vs.s.000589",
+  "usageNote": null
+ },
+ "prejudice": {
+  "collocations": [
+   "overcome prejudice",
+   "racial prejudice"
+  ],
+  "example": "Education is one of the best ways to challenge prejudice.",
+  "forms": [
+   "prejudices"
+  ],
+  "lemma": "prejudice",
+  "meaning": "an unfair opinion about someone formed before knowing them",
+  "pos": "noun",
+  "senseId": "vs.s.001147",
+  "usageNote": null
+ },
+ "preliminary": {
+  "collocations": [
+   "preliminary findings",
+   "preliminary research"
+  ],
+  "example": "Preliminary results suggest that the method works, but testing continues.",
+  "forms": [],
+  "lemma": "preliminary",
+  "meaning": "done or produced first, before the main or final stage, and not yet complete",
+  "pos": "adjective",
+  "senseId": "vs.s.001320",
+  "usageNote": null
+ },
+ "premium": {
+  "collocations": [
+   "pay a premium",
+   "a monthly premium"
+  ],
+  "example": "Our car insurance premium went up after the accident.",
+  "forms": [
+   "premiums"
+  ],
+  "lemma": "premium",
+  "meaning": "the amount you pay regularly to keep an insurance policy active",
+  "pos": "noun",
+  "senseId": "vs.s.000758",
+  "usageNote": null
+ },
+ "prescription": {
+  "collocations": [
+   "fill a prescription",
+   "a prescription drug"
+  ],
+  "example": "You will need a prescription for that skin cream.",
+  "forms": [
+   "prescriptions"
+  ],
+  "lemma": "prescription",
+  "meaning": "a written order from a doctor that lets a patient get a particular medicine",
+  "pos": "noun",
+  "senseId": "vs.s.000841",
+  "usageNote": null
+ },
+ "prioritize": {
+  "collocations": [
+   "prioritize repairs"
+  ],
+  "example": "The council must prioritize the streets that flood most often.",
+  "forms": [
+   "prioritizes",
+   "prioritized",
+   "prioritizing",
+   "prioritises",
+   "prioritised",
+   "prioritising"
+  ],
+  "lemma": "prioritize",
+  "meaning": "to decide which things matter most and deal with them first",
+  "pos": "verb",
+  "senseId": "vs.s.000014",
+  "usageNote": null
+ },
+ "probation": {
+  "collocations": [
+   "on probation",
+   "a probation period"
+  ],
+  "example": "New staff are on probation for their first three months.",
+  "forms": [],
+  "lemma": "probation",
+  "meaning": "a trial period at the start of a job, when an employer decides whether to keep a new worker",
+  "pos": "noun",
+  "senseId": "vs.s.000639",
+  "usageNote": "Also used for a sentence given by a court instead of time in prison."
+ },
+ "prohibit": {
+  "collocations": [
+   "strictly prohibited",
+   "prohibit the sale of"
+  ],
+  "example": "The park rules prohibit open fires outside the marked pits.",
+  "forms": [
+   "prohibits",
+   "prohibited",
+   "prohibiting"
+  ],
+  "lemma": "prohibit",
+  "meaning": "to officially forbid something by law or rule",
+  "pos": "verb",
+  "senseId": "vs.s.001066",
+  "usageNote": null
+ },
+ "property": {
+  "collocations": [
+   "private property",
+   "property taxes"
+  ],
+  "example": "The property includes a small house, a garage and an old barn.",
+  "forms": [
+   "properties"
+  ],
+  "lemma": "property",
+  "meaning": "land and the buildings on it that a person or organization owns",
+  "pos": "noun",
+  "senseId": "vs.s.001483",
+  "usageNote": null
+ },
+ "prudent": {
+  "collocations": [
+   "a prudent investor",
+   "financially prudent"
+  ],
+  "example": "It was prudent of them to keep some savings for slow months.",
+  "forms": [],
+  "lemma": "prudent",
+  "meaning": "sensible and careful, especially about money and risk",
+  "pos": "adjective",
+  "senseId": "vs.s.000750",
+  "usageNote": null
+ },
+ "punctual": {
+  "collocations": [
+   "a punctual service",
+   "punctual to the minute"
+  ],
+  "example": "Trains in that country are famously punctual.",
+  "forms": [],
+  "lemma": "punctual",
+  "meaning": "arriving or happening exactly at the agreed time",
+  "pos": "adjective",
+  "senseId": "vs.s.000411",
+  "usageNote": null
+ },
+ "qualitative": {
+  "collocations": [
+   "qualitative research",
+   "qualitative data"
+  ],
+  "example": "The qualitative part of the study consisted of long interviews.",
+  "forms": [],
+  "lemma": "qualitative",
+  "meaning": "based on descriptions, opinions and experiences rather than on numbers",
+  "pos": "adjective",
+  "senseId": "vs.s.001302",
+  "usageNote": null
+ },
+ "quantitative": {
+  "collocations": [
+   "quantitative data",
+   "a quantitative study"
+  ],
+  "example": "The quantitative results come from a poll of two thousand households.",
+  "forms": [],
+  "lemma": "quantitative",
+  "meaning": "based on amounts and measurements that can be counted",
+  "pos": "adjective",
+  "senseId": "vs.s.001303",
+  "usageNote": null
+ },
+ "quote": {
+  "collocations": [
+   "request a quote",
+   "a free quote"
+  ],
+  "example": "We got three quotes before choosing a company to paint the house.",
+  "forms": [
+   "quotes"
+  ],
+  "lemma": "quote",
+  "meaning": "a statement of how much a job or service will cost, given before it is done",
+  "pos": "noun",
+  "senseId": "vs.s.000295",
+  "usageNote": "Also means words repeated from a speaker or writer."
+ },
+ "rebate": {
+  "collocations": [
+   "qualify for a rebate",
+   "a tax rebate"
+  ],
+  "example": "The province offers a rebate for installing a heat pump.",
+  "forms": [
+   "rebates"
+  ],
+  "lemma": "rebate",
+  "meaning": "part of a payment that is returned to you, often as a reward for buying something",
+  "pos": "noun",
+  "senseId": "vs.s.000783",
+  "usageNote": null
+ },
+ "reckless": {
+  "collocations": [
+   "reckless driving",
+   "a reckless decision"
+  ],
+  "example": "Reckless drivers weave through traffic as if the rules did not apply to them.",
+  "forms": [],
+  "lemma": "reckless",
+  "meaning": "doing dangerous things without caring about what might happen",
+  "pos": "adjective",
+  "senseId": "vs.s.000373",
+  "usageNote": null
+ },
+ "red-eye": {
+  "collocations": [
+   "catch the red-eye",
+   "a red-eye flight"
+  ],
+  "example": "We took the red-eye from Vancouver and landed at seven.",
+  "forms": [
+   "red-eyes"
+  ],
+  "lemma": "red-eye",
+  "meaning": "a flight that travels overnight and arrives early in the morning",
+  "pos": "noun",
+  "senseId": "vs.s.000391",
+  "usageNote": "North American."
+ },
+ "referral": {
+  "collocations": [
+   "get a referral",
+   "a referral to a specialist"
+  ],
+  "example": "You need a referral from your family doctor to see a dermatologist.",
+  "forms": [
+   "referrals"
+  ],
+  "lemma": "referral",
+  "meaning": "an arrangement in which one professional sends you on to another, often a specialist, for further help",
+  "pos": "noun",
+  "senseId": "vs.s.000843",
+  "usageNote": null
+ },
+ "registry": {
+  "collocations": [
+   "land registry",
+   "a donor registry"
+  ],
+  "example": "We stopped at the registry office to renew our licence plates.",
+  "forms": [
+   "registries"
+  ],
+  "lemma": "registry",
+  "meaning": "an office or official list where records of a particular kind are kept",
+  "pos": "noun",
+  "senseId": "vs.s.001113",
+  "usageNote": null
+ },
+ "relapse": {
+  "collocations": [
+   "suffer a relapse",
+   "prevent a relapse"
+  ],
+  "example": "She had a relapse after going back to work too soon.",
+  "forms": [
+   "relapses"
+  ],
+  "lemma": "relapse",
+  "meaning": "a return of an illness or a harmful habit after a period of getting better",
+  "pos": "noun",
+  "senseId": "vs.s.000851",
+  "usageNote": null
+ },
+ "renew": {
+  "collocations": [
+   "renew a lease",
+   "renew a passport"
+  ],
+  "example": "We decided to renew our lease for another year.",
+  "forms": [
+   "renews",
+   "renewed",
+   "renewing"
+  ],
+  "lemma": "renew",
+  "meaning": "to arrange for a contract, card or subscription to continue for another period",
+  "pos": "verb",
+  "senseId": "vs.s.000243",
+  "usageNote": null
+ },
+ "replenish": {
+  "collocations": [
+   "replenish fluids",
+   "replenish supplies"
+  ],
+  "example": "Drink water after the game to replenish the fluids you lost.",
+  "forms": [
+   "replenishes",
+   "replenished",
+   "replenishing"
+  ],
+  "lemma": "replenish",
+  "meaning": "to fill something up again or bring back what has been used up",
+  "pos": "verb",
+  "senseId": "vs.s.000885",
+  "usageNote": null
+ },
+ "replicate": {
+  "collocations": [
+   "replicate a study",
+   "replicate results"
+  ],
+  "example": "Other laboratories could not replicate the surprising result.",
+  "forms": [
+   "replicates",
+   "replicated",
+   "replicating"
+  ],
+  "lemma": "replicate",
+  "meaning": "to repeat a study or experiment in order to see whether you get the same result",
+  "pos": "verb",
+  "senseId": "vs.s.001292",
+  "usageNote": null
+ },
+ "resign": {
+  "collocations": [
+   "resign from a position",
+   "resign in protest"
+  ],
+  "example": "He resigned after only six months because of the long commute.",
+  "forms": [
+   "resigns",
+   "resigned",
+   "resigning"
+  ],
+  "lemma": "resign",
+  "meaning": "to tell your employer officially that you are leaving your job",
+  "pos": "verb",
+  "senseId": "vs.s.000657",
+  "usageNote": null
+ },
+ "resilient": {
+  "collocations": [
+   "resilient to drought",
+   "a resilient community"
+  ],
+  "example": "Wetlands make coastal towns more resilient during storms.",
+  "forms": [],
+  "lemma": "resilient",
+  "meaning": "able to recover quickly or keep working after damage or difficulty",
+  "pos": "adjective",
+  "senseId": "vs.s.000005",
+  "usageNote": null
+ },
+ "respectively": {
+  "collocations": [
+   "A and B, respectively"
+  ],
+  "example": "Ana and Marc scored 82 and 76, respectively.",
+  "forms": [],
+  "lemma": "respectively",
+  "meaning": "in the same order as the people or things just mentioned",
+  "pos": "adverb",
+  "senseId": "vs.s.000568",
+  "usageNote": "Usually placed after a list, set off by a comma."
+ },
+ "retrieve": {
+  "collocations": [
+   "retrieve data",
+   "retrieve information"
+  ],
+  "example": "The technician managed to retrieve the photos from the damaged drive.",
+  "forms": [
+   "retrieves",
+   "retrieved",
+   "retrieving"
+  ],
+  "lemma": "retrieve",
+  "meaning": "to get information or an object back from where it was stored or left",
+  "pos": "verb",
+  "senseId": "vs.s.001284",
+  "usageNote": null
+ },
+ "rigorous": {
+  "collocations": [
+   "rigorous testing"
+  ],
+  "example": "The journal publishes only work that has passed rigorous review.",
+  "forms": [],
+  "lemma": "rigorous",
+  "meaning": "extremely careful, thorough and strict",
+  "pos": "adjective",
+  "senseId": "vs.s.000491",
+  "usageNote": null
+ },
+ "rugged": {
+  "collocations": [
+   "rugged terrain",
+   "a rugged coastline"
+  ],
+  "example": "The trail follows the rugged coastline of Cape Breton.",
+  "forms": [],
+  "lemma": "rugged",
+  "meaning": "rough and rocky, with steep slopes that make travel difficult",
+  "pos": "adjective",
+  "senseId": "vs.s.001396",
+  "usageNote": null
+ },
+ "savoury": {
+  "collocations": [
+   "savoury or sweet",
+   "savoury snacks"
+  ],
+  "example": "I would rather have a savoury snack than a cookie.",
+  "forms": [],
+  "lemma": "savoury",
+  "meaning": "having a salty or spicy taste rather than a sweet one",
+  "pos": "adjective",
+  "senseId": "vs.s.000911",
+  "usageNote": null
+ },
+ "scarcity": {
+  "collocations": [
+   "water scarcity",
+   "a scarcity of"
+  ],
+  "example": "Water scarcity affects millions of people around the world.",
+  "forms": [],
+  "lemma": "scarcity",
+  "meaning": "a situation in which there is not enough of something that people need",
+  "pos": "noun",
+  "senseId": "vs.s.001363",
+  "usageNote": null
+ },
+ "scrutinize": {
+  "collocations": [
+   "closely scrutinized"
+  ],
+  "example": "The examiners scrutinize each answer before awarding marks.",
+  "forms": [
+   "scrutinizes",
+   "scrutinized",
+   "scrutinizing",
+   "scrutinises",
+   "scrutinised",
+   "scrutinising"
+  ],
+  "lemma": "scrutinize",
+  "meaning": "to examine something very carefully and critically",
+  "pos": "verb",
+  "senseId": "vs.s.000438",
+  "usageNote": null
+ },
+ "seamless": {
+  "collocations": [
+   "a seamless transition",
+   "seamless integration"
+  ],
+  "example": "The app offers a seamless switch from your phone to your laptop.",
+  "forms": [],
+  "lemma": "seamless",
+  "meaning": "smooth and continuous, with no noticeable breaks or problems between stages",
+  "pos": "adjective",
+  "senseId": "vs.s.001271",
+  "usageNote": null
+ },
+ "self-centred": {
+  "collocations": [
+   "a self-centred attitude"
+  ],
+  "example": "He is so self-centred that he forgot his own sister's birthday.",
+  "forms": [],
+  "lemma": "self-centred",
+  "meaning": "thinking mainly about yourself and your own needs instead of other people's",
+  "pos": "adjective",
+  "senseId": "vs.s.000990",
+  "usageNote": null
+ },
+ "sharply": {
+  "collocations": [
+   "rise sharply"
+  ],
+  "example": "Enrolment fell sharply after the fees went up.",
+  "forms": [],
+  "lemma": "sharply",
+  "meaning": "suddenly and by a large amount",
+  "pos": "adverb",
+  "senseId": "vs.s.000564",
+  "usageNote": null
+ },
+ "shovel": {
+  "collocations": [
+   "shovel snow",
+   "shovel the driveway"
+  ],
+  "example": "I had to shovel the driveway twice before leaving for work.",
+  "forms": [
+   "shovels",
+   "shovelled",
+   "shovelling",
+   "shoveled",
+   "shoveling"
+  ],
+  "lemma": "shovel",
+  "meaning": "to lift and move snow, soil or gravel with a wide, flat tool on a long handle",
+  "pos": "verb",
+  "senseId": "vs.s.000273",
+  "usageNote": null
+ },
+ "single-use": {
+  "collocations": [
+   "single-use plastics",
+   "single-use items"
+  ],
+  "example": "Many cafeterias have stopped offering single-use cutlery.",
+  "forms": [],
+  "lemma": "single-use",
+  "meaning": "designed to be thrown away after being used only once",
+  "pos": "adjective",
+  "senseId": "vs.s.001344",
+  "usageNote": null
+ },
+ "soar": {
+  "collocations": [
+   "prices soar"
+  ],
+  "example": "Temperatures soared to record levels in early June.",
+  "forms": [
+   "soars",
+   "soared",
+   "soaring"
+  ],
+  "lemma": "soar",
+  "meaning": "to rise very quickly to a high level",
+  "pos": "verb",
+  "senseId": "vs.s.000552",
+  "usageNote": null
+ },
+ "spacious": {
+  "collocations": [
+   "a spacious apartment",
+   "bright and spacious"
+  ],
+  "example": "The kitchen is so spacious that four people can cook at once.",
+  "forms": [],
+  "lemma": "spacious",
+  "meaning": "large, with plenty of room inside",
+  "pos": "adjective",
+  "senseId": "vs.s.000251",
+  "usageNote": null
+ },
+ "spearhead": {
+  "collocations": [
+   "spearhead a campaign",
+   "spearhead an initiative"
+  ],
+  "example": "She volunteered to spearhead the office recycling program.",
+  "forms": [
+   "spearheads",
+   "spearheaded",
+   "spearheading"
+  ],
+  "lemma": "spearhead",
+  "meaning": "to lead a project or campaign and drive it forward",
+  "pos": "verb",
+  "senseId": "vs.s.000696",
+  "usageNote": null
+ },
+ "sponsor": {
+  "collocations": [
+   "sponsor a refugee",
+   "sponsor a relative"
+  ],
+  "example": "My aunt plans to sponsor her parents so they can join her in Canada.",
+  "forms": [
+   "sponsors",
+   "sponsored",
+   "sponsoring"
+  ],
+  "lemma": "sponsor",
+  "meaning": "to promise to support a person so that they can come to live in a country",
+  "pos": "verb",
+  "senseId": "vs.s.001127",
+  "usageNote": null
+ },
+ "stamina": {
+  "collocations": [
+   "build stamina",
+   "lack stamina"
+  ],
+  "example": "Swimming laps is a great way to build stamina.",
+  "forms": [],
+  "lemma": "stamina",
+  "meaning": "the physical or mental strength to keep doing something demanding for a long time",
+  "pos": "noun",
+  "senseId": "vs.s.000875",
+  "usageNote": null
+ },
+ "statute": {
+  "collocations": [
+   "the statute requires that",
+   "a federal statute"
+  ],
+  "example": "The province has a statute that protects workers who report safety problems.",
+  "forms": [
+   "statutes"
+  ],
+  "lemma": "statute",
+  "meaning": "a law that a parliament or legislature has formally passed and written down",
+  "pos": "noun",
+  "senseId": "vs.s.001063",
+  "usageNote": null
+ },
+ "stewardship": {
+  "collocations": [
+   "environmental stewardship",
+   "under the stewardship of"
+  ],
+  "example": "Good stewardship of the forest means thinking about future generations.",
+  "forms": [],
+  "lemma": "stewardship",
+  "meaning": "the careful and responsible management of something in your care, such as land",
+  "pos": "noun",
+  "senseId": "vs.s.001361",
+  "usageNote": null
+ },
+ "stingy": {
+  "collocations": [
+   "stingy with money"
+  ],
+  "example": "He is too stingy to buy his friends a coffee.",
+  "forms": [],
+  "lemma": "stingy",
+  "meaning": "unwilling to spend money or to share what you have",
+  "pos": "adjective",
+  "senseId": "vs.s.000986",
+  "usageNote": null
+ },
+ "stranded": {
+  "collocations": [
+   "stranded passengers",
+   "left stranded"
+  ],
+  "example": "Hundreds of travellers were stranded at the airport overnight.",
+  "forms": [],
+  "lemma": "stranded",
+  "meaning": "unable to leave a place because there is no way to travel on",
+  "pos": "adjective",
+  "senseId": "vs.s.000405",
+  "usageNote": null
+ },
+ "stubborn": {
+  "collocations": [
+   "a stubborn streak"
+  ],
+  "example": "My dad is too stubborn to wear a warm hat.",
+  "forms": [],
+  "lemma": "stubborn",
+  "meaning": "refusing to change your mind or behaviour, even when there are good reasons to",
+  "pos": "adjective",
+  "senseId": "vs.s.000970",
+  "usageNote": null
+ },
+ "subscription": {
+  "collocations": [
+   "cancel a subscription",
+   "a monthly subscription"
+  ],
+  "example": "She cancelled her streaming subscription to save money.",
+  "forms": [
+   "subscriptions"
+  ],
+  "lemma": "subscription",
+  "meaning": "an arrangement in which you pay regularly to receive a service or publication",
+  "pos": "noun",
+  "senseId": "vs.s.000284",
+  "usageNote": null
+ },
+ "substantiate": {
+  "collocations": [
+   "substantiate a claim"
+  ],
+  "example": "Can you substantiate your claim that most students prefer printed books?",
+  "forms": [
+   "substantiates",
+   "substantiated",
+   "substantiating"
+  ],
+  "lemma": "substantiate",
+  "meaning": "to provide facts or proof showing that something is true",
+  "pos": "verb",
+  "senseId": "vs.s.000423",
+  "usageNote": null
+ },
+ "summons": {
+  "collocations": [
+   "serve a summons",
+   "receive a summons"
+  ],
+  "example": "Gabriel received a summons to appear in court in March.",
+  "forms": [
+   "summonses"
+  ],
+  "lemma": "summons",
+  "meaning": "an official written order telling someone to appear in court",
+  "pos": "noun",
+  "senseId": "vs.s.001090",
+  "usageNote": "The singular already ends in -s: 'a summons'."
+ },
+ "sustainable": {
+  "collocations": [
+   "environmentally sustainable"
+  ],
+  "example": "The city is looking for a sustainable way to manage storm water.",
+  "forms": [],
+  "lemma": "sustainable",
+  "meaning": "able to continue for a long time without harming the environment or using up resources",
+  "pos": "adjective",
+  "senseId": "vs.s.000013",
+  "usageNote": null
+ },
+ "tabloid": {
+  "collocations": [
+   "splashed across the tabloids",
+   "the tabloid press"
+  ],
+  "example": "The actor's wedding plans were splashed across every tabloid.",
+  "forms": [
+   "tabloids"
+  ],
+  "lemma": "tabloid",
+  "meaning": "a newspaper with small pages that focuses on gossip and dramatic stories",
+  "pos": "noun",
+  "senseId": "vs.s.001180",
+  "usageNote": null
+ },
+ "tech-savvy": {
+  "collocations": [
+   "a tech-savvy generation",
+   "very tech-savvy"
+  ],
+  "example": "My grandmother is surprisingly tech-savvy and orders groceries online.",
+  "forms": [],
+  "lemma": "tech-savvy",
+  "meaning": "comfortable with modern technology and skilled at using it",
+  "pos": "adjective",
+  "senseId": "vs.s.001274",
+  "usageNote": null
+ },
+ "tenant": {
+  "collocations": [
+   "a prospective tenant",
+   "tenant insurance"
+  ],
+  "example": "The new tenant in unit 4 moved in with two cats and a piano.",
+  "forms": [
+   "tenants"
+  ],
+  "lemma": "tenant",
+  "meaning": "a person who pays to live in or use a property that someone else owns",
+  "pos": "noun",
+  "senseId": "vs.s.000219",
+  "usageNote": null
+ },
+ "tentative": {
+  "collocations": [
+   "a tentative agreement",
+   "a tentative date"
+  ],
+  "example": "We have a tentative date for the launch.",
+  "forms": [],
+  "lemma": "tentative",
+  "meaning": "not yet certain or final, and likely to change",
+  "pos": "adjective",
+  "senseId": "vs.s.000708",
+  "usageNote": null
+ },
+ "terminal": {
+  "collocations": [
+   "an airport terminal",
+   "arrive at the terminal"
+  ],
+  "example": "Our flight leaves from Terminal 1, so take the second exit.",
+  "forms": [
+   "terminals"
+  ],
+  "lemma": "terminal",
+  "meaning": "a building at an airport, ferry port or bus station where journeys begin and end",
+  "pos": "noun",
+  "senseId": "vs.s.000390",
+  "usageNote": "Also used for a keyboard and screen linked to a computer system."
+ },
+ "thicken": {
+  "collocations": [
+   "thicken a sauce"
+  ],
+  "example": "Cook the gravy until it begins to thicken.",
+  "forms": [
+   "thickens",
+   "thickened",
+   "thickening"
+  ],
+  "lemma": "thicken",
+  "meaning": "to become, or to make something become, less watery",
+  "pos": "verb",
+  "senseId": "vs.s.000931",
+  "usageNote": null
+ },
+ "thrive": {
+  "collocations": [
+   "a thriving population",
+   "thrive in"
+  ],
+  "example": "Cacti thrive in dry, sunny places.",
+  "forms": [
+   "thrives",
+   "thrived",
+   "thriving"
+  ],
+  "lemma": "thrive",
+  "meaning": "to grow or develop very well and stay healthy",
+  "pos": "verb",
+  "senseId": "vs.s.001388",
+  "usageNote": null
+ },
+ "thriving": {
+  "collocations": [
+   "a thriving population",
+   "thrive in"
+  ],
+  "example": "Cacti thrive in dry, sunny places.",
+  "forms": [
+   "thrives",
+   "thrived",
+   "thriving"
+  ],
+  "lemma": "thrive",
+  "meaning": "to grow or develop very well and stay healthy",
+  "pos": "verb",
+  "senseId": "vs.s.001388",
+  "usageNote": null
+ },
+ "transit": {
+  "collocations": [
+   "public transit",
+   "a transit pass"
+  ],
+  "example": "I take public transit to work because parking downtown is so expensive.",
+  "forms": [],
+  "lemma": "transit",
+  "meaning": "the system of buses, trains and similar services that carry people around a city",
+  "pos": "noun",
+  "senseId": "vs.s.000339",
+  "usageNote": "Canadians often say public transit."
+ },
+ "troubleshoot": {
+  "collocations": [
+   "troubleshoot a problem",
+   "troubleshooting steps"
+  ],
+  "example": "Before calling support, I tried to troubleshoot the printer myself.",
+  "forms": [
+   "troubleshoots",
+   "troubleshooted",
+   "troubleshooting"
+  ],
+  "lemma": "troubleshoot",
+  "meaning": "to find the cause of a technical problem and fix it, usually step by step",
+  "pos": "verb",
+  "senseId": "vs.s.001279",
+  "usageNote": null
+ },
+ "twofold": {
+  "collocations": [
+   "a twofold increase"
+  ],
+  "example": "The club has seen a twofold increase in members.",
+  "forms": [
+   "two-fold"
+  ],
+  "lemma": "twofold",
+  "meaning": "double in size or amount",
+  "pos": "adjective",
+  "senseId": "vs.s.000581",
+  "usageNote": null
+ },
+ "undermine": {
+  "collocations": [
+   "undermine confidence"
+  ],
+  "example": "One careless error can undermine the credibility of an entire report.",
+  "forms": [
+   "undermines",
+   "undermined",
+   "undermining"
+  ],
+  "lemma": "undermine",
+  "meaning": "to gradually make something weaker or less effective",
+  "pos": "verb",
+  "senseId": "vs.s.000425",
+  "usageNote": null
+ },
+ "underrated": {
+  "collocations": [
+   "hugely underrated",
+   "an underrated gem"
+  ],
+  "example": "This is one of the most underrated films of the decade.",
+  "forms": [],
+  "lemma": "underrated",
+  "meaning": "better or more important than people generally think",
+  "pos": "adjective",
+  "senseId": "vs.s.001231",
+  "usageNote": null
+ },
+ "unprecedented": {
+  "collocations": [
+   "an unprecedented level"
+  ],
+  "example": "The college reported an unprecedented number of applications.",
+  "forms": [],
+  "lemma": "unprecedented",
+  "meaning": "never having happened or existed before",
+  "pos": "adjective",
+  "senseId": "vs.s.000584",
+  "usageNote": null
+ },
+ "unwind": {
+  "collocations": [
+   "unwind after work",
+   "a chance to unwind"
+  ],
+  "example": "A long walk by the river helps me unwind after work.",
+  "forms": [
+   "unwinds",
+   "unwound",
+   "unwinding"
+  ],
+  "lemma": "unwind",
+  "meaning": "to relax after a period of work or worry",
+  "pos": "verb",
+  "senseId": "vs.s.001236",
+  "usageNote": null
+ },
+ "user-friendly": {
+  "collocations": [
+   "highly user-friendly",
+   "a user-friendly design"
+  ],
+  "example": "The new parking app is far more user-friendly than the old meters.",
+  "forms": [],
+  "lemma": "user-friendly",
+  "meaning": "easy to understand and operate, even for people with little experience",
+  "pos": "adjective",
+  "senseId": "vs.s.001270",
+  "usageNote": null
+ },
+ "vendor": {
+  "collocations": [
+   "a street vendor",
+   "a food vendor"
+  ],
+  "example": "Street vendors sell hot dogs outside the stadium.",
+  "forms": [
+   "vendors"
+  ],
+  "lemma": "vendor",
+  "meaning": "a person or business that sells something, for example food on the street",
+  "pos": "noun",
+  "senseId": "vs.s.000296",
+  "usageNote": null
+ },
+ "versatile": {
+  "collocations": [
+   "a versatile worker",
+   "highly versatile"
+  ],
+  "example": "A versatile employee can move between the kitchen and the cash desk.",
+  "forms": [],
+  "lemma": "versatile",
+  "meaning": "able to do many different kinds of work well",
+  "pos": "adjective",
+  "senseId": "vs.s.000667",
+  "usageNote": null
+ },
+ "viable": {
+  "collocations": [
+   "a viable alternative",
+   "economically viable"
+  ],
+  "example": "Raising the road was not a viable option because of the cost.",
+  "forms": [],
+  "lemma": "viable",
+  "meaning": "able to work successfully and worth choosing",
+  "pos": "adjective",
+  "senseId": "vs.s.000004",
+  "usageNote": null
+ },
+ "viewing": {
+  "collocations": [
+   "arrange a viewing",
+   "an online viewing"
+  ],
+  "example": "We booked a viewing for Saturday at two o'clock.",
+  "forms": [
+   "viewings"
+  ],
+  "lemma": "viewing",
+  "meaning": "an arranged visit to see a home before deciding whether to rent or buy it",
+  "pos": "noun",
+  "senseId": "vs.s.000237",
+  "usageNote": null
+ },
+ "vulnerable": {
+  "collocations": [
+   "vulnerable to attack"
+  ],
+  "example": "Older residents are especially vulnerable during heat waves.",
+  "forms": [],
+  "lemma": "vulnerable",
+  "meaning": "likely to be harmed or damaged easily",
+  "pos": "adjective",
+  "senseId": "vs.s.000012",
+  "usageNote": null
+ },
+ "warrant": {
+  "collocations": [
+   "warrant further investigation"
+  ],
+  "example": "The early results are promising enough to warrant further study.",
+  "forms": [
+   "warrants",
+   "warranted",
+   "warranting"
+  ],
+  "lemma": "warrant",
+  "meaning": "to be a good enough reason for doing something",
+  "pos": "verb",
+  "senseId": "vs.s.000432",
+  "usageNote": null
+ },
+ "warranty": {
+  "collocations": [
+   "under warranty",
+   "an extended warranty"
+  ],
+  "example": "The fridge stopped cooling while it was still under warranty.",
+  "forms": [
+   "warranties"
+  ],
+  "lemma": "warranty",
+  "meaning": "a written promise by a seller or maker to repair or replace a faulty product for a certain time",
+  "pos": "noun",
+  "senseId": "vs.s.000281",
+  "usageNote": null
+ },
+ "whereas": {
+  "collocations": [
+   "whereas others"
+  ],
+  "example": "Some students learn best by reading, whereas others need to hear things aloud.",
+  "forms": [],
+  "lemma": "whereas",
+  "meaning": "used to set one fact against another that is very different",
+  "pos": "conjunction",
+  "senseId": "vs.s.000456",
+  "usageNote": null
+ },
+ "whisk": {
+  "collocations": [
+   "whisk the eggs"
+  ],
+  "example": "Whisk the eggs and milk together in a large bowl.",
+  "forms": [
+   "whisks",
+   "whisked",
+   "whisking"
+  ],
+  "lemma": "whisk",
+  "meaning": "to beat eggs, cream or other liquids quickly with a fork or wire tool",
+  "pos": "verb",
+  "senseId": "vs.s.000902",
+  "usageNote": null
+ },
+ "wipe": {
+  "collocations": [
+   "wipe a hard drive",
+   "wipe data"
+  ],
+  "example": "Wipe your old phone completely before you sell it.",
+  "forms": [
+   "wipes",
+   "wiped",
+   "wiping"
+  ],
+  "lemma": "wipe",
+  "meaning": "to erase all the information stored on a device or disk",
+  "pos": "verb",
+  "senseId": "vs.s.001290",
+  "usageNote": null
+ }
+}

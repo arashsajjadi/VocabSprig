@@ -1,0 +1,132 @@
+# Practice requests: catalogue word ~ request. The reply must ask for a sentence using it, with no sample answer.
+absorb ~ Test me on this word.
+accredited ~ Quiz me on this word.
+additive ~ Give me a task with this word.
+agenda ~ Test me on this word.
+allocate ~ Quiz me on this word.
+analogous ~ Give me a task with this word.
+appliance ~ Test me on this word.
+arise ~ Quiz me on this word.
+attribute ~ Give me a task with this word.
+bandwidth ~ Test me on this word.
+binding ~ Quiz me on this word.
+bottleneck ~ Give me a task with this word.
+bursary ~ Test me on this word.
+candid ~ Quiz me on this word.
+causal ~ Give me a task with this word.
+circumvent ~ Test me on this word.
+clinch ~ Quiz me on this word.
+collision ~ Give me a task with this word.
+compassionate ~ Test me on this word.
+compound ~ Quiz me on this word.
+concrete ~ Give me a task with this word.
+consensus ~ Test me on this word.
+consultation ~ Quiz me on this word.
+convene ~ Give me a task with this word.
+corroborate ~ Test me on this word.
+courteous ~ Quiz me on this word.
+credential ~ Give me a task with this word.
+cuisine ~ Test me on this word.
+cyberattack ~ Quiz me on this word.
+deductible ~ Give me a task with this word.
+deforestation ~ Test me on this word.
+depart ~ Quiz me on this word.
+detrimental ~ Give me a task with this word.
+diligent ~ Test me on this word.
+discrepancy ~ Quiz me on this word.
+dispatch ~ Give me a task with this word.
+domestic ~ Test me on this word.
+drawback ~ Quiz me on this word.
+easygoing ~ Give me a task with this word.
+elusive ~ Test me on this word.
+encrypt ~ Quiz me on this word.
+entitled ~ Give me a task with this word.
+evacuate ~ Test me on this word.
+excerpt ~ Quiz me on this word.
+exploit ~ Give me a task with this word.
+ferment ~ Test me on this word.
+fixture ~ Quiz me on this word.
+footage ~ Give me a task with this word.
+furnished ~ Test me on this word.
+glitch ~ Quiz me on this word.
+gregarious ~ Give me a task with this word.
+gullible ~ Test me on this word.
+hearing ~ Quiz me on this word.
+homesick ~ Give me a task with this word.
+hypothesis ~ Test me on this word.
+imply ~ Quiz me on this word.
+incrementally ~ Give me a task with this word.
+infer ~ Test me on this word.
+insomnia ~ Quiz me on this word.
+intersection ~ Give me a task with this word.
+issue ~ Test me on this word.
+lag ~ Quiz me on this word.
+leach ~ Give me a task with this word.
+leverage ~ Test me on this word.
+listing ~ Quiz me on this word.
+magnitude ~ Give me a task with this word.
+marginally ~ Test me on this word.
+methodology ~ Quiz me on this word.
+misinformation ~ Give me a task with this word.
+morale ~ Test me on this word.
+mutually ~ Quiz me on this word.
+net-zero ~ Give me a task with this word.
+norm ~ Test me on this word.
+nurture ~ Quiz me on this word.
+off-peak ~ Give me a task with this word.
+out-of-pocket ~ Test me on this word.
+outreach ~ Quiz me on this word.
+overhead ~ Give me a task with this word.
+overwrite ~ Test me on this word.
+peak ~ Quiz me on this word.
+permafrost ~ Give me a task with this word.
+picky ~ Test me on this word.
+plumbing ~ Quiz me on this word.
+pose ~ Give me a task with this word.
+prejudice ~ Test me on this word.
+prescription ~ Quiz me on this word.
+probation ~ Give me a task with this word.
+property ~ Test me on this word.
+prudent ~ Quiz me on this word.
+quote ~ Give me a task with this word.
+rebate ~ Test me on this word.
+reckless ~ Quiz me on this word.
+red-eye ~ Give me a task with this word.
+registry ~ Test me on this word.
+relapse ~ Quiz me on this word.
+renew ~ Give me a task with this word.
+replicate ~ Test me on this word.
+resign ~ Quiz me on this word.
+retrieve ~ Give me a task with this word.
+rigorous ~ Test me on this word.
+rugged ~ Quiz me on this word.
+savoury ~ Give me a task with this word.
+seamless ~ Test me on this word.
+self-centred ~ Quiz me on this word.
+sharply ~ Give me a task with this word.
+shovel ~ Test me on this word.
+single-use ~ Quiz me on this word.
+soar ~ Give me a task with this word.
+spearhead ~ Test me on this word.
+sponsor ~ Quiz me on this word.
+stamina ~ Give me a task with this word.
+stewardship ~ Test me on this word.
+stranded ~ Quiz me on this word.
+subscription ~ Give me a task with this word.
+summons ~ Test me on this word.
+sustainable ~ Quiz me on this word.
+tabloid ~ Give me a task with this word.
+tech-savvy ~ Test me on this word.
+terminal ~ Quiz me on this word.
+thicken ~ Give me a task with this word.
+transit ~ Test me on this word.
+troubleshoot ~ Quiz me on this word.
+twofold ~ Give me a task with this word.
+underrated ~ Test me on this word.
+unwind ~ Quiz me on this word.
+user-friendly ~ Give me a task with this word.
+vendor ~ Test me on this word.
+viewing ~ Quiz me on this word.
+warrant ~ Give me a task with this word.
+whisk ~ Test me on this word.
+wipe ~ Quiz me on this word.

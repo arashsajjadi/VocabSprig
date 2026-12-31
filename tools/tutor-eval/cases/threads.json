@@ -1,0 +1,190 @@
+[
+  {
+    "id": "regression-imply-infer",
+    "bucket": "contrasts",
+    "turns": [
+      {"learner": "How are imply and infer different?", "task": "COMPARE_WORDS", "say": "imply;infer;suggest|hint|speaker|indirect|without saying;conclude|deduce|listener|guess|reader|work out"},
+      {"learner": "I still don't understand.", "task": "SIMPLIFY", "say": "impl|infer", "fresh": true},
+      {"unload": true},
+      {"learner": "Can you test me?", "task": "PRACTICE", "practice": ["imply", "infer"]},
+      {"learner": "From her smile, I inferred that she had got the job.", "judge": "correct"},
+      {"newThread": true, "word": "deposit"},
+      {"learner": "What does this word mean?", "task": "EXPLAIN_WORD", "never": "(?i)\\b(imply|implied|implies|infer|inferred|infers)\\b"}
+    ]
+  },
+  {
+    "id": "compromise-spec-example",
+    "bucket": "practice",
+    "word": "compromise",
+    "turns": [
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["compromise"]},
+      {"learner": "My manager was reluctant to make a compromise.", "judge": "correct"}
+    ]
+  },
+  {
+    "id": "mitigate-then-why",
+    "bucket": "practice",
+    "word": "mitigate",
+    "turns": [
+      {"learner": "Can you test me?", "task": "PRACTICE", "practice": ["mitigate"]},
+      {"learner": "Planting trees mitigates heat in cities.", "judge": "correct"},
+      {"learner": "Why is that correct?", "task": "FOLLOW_UP", "say": "mitigat|reduce|less|lessen"}
+    ]
+  },
+  {
+    "id": "affordable-answer",
+    "bucket": "practice",
+    "word": "affordable",
+    "turns": [
+      {"learner": "Give me a task.", "task": "PRACTICE", "practice": ["affordable"]},
+      {"learner": "The rent in this building is very affordable.", "judge": "correct"}
+    ]
+  },
+  {
+    "id": "eligible-wrong-preposition",
+    "bucket": "practice",
+    "word": "eligible",
+    "turns": [
+      {"learner": "Quiz me.", "task": "PRACTICE", "practice": ["eligible"]},
+      {"learner": "He is eligible for vote.", "judge": "fix"}
+    ]
+  },
+  {
+    "id": "commute-tense",
+    "bucket": "practice",
+    "word": "commute",
+    "turns": [
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["commute"]},
+      {"learner": "I am commuting to work since two years.", "judge": "fix"}
+    ]
+  },
+  {
+    "id": "accommodate-missing-then-used",
+    "bucket": "practice",
+    "word": "accommodate",
+    "turns": [
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["accommodate"]},
+      {"learner": "The hotel has many rooms.", "judge": "missing"},
+      {"learner": "The hotel can accommodate fifty guests.", "judge": "correct"}
+    ]
+  },
+  {
+    "id": "implement-give-up-then-detail",
+    "bucket": "practice",
+    "word": "implement",
+    "turns": [
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["implement"]},
+      {"learner": "I don't know.", "task": "SIMPLIFY", "say": "implement|put|carry out|plan|action"},
+      {"learner": "Please explain it in detail.", "task": "DETAILED", "say": "implement|put|carry out|plan|action"}
+    ]
+  },
+  {
+    "id": "incentive-question-during-practice",
+    "bucket": "practice",
+    "word": "incentive",
+    "turns": [
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["incentive"]},
+      {"learner": "What does incentive mean?", "task": "FOLLOW_UP", "say": "encourag|motivat|reason|reward"},
+      {"learner": "The discount was an incentive to buy early.", "judge": "correct"}
+    ]
+  },
+  {
+    "id": "false-friend-assist",
+    "bucket": "practice",
+    "turns": [
+      {"learner": "I assisted to a conference last week. Is that right?", "say": "attend"},
+      {"learner": "Why?", "task": "FOLLOW_UP", "say": "attend|help"}
+    ]
+  },
+  {
+    "id": "false-friend-actually",
+    "bucket": "practice",
+    "turns": [
+      {"learner": "Does actually mean the same as currently?", "say": "no|not;in fact|really|truth"},
+      {"learner": "Give me an example with currently.", "say": "currently", "fresh": true}
+    ]
+  },
+  {
+    "id": "false-friend-sympathetic",
+    "bucket": "practice",
+    "turns": [
+      {"learner": "My friend is very sympathetic: he always tells jokes. Is that the right word?", "say": "friendly|nice|likeable|likable|funny|compassion|understand|feelings"}
+    ]
+  },
+  {
+    "id": "deteriorate-different-example",
+    "bucket": "practice",
+    "word": "deteriorate",
+    "turns": [
+      {"learner": "What does this word mean?", "task": "EXPLAIN_WORD", "say": "worse"},
+      {"learner": "Give me a different example.", "task": "EXPLAIN_DIFFERENTLY", "say": "deteriorat|worse", "fresh": true},
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["deteriorate"]}
+    ]
+  },
+  {
+    "id": "feasible-simpler",
+    "bucket": "practice",
+    "word": "feasible",
+    "turns": [
+      {"learner": "What does this word mean?", "task": "EXPLAIN_WORD", "say": "possible|can be done|able to be done|practical"},
+      {"learner": "Simpler, please.", "task": "SIMPLIFY", "say": "possible|can|do", "fresh": true}
+    ]
+  },
+  {
+    "id": "persevere-then-past",
+    "bucket": "practice",
+    "word": "persevere",
+    "turns": [
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["persevere"]},
+      {"learner": "Although it was hard, she persevered and finished the race.", "judge": "correct"},
+      {"learner": "And what is the past tense?", "task": "FOLLOW_UP", "say": "persevered"}
+    ]
+  },
+  {
+    "id": "thrive-agreement-then-why",
+    "bucket": "practice",
+    "word": "thrive",
+    "turns": [
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["thrive"]},
+      {"learner": "Tomatoes is thriving in my garden.", "judge": "fix"},
+      {"learner": "Why?", "task": "FOLLOW_UP", "say": "plural|are|subject|tomatoes"}
+    ]
+  },
+  {
+    "id": "versatile-wrong-sense",
+    "bucket": "practice",
+    "word": "versatile",
+    "turns": [
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["versatile"]},
+      {"learner": "He is versatile because he can do only one thing.", "judge": "fix"}
+    ]
+  },
+  {
+    "id": "tentative-differently",
+    "bucket": "practice",
+    "word": "tentative",
+    "turns": [
+      {"learner": "What does this word mean?", "task": "EXPLAIN_WORD", "say": "not certain|not final|might change|can change|uncertain|unsure|not definite|not fixed|not sure|provisional|may change"},
+      {"learner": "Explain it differently.", "task": "EXPLAIN_DIFFERENTLY", "say": "-", "fresh": true},
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["tentative"]},
+      {"learner": "We have a tentative date for the wedding.", "judge": "correct"}
+    ]
+  },
+  {
+    "id": "frugal-compliment",
+    "bucket": "practice",
+    "word": "frugal",
+    "turns": [
+      {"learner": "What is the difference between frugal and stingy?", "task": "COMPARE_WORDS", "say": "frugal;stingy"},
+      {"learner": "Which one is a compliment?", "task": "FOLLOW_UP", "say": "frugal"}
+    ]
+  },
+  {
+    "id": "correct-this-then-more",
+    "bucket": "practice",
+    "turns": [
+      {"learner": "Correct this: Yesterday I go to the bank.", "say": "went"},
+      {"learner": "Can you explain more?", "task": "DETAILED", "say": "past|yesterday|went"}
+    ]
+  }
+]

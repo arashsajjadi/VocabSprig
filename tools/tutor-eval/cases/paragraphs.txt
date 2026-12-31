@@ -1,0 +1,101 @@
+# Paragraphs: paragraph ~ faulty sentence ~ accepted fixes of that sentence   |   paragraph ~ NONE
+I moved to Regina last fall. The winter were colder than I expected. Still, I like my new job. ~ The winter were colder than I expected. ~ The winter was colder than I expected.
+Our library runs a free English club. It meet on Tuesday evenings. Anyone can join. ~ It meet on Tuesday evenings. ~ It meets on Tuesday evenings.
+Last weekend we visit my cousins. They showed us around the old town. We had a lovely time. ~ Last weekend we visit my cousins. ~ Last weekend we visited my cousins.
+Many people work from home now. It save them time and money. However, some feel isolated. ~ It save them time and money. ~ It saves them time and money.
+The city plans to add more bike lanes. This will make cycling more safer. Residents can share ideas online. ~ This will make cycling more safer. ~ This will make cycling safer.
+I am writing to ask about the course. I am interested on the evening classes. Could you send me the schedule? ~ I am interested on the evening classes. ~ I am interested in the evening classes.
+She started a small bakery two years ago. Since then, the business grew quickly. Now she employs six people. ~ Since then, the business grew quickly. ~ Since then, the business has grown quickly.
+Public transport is cheap here. Buses arrives every ten minutes. I rarely need a car. ~ Buses arrives every ten minutes. ~ Buses arrive every ten minutes.
+My apartment is small but bright. There is two large windows facing south. I grow herbs on the sill. ~ There is two large windows facing south. ~ There are two large windows facing south.
+Exercise helps me relax. I try to run three times a week. When it rain, I go to the gym instead. ~ When it rain, I go to the gym instead. ~ When it rains, I go to the gym instead.
+The museum opened a new wing. It have exhibits about local history. Entry is free on Sundays. ~ It have exhibits about local history. ~ It has exhibits about local history.
+We had a power outage last night. We lit candles and played cards. It was more fun as watching TV. ~ It was more fun as watching TV. ~ It was more fun than watching TV.
+I've been learning to cook. So far I can make a good soup and a simple pasta. Next I want learn to bake bread. ~ Next I want learn to bake bread. ~ Next I want to learn to bake bread.
+The company announced a new policy. Employees can now work flexible hours. This are popular with parents. ~ This are popular with parents. ~ This is popular with parents.
+Recycling reduces waste. In my building, we separates paper, glass and food scraps. It takes little effort. ~ In my building, we separates paper, glass and food scraps. ~ In my building, we separate paper, glass and food scraps.
+He missed the interview because he overslept. He called the office to apologize. They agreed to reschedule it for the next Monday morning at the ten. ~ They agreed to reschedule it for the next Monday morning at the ten. ~ They agreed to reschedule it for the next Monday morning at ten.|They agreed to reschedule it for next Monday morning at ten.
+Our team finished the project early. The client was very satisfy with the result. We celebrated with lunch. ~ The client was very satisfy with the result. ~ The client was very satisfied with the result.
+I grew up near the ocean. I used to collecting shells every summer. I still have some of them. ~ I used to collecting shells every summer. ~ I used to collect shells every summer.
+The new park has a playground and a splash pad. Families are enjoying it since June. It is always busy on weekends. ~ Families are enjoying it since June. ~ Families have been enjoying it since June.|Families have enjoyed it since June.
+Smoking is banned in restaurants. Some owners worried about losing customers. In fact, business did not suffered at all. ~ In fact, business did not suffered at all. ~ In fact, business did not suffer at all.
+I take the train to work. The ride gives me time to read. Yesterday I was so absorbed that I miss my stop. ~ Yesterday I was so absorbed that I miss my stop. ~ Yesterday I was so absorbed that I missed my stop.
+My grandmother is eighty-five. She still walk to the market every day. Her energy amazes everyone. ~ She still walk to the market every day. ~ She still walks to the market every day.
+The school offers after-class tutoring. Students can ask for help in math or science. Tutors are volunteer from the university. ~ Tutors are volunteer from the university. ~ Tutors are volunteers from the university.
+I ordered a jacket online. It arrived with a broken zipper. I contacted the store and they offered me a exchange. ~ I contacted the store and they offered me a exchange. ~ I contacted the store and they offered me an exchange.
+Traffic has increased in our area. The council is considering to build a roundabout. Some neighbours are against it. ~ The council is considering to build a roundabout. ~ The council is considering building a roundabout.
+We adopted a rescue dog in May. At first he was shy and hid under the table. Now he follows us everywheres. ~ Now he follows us everywheres. ~ Now he follows us everywhere.
+Learning a language takes time. You should practise a little every day. If you will skip a week, you may forget a lot. ~ If you will skip a week, you may forget a lot. ~ If you skip a week, you may forget a lot.
+The festival attracts visitors from all over the country. Hotels fill up quickly. It is better book early. ~ It is better book early. ~ It is better to book early.
+I volunteer at a food bank. We sort donations and pack boxes. The work is tiring but reward. ~ The work is tiring but reward. ~ The work is tiring but rewarding.
+Our office moved to a new building. The kitchen is bigger, and there is a quiet room for calls. Everyone seem happier. ~ Everyone seem happier. ~ Everyone seems happier.
+The flight was delayed by three hours. Passengers were given meal vouchers. Despite of the wait, most people stayed calm. ~ Despite of the wait, most people stayed calm. ~ Despite the wait, most people stayed calm.|In spite of the wait, most people stayed calm.
+I want to improve my health. I decided to cook at home more often. I also try sleeping earlier then before. ~ I also try sleeping earlier then before. ~ I also try sleeping earlier than before.|I also try to sleep earlier than before.
+The movie was based on a true story. The acting was excellent. I recommend you to see it. ~ I recommend you to see it. ~ I recommend that you see it.|I recommend seeing it.|I recommend you see it.
+Many students take part-time jobs. It helps them pay the rent. But working too much hours can hurt their grades. ~ But working too much hours can hurt their grades. ~ But working too many hours can hurt their grades.
+We are planning a garden. My partner wants vegetables, and I want flowers. We decided to plant both of them in same bed. ~ We decided to plant both of them in same bed. ~ We decided to plant both of them in the same bed.
+The road was closed for repairs. Drivers had to take a detour through the town. This made the trip much more long. ~ This made the trip much more long. ~ This made the trip much longer.
+She has been a nurse for ten years. She says the night shifts are the hard part. Nevertheless, she loves her patient. ~ Nevertheless, she loves her patient. ~ Nevertheless, she loves her patients.
+I bought a used bike last spring. It cost me only eighty dollars. It is the better purchase I've made all year. ~ It is the better purchase I've made all year. ~ It is the best purchase I've made all year.
+Our neighbours are renovating their house. The noise starts early in the morning. I'm looking forward to it finish. ~ I'm looking forward to it finish. ~ I'm looking forward to it finishing.
+The river flooded last spring. Several homes were damaged. Volunteers helped the residents to cleaning up. ~ Volunteers helped the residents to cleaning up. ~ Volunteers helped the residents to clean up.|Volunteers helped the residents clean up.
+I started a new course in accounting. The professor explains everything clearly. I only wish the classes was shorter. ~ I only wish the classes was shorter. ~ I only wish the classes were shorter.
+Online shopping is convenient. You can compare prices from your sofa. However, the packaging create a lot of waste. ~ However, the packaging create a lot of waste. ~ However, the packaging creates a lot of waste.
+We hiked to the top of the hill. The view was amazing. We could saw the whole valley. ~ We could saw the whole valley. ~ We could see the whole valley.
+My bank changed its app. The new design is confusing for many customers. They have received hundreds of complaint. ~ They have received hundreds of complaint. ~ They have received hundreds of complaints.
+I used to be afraid of public speaking. Joining a club helped me a lot. Now I enjoy to present my ideas. ~ Now I enjoy to present my ideas. ~ Now I enjoy presenting my ideas.
+The store is having a sale. Everything in the winter section are half price. I bought two sweaters. ~ Everything in the winter section are half price. ~ Everything in the winter section is half price.
+He works as a delivery driver. He drives about two hundred kilometre a day. The job keeps him busy. ~ He drives about two hundred kilometre a day. ~ He drives about two hundred kilometres a day.
+The new bylaw limits outdoor watering. Residents may water their lawns only two days a week. Those who breaks the rule can be fined. ~ Those who breaks the rule can be fined. ~ Those who break the rule can be fined.
+Winter tires are important here. They grip the road better on ice. Many drivers puts them on in October. ~ Many drivers puts them on in October. ~ Many drivers put them on in October.
+I joined a choir to meet people. We practise every Thursday. The members is very welcoming. ~ The members is very welcoming. ~ The members are very welcoming.
+Our lease ends in August. The landlord wants to raise the rent by ten percent. We are thinking move elsewhere. ~ We are thinking move elsewhere. ~ We are thinking of moving elsewhere.|We are thinking about moving elsewhere.
+The clinic now accepts walk-ins. You don't need an appointment for minor problems. The waiting time depend on the day. ~ The waiting time depend on the day. ~ The waiting time depends on the day.
+I spent the afternoon at the lake. The water was too cold for swimming. So we just sat and have a picnic. ~ So we just sat and have a picnic. ~ So we just sat and had a picnic.
+My son is learning to drive. He has a lesson every Saturday. I'm more nervous than him is. ~ I'm more nervous than him is. ~ I'm more nervous than he is.|I'm more nervous than him.
+The report shows that sales rose last quarter. The biggest increase was in online orders. Management are pleased with these result. ~ Management are pleased with these result. ~ Management are pleased with these results.|Management is pleased with these results.
+I have a dentist appointment tomorrow. I hope it won't take long. I need to pick up my daughter in school at three. ~ I need to pick up my daughter in school at three. ~ I need to pick up my daughter from school at three.|I need to pick up my daughter at school at three.
+Our town holds a winter carnival. There are skating, hot chocolate and fireworks. Last year, thousands of people attend. ~ Last year, thousands of people attend. ~ Last year, thousands of people attended.
+I'm trying to reduce my screen time. I leave my phone in the kitchen at night. I have noticed that I sleep much good. ~ I have noticed that I sleep much good. ~ I have noticed that I sleep much better.
+The cafeteria added vegetarian options. The dishes are tasty and affordable. Even my friends who eats meat order them. ~ Even my friends who eats meat order them. ~ Even my friends who eat meat order them.
+She applied for a grant to study wetlands. If she get it, she will spend a year in the field. Her supervisor is optimistic. ~ If she get it, she will spend a year in the field. ~ If she gets it, she will spend a year in the field.
+We repainted the bedroom last week. We chose a soft green colour. The room looks much more brighter now. ~ The room looks much more brighter now. ~ The room looks much brighter now.
+The employee handbook explains the leave policy. New staff receives ten vacation days. After five years, they get fifteen. ~ New staff receives ten vacation days. ~ New staff receive ten vacation days.
+My commute takes an hour each way. I listen to podcasts to pass the time. Some of it are really interesting. ~ Some of it are really interesting. ~ Some of them are really interesting.|Some of it is really interesting.
+The town's water tower was built in 1910. It has became a local landmark. Tourists often stop to photograph it. ~ It has became a local landmark. ~ It has become a local landmark.
+I'd like to apply for the position of office assistant. I have three year of experience. I am organized and reliable. ~ I have three year of experience. ~ I have three years of experience.
+Our internet was down all morning. A technician came and fix the cable. Everything works now. ~ A technician came and fix the cable. ~ A technician came and fixed the cable.
+I started keeping a journal in English. Writing every day has improve my vocabulary. It also helps me relax. ~ Writing every day has improve my vocabulary. ~ Writing every day has improved my vocabulary.
+The airline lost my suitcase. They promised to deliver it within two days. It finally arrived after a week, what was frustrating. ~ It finally arrived after a week, what was frustrating. ~ It finally arrived after a week, which was frustrating.
+Our class visited a dairy farm. The children fed the calves and learned how cheese is making. They talked about it all week. ~ The children fed the calves and learned how cheese is making. ~ The children fed the calves and learned how cheese is made.
+The bridge will be closed this weekend. Drivers should use the north route instead. Buses will also follows that route. ~ Buses will also follows that route. ~ Buses will also follow that route.
+The community centre offers yoga on Mondays. The instructor is patient and friendly. Beginners are welcome to try a class for free. ~ NONE
+I moved here three years ago. At first everything felt unfamiliar, but I soon made friends. Now it feels like home. ~ NONE
+Although the forecast predicted rain, the day stayed sunny. We decided to walk along the river. On the way back, we stopped for ice cream. ~ NONE
+Our department has been working on a new website. The launch is scheduled for next month. Until then, please keep using the old one. ~ NONE
+My sister, who lives in Ottawa, is visiting for a week. We plan to see a few exhibits and try some new restaurants. I can hardly wait. ~ NONE
+The council approved the budget on Tuesday. It includes more money for road repairs and snow removal. Residents had asked for both. ~ NONE
+I used to drive to work every day. Since the new train line opened, I have been leaving the car at home. The commute is calmer this way. ~ NONE
+If you have any questions about your bill, please contact our office. We are open from nine to five on weekdays. ~ NONE
+The hike was harder than we expected. By the time we reached the summit, our legs were shaking. The view made it worthwhile. ~ NONE
+She had never tried sushi before last night. She was surprised by how much she liked it. Next time, she wants to make some herself. ~ NONE
+Reading helps me learn new words. When I find one I don't know, I write it down and use it in a sentence. That way, I remember it better. ~ NONE
+The meeting ran longer than planned. Nevertheless, we managed to agree on the main points. The details will be settled next week. ~ NONE
+Our neighbourhood holds a garage sale every June. People sell books, toys and old furniture. It is a good chance to meet the neighbours. ~ NONE
+I am writing to confirm our reservation for Friday evening. There will be six of us. Could we have a table near the window? ~ NONE
+The museum's new exhibit explores the history of the fur trade. It includes maps, tools and letters. Guided tours run twice a day. ~ NONE
+He has been studying for the licence exam all month. He feels reasonably confident, although the road signs still confuse him. ~ NONE
+We had planned to go camping, but the fire ban changed our minds. Instead, we rented a small cabin near the lake. ~ NONE
+The library now lends tools as well as books. You can borrow a drill for a week. There is no fee for cardholders. ~ NONE
+My first week at the new job was busy. Everyone was helpful, and I learned the basics quickly. I think I will enjoy it there. ~ NONE
+The pharmacist explained how to take the medicine. It should be taken with food, twice a day. Do not drink alcohol while using it. ~ NONE
+Some people prefer to study in silence. Others work better with music in the background. Both approaches can be effective. ~ NONE
+The company is hiring summer students. Applicants should send a resume and a short cover letter. The deadline is the end of April. ~ NONE
+I recently started biking to school. It saves money and keeps me fit. The only downside is the wind in winter. ~ NONE
+The apartment comes furnished and includes heat and water. Parking is available for an extra fee. Pets are not permitted. ~ NONE
+Last night there was a meteor shower. We drove out of town to see it. It was one of the most beautiful things I've ever seen. ~ NONE
+Our cat sleeps most of the day. In the evening, she suddenly wants to play. We have learned to keep the toys nearby. ~ NONE
+The course has two assignments and a final exam. Late work loses five percent per day. Extensions are possible with a good reason. ~ NONE
+I tried a new recipe from my neighbour. The soup turned out thicker than I expected, but it tasted wonderful. ~ NONE
+The city is planting a thousand trees this year. They will provide shade and reduce noise. Volunteers can help on Saturdays. ~ NONE
+We moved our meeting online this week. The link is in the calendar invitation. Please join a few minutes early to test your microphone. ~ NONE

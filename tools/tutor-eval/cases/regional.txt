@@ -1,0 +1,101 @@
+# Regional variants: valid sentence ~ variety. A mandatory correction here is a false correction.
+The colour of the harbour changes at sunset. ~ Canadian
+My neighbour is a very good cook. ~ Canadian
+We need to renew our licences before June. ~ British
+He got his driver's licence last week. ~ Canadian
+The centre is closed for renovations. ~ Canadian
+I'll pay by cheque at the end of the month. ~ Canadian
+She is travelling to Winnipeg for work. ~ Canadian
+The meeting was cancelled because of the storm. ~ Canadian
+The meeting was canceled because of the storm. ~ American
+Our organisation helps newcomers settle in. ~ British
+Our organization helps newcomers settle in. ~ American
+I'm going to the washroom before the movie starts. ~ Canadian
+He ordered a double-double on the way to work. ~ Canadian
+We parked in the parkade downtown. ~ Canadian
+She grabbed a toque because it was freezing. ~ Canadian
+Put your runners on and let's go for a walk. ~ Canadian
+The kids are in grade five this year. ~ Canadian
+The hydro bill was higher than usual this month. ~ Canadian
+We sat on the chesterfield and watched the game. ~ Canadian
+I left my serviette on the table. ~ Canadian
+She wrote the exam last Tuesday. ~ Canadian
+We're going to the cottage for the long weekend. ~ Canadian
+He lives in a bachelor apartment near campus. ~ Canadian
+The store is open on Family Day, eh? ~ Canadian
+I parked the car in the car park behind the shop. ~ British
+We queued for tickets for over an hour. ~ British
+The lift is out of order, so take the stairs. ~ British
+He lives in a flat on the third floor. ~ British
+I need to fill up with petrol before we leave. ~ British
+Put the shopping in the boot, please. ~ British
+She's gone to the chemist to pick up a prescription. ~ British
+Have you got a pen I could borrow? ~ British
+My brother is in hospital with a broken leg. ~ British
+What are you doing at the weekend? ~ British
+I'll ring you tomorrow morning. ~ British
+The children are playing in the garden. ~ British
+We've run out of washing-up liquid. ~ British
+He put on his trainers and went for a jog. ~ British
+The pavement was slippery after the rain. ~ British
+I've just finished my homework. ~ British
+The team are playing well this season. ~ British
+The government have announced new measures. ~ British
+She's learnt a lot from the course. ~ British
+I dreamt about my old school last night. ~ British
+We spent the holiday in a caravan by the sea. ~ British
+The film was brilliant; you should see it. ~ British
+Could you post this letter for me? ~ British
+He took a gap year before university. ~ British
+She has a sweet tooth and loves biscuits with her tea. ~ British
+I'm knackered after that shift. ~ British
+I've already eaten, thanks. ~ American
+I already ate, thanks. ~ American
+Did you do your homework yet? ~ American
+We just got home a few minutes ago. ~ American
+I just had lunch, so I'm not hungry. ~ American
+He's gotten much better at cooking. ~ American
+I've gotten used to the noise. ~ Canadian
+The elevator is broken again. ~ American
+She lives in an apartment downtown. ~ American
+We need to stop for gas before the highway. ~ American
+Put the bags in the trunk. ~ American
+The drugstore on Main Street is still open. ~ American
+I'll see you on the weekend. ~ American
+My sister is in the hospital with pneumonia. ~ American
+The faucet in the kitchen keeps dripping. ~ American
+We took a vacation in July. ~ American
+The kids are watching soccer in the yard. ~ American
+I'd like my steak rare, with fries on the side. ~ American
+The team is playing its final game tonight. ~ American
+He put on his sneakers and went out. ~ American
+Can you take out the garbage tonight? ~ Canadian
+Can you take the rubbish out tonight? ~ British
+The fall colours in Ontario are stunning. ~ Canadian
+We'll do the groceries after work. ~ Canadian
+She's doing a course at uni this arvo. ~ Australian
+We're having a barbie on Saturday. ~ Australian
+I'll grab a flat white on the way. ~ Australian
+He wore thongs to the beach all summer. ~ Australian
+The kids finished school at three in the arvo. ~ Australian
+We stayed in a lovely bach by the lake. ~ New Zealand
+I'm just after having my dinner. ~ Irish
+She's a wee bit tired today. ~ Scottish
+I'm only going to the shop for a few messages. ~ Irish
+The shop is just around the corner, innit? ~ British informal
+Kindly revert at the earliest. ~ Indian
+We need to prepone the meeting to Monday. ~ Indian
+He is doing his graduation from Delhi University. ~ Indian
+Could you please do the needful? ~ Indian
+They've been sat there for an hour. ~ British regional
+The car needs washed. ~ Scottish
+Y'all come back soon. ~ Southern American
+I might could help you tomorrow. ~ Southern American
+My mom is making poutine tonight. ~ Canadian
+The mail comes around noon here. ~ American
+The post usually arrives before lunch. ~ British
+I took the tube to work this morning. ~ British
+I took the subway to work this morning. ~ American
+She wrote the test on Friday and aced it. ~ Canadian
+He sat his driving test twice before passing. ~ British
+I'm on the phone with the landlord right now. ~ American

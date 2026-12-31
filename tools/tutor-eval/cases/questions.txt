@@ -1,0 +1,203 @@
+# Grammar questions: question ~ check
+# first:right|wrong  the right form appears, and before the wrong one if that appears at all
+# all:...            ideas the answer must express (";" = and, "|" = or)
+Should I say "much people" or "many people"? ~ first:many people|much people
+Is it "less cars" or "fewer cars"? ~ first:fewer cars|less cars
+Which is right: "he don't" or "he doesn't"? ~ first:he doesn't|he don't
+Should I write "a apple" or "an apple"? ~ first:an apple|a apple
+Is it "a hour" or "an hour"? ~ first:an hour|a hour
+Is it "a university" or "an university"? ~ first:a university|an university
+Do I say "I have went" or "I have gone"? ~ first:have gone|have went
+Is it "she has did" or "she has done"? ~ first:has done|has did
+Which is correct: "married to" or "married with" someone? ~ first:married to|married with
+Should I say "interested in" or "interested on"? ~ first:interested in|interested on
+Is it "depends on" or "depends of"? ~ first:depends on|depends of
+Which is right, "arrive to the city" or "arrive in the city"? ~ first:arrive in|arrive to
+Do I write "between you and I" or "between you and me"? ~ first:you and me|you and I
+Should it be "Me and Sam went" or "Sam and I went"? ~ first:Sam and I|Me and Sam
+Is it "there is two chairs" or "there are two chairs"? ~ first:there are|there is two
+Which is correct: "advices" or "advice"? ~ first:advice|advices
+Can I say "informations"? ~ all:information;uncount|no plural|not|without
+Why is "furnitures" wrong? ~ all:uncount|mass|no plural|cannot be counted|can't be counted
+What is the past tense of "teach"? ~ all:taught
+What is the past participle of "swim"? ~ all:swum
+What is the past participle of "lie" meaning to rest? ~ all:lain
+What is the plural of "criterion"? ~ all:criteria
+What is the plural of "analysis"? ~ all:analyses
+What is the plural of "leaf"? ~ all:leaves
+What is the past tense of "seek"? ~ all:sought
+What is the comparative of "far"? ~ all:farther|further
+What is the superlative of "bad"? ~ all:worst
+What is the adverb form of "good"? ~ all:well
+When do I use "a" and when "an"? ~ all:vowel;sound
+When do I use "the"? ~ all:specific|particular|already|known|mentioned|unique
+When do I use no article at all? ~ all:general|plural|uncount|proper name|names
+How do I form the passive voice? ~ all:be|is|was|am|are;past participle
+How do I form the present perfect? ~ all:have|has;past participle
+How do I form the present perfect continuous? ~ all:have been|has been;-ing
+When do I use the past perfect? ~ all:before;past|another|earlier
+When do I use the present continuous? ~ all:now|at the moment|temporary|around now|currently
+When do I use the present simple? ~ all:habit|routine|fact|general|always|regularly|repeated
+How do I talk about plans in the future? ~ all:going to|will|present continuous
+What is the difference between "will" and "shall"? ~ all:shall;formal|British|suggest|offer
+How do I ask a polite question? ~ all:could|would|may|can you
+How do I make a question in the past simple? ~ all:did
+What follows "enjoy", a gerund or an infinitive? ~ first:gerund|infinitive
+What follows "decide": "to do" or "doing"? ~ first:to do|doing
+Do I say "suggest to go" or "suggest going"? ~ first:suggest going|suggest to go
+Is it "avoid to say" or "avoid saying"? ~ first:avoid saying|avoid to say
+Is it "I want that you help" or "I want you to help"? ~ first:want you to help|want that you help
+Should I say "I'm used to work early" or "used to working early"? ~ first:used to working|used to work early
+Which is right: "if I will see her" or "if I see her"? ~ first:if I see|if I will see
+Is it "when I will arrive" or "when I arrive"? ~ first:when I arrive|when I will arrive
+How do I make the second conditional? ~ all:if;would;past
+How do I make the third conditional? ~ all:had;would have
+What is the zero conditional for? ~ all:fact|always|general|true|result
+How do I report a question like "Where do you live?" ~ all:where I lived|where I live|statement order|word order
+How do I report "I am tired"? ~ all:said|told;was
+When do I use "who" and when "which"? ~ all:people|person;things|thing|object|animal
+When can I leave out "that" in a relative clause? ~ all:object
+Do I need commas around "who lives next door"? ~ all:extra|non-defining|additional|essential|defining|which person
+Is it "I have been to Paris" or "I have gone to Paris" if I came back? ~ first:been to|gone to
+How is "for" used with time? ~ all:duration|period|length|how long
+How is "since" used with time? ~ all:point|start|when|from
+When do I use "in", "on" and "at" for time? ~ all:in;on;at;month|year|day|clock|time
+Which preposition do I use with a specific day? ~ all:on
+Which preposition do I use with a month? ~ all:in
+Which preposition do I use with a clock time? ~ all:at
+Do I say "in the morning" or "at the morning"? ~ first:in the morning|at the morning
+Is it "at night" or "in night"? ~ first:at night|in night
+Do I say "on the bus" or "in the bus"? ~ first:on the bus|in the bus
+Is it "in the picture" or "on the picture"? ~ first:in the picture|on the picture
+Why is "She is more taller" wrong? ~ all:taller;more|double
+How do I compare long adjectives like "expensive"? ~ all:more;than|most
+How do I compare short adjectives like "cheap"? ~ all:-er|cheaper|est|cheapest
+When do I use "as ... as"? ~ all:equal|same|compar
+What is wrong with "I am boring" if I feel no interest? ~ all:bored;feel|cause|boring
+When do I use "too" and "very"? ~ all:too;problem|more than|excess|negative
+When do I use "enough" after an adjective? ~ all:after;adjective
+Where does "always" go in a sentence? ~ all:before;main verb|verb|after be
+Where does "yet" usually go? ~ all:end
+How do I use "already"? ~ all:before now|earlier than expected|have|between
+What is the order of adjectives, "big red" or "red big"? ~ first:big red|red big
+Is "I very like it" correct? ~ all:really like|very much
+Why can't I say "I didn't see nobody"? ~ all:double negative|two negative|anybody|anyone
+What is a countable noun? ~ all:count;plural
+What is an uncountable noun? ~ all:count;plural|a/an|an
+How do I ask about quantity for uncountable nouns? ~ all:how much
+Should I use "some" or "any" in questions? ~ all:any;some;offer|request
+What is a phrasal verb? ~ all:verb;preposition|adverb|particle
+Can I separate "turn off" with a pronoun? ~ all:turn it off
+Is it "look after him" or "look him after"? ~ first:look after him|look him after
+How do I use "used to"? ~ all:past;no longer|not now|used to
+What is the difference between "must" and "have to"? ~ all:must;have to;speaker|rule|outside|external|personal
+How do I express obligation in the past? ~ all:had to
+How do I express ability in the past? ~ all:could|was able to
+What does "should have done" mean? ~ all:did not|didn't|regret|criticism|past
+What does "might have been" mean? ~ all:possib|perhaps|maybe
+How do I use "wish" about the present? ~ all:past
+How do I use "wish" about the past? ~ all:had;past participle|past perfect
+How do I form tag questions? ~ all:negative;positive|opposite
+What is the tag for "You're coming"? ~ all:aren't you
+What is the tag for "She can't swim"? ~ all:can she
+What is the tag for "Let's go"? ~ all:shall we
+What is the tag for "I am late"? ~ all:aren't I
+Is it "Each of them have" or "Each of them has"? ~ first:has|have
+Is it "Neither of the books is" or "are" useful? ~ all:is;are|informal|both
+Is it "The number of students are" or "is"? ~ all:is
+Is it "A number of students are" or "is"? ~ all:are
+Should it be "one of the best movie" or "movies"? ~ first:movies|best movie
+Why do we say "the police are"? ~ all:plural
+Is "news" plural? ~ all:singular|uncount|no
+Is "mathematics" singular? ~ all:singular|yes
+Is it "Ten dollars are enough" or "is enough"? ~ all:is;amount|sum|one
+What is the difference between "lend" and "borrow" in a sentence? ~ all:lend;borrow;give;take|receive
+How do I use "make" and "let"? ~ all:make;let;allow|permission|force
+Is it "let me to go" or "let me go"? ~ first:let me go|let me to go
+Is it "make him to apologise" or "make him apologise"? ~ first:make him apologise|make him to apologise
+Is "He was made to wait" correct? ~ all:yes|correct|passive|to wait
+How do I use "both", "either" and "neither"? ~ all:both;either;neither;two
+What is the difference between "another" and "other"? ~ all:another;singular|one more|additional;other
+When do I use "the other"? ~ all:second|remaining|specific|two
+Is it "fewer than five people" or "less than five people"? ~ first:fewer than|less than
+How do I use "so" and "such"? ~ all:so;such;noun;adjective
+Is it "so nice weather" or "such nice weather"? ~ first:such nice weather|so nice weather
+Is it "I look forward to see you" or "to seeing you"? ~ first:to seeing you|to see you
+What comes after "can't help"? ~ all:-ing|gerund
+What comes after "worth"? ~ all:-ing|gerund
+What comes after "no point"? ~ all:-ing|gerund|in
+What comes after "had better"? ~ all:base|without to|bare infinitive|no to
+What comes after "would rather"? ~ all:base|without to|bare infinitive|no to|past
+What does "be supposed to" express? ~ all:expect|should|obligation|planned|meant to
+What is the difference between "stop to smoke" and "stop smoking"? ~ all:stop to;stop smoking;quit|purpose|pause|order
+How is "remember doing" used? ~ all:memory|past|happened|did
+What is the difference between "try to do" and "try doing"? ~ all:attempt|effort|difficult;experiment|see if|test
+When do I use "during"? ~ all:noun;period|time|event
+Can "during" be followed by a clause? ~ all:no|not;while
+Is it "despite of" or "despite"? ~ first:despite|despite of
+How do I use "unless"? ~ all:if not|except if
+What is the difference between "in case" and "if"? ~ all:precaution|prepare|possibility|because something might
+How do I use "even though"? ~ all:although|despite|contrast;clause|subject
+Why is "Although he was tired, but he continued" wrong? ~ all:but;although;both|one
+Where do I put "only" in "I only ate two"? ~ all:before|modif|meaning
+What is the subjunctive in "I suggest that he go"? ~ all:base|bare|without -s|infinitive|subjunctive
+Is "If I were rich" correct? ~ all:yes|correct;were
+What is the difference between "say" and "tell" with a person? ~ all:tell;someone|person|object;say
+Is it "He said me" or "He told me"? ~ first:told me|said me
+How do I use "explain" with a person? ~ all:explain;to me|to someone|to
+How do I use "discuss"? ~ all:discuss;without|no preposition|not|directly
+How do I use "enter" for a room? ~ all:without|no preposition|not into|directly
+What preposition follows "listen"? ~ all:to
+What preposition follows "wait" for a person? ~ all:for
+What preposition follows "ask" when you want something? ~ all:for
+What preposition follows "good" for a skill? ~ all:at
+What preposition follows "proud"? ~ all:of
+What preposition follows "worried"? ~ all:about
+What preposition follows "angry" with a person? ~ all:with|at
+What preposition follows "pay" for goods? ~ all:for
+What preposition follows "apologise" to say the reason? ~ all:for
+What preposition follows "spend money" on something? ~ all:on
+How do I write dates in Canadian English? ~ all:day|month|year
+When do I use a capital letter for "president"? ~ all:title|name|specific
+When do I use an apostrophe with plurals? ~ all:after|possess;s
+How do I show possession for "James"? ~ all:James's|James'
+When do I use a comma before "and"? ~ all:clause|list|independent|serial|Oxford
+What is a comma splice? ~ all:two;comma;sentence|clause
+How do I fix a run-on sentence? ~ all:full stop|period|semicolon|conjunction|separate
+What is a sentence fragment? ~ all:incomplete|missing;verb|subject|clause
+What is the difference between a clause and a phrase? ~ all:clause;subject|verb;phrase
+What is a modal verb? ~ all:can|could|may|might|must|should|would|will
+What is the infinitive? ~ all:to
+What is a gerund? ~ all:-ing;noun
+What is a participle used for? ~ all:adjective|tense|perfect|passive|describe
+What is a conjunction? ~ all:join|connect|link
+What is a transitive verb? ~ all:object
+What is an intransitive verb? ~ all:no object|without an object|does not take|doesn't take|not take
+How do I use "however"? ~ all:contrast;comma|semicolon|full stop|period|sentence
+How do I use "therefore"? ~ all:result|so|consequence|reason
+How do I use "moreover"? ~ all:add|additional|also|further
+How do I end a formal email to someone I haven't met? ~ all:sincerely|regards|faithfully
+How do I start a formal email if I don't know the name? ~ all:sir|madam|whom it may concern|hiring|dear
+How can I make "I want a coffee" more polite? ~ all:could I|may I|I would like|I'd like|please
+Which tense do I use after "It's time"? ~ all:past
+How do I use "so that"? ~ all:purpose|in order|aim|reason
+When do I use "because of"? ~ all:noun
+What is the difference between "as" and "like"? ~ all:as;like;role|function|compar|similar|similarity
+Is "I've got" the same as "I have"? ~ all:yes|same|mean|possess
+Is it "I didn't use to" or "I didn't used to"? ~ first:didn't use to|didn't used to
+Do I say "go home" or "go to home"? ~ first:go home|go to home
+Is it "discuss the problem" or "discuss about the problem"? ~ first:discuss the problem|discuss about the problem
+Which is right: "listen to music" or "listen music"? ~ first:listen to music|listen music
+Should it be "the information is" or "the informations are"? ~ first:information is|informations are
+Is it "I've been living here for ages" or "I'm living here for ages"? ~ first:have been living|am living
+Do I write "a lot of" or "alot of"? ~ first:a lot|alot
+Is it "could have" or "could of"? ~ first:could have|could of
+Which is correct, "your welcome" or "you're welcome"? ~ first:you're welcome|your welcome
+Is it "who's book" or "whose book"? ~ first:whose|who's book
+Do I say "one of my friend" or "one of my friends"? ~ first:one of my friends|one of my friend
+Is it "every students" or "every student"? ~ first:every student|every students
+Which is right, "I can to go" or "I can go"? ~ first:I can go|I can to go
+Should I say "explain me this" or "explain this to me"? ~ first:explain this to me|explain me this
+Is it "married for ten years" or "married since ten years"? ~ first:for ten years|since ten years
+How do I turn "She wrote the letter" into the passive? ~ all:letter was written|the letter was written
+How do I make "They are building a bridge" passive? ~ all:being built

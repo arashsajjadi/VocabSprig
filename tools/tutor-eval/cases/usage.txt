@@ -1,0 +1,201 @@
+# Target-word use: catalogue target ~ sentence ~ correct|incorrect
+mitigate ~ Planting more trees can help mitigate summer heat in cities. ~ correct
+mitigate ~ We mitigated with our landlord about the price of the rent. ~ incorrect
+affluent ~ The new stadium was built in an affluent neighbourhood. ~ correct
+affluent ~ After two years in Lyon, she became affluent in French. ~ incorrect
+eligible ~ Students under twenty-five are eligible for a discount. ~ correct
+eligible ~ The doctor's handwriting was barely eligible. ~ incorrect
+imply ~ Are you implying that I didn't try hard enough? ~ correct
+imply ~ From her tears, I implied that the news was bad. ~ incorrect
+infer ~ From the empty shelves, we inferred that the shop was closing. ~ correct
+infer ~ He kept inferring that I was lazy, without saying it directly. ~ incorrect
+comprehensive ~ The guide gives a comprehensive overview of the tax rules. ~ correct
+comprehensive ~ His accent was so strong that he was barely comprehensive. ~ incorrect
+considerate ~ It was considerate of you to bring soup when I was ill. ~ correct
+considerate ~ The repairs cost a considerate amount of money. ~ incorrect
+respectively ~ Ali and Mina scored 82 and 91, respectively. ~ correct
+respectively ~ Please speak respectively to your elders. ~ incorrect
+discreet ~ She was discreet and never mentioned the surprise. ~ correct
+discreet ~ The course is divided into three discreet units with no overlap. ~ incorrect
+complimentary ~ Breakfast is complimentary for hotel guests. ~ correct
+complimentary ~ The two colours are complimentary; blue makes the orange stand out. ~ incorrect
+precede ~ A short video will precede the discussion. ~ correct
+precede ~ We will now precede with the next item on the agenda. ~ incorrect
+morale ~ Staff morale improved after the raises. ~ correct
+morale ~ The morale of the story is to tell the truth. ~ incorrect
+emit ~ Older trucks emit more soot than newer ones. ~ correct
+emit ~ Please don't emit your phone number from the form. ~ incorrect
+conscientious ~ He is a conscientious worker who checks every detail. ~ correct
+conscientious ~ After the fall, she was still conscientious and able to talk. ~ incorrect
+allocate ~ The city allocated funds for new bike lanes. ~ correct
+allocate ~ We allocated the lost dog near the river. ~ incorrect
+abundant ~ Berries are abundant in this forest in August. ~ correct
+abundant ~ They decided to abundant the old car by the road. ~ incorrect
+accommodate ~ The hall can accommodate three hundred people. ~ correct
+accommodate ~ I accommodate to my new phone number yesterday. ~ incorrect
+acknowledge ~ The company acknowledged that the error was its fault. ~ correct
+acknowledge ~ I have a good acknowledge of this city. ~ incorrect
+ambiguous ~ The sign was ambiguous, so drivers parked on both sides. ~ correct
+ambiguous ~ The rule was so ambiguous that everyone understood it the same way. ~ incorrect
+punctual ~ Our driver is punctual and arrives at eight sharp every day. ~ correct
+punctual ~ She is very punctual: she is always an hour late. ~ incorrect
+frugal ~ By being frugal, he saved enough for a house. ~ correct
+frugal ~ He is so frugal that he throws money away on things he never uses. ~ incorrect
+diligent ~ Her diligent research uncovered the missing records. ~ correct
+diligent ~ He is so diligent that he never finishes anything he starts. ~ incorrect
+drought ~ The drought left farmers without water for their crops. ~ correct
+drought ~ The drought flooded the streets after three days of rain. ~ incorrect
+prohibit ~ The bylaw prohibits smoking near playgrounds. ~ correct
+prohibit ~ The doctor prohibited me to eat more vegetables, which helped. ~ incorrect
+comply ~ All contractors must comply with safety rules. ~ correct
+comply ~ I want to comply about the noise from next door. ~ incorrect
+abstain ~ Two members abstained from voting. ~ correct
+abstain ~ The store will abstain a discount to loyal customers. ~ incorrect
+alleviate ~ A warm bath can alleviate muscle pain. ~ correct
+alleviate ~ Smoking can alleviate your health and shorten your life. ~ incorrect
+deteriorate ~ His eyesight began to deteriorate in his sixties. ~ correct
+deteriorate ~ The new medicine will deteriorate the infection and cure him. ~ incorrect
+exacerbate ~ Traffic exacerbates the city's air pollution. ~ correct
+exacerbate ~ The aspirin exacerbated her headache, so she felt much better. ~ incorrect
+feasible ~ Is it feasible to finish the bridge before winter? ~ correct
+feasible ~ The fog was so thick that the island was not feasible to the eye. ~ incorrect
+gullible ~ He is so gullible that he believed the moon was made of glass. ~ correct
+gullible ~ She is gullible: nobody can ever fool her. ~ incorrect
+plausible ~ Her explanation for the delay sounded plausible. ~ correct
+eligible ~ You need a passport to be eligible to apply. ~ correct
+dwindle ~ Our savings began to dwindle after the layoffs. ~ correct
+inevitable ~ With no repairs, the collapse was inevitable. ~ correct
+inevitable ~ The meeting is inevitable; we can cancel it whenever we like. ~ incorrect
+lucrative ~ The family turned their hobby into a lucrative business. ~ correct
+lucrative ~ His lucrative job barely pays enough for food. ~ incorrect
+meticulous ~ The restorer's meticulous work took two years. ~ correct
+meticulous ~ She is meticulous and never checks her work. ~ incorrect
+hinder ~ Poor lighting can hinder your study. ~ correct
+hinder ~ The free tutoring hindered her grades, which rose sharply. ~ incorrect
+resilient ~ Children are often more resilient than adults expect. ~ correct
+resilient ~ The vase was so resilient that it shattered at the lightest touch. ~ incorrect
+scarcity ~ The scarcity of rental housing pushed prices up. ~ correct
+scarcity ~ There is a scarcity of jobs, so everyone is easily hired. ~ incorrect
+spacious ~ The new apartment is bright and spacious. ~ correct
+spacious ~ The closet is so spacious that only one coat fits in it. ~ incorrect
+tentative ~ We made tentative plans to meet on Sunday. ~ correct
+tentative ~ The contract is tentative and can never be changed. ~ incorrect
+viable ~ Solar power is a viable option for remote cabins. ~ correct
+viable ~ The virus was viable to the naked eye. ~ incorrect
+vulnerable ~ Older people are especially vulnerable to the heat. ~ correct
+vulnerable ~ The castle was vulnerable, so no army could ever take it. ~ incorrect
+candid ~ Thank you for your candid feedback about the workshop. ~ correct
+candid ~ He gave a candid answer that hid every detail of the truth. ~ incorrect
+exempt ~ Full-time students are exempt from the fee. ~ correct
+affordable ~ The clinic offers affordable dental care. ~ correct
+affordable ~ The rent is so affordable that nobody can pay it. ~ incorrect
+anonymity ~ The witness asked for anonymity. ~ correct
+anonymity ~ We celebrated the company's tenth anonymity last week. ~ incorrect
+appetite ~ The long hike gave us a huge appetite. ~ correct
+appetite ~ She has a great appetite for painting, which she hates. ~ incorrect
+authorize ~ Only the manager can authorize refunds. ~ correct
+authorize ~ He authorized a novel about his childhood. ~ incorrect
+bolster ~ The new evidence bolstered her case. ~ correct
+bolster ~ The scandal bolstered public trust, which collapsed overnight. ~ incorrect
+breakthrough ~ Scientists reported a breakthrough in battery storage. ~ correct
+breakthrough ~ We had a breakthrough at seven: eggs and toast. ~ incorrect
+commute ~ I commute two hours a day by train. ~ correct
+commute ~ Let's commute a meeting on Friday to discuss it. ~ incorrect
+compensate ~ The airline compensated passengers for the delay. ~ correct
+compensate ~ She compensated her sister's beauty and was jealous of it. ~ incorrect
+compile ~ The volunteers compiled a list of local shelters. ~ correct
+compile ~ Please compile this box of books upstairs. ~ incorrect
+compromise ~ After a week of talks, the two sides reached a compromise. ~ correct
+compromise ~ I give you my compromise that I will arrive on time. ~ incorrect
+concede ~ The candidate conceded defeat shortly after midnight. ~ correct
+concede ~ I concede the letter to the post office every Monday. ~ incorrect
+concise ~ Keep your answers concise: two sentences are enough. ~ correct
+concise ~ His concise speech lasted more than three hours. ~ incorrect
+consecutive ~ The team won five consecutive games. ~ correct
+consecutive ~ He was consecutive in passing his driving test after many tries. ~ incorrect
+consensus ~ After a long talk, the group reached a consensus. ~ correct
+consensus ~ I need your consensus before I can take your photo. ~ incorrect
+contaminate ~ A leaking tank contaminated the groundwater. ~ correct
+contaminate ~ The sunshine contaminated the room with warm light and joy. ~ incorrect
+cope ~ She is learning to cope with stress at work. ~ correct
+cope ~ I can't cope this noise any longer. ~ incorrect
+cherish ~ I will always cherish the memory of that summer. ~ correct
+curb ~ The government introduced measures to curb inflation. ~ correct
+curb ~ They curbed the sales by doubling them. ~ incorrect
+decline ~ He politely declined the job offer. ~ correct
+decline ~ The population declined from two thousand to five thousand. ~ incorrect
+deficit ~ The budget deficit forced the school to cut programs. ~ correct
+deficit ~ We ended the year with a deficit of money left over to spend. ~ incorrect
+demonstrate ~ The chef demonstrated how to fold the dough. ~ correct
+demonstrate ~ I demonstrate you a happy birthday. ~ incorrect
+deplete ~ Overfishing depleted the lake's trout. ~ correct
+deplete ~ Saving every month depleted our savings account to its highest level. ~ incorrect
+rigorous ~ The pilots go through rigorous safety training. ~ correct
+devise ~ Engineers devised a cheaper way to filter water. ~ correct
+devise ~ Please devise the cake into eight equal pieces. ~ incorrect
+discrepancy ~ There is a discrepancy between the invoice and the receipt. ~ correct
+discrepancy ~ Their answers matched perfectly, a clear discrepancy. ~ incorrect
+replenish ~ Drink plenty of water to replenish what you lose in the heat. ~ correct
+diverse ~ The city has a diverse population. ~ correct
+diverse ~ All the houses are diverse: the same size, colour and shape. ~ incorrect
+encrypt ~ The app encrypts messages before sending them. ~ correct
+encrypt ~ Please encrypt the lid of the jar tightly. ~ incorrect
+endorse ~ The doctors' association endorsed the new guidelines. ~ correct
+endorse ~ I endorsed the letter in an envelope and mailed it. ~ incorrect
+enforce ~ Police will enforce the new speed limit. ~ correct
+enforce ~ The strong beams enforce the roof against the snow. ~ incorrect
+erosion ~ Planting grass reduces soil erosion. ~ correct
+escalate ~ The argument escalated into a shouting match. ~ correct
+escalate ~ We escalated to the fifth floor using the stairs' railing. ~ incorrect
+evacuate ~ Residents were evacuated as the fire approached. ~ correct
+evacuate ~ I evacuated my homework before class. ~ incorrect
+expedite ~ We paid extra to expedite the passport application. ~ correct
+expedite ~ Our expedite to the mountains lasted a week. ~ incorrect
+facilitate ~ The new software facilitates group scheduling. ~ correct
+facilitate ~ The hotel facilitates are excellent. ~ incorrect
+fluctuate ~ Gas prices fluctuate from week to week. ~ correct
+fluctuate ~ The price has fluctuated at exactly ten dollars all year. ~ incorrect
+implement ~ The school will implement the new schedule in September. ~ correct
+implement ~ He took his implement of the meeting and went home. ~ incorrect
+incentive ~ Tax credits give people an incentive to insulate their homes. ~ correct
+incentive ~ He was so incentive that he cried at the film. ~ incorrect
+integrate ~ The course helps newcomers integrate into the community. ~ correct
+integrate ~ Please integrate the two numbers: what is four minus two? ~ incorrect
+legislation ~ New legislation protects tenants from sudden rent increases. ~ correct
+legislation ~ I visited the legislation to see my representative's office. ~ incorrect
+negligible ~ The difference in price is negligible, just a few cents. ~ correct
+negligible ~ The damage was negligible: the whole house burned down. ~ incorrect
+obsolete ~ Film cameras are not obsolete, but few people use them. ~ correct
+obsolete ~ This phone is brand new and obsolete, the latest model. ~ incorrect
+persevere ~ Despite many rejections, she persevered and got published. ~ correct
+persevere ~ I persevered the jam in the fridge. ~ incorrect
+pertinent ~ Please include only pertinent information in the report. ~ correct
+pertinent ~ He was pertinent to the teacher and got detention. ~ incorrect
+preliminary ~ Preliminary results suggest the treatment works. ~ correct
+preliminary ~ This is the final, preliminary version that can't be changed. ~ incorrect
+prioritize ~ We need to prioritize the urgent repairs. ~ correct
+prioritize ~ She prioritized by doing the least important task first and calling it urgent. ~ incorrect
+scrutinize ~ Auditors will scrutinize every expense. ~ correct
+scrutinize ~ I scrutinized the floor with a mop until it was clean. ~ incorrect
+substantiate ~ Can you substantiate that claim with evidence? ~ correct
+substantiate ~ We substantiated the sugar with honey in the recipe. ~ incorrect
+sustainable ~ The farm uses sustainable methods that protect the soil. ~ correct
+thrive ~ Tomatoes thrive in warm, sunny gardens. ~ correct
+thrive ~ The business thrived and closed within a month of losses. ~ incorrect
+undermine ~ Constant criticism can undermine a child's confidence. ~ correct
+undermine ~ Please undermine the important words with a red pen. ~ incorrect
+unprecedented ~ The flood caused unprecedented damage to the valley. ~ correct
+unprecedented ~ Snow in January is unprecedented here; it happens every year. ~ incorrect
+versatile ~ A versatile jacket works for hiking and for the office. ~ correct
+versatile ~ He is versatile: he can only do one thing. ~ incorrect
+warranty ~ The fridge comes with a two-year warranty. ~ correct
+warranty ~ Police obtained a warranty to search the house. ~ incorrect
+whereas ~ He prefers tea, whereas his wife prefers coffee. ~ correct
+whereas ~ Whereas it was raining, we stayed inside happily because of that. ~ incorrect
+albeit ~ The trip was enjoyable, albeit expensive. ~ correct
+albeit ~ Albeit you hurry, you will catch the train. ~ incorrect
+concern ~ Parents raised concerns about the busy road. ~ correct
+plausible ~ The story is so plausible that nobody could possibly believe it. ~ incorrect
+cherish ~ She cherishes the cold, so she complains about winter every day. ~ incorrect
+exempt ~ You must exempt your taxes before the end of April. ~ incorrect
+replenish ~ We replenished the old sofa by throwing it away. ~ incorrect

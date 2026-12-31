@@ -1,0 +1,4 @@
+allocate ~ The school allocated two rooms to the music club. ~ correct
+allocate ~ We allocated to the beach for the whole weekend. ~ incorrect
+resilient ~ The town proved resilient after the floods. ~ correct
+frugal ~ He is frugal: he wastes money on everything he sees. ~ incorrect

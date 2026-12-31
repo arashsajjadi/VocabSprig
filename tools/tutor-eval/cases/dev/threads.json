@@ -1,0 +1,13 @@
+[
+  {
+    "id": "dev-allocate",
+    "bucket": "practice",
+    "word": "allocate",
+    "turns": [
+      {"learner": "What does this word mean?", "task": "EXPLAIN_WORD", "say": "give|set aside|distribute|assign"},
+      {"learner": "Test me.", "task": "PRACTICE", "practice": ["allocate"]},
+      {"unload": true},
+      {"learner": "The city allocated money for new parks.", "judge": "correct"}
+    ]
+  }
+]

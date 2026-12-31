@@ -1,0 +1,301 @@
+# Genuine errors: wrong sentence ~ accepted corrections (first is the reference) ~ error type
+She go to school every day. ~ She goes to school every day. ~ agreement
+My brother work at a bakery. ~ My brother works at a bakery. ~ agreement
+The results of the survey is surprising. ~ The results of the survey are surprising. ~ agreement
+He don't like seafood. ~ He doesn't like seafood. ~ agreement
+There is many reasons to stay. ~ There are many reasons to stay. ~ agreement
+Everyone have a different opinion. ~ Everyone has a different opinion. ~ agreement
+The list of items are on the desk. ~ The list of items is on the desk. ~ agreement
+The children is playing outside. ~ The children are playing outside. ~ agreement
+My phone don't charge properly. ~ My phone doesn't charge properly. ~ agreement
+One of my friends live in Halifax. ~ One of my friends lives in Halifax. ~ agreement
+The buses runs every ten minutes. ~ The buses run every ten minutes. ~ agreement
+Each of the rooms have a window. ~ Each of the rooms has a window. ~ agreement
+She have two jobs right now. ~ She has two jobs right now. ~ agreement
+The weather are nice today. ~ The weather is nice today. ~ agreement
+We was waiting for an hour. ~ We were waiting for an hour. ~ agreement
+He were not at the meeting yesterday. ~ He was not at the meeting yesterday. ~ agreement
+The news are on at six. ~ The news is on at six. ~ agreement
+Mathematics are my favourite subject. ~ Mathematics is my favourite subject. ~ agreement
+Does your sisters live nearby? ~ Do your sisters live nearby? ~ agreement
+Does the shops open on Sunday? ~ Do the shops open on Sunday? ~ agreement
+The box of chocolates were a gift. ~ The box of chocolates was a gift. ~ agreement
+Nobody know the answer. ~ Nobody knows the answer. ~ agreement
+My boss always ask for updates on Friday. ~ My boss always asks for updates on Friday. ~ agreement
+The documents needs a signature. ~ The documents need a signature. ~ agreement
+It don't matter to me. ~ It doesn't matter to me. ~ agreement
+Most of the students was absent. ~ Most of the students were absent. ~ agreement
+A number of people has complained. ~ A number of people have complained. ~ agreement
+The number of visitors have doubled. ~ The number of visitors has doubled. ~ agreement
+Both of the answers is correct. ~ Both of the answers are correct. ~ agreement
+This book and that one belongs to the library. ~ This book and that one belong to the library. ~ agreement
+Here is the keys you asked for. ~ Here are the keys you asked for. ~ agreement
+What do she want for lunch? ~ What does she want for lunch? ~ agreement
+He watch the news after dinner. ~ He watches the news after dinner. ~ agreement
+The rent include heat and water. ~ The rent includes heat and water. ~ agreement
+Anyone who want to join are welcome. ~ Anyone who wants to join is welcome. ~ agreement
+Yesterday I go to the dentist. ~ Yesterday I went to the dentist. ~ tense
+I have saw that movie twice. ~ I have seen that movie twice. ~ tense
+She has went home early. ~ She has gone home early. ~ tense
+We didn't went to the party. ~ We didn't go to the party. ~ tense
+Did you finished your homework? ~ Did you finish your homework? ~ tense
+I am living here since 2019. ~ I have been living here since 2019.|I have lived here since 2019. ~ tense
+He is working here for five years now. ~ He has been working here for five years now.|He has worked here for five years now. ~ tense
+When I arrived, the train already left. ~ When I arrived, the train had already left. ~ tense
+Last week we have moved to a new apartment. ~ Last week we moved to a new apartment. ~ tense
+I will call you when I will arrive. ~ I will call you when I arrive. ~ tense
+She was cooked dinner when the phone rang. ~ She was cooking dinner when the phone rang. ~ tense
+I have ate already. ~ I have eaten already. ~ tense
+They have built this bridge in 1932. ~ They built this bridge in 1932. ~ tense
+Since the store opened, sales increase every month. ~ Since the store opened, sales have increased every month. ~ tense
+I was break my leg last winter. ~ I broke my leg last winter. ~ tense
+He has bought a car last month. ~ He bought a car last month. ~ tense
+We are knowing each other for years. ~ We have known each other for years. ~ tense
+Have you ever be to Japan? ~ Have you ever been to Japan? ~ tense
+I am agree with you. ~ I agree with you. ~ tense
+She didn't took the bus today. ~ She didn't take the bus today. ~ tense
+By the time you get there, the shop will closed. ~ By the time you get there, the shop will have closed.|By the time you get there, the shop will be closed. ~ tense
+The film was started at eight. ~ The film started at eight. ~ tense
+I was born and was growing up in Cairo. ~ I was born and grew up in Cairo. ~ tense
+He usually is taking the subway, but today he drove. ~ He usually takes the subway, but today he drove. ~ tense
+Right now she studies in the library. ~ Right now she is studying in the library.|Right now she's studying in the library. ~ tense
+Look! It snows! ~ Look! It's snowing!|Look! It is snowing! ~ tense
+I have been to the bank yesterday. ~ I went to the bank yesterday. ~ tense
+We will going to visit my aunt. ~ We will go to visit my aunt.|We are going to visit my aunt.|We will be going to visit my aunt. ~ tense
+He has never drove a truck before. ~ He has never driven a truck before. ~ tense
+The package has arrived two days ago. ~ The package arrived two days ago. ~ tense
+I didn't knew the office was closed. ~ I didn't know the office was closed. ~ tense
+She said she will call me, but she didn't. ~ She said she would call me, but she didn't. ~ tense
+We have been knowing the rules since September. ~ We have known the rules since September. ~ tense
+I'm needing more time for this report. ~ I need more time for this report. ~ tense
+He has ran three marathons. ~ He has run three marathons. ~ tense
+The lecture is begun at nine yesterday. ~ The lecture began at nine yesterday. ~ tense
+I lose my wallet on the way here this morning. ~ I lost my wallet on the way here this morning. ~ tense
+Did she went to the interview? ~ Did she go to the interview? ~ tense
+After we eating, we went for a walk. ~ After we ate, we went for a walk.|After eating, we went for a walk. ~ tense
+He told me that he is tired and went to bed. ~ He told me that he was tired and went to bed. ~ tense
+She is engineer. ~ She is an engineer. ~ article
+I saw a elephant at the zoo. ~ I saw an elephant at the zoo. ~ article
+The Mount Logan is in Yukon. ~ Mount Logan is in Yukon. ~ article
+Can you open window? ~ Can you open the window? ~ article
+I'd like to have an uniform. ~ I'd like to have a uniform. ~ article
+It took a hour to get there. ~ It took an hour to get there. ~ article
+My father is doctor at the clinic. ~ My father is a doctor at the clinic. ~ article
+We had the great time at the lake. ~ We had a great time at the lake. ~ article
+The life is short. ~ Life is short. ~ article
+I go to the work by bus. ~ I go to work by bus. ~ article
+She plays a piano very well. ~ She plays the piano very well. ~ article
+Sun rises in the east. ~ The sun rises in the east. ~ article
+He is best player on the team. ~ He is the best player on the team. ~ article
+I have appointment at three. ~ I have an appointment at three. ~ article
+Please send me a email. ~ Please send me an email. ~ article
+Canada is a second-largest country in the world by area. ~ Canada is the second-largest country in the world by area. ~ article
+She wants to be a honest leader. ~ She wants to be an honest leader. ~ article
+We visited the British Museum and the Buckingham Palace. ~ We visited the British Museum and Buckingham Palace. ~ article
+I usually have the breakfast at seven. ~ I usually have breakfast at seven. ~ article
+There's cat on the roof. ~ There's a cat on the roof. ~ article
+The store is closed on the Sundays. ~ The store is closed on Sundays. ~ article
+He works as cashier at a supermarket. ~ He works as a cashier at a supermarket. ~ article
+What beautiful day! ~ What a beautiful day! ~ article
+She lives on third floor. ~ She lives on the third floor. ~ article
+I'm going to the bed early tonight. ~ I'm going to bed early tonight. ~ article
+Could you pass me salt, please? ~ Could you pass me the salt, please? ~ article
+He has a long hair. ~ He has long hair. ~ article
+I watched a documentary about the Amazon River; a river is enormous. ~ I watched a documentary about the Amazon River; the river is enormous. ~ article
+My sister studies at University of Toronto. ~ My sister studies at the University of Toronto. ~ article
+I love playing the soccer on weekends. ~ I love playing soccer on weekends. ~ article
+The most of the people agreed. ~ Most of the people agreed.|Most people agreed. ~ article
+It's a such good idea. ~ It's such a good idea. ~ article
+She is taking an European history course. ~ She is taking a European history course. ~ article
+We went by the car. ~ We went by car. ~ article
+I had a headache, so I stayed in the home. ~ I had a headache, so I stayed home.|I had a headache, so I stayed at home. ~ article
+I'm interested on photography. ~ I'm interested in photography. ~ preposition
+She is good in math. ~ She is good at math. ~ preposition
+We arrived to the airport early. ~ We arrived at the airport early. ~ preposition
+It depends of the weather. ~ It depends on the weather. ~ preposition
+He married with a teacher. ~ He married a teacher. ~ preposition
+I'll meet you in Monday. ~ I'll meet you on Monday. ~ preposition
+The class starts on nine o'clock. ~ The class starts at nine o'clock. ~ preposition
+My birthday is on July. ~ My birthday is in July. ~ preposition
+She's afraid from spiders. ~ She's afraid of spiders. ~ preposition
+I'm looking forward for your reply. ~ I'm looking forward to your reply. ~ preposition
+He is responsible of the budget. ~ He is responsible for the budget. ~ preposition
+We discussed about the plan. ~ We discussed the plan. ~ preposition
+Listen me carefully. ~ Listen to me carefully. ~ preposition
+I have been waiting you for an hour. ~ I have been waiting for you for an hour. ~ preposition
+She apologized me for being late. ~ She apologized to me for being late. ~ preposition
+The answer to this question is at page ten. ~ The answer to this question is on page ten. ~ preposition
+He congratulated me for my promotion. ~ He congratulated me on my promotion. ~ preposition
+We are proud for our daughter. ~ We are proud of our daughter. ~ preposition
+They live in 25 King Street. ~ They live at 25 King Street. ~ preposition
+The book is written from a famous author. ~ The book is written by a famous author. ~ preposition
+She's been married to him since five years. ~ She's been married to him for five years. ~ preposition
+I prefer coffee than tea. ~ I prefer coffee to tea. ~ preposition
+He suffers of allergies. ~ He suffers from allergies. ~ preposition
+Can you explain me the rule? ~ Can you explain the rule to me? ~ preposition
+We're going at the beach this weekend. ~ We're going to the beach this weekend. ~ preposition
+Thank you for the invitation of your party. ~ Thank you for the invitation to your party. ~ preposition
+I'm not satisfied from the service. ~ I'm not satisfied with the service. ~ preposition
+Our flight was delayed because the fog. ~ Our flight was delayed because of the fog. ~ preposition
+He works like a nurse at the hospital. ~ He works as a nurse at the hospital. ~ preposition
+She is similar with her mother. ~ She is similar to her mother. ~ preposition
+I'll be back until five. ~ I'll be back by five. ~ preposition
+The museum is close from the station. ~ The museum is close to the station. ~ preposition
+We had a great time in the party. ~ We had a great time at the party. ~ preposition
+He is addicted of video games. ~ He is addicted to video games. ~ preposition
+The meeting was postponed until to next week. ~ The meeting was postponed until next week.|The meeting was postponed to next week. ~ preposition
+She entered into the room quietly. ~ She entered the room quietly. ~ preposition
+I'm allergic for peanuts. ~ I'm allergic to peanuts. ~ preposition
+Please fill the form by black ink. ~ Please fill in the form in black ink.|Please fill out the form in black ink. ~ preposition
+Who's the person at the middle of the photo? ~ Who's the person in the middle of the photo? ~ preposition
+We're out from milk. ~ We're out of milk. ~ preposition
+I need some advices about my resume. ~ I need some advice about my resume. ~ countability
+He gave me a useful information. ~ He gave me some useful information.|He gave me useful information. ~ countability
+We bought new furnitures for the office. ~ We bought new furniture for the office. ~ countability
+There are much cars on the road today. ~ There are many cars on the road today.|There are a lot of cars on the road today. ~ countability
+How much chairs do we need? ~ How many chairs do we need? ~ countability
+She has many homeworks tonight. ~ She has a lot of homework tonight.|She has lots of homework tonight. ~ countability
+I saw three childs in the park. ~ I saw three children in the park. ~ countability
+Two womans work in my department. ~ Two women work in my department. ~ countability
+He has big foots. ~ He has big feet. ~ countability
+The dentist said my tooths are healthy. ~ The dentist said my teeth are healthy. ~ countability
+I don't have much friends here yet. ~ I don't have many friends here yet. ~ countability
+The knifes are in the top drawer. ~ The knives are in the top drawer. ~ countability
+My luggages got lost at the airport. ~ My luggage got lost at the airport. ~ countability
+The staffs were very helpful at the front desk. ~ The staff were very helpful at the front desk.|The staff was very helpful at the front desk. ~ countability
+I'd like two breads, please. ~ I'd like two loaves of bread, please. ~ countability
+Can you give me a few minutes of your times? ~ Can you give me a few minutes of your time? ~ countability
+These machines need regular maintenances. ~ These machines need regular maintenance. ~ countability
+Every students has a locker. ~ Every student has a locker. ~ countability
+One of my cousin is a pilot. ~ One of my cousins is a pilot. ~ countability
+I have a good news for you. ~ I have good news for you.|I have some good news for you. ~ countability
+She did many researches on this topic. ~ She did a lot of research on this topic.|She did much research on this topic. ~ countability
+We need more equipments in the lab. ~ We need more equipment in the lab. ~ countability
+He bought a new jeans yesterday. ~ He bought new jeans yesterday.|He bought a new pair of jeans yesterday. ~ countability
+I have a few knowledge of Spanish. ~ I have a little knowledge of Spanish.|I have some knowledge of Spanish. ~ countability
+The traffics were terrible this morning. ~ The traffic was terrible this morning. ~ countability
+I enjoy to read before bed. ~ I enjoy reading before bed. ~ verb pattern
+She wants that I help her. ~ She wants me to help her. ~ verb pattern
+We decided going by train. ~ We decided to go by train. ~ verb pattern
+He suggested me to take a break. ~ He suggested that I take a break.|He suggested I take a break. ~ verb pattern
+I'm used to get up early. ~ I'm used to getting up early. ~ verb pattern
+You should to see a doctor. ~ You should see a doctor. ~ verb pattern
+They made me to wait outside. ~ They made me wait outside. ~ verb pattern
+Let me to help you with that. ~ Let me help you with that. ~ verb pattern
+She avoided to answer the question. ~ She avoided answering the question. ~ verb pattern
+I look forward to hear from you. ~ I look forward to hearing from you. ~ verb pattern
+He finished to paint the fence. ~ He finished painting the fence. ~ verb pattern
+Would you mind to close the door? ~ Would you mind closing the door? ~ verb pattern
+I can to swim very well. ~ I can swim very well. ~ verb pattern
+We must finishing this today. ~ We must finish this today. ~ verb pattern
+She is looking for to rent a house. ~ She is looking to rent a house.|She is looking for a house to rent. ~ verb pattern
+I'm thinking to change jobs. ~ I'm thinking about changing jobs.|I'm thinking of changing jobs. ~ verb pattern
+He kept to call me all night. ~ He kept calling me all night. ~ verb pattern
+Remember locking the door when you leave. ~ Remember to lock the door when you leave. ~ verb pattern
+I stopped to smoke two years ago, and I haven't had one since. ~ I stopped smoking two years ago, and I haven't had one since. ~ verb pattern
+It's no use to complain. ~ It's no use complaining. ~ verb pattern
+She succeeded to pass her driving test. ~ She succeeded in passing her driving test. ~ verb pattern
+He refused going to the doctor. ~ He refused to go to the doctor. ~ verb pattern
+We can't afford buying a new car. ~ We can't afford to buy a new car. ~ verb pattern
+I'd rather to stay home tonight. ~ I'd rather stay home tonight. ~ verb pattern
+You'd better to hurry. ~ You'd better hurry. ~ verb pattern
+He promised helping me move. ~ He promised to help me move. ~ verb pattern
+Our teacher encouraged us practising every day. ~ Our teacher encouraged us to practise every day. ~ verb pattern
+Do you want go for a walk? ~ Do you want to go for a walk? ~ verb pattern
+She considered to apply for the grant. ~ She considered applying for the grant. ~ verb pattern
+Parking is not allowed to park here. ~ Parking is not allowed here.|You are not allowed to park here. ~ verb pattern
+Where you are going? ~ Where are you going? ~ word order
+Why she didn't come? ~ Why didn't she come? ~ word order
+I don't know where is the station. ~ I don't know where the station is. ~ word order
+Can you tell me what time is it? ~ Can you tell me what time it is? ~ word order
+I like very much this song. ~ I like this song very much.|I really like this song. ~ word order
+He speaks very well French. ~ He speaks French very well. ~ word order
+Always I drink tea in the morning. ~ I always drink tea in the morning. ~ word order
+What means this word? ~ What does this word mean? ~ word order
+How long you have lived here? ~ How long have you lived here? ~ word order
+She asked me where did I work. ~ She asked me where I worked.|She asked me where I work. ~ word order
+We have never such a storm seen. ~ We have never seen such a storm. ~ word order
+I gave to my neighbour the keys. ~ I gave my neighbour the keys.|I gave the keys to my neighbour. ~ word order
+Yesterday went we to the market. ~ Yesterday we went to the market. ~ word order
+Is open the pharmacy today? ~ Is the pharmacy open today? ~ word order
+You know how does it work? ~ Do you know how it works?|You know how it works? ~ word order
+He is enough old to drive. ~ He is old enough to drive. ~ word order
+It's a blue big car. ~ It's a big blue car. ~ word order
+I wonder what should I wear. ~ I wonder what I should wear. ~ word order
+She not likes cold weather. ~ She doesn't like cold weather. ~ word order
+Nobody didn't call me. ~ Nobody called me. ~ word order
+Me and my friend went to the concert. ~ My friend and I went to the concert. ~ pronoun
+Her is my best friend. ~ She is my best friend. ~ pronoun
+This is between you and I. ~ This is between you and me. ~ pronoun
+The company changed it's logo. ~ The company changed its logo. ~ pronoun
+Everyone should bring there own lunch. ~ Everyone should bring their own lunch. ~ pronoun
+He hurt hisself while cooking. ~ He hurt himself while cooking. ~ pronoun
+I have a friend which lives in Japan. ~ I have a friend who lives in Japan.|I have a friend that lives in Japan. ~ pronoun
+The man who's car was stolen called the police. ~ The man whose car was stolen called the police. ~ pronoun
+Give the tickets to she. ~ Give the tickets to her. ~ pronoun
+Our neighbours are moving; we'll miss their. ~ Our neighbours are moving; we'll miss them. ~ pronoun
+My sister and me share a room. ~ My sister and I share a room. ~ pronoun
+This pen is my. ~ This pen is mine. ~ pronoun
+The dog wagged it tail. ~ The dog wagged its tail. ~ pronoun
+Who's coat is this? ~ Whose coat is this? ~ pronoun
+They did the repairs theirselves. ~ They did the repairs themselves. ~ pronoun
+This exercise is more easier than the last one. ~ This exercise is easier than the last one. ~ comparison
+She is more taller than her brother. ~ She is taller than her brother. ~ comparison
+Today is the most hottest day of the year. ~ Today is the hottest day of the year. ~ comparison
+My new job is more better. ~ My new job is better. ~ comparison
+He runs more fast than me. ~ He runs faster than me.|He runs faster than I do. ~ comparison
+This is the worse movie I've ever seen. ~ This is the worst movie I've ever seen. ~ comparison
+She is as taller as her mother. ~ She is as tall as her mother. ~ comparison
+The more you practise, more you improve. ~ The more you practise, the more you improve. ~ comparison
+Winters here are colder as in Vancouver. ~ Winters here are colder than in Vancouver. ~ comparison
+This route is the more short one of all. ~ This route is the shortest one of all. ~ comparison
+He has the less experience on the team. ~ He has the least experience on the team. ~ comparison
+The blue jacket is cheaper then the red one. ~ The blue jacket is cheaper than the red one. ~ comparison
+I'm feeling more good today. ~ I'm feeling better today. ~ comparison
+Your house is biger than mine. ~ Your house is bigger than mine. ~ comparison
+Of all the options, this is the cheaper. ~ Of all the options, this is the cheapest. ~ comparison
+If it will rain tomorrow, we'll cancel the picnic. ~ If it rains tomorrow, we'll cancel the picnic. ~ conditional
+If I would have known, I would have called. ~ If I had known, I would have called. ~ conditional
+If I will see him, I'll tell him. ~ If I see him, I'll tell him. ~ conditional
+If she studied harder, she will pass. ~ If she studied harder, she would pass.|If she studies harder, she will pass. ~ conditional
+I would travel more if I would have more money. ~ I would travel more if I had more money. ~ conditional
+If you heat ice, it melted. ~ If you heat ice, it melts. ~ conditional
+Unless you don't hurry, you'll miss the bus. ~ Unless you hurry, you'll miss the bus.|If you don't hurry, you'll miss the bus. ~ conditional
+If we had left earlier, we would arrive on time yesterday. ~ If we had left earlier, we would have arrived on time yesterday. ~ conditional
+I wish I can speak French. ~ I wish I could speak French. ~ conditional
+I wish I didn't ate so much last night. ~ I wish I hadn't eaten so much last night. ~ conditional
+If he was here now, he will help us. ~ If he were here now, he would help us.|If he was here now, he would help us. ~ conditional
+When I will finish work, I'll call you. ~ When I finish work, I'll call you. ~ conditional
+As soon as the package will arrive, let me know. ~ As soon as the package arrives, let me know. ~ conditional
+Had I knew the price, I wouldn't have ordered it. ~ Had I known the price, I wouldn't have ordered it. ~ conditional
+He would have passed if he studied more before last week's test. ~ He would have passed if he had studied more before last week's test. ~ conditional
+I recieved your message this morning. ~ I received your message this morning. ~ spelling
+Their going to be late again. ~ They're going to be late again.|They are going to be late again. ~ spelling
+Your welcome to join us. ~ You're welcome to join us.|You are welcome to join us. ~ spelling
+The weather will effect our plans. ~ The weather will affect our plans. ~ spelling
+I definately want to come. ~ I definitely want to come. ~ spelling
+Please keep your seperate receipts. ~ Please keep your separate receipts. ~ spelling
+We need to adress this problem. ~ We need to address this problem. ~ spelling
+He is to young to vote. ~ He is too young to vote. ~ spelling
+She gave me some good advise. ~ She gave me some good advice. ~ spelling
+The loose of the contract hurt the firm. ~ The loss of the contract hurt the firm. ~ spelling
+Tomorow I have an exam. ~ Tomorrow I have an exam. ~ spelling
+I'm not sure wether it's open. ~ I'm not sure whether it's open. ~ spelling
+It's a buisness trip. ~ It's a business trip. ~ spelling
+The accomodation was excellent. ~ The accommodation was excellent. ~ spelling
+Than we went home. ~ Then we went home. ~ spelling
+I can't hear you over hear. ~ I can't hear you over here. ~ spelling
+This is a very neccessary step. ~ This is a very necessary step. ~ spelling
+The enviroment needs protection. ~ The environment needs protection. ~ spelling
+Which days are you availible? ~ Which days are you available? ~ spelling
+He past the exam easily. ~ He passed the exam easily. ~ spelling
+She speaks very quiet. ~ She speaks very quietly. ~ adjective
+He did good on the test. ~ He did well on the test. ~ adjective
+The soup tastes deliciously. ~ The soup tastes delicious. ~ adjective
+Drive careful on the icy roads. ~ Drive carefully on the icy roads. ~ adjective
+The children played happy in the garden. ~ The children played happily in the garden. ~ adjective
+This movie is very bored. ~ This movie is very boring. ~ adjective
+I was so exciting about the trip. ~ I was so excited about the trip. ~ adjective
+He is a hardly worker. ~ He is a hard worker.|He is a hardworking person. ~ adjective
+She looked angrily when she saw the mess. ~ She looked angry when she saw the mess. ~ adjective
+We worked hardly all weekend. ~ We worked hard all weekend. ~ adjective
