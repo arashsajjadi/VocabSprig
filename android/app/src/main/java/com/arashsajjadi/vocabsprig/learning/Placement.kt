@@ -89,6 +89,8 @@ data class TierProbe(
     val productiveCorrect: Int = 0,
     val productiveTotal: Int = 0,
     val domains: Set<String> = emptySet(),
+    /** Wrong answers per topic, used to suggest where to start. */
+    val missed: Map<String, Int> = emptyMap(),
     /** Band of each scored answer and whether it was correct, for the estimate. */
     val history: List<Pair<Int, Boolean>> = emptyList(),
 ) {
@@ -117,6 +119,7 @@ data class TierProbe(
             productiveCorrect = productiveCorrect + if (channel == Channel.PRODUCTIVE && correct) 1 else 0,
             productiveTotal = productiveTotal + if (channel == Channel.PRODUCTIVE) 1 else 0,
             domains = domains + domain,
+            missed = if (correct || domain.isEmpty()) missed else missed + (domain to (missed[domain] ?: 0) + 1),
             history = history + (band to correct),
         )
     }

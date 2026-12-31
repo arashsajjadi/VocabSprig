@@ -142,6 +142,17 @@ data class SessionSummary(
     val focus: Sense?,
 )
 
+/** What the next lesson would contain, assuming every new word turns out to be new. */
+data class LessonPreview(
+    val title: String,
+    val scenario: String?,
+    val task: String?,
+    val speaking: Boolean,
+    val newWords: Int,
+    val reviews: Int,
+    val minutes: Int,
+)
+
 /**
  * Runs one session: plans it, resolves concrete exercises, records answers once, adapts after the checks,
  * and keeps enough state to resume exactly after rotation or process death.
@@ -162,40 +173,84 @@ class SessionEngine(
         dao.openSession()?.let { return StartResult.Started(it.id) }
         val goal = store.activeGoal() ?: return StartResult.NoGoal
         val input = planInput(goal, request)
-        val budget = (request.minutes ?: goal.minutesPerDay) * 60
-
-        val recovery = Planner.recovery(input, budget)
-        val spent = recovery.sumOf { input.durations.of(it.type) }
-        val steps = recovery.toMutableList()
-        var theme = request.theme
-        if (!request.reviewOnly && budget - spent >= MIN_BLOCK_SECONDS) {
-            if (theme == null && request.collectionId == null) {
-                theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), dao.recentSessions(1000).size)
-            }
-            val probed = Planner.probeCandidates(input.copy(theme = theme), newLimit(goal, budget - spent))
-            if (probed.isNotEmpty()) {
-                steps += Planner.probes(probed, input.states)
-                steps += checkpoint(probed.map { it.senseId })
-            }
-        }
-        if (steps.isEmpty()) return StartResult.NothingToLearn
+        val opening = opening(goal, input, request)
+        if (opening.steps.isEmpty()) return StartResult.NothingToLearn
 
         val now = clock.nowMs()
         val session = SessionEntity(
             id = ids.next(),
-            kind = if (steps.any { it.kind == StepKind.PROBE }) "lesson" else "review",
+            kind = if (opening.steps.any { it.kind == StepKind.PROBE }) "lesson" else "review",
             startedAt = now,
             endedAt = null,
             studyDay = input.today,
             status = "active",
             seed = input.seed,
-            title = title(request, theme, steps),
-            topicId = theme,
+            title = title(request, opening.theme, opening.steps),
+            topicId = opening.theme,
             cursor = 0,
         )
         dao.saveSession(session)
-        append(session.id, 0, steps)
+        append(session.id, 0, opening.steps)
         StartResult.Started(session.id)
+    }
+
+    /** Describes a lesson before it starts. Nothing is saved. */
+    suspend fun preview(request: SessionRequest): LessonPreview? = lock.withLock {
+        val goal = store.activeGoal() ?: return null
+        val input = planInput(goal, request)
+        val opening = opening(goal, input, request)
+        if (opening.steps.isEmpty()) return null
+        val words = opening.probed.take(Planner.MAX_NEW)
+        val budget = (request.minutes ?: goal.minutesPerDay) * 60
+        val planned = opening.steps.sumOf { seconds(it, input) }
+        val teaching = if (words.isEmpty()) {
+            emptyList()
+        } else {
+            val materials = content.materials(words.toSet(), goal.profileId)
+            Planner.instruction(input, words, materials, (budget - planned).coerceAtLeast(0))
+        }
+        val production = teaching.firstOrNull { it.kind == StepKind.PRODUCTION }
+        val task = production?.exerciseId?.let { content.exercise(it) }
+        val collection = request.collectionId?.let { id -> content.collections().firstOrNull { it.id == id } }
+        LessonPreview(
+            title = title(request, opening.theme, opening.steps),
+            scenario = collection?.description,
+            task = task?.payload?.title,
+            speaking = task != null && (task.type.interaction == Interaction.SPEAK || task.payload.speakSeconds != null),
+            newWords = words.size,
+            reviews = opening.steps.count { it.kind == StepKind.EXERCISE },
+            minutes = ((planned + teaching.sumOf { seconds(it, input) } + 30) / 60).coerceAtLeast(1),
+        )
+    }
+
+    private data class Opening(val steps: List<PlannedStep>, val theme: String?, val probed: List<String>)
+
+    /** Due work first, then checks on the words the lesson may teach. */
+    private suspend fun opening(goal: GoalSpec, input: PlanInput, request: SessionRequest): Opening {
+        val budget = (request.minutes ?: goal.minutesPerDay) * 60
+        val recovery = Planner.recovery(input, budget)
+        val spent = recovery.sumOf { input.durations.of(it.type) }
+        val steps = recovery.toMutableList()
+        var theme = request.theme
+        var probed = emptyList<String>()
+        if (!request.reviewOnly && budget - spent >= MIN_BLOCK_SECONDS) {
+            if (theme == null && request.collectionId == null) {
+                theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), dao.recentSessions(1000).size)
+            }
+            val candidates = Planner.probeCandidates(input.copy(theme = theme), newLimit(goal, budget - spent))
+            if (candidates.isNotEmpty()) {
+                probed = candidates.map { it.senseId }
+                steps += Planner.probes(candidates, input.states)
+                steps += checkpoint(probed)
+            }
+        }
+        return Opening(steps, theme, probed)
+    }
+
+    private fun seconds(step: PlannedStep, input: PlanInput): Int = when (step.kind) {
+        StepKind.STUDY -> Durations.STUDY_SECONDS
+        StepKind.CHECKPOINT -> 0
+        else -> input.durations.of(step.type)
     }
 
     /** A short adaptive check that finds a sensible starting level. It can be stopped at any point. */

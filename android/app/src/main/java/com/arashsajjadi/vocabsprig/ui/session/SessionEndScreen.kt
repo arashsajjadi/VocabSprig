@@ -19,12 +19,18 @@ import com.arashsajjadi.vocabsprig.ui.today.plural
 
 private sealed interface EndData {
     data class Lesson(val summary: SessionSummary) : EndData
-    data class Placement(val probe: TierProbe?) : EndData
+    data class Placement(val probe: TierProbe?, val topics: Map<String, String>) : EndData
 }
 
-/** U16: what happened, stated plainly. */
+/** U16: what happened, stated plainly. After a level check, what it suggests. */
 @Composable
-fun SessionEndScreen(graph: AppGraph, sessionId: String, onDone: () -> Unit, onMore: () -> Unit) {
+fun SessionEndScreen(
+    graph: AppGraph,
+    sessionId: String,
+    onDone: () -> Unit,
+    onMore: () -> Unit,
+    onStartWith: (theme: String?) -> Unit,
+) {
     val data by produceState<EndData?>(null, sessionId) {
         val kind = graph.learnerDatabase.dao().session(sessionId)?.kind
         value = if (kind == "placement") {
@@ -35,36 +41,44 @@ fun SessionEndScreen(graph: AppGraph, sessionId: String, onDone: () -> Unit, onM
                     it.copy(estimatedBand = probe.estimatedBand(), placementCheckedAt = graph.clock.nowMs())
                 }
             }
-            EndData.Placement(probe)
+            EndData.Placement(probe, graph.content.topics().associate { it.id to it.title })
         } else {
             graph.sessions.finish(sessionId)?.let { EndData.Lesson(it) }
         }
     }
     when (val end = data) {
         null -> LoadingState("Saving")
-        is EndData.Placement -> PlacementResult(end.probe, onDone)
+        is EndData.Placement -> PlacementResult(end, onStartWith, onDone)
         is EndData.Lesson -> Summary(end.summary, onDone, onMore)
     }
 }
 
 @Composable
-private fun PlacementResult(probe: TierProbe?, onDone: () -> Unit) {
+private fun PlacementResult(end: EndData.Placement, onStartWith: (String?) -> Unit, onDone: () -> Unit) {
+    val probe = end.probe
     ScreenColumn {
-        Heading("Starting level")
+        Heading("Starting point")
         if (probe == null || probe.answered == 0) {
             Text("No questions were answered, so the starting level is unchanged.")
-        } else {
-            Panel {
-                Text("Level ${probe.estimatedBand()} of ${TierProbe.MAX_BAND}", style = MaterialTheme.typography.titleMedium)
-                Secondary("An estimate from ${probe.answered} ${plural(probe.answered, "question")}, not a test score.")
-                Secondary(
-                    "Recognised ${probe.receptiveCorrect} of ${probe.receptiveTotal}, " +
-                        "recalled ${probe.productiveCorrect} of ${probe.productiveTotal}.",
-                )
-            }
-            Secondary("Words you recalled are counted as already known. The others are simply new.")
+            PrimaryButton("Back to Today", onDone)
+            return@ScreenColumn
         }
-        PrimaryButton("Continue", onDone)
+        val summary = summarise(probe)
+        val theme = summary.themeId?.let { id -> end.topics[id]?.let { id to it } }
+        Panel {
+            Text("Level ${probe.estimatedBand()} of ${TierProbe.MAX_BAND}", style = MaterialTheme.typography.titleMedium)
+            summary.strength?.let { Text("Strength: $it") }
+            Text("Gap: ${summary.gap}")
+            Secondary(
+                "Recognised ${probe.receptiveCorrect} of ${probe.receptiveTotal}, " +
+                    "recalled ${probe.productiveCorrect} of ${probe.productiveTotal}.",
+            )
+            Secondary(summary.uncertainty)
+        }
+        theme?.let { (_, title) -> Text("Suggested first theme: $title, where you missed the most.") }
+        Secondary("Words you recalled are counted as already known. The others are simply new.")
+        PrimaryButton(if (theme == null) "Start learning" else "Start with ${theme.second}", { onStartWith(theme?.first) })
+        LinkButton("Back to Today", onDone)
     }
 }
 

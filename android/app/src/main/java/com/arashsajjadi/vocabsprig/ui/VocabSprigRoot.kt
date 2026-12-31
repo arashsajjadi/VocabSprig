@@ -55,7 +55,9 @@ import com.arashsajjadi.vocabsprig.ui.learn.LearnScreen
 import com.arashsajjadi.vocabsprig.ui.library.LibraryScreen
 import com.arashsajjadi.vocabsprig.ui.library.SenseScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.DeviceSetupScreen
+import com.arashsajjadi.vocabsprig.ui.onboarding.FirstPlanScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.GoalScreen
+import com.arashsajjadi.vocabsprig.ui.onboarding.PlacementScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.PlanScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.RoutineScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.WelcomeScreen
@@ -63,6 +65,7 @@ import com.arashsajjadi.vocabsprig.ui.progress.ProgressScreen
 import com.arashsajjadi.vocabsprig.ui.session.SessionEndScreen
 import com.arashsajjadi.vocabsprig.ui.session.SessionScreen
 import com.arashsajjadi.vocabsprig.ui.settings.SettingsScreen
+import com.arashsajjadi.vocabsprig.ui.today.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
 import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
@@ -192,10 +195,27 @@ fun VocabSprigRoot(graph: AppGraph) {
                         TodayScreen(
                             graph,
                             onStartLesson = { startSession(SessionRequest(collectionId = it)) },
+                            onFirstLesson = { nav.navigate(FirstPlanRoute()) },
                             onReview = { startSession(SessionRequest(reviewOnly = true)) },
                             onContinue = { nav.navigate(SessionRoute(it)) },
-                            onPlacement = ::startPlacement,
+                            onPlacement = { nav.navigate(PlacementRoute) },
                             onEditGoal = { nav.navigate(GoalRoute) },
+                        )
+                    }
+                    composable<PlacementRoute> {
+                        PlacementScreen(
+                            onBegin = ::startPlacement,
+                            onSkip = { nav.navigate(FirstPlanRoute()) { popUpTo<PlacementRoute> { inclusive = true } } },
+                        )
+                    }
+                    composable<FirstPlanRoute> { backStack ->
+                        val theme = backStack.toRoute<FirstPlanRoute>().theme
+                        // The first lesson is the curated one unless the level check pointed elsewhere.
+                        val request = SessionRequest(collectionId = STARTER_COLLECTION.takeIf { theme == null }, theme = theme)
+                        FirstPlanScreen(
+                            graph, request,
+                            onStart = { startSession(request) },
+                            onChangeTopic = { nav.switchTo(Tab.LEARN) },
                         )
                     }
                     composable<LearnRoute> {
@@ -203,7 +223,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             graph,
                             onStartLesson = { collection, theme -> startSession(SessionRequest(collection, theme)) },
                             onReview = { startSession(SessionRequest(reviewOnly = true)) },
-                            onPlacement = ::startPlacement,
+                            onPlacement = { nav.navigate(PlacementRoute) },
                         )
                     }
                     composable<LibraryRoute> { LibraryScreen(graph) { nav.navigate(SenseRoute(it)) } }
@@ -226,6 +246,10 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onMore = {
                                 backToToday()
                                 startSession(SessionRequest())
+                            },
+                            onStartWith = { theme ->
+                                backToToday()
+                                nav.navigate(FirstPlanRoute(theme))
                             },
                         )
                     }
@@ -282,6 +306,8 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(PlanRoute::class) -> "Plan"
         destination.hasRoute(RoutineRoute::class) -> "Routine"
         destination.hasRoute(DeviceSetupRoute::class) -> "Device setup"
+        destination.hasRoute(PlacementRoute::class) -> "Level check"
+        destination.hasRoute(FirstPlanRoute::class) -> "Lesson plan"
         destination.hasRoute(SenseRoute::class) -> "Word"
         destination.hasRoute(SettingsRoute::class) -> "Settings"
         destination.hasRoute(AboutRoute::class) -> "About"

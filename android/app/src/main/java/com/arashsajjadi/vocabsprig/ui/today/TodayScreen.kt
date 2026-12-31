@@ -26,6 +26,7 @@ private data class TodayData(
     val goalTitle: String,
     val openSession: String?,
     val openSessionTitle: String?,
+    val openSessionKind: String?,
     val due: Int,
     val retained: Int,
     val introduced: Int,
@@ -40,6 +41,7 @@ private data class TodayData(
 fun TodayScreen(
     graph: AppGraph,
     onStartLesson: (collectionId: String?) -> Unit,
+    onFirstLesson: () -> Unit,
     onReview: () -> Unit,
     onContinue: (sessionId: String) -> Unit,
     onPlacement: () -> Unit,
@@ -55,6 +57,7 @@ fun TodayScreen(
             goalTitle = goal?.let { graph.content.profile(it.profileId)?.title } ?: "",
             openSession = open?.id,
             openSessionTitle = open?.title,
+            openSessionKind = open?.kind,
             due = graph.learnerDatabase.dao().dueCount(today),
             retained = states.count { it.lifecycle == Lifecycle.RETAINED },
             introduced = states.count { it.instructedAtMs != null },
@@ -75,8 +78,12 @@ fun TodayScreen(
         Secondary(goalLine(today.goalTitle, goal, today.daysLeft))
         if (today.openSession != null) {
             Panel {
-                Text("You have a lesson in progress", style = MaterialTheme.typography.titleMedium)
-                today.openSessionTitle?.let { Secondary(it) }
+                if (today.openSessionKind == "placement") {
+                    Text("Your level check is paused", style = MaterialTheme.typography.titleMedium)
+                } else {
+                    Text("You have a lesson in progress", style = MaterialTheme.typography.titleMedium)
+                    today.openSessionTitle?.let { Secondary(it) }
+                }
             }
             PrimaryButton("Continue", onClick = { onContinue(today.openSession) })
         } else {
@@ -90,7 +97,7 @@ fun TodayScreen(
             when {
                 today.introduced == 0 && today.starter != null -> {
                     Secondary("Your first lesson: ${today.starter.title}. A city flood plan, with five new words.")
-                    PrimaryButton("Start the first lesson", onClick = { onStartLesson(today.starter.id) })
+                    PrimaryButton("Start the first lesson", onClick = onFirstLesson)
                     SecondaryButton("Choose words for me", onClick = { onStartLesson(null) })
                 }
                 else -> {
