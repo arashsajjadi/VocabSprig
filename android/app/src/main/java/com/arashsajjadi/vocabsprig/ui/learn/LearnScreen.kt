@@ -48,6 +48,7 @@ private val SKILLS = listOf(
     Skill.USAGE to "Usage",
     Skill.COLLOCATION to "Collocations",
     Skill.WORD_FORMATION to "Word forms",
+    Skill.PRONUNCIATION to "Speaking",
 )
 
 private val SPOKEN_SKILLS = setOf(Skill.LISTENING, Skill.SPELLING)

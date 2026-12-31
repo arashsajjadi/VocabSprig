@@ -237,6 +237,15 @@ class ContentRepository(
         return (passages + tasks).filter { material -> material.targets.any(senseIds::contains) && material.exerciseIds.isNotEmpty() }
     }
 
+    suspend fun byType(type: ExerciseType): List<Exercise> =
+        dao().exercisesByType(type.code, "practice", 1_000).mapNotNull { it.toExercise() }
+
+    /** The summary tasks of listening passages. */
+    suspend fun listeningSummaries(): List<Exercise> {
+        val listening = dao().allPassages().filter { it.kind == "listening" }.mapTo(mutableSetOf()) { it.id }
+        return byType(ExerciseType.LISTEN_AND_SUMMARISE).filter { it.passageId in listening }
+    }
+
     /** The words each exam or communication task of [profileId] practises, in the profile's task order. */
     suspend fun taskWords(profileId: String): Map<String, Set<String>> {
         val words = dao().productionTasks(profileId).mapNotNull { it.toExercise() }

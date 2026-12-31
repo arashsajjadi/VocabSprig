@@ -23,8 +23,11 @@ object PracticePlan {
 
     val SKILL_TYPES: Map<Skill, List<ExerciseType>> = mapOf(
         Skill.LISTENING to listOf(ExerciseType.LISTEN_AND_CHOOSE, ExerciseType.LISTEN_AND_COMPLETE),
-        Skill.SPELLING to listOf(ExerciseType.DICTATION),
-        Skill.USAGE to listOf(ExerciseType.SENTENCE_BUILDING, ExerciseType.ERROR_CORRECTION),
+        Skill.SPELLING to listOf(ExerciseType.DICTATION, ExerciseType.WORD_RECOGNITION),
+        Skill.USAGE to listOf(ExerciseType.SENTENCE_BUILDING, ExerciseType.ERROR_CORRECTION, ExerciseType.PARAPHRASE),
+        Skill.PRONUNCIATION to listOf(
+            ExerciseType.READ_ALOUD, ExerciseType.REPEAT_AFTER_MODEL, ExerciseType.SHADOWING, ExerciseType.SPOKEN_SENTENCE,
+        ),
         Skill.COLLOCATION to listOf(ExerciseType.COLLOCATION),
         Skill.WORD_FORMATION to listOf(ExerciseType.WORD_FORMATION),
     )

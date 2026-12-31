@@ -47,6 +47,7 @@ import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.learning.TierProbe
 import com.arashsajjadi.vocabsprig.learning.TopicAnswer
 import com.arashsajjadi.vocabsprig.learning.TopicStat
+import kotlin.random.Random
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
@@ -395,9 +396,35 @@ class SessionEngine(
             val types = PracticePlan.types(practice, available, taken)
             if (types.isEmpty()) continue
             taken++
-            steps += types.map { PlannedStep(StepKind.EXERCISE, reason, Purpose.PRACTICE, state.senseId, it) }
+            steps += types.map { type ->
+                if (type.interaction in PRODUCED) {
+                    PlannedStep(StepKind.PRODUCTION, reason, Purpose.PRACTICE, state.senseId, type, targets = listOf(state.senseId))
+                } else {
+                    PlannedStep(StepKind.EXERCISE, reason, Purpose.PRACTICE, state.senseId, type)
+                }
+            }
         }
-        return PracticePlan.order(steps)
+        if (steps.isEmpty() || practice !is Practice.OneSkill) return PracticePlan.order(steps)
+        return when (practice.skill) {
+            // Sound pairs train the ear before the learner speaks.
+            Skill.PRONUNCIATION -> if (canSpeak) soundPairs(reason, input.seed) + steps else steps
+            // A talk or announcement with some of the same words, summarised at the end.
+            Skill.LISTENING -> steps + listOfNotNull(summary(reason, steps.mapNotNullTo(mutableSetOf()) { it.senseId }))
+            else -> steps
+        }
+    }
+
+    private suspend fun soundPairs(reason: Reason, seed: Long): List<PlannedStep> =
+        content.byType(ExerciseType.MINIMAL_PAIRS).shuffled(Random(seed)).take(SOUND_PAIRS).map {
+            PlannedStep(StepKind.EXERCISE, reason, Purpose.PRACTICE, type = it.type, exerciseId = it.id)
+        }
+
+    private suspend fun summary(reason: Reason, words: Set<String>): PlannedStep? {
+        val task = content.listeningSummaries()
+            .maxByOrNull { exercise -> exercise.payload.targets.count(words::contains) }
+            ?.takeIf { exercise -> exercise.payload.targets.any(words::contains) } ?: return null
+        return PlannedStep(StepKind.PRODUCTION, reason, Purpose.PRACTICE, type = task.type, exerciseId = task.id,
+            targets = task.payload.targets.filter(words::contains))
     }
 
     private fun seconds(step: PlannedStep, input: PlanInput): Int = when (step.kind) {
@@ -1142,6 +1169,7 @@ class SessionEngine(
             Skill.USAGE -> "Usage practice"
             Skill.COLLOCATION -> "Collocation practice"
             Skill.WORD_FORMATION -> "Word form practice"
+            Skill.PRONUNCIATION -> "Speaking practice"
             else -> "Extra practice"
         }
     }
@@ -1152,6 +1180,8 @@ class SessionEngine(
     private companion object {
         const val PLACEMENT = "placement"
         const val STALE_SESSION_MS = 12L * 60 * 60 * 1000
+        val PRODUCED = setOf(Interaction.WRITE, Interaction.SPEAK, Interaction.DIALOGUE)
+        const val SOUND_PAIRS = 3
         val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
         val DELAYED_SUBSTITUTES = setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
         const val PENDING = "pending"
@@ -1164,6 +1194,7 @@ class SessionEngine(
         const val MATCHING_ID = "vs.match"
         val AUDIO_REQUIRED = setOf(
             ExerciseType.LISTEN_AND_CHOOSE, ExerciseType.DICTATION, ExerciseType.LISTEN_AND_COMPLETE, ExerciseType.MINIMAL_PAIRS,
+            ExerciseType.REPEAT_AFTER_MODEL, ExerciseType.SHADOWING,
         )
         val json = Json { ignoreUnknownKeys = true }
     }

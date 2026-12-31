@@ -450,6 +450,29 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun skillPracticeReachesSpeakingSummaryAndParaphraseTasks() = runBlocking {
+        goal()
+        val engine = engine()
+        play(engine, (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId)
+            .also { engine.finish(db.dao().recentSessions(1).single().id) }
+        suspend fun practise(skill: Skill, using: SessionEngine = engine()): List<String> {
+            calendar.tick()
+            val session = using.start(SessionRequest(practice = Practice.OneSkill(skill))) as StartResult.Started
+            return play(using, session.sessionId).also { using.finish(session.sessionId) }
+        }
+        val speaking = practise(Skill.PRONUNCIATION)
+        assertEquals(List(3) { "EXERCISE:E20" }, speaking.take(3))
+        assertEquals(listOf("E17", "E18", "E19", "E22", "E17").map { "production:$it" }, speaking.drop(3))
+        val listening = practise(Skill.LISTENING)
+        assertEquals("production:E14", listening.last())
+        val usage = practise(Skill.USAGE)
+        assertTrue("$usage", "production:E09" in usage)
+        val silent = SessionEngine(store, content, db.dao(), calendar, capabilities = { Capabilities(canSpeak = false) })
+        val quiet = practise(Skill.PRONUNCIATION, silent)
+        assertTrue("$quiet", quiet.isNotEmpty() && quiet.none { it.endsWith("E18") || it.endsWith("E19") || it.endsWith("E20") })
+    }
+
+    @Test
     fun aWordJustReadAboutCanBePractisedWithoutCountingAsStudied() = runBlocking {
         goal()
         val engine = engine()
