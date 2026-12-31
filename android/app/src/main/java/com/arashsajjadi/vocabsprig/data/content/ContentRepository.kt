@@ -115,7 +115,8 @@ class ContentRepository(
         return SenseDetail(
             sense = sense,
             studyExamples = dao.examples(sense.id).filter { it.role == "study" }.map { it.text },
-            collocations = dao.collocations(sense.id).map { it.text },
+            // An idiom or set phrase is its own collocation, which tells the learner nothing.
+            collocations = dao.collocations(sense.id).map { it.text }.filterNot { it.equals(sense.lemma, ignoreCase = true) },
             topics = topics.mapNotNull(allTopics::get),
             synonyms = synonyms,
         )
