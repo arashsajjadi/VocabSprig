@@ -229,7 +229,13 @@ fun VocabSprigRoot(graph: AppGraph) {
                     }
                     composable<LibraryRoute> { LibraryScreen(graph) { nav.navigate(SenseRoute(it)) } }
                     composable<ProgressRoute> { ProgressScreen(graph) }
-                    composable<SenseRoute> { SenseScreen(graph, it.toRoute<SenseRoute>().senseId) { nav.popBackStack() } }
+                    composable<SenseRoute> {
+                        SenseScreen(
+                            graph, it.toRoute<SenseRoute>().senseId,
+                            onBack = { nav.popBackStack() },
+                            onOpen = { other -> nav.navigate(SenseRoute(other)) },
+                        )
+                    }
                     composable<SessionRoute> { backStack ->
                         val id = backStack.toRoute<SessionRoute>().sessionId
                         SessionScreen(

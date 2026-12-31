@@ -67,6 +67,9 @@ interface ContentDao {
     @Query("$SENSE_SELECT ORDER BY l.lookup, s.sortKey LIMIT :limit OFFSET :offset")
     suspend fun sensePage(limit: Int, offset: Int): List<SenseRow>
 
+    @Query("SELECT * FROM source WHERE id = :id")
+    suspend fun source(id: String): SourceEntity?
+
     @Query("SELECT COUNT(*) FROM sense")
     suspend fun senseCount(): Int
 

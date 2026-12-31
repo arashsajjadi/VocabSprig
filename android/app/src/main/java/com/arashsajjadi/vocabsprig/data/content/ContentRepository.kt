@@ -94,6 +94,16 @@ class ContentRepository(private val context: Context, private val learnerDao: Le
         )
     }
 
+    /** Other meanings of the same word, so one meaning is never taken for the whole word. */
+    suspend fun otherMeanings(sense: Sense): List<Sense> =
+        if (sense.overlay) emptyList() else dao().sensesByLemma(sense.lemma.lowercase()).filter { it.id != sense.id }.map { it.toSense() }
+
+    suspend fun sourceOf(sense: Sense): SourceEntity? {
+        if (sense.overlay) return null
+        val row = dao().sense(sense.id) ?: return null
+        return dao().source(row.sourceId)
+    }
+
     suspend fun topics(): List<TopicEntity> = dao().topics()
 
     suspend fun profiles(): List<ProfileEntity> = dao().profiles()
