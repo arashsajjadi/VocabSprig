@@ -1,0 +1,52 @@
+# How VocabSprig teaches, and why
+
+## What the app measures
+
+Each meaning of a word is tracked on its own, with two separate memories: **recognising** it and
+**producing** it. Listening, spelling, collocation, register and pronunciation are recorded as their own
+skills, so an easy multiple-choice answer never counts as being able to use a word.
+
+A word counts as **newly retained** only when all of this is true:
+
+- you did not already know it when you first met it (checked before teaching);
+- you recalled it correctly, without help, on three different study days;
+- at least one of those was you producing the word yourself;
+- you also got a fresh question right at least 168 hours after first learning it;
+- you have not since failed it without recovering.
+
+Retries, answers after a hint, free writing and other unmarked practice never count toward this. A later
+miss removes the current credit until you recall the word again on a later day; the first achievement stays
+in your history.
+
+## Scheduling
+
+Reviews use **FSRS-6**, ported from [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs) 6.3.5 with
+its default parameters, no random fuzz (so two of your devices agree on dates) and a default desired
+retention of 0.90 that you can change. The port is checked against reference results from py-fsrs and
+[fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs).
+
+## Planning a lesson
+
+Due reviews come first. Then the app asks about words before teaching them, so words you already know are
+not taught again. New words arrive in small groups. A topic is treated as weak only after enough first
+attempts show it, and every fifth theme choice checks a topic that has not been looked at lately.
+
+The optional starting-level check steps through frequency bands. It is a quick estimate to choose where new
+words start; it is not a calibrated computerised adaptive test and not a test score.
+
+## The research behind the design
+
+| Design choice | Source | How far it goes |
+|---|---|---|
+| Spread practice over days | Kim, S. K., & Webb, S. (2022). The effects of spaced practice on second language learning: A meta-analysis. *Language Learning, 72*(1), 269–319. [doi:10.1111/lang.12479](https://doi.org/10.1111/lang.12479) | 48 experiments: spacing helped, and longer gaps did better than shorter ones on delayed tests. It does not prove this app's exact schedule. |
+| Recall successfully on several separate days | Rawson, K. A., & Dunlosky, J. (2022). Successive relearning: An underexplored but potent technique for obtaining and maintaining knowledge. *Current Directions in Psychological Science, 31*(4), 362–368. [doi:10.1177/09637214221100484](https://doi.org/10.1177/09637214221100484) | A review of evidence for relearning across sessions. The three-day rule is our choice. |
+| Words differ in how widely they are known | Brysbaert, M., Keuleers, E., & Mandera, P. (2021). Which words do English non-native speakers know? *Second Language Research, 37*(2), 207–231. [doi:10.1177/0267658320934526](https://doi.org/10.1177/0267658320934526) | Background only. The app orders words by the goal and by wordfreq frequency; none of these norms are included. |
+| What a calibrated vocabulary test would need | Tseng, W.-T. (2016). Measuring English vocabulary size via computerized adaptive testing. *Computers & Education, 97*, 69–85. [doi:10.1016/j.compedu.2016.02.018](https://doi.org/10.1016/j.compedu.2016.02.018) | Explains why the starting check is only an estimate: our items are not calibrated. |
+| Gentle, self-directed motivation | Sailer, M., & Homner, L. (2020). The gamification of learning: A meta-analysis. *Educational Psychology Review, 32*, 77–112. [doi:10.1007/s10648-019-09498-w](https://doi.org/10.1007/s10648-019-09498-w); Li, L., Hew, K. F., & Du, J. (2024). Gamification enhances student intrinsic motivation, perceptions of autonomy and relatedness, but minimal impact on competency. *Educational Technology Research and Development, 72*, 765–796. [doi:10.1007/s11423-023-10337-7](https://doi.org/10.1007/s11423-023-10337-7) | About motivation, not language gains. |
+| Show streaks carefully | Silverman, J., & Barasch, A. (2023). On or off track: How (broken) streaks affect consumer decisions. *Journal of Consumer Research, 49*(6), 1095–1117. [doi:10.1093/jcr/ucac029](https://doi.org/10.1093/jcr/ucac029) | About engagement with logged behaviour, not learning. |
+
+## What is not established
+
+The one-week check, the three study days, the size of a lesson and the other thresholds are design choices,
+not published guarantees. Nothing in the app predicts an exam result, and no study has tested VocabSprig
+itself.
