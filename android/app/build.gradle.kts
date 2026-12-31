@@ -157,5 +157,7 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Screens are tested on the JVM; the manifest entry exists only in debug builds.
     testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
