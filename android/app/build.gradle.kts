@@ -35,6 +35,19 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // The release build measured by :benchmark. Signed with the debug key and installed beside the
+        // release; never distributed.
+        create("benchmark") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".benchmark"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            // A baseline profile has to name classes as written, so recording one builds without R8.
+            if (providers.gradleProperty("recordProfile").isPresent) {
+                isMinifyEnabled = false
+                isShrinkResources = false
+            }
+        }
     }
 
     compileOptions {
@@ -53,6 +66,9 @@ android {
         // Speech ships for 32- and 64-bit ARM and x86-64; 32-bit x86 devices are practically extinct.
         jniLibs.excludes += setOf("**/x86/libsherpa-onnx-jni.so", "**/x86/libonnxruntime.so")
     }
+
+    // The measured build compiles the same code as the release.
+    sourceSets.getByName("benchmark").kotlin.directories.add("src/release/java")
 
     testOptions {
         // Robolectric tests open the real packaged content through Room.
@@ -210,6 +226,7 @@ dependencies {
     implementation(libs.litertlm)
     implementation(variantOf(libs.sherpa.onnx) { artifactType("aar") })
     implementation(libs.commons.compress)
+    implementation(libs.androidx.profileinstaller) // Installs the baseline profile outside Play.
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 

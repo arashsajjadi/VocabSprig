@@ -29,3 +29,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "VocabSprig"
 include(":app")
+include(":benchmark")

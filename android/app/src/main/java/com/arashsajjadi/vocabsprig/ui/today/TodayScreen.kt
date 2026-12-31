@@ -1,6 +1,7 @@
 package com.arashsajjadi.vocabsprig.ui.today
 
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +70,8 @@ fun TodayScreen(
 ) {
     val data by loadOnResume { load(graph) }
     val activity = LocalActivity.current
+    // Marks the first frame with real content, which startup measurements wait for.
+    ReportDrawnWhen { data != null }
     val today = data ?: return LoadingState()
     val goal = today.goal
     ScreenColumn {
