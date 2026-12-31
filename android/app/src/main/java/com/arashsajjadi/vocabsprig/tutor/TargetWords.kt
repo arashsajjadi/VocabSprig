@@ -8,11 +8,11 @@ data class TargetWord(val lemma: String, val forms: List<String> = emptyList(), 
     fun usedIn(text: String): Boolean {
         val words = Grader.words(text)
         if ((listOf(lemma) + forms).any { form -> appears(Grader.words(form), words) }) return true
-        // A regular ending the catalogue does not list, such as "congestions", is still an attempt at the word,
-        // so the tutor judges it instead of saying the word is missing.
-        val single = Grader.words(lemma).singleOrNull() ?: return false
-        val endings = regularForms(single)
-        return words.any { it in endings }
+        // A regular ending that is not listed, such as "congestions" or "chilled out" from an imported list, is
+        // still an attempt at the word, so it is judged instead of being reported missing.
+        val parts = Grader.words(lemma)
+        if (parts.isEmpty() || !parts.drop(1).all { it in PARTICLES }) return false
+        return regularForms(parts[0]).any { appears(listOf(it) + parts.drop(1), words) }
     }
 
     /**
@@ -26,6 +26,13 @@ data class TargetWord(val lemma: String, val forms: List<String> = emptyList(), 
             Grader.words(it).firstOrNull()
         }
         return Grader.words(text).firstOrNull { it == parts[0] || it in verbs }
+    }
+
+    /** Where the word, or the first word of one of its forms, stands among [words]. */
+    fun positions(words: List<String>): Set<Int> {
+        val heads = (listOf(lemma) + forms).mapNotNullTo(mutableSetOf()) { Grader.words(it).firstOrNull() }
+        Grader.words(lemma).firstOrNull()?.let { heads += regularForms(it) }
+        return words.indices.filterTo(mutableSetOf()) { words[it] in heads }
     }
 
     private fun regularForms(word: String): Set<String> = buildSet {

@@ -101,11 +101,11 @@ fun SettingsScreen(
         NavRow("Voices and speech", onSpeech, "Optional embedded voices and offline recognition")
         NavRow("Check your phone", onDevice, "Offline voice and storage")
 
-        SectionTitle("Tutor")
-        NavRow("Tutor model", onTutorModel, "Add, test or remove the optional on-device model")
+        SectionTitle("Sentence checker")
+        NavRow("Checker model", onTutorModel, "Add, test or remove the optional on-device model")
         SwitchRow(
-            "Keep tutor threads", settings.tutorHistory, { on -> update { it.copy(tutorHistory = on) } },
-            detail = "Off: new messages are forgotten when you leave the thread.",
+            "Keep checked sentences", settings.tutorHistory, { on -> update { it.copy(tutorHistory = on) } },
+            detail = "Off: your sentences and feedback are forgotten when you leave.",
         )
 
         SectionTitle("Your day")

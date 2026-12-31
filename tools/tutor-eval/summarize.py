@@ -9,10 +9,12 @@ from pathlib import Path
 
 GATES = {
     "Valid 1st (≥99%)": "Structured record valid on the first attempt",
-    "Usage (≥90%)": "Target-word usage judged correctly",
+    "Word use (≥90%)": "Word use judged correctly",
     "False fix (≤5%)": "Mandatory corrections of acceptable text",
+    "Harmful": "Any of the above (harmful feedback)",
+    "Missed": "Faulty text passed as correct (missed errors)",
+    "Unsure": "Abstained (said it was unsure)",
 }
-BULLETS = {"Missed errors": "Errors missed", "Exact fix": "Corrections that match a reference exactly"}
 OVERALL = {"Passed": "Passed", "Invalid": "Record still invalid after one retry", "Errors": "Run errors"}
 
 
@@ -29,9 +31,6 @@ def summary(directory):
     for name, label in {**GATES, **OVERALL}.items():
         match = re.search(rf"^\| {re.escape(label)} \|(?: [^|]*\|)? ([^|]*) \|$", report, re.M)
         cells[name] = short(match.group(1).strip()) if match else "—"
-    for name, label in BULLETS.items():
-        match = re.search(rf"^- {re.escape(label)}[^:]*: (.*)$", report, re.M)
-        cells[name] = short(match.group(1)) if match else "—"
     try:
         started, finished = (datetime.fromisoformat(run[k].replace("Z", "+00:00")) for k in ("started", "finished"))
         cells["Minutes"] = f"{(finished - started).total_seconds() / 60:.0f}"

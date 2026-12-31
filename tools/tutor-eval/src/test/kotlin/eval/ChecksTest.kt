@@ -1,57 +1,62 @@
 package eval
 
-import com.arashsajjadi.vocabsprig.tutor.TargetWord
+import com.arashsajjadi.vocabsprig.tutor.Assessment
+import com.arashsajjadi.vocabsprig.tutor.Evaluation
+import com.arashsajjadi.vocabsprig.tutor.Formality
+import com.arashsajjadi.vocabsprig.tutor.Judgement
+import com.arashsajjadi.vocabsprig.tutor.Outcome
+import com.arashsajjadi.vocabsprig.tutor.SenseMatch
+import com.arashsajjadi.vocabsprig.tutor.WordClass
+import com.arashsajjadi.vocabsprig.tutor.Wording
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChecksTest {
     @Test
-    fun ideasMatchStemsButShortWordsOnlyWhole() {
-        assertTrue(Checks.mentions("You conclude it.", "conclud"))
-        assertTrue(Checks.mentions("Use the -ing form: swimming.", "-ing"))
-        assertFalse(Checks.mentions("Now it is here.", "no"))
-        assertTrue(Checks.mentions("It isn’t possible.", "isn't"))
-        assertEquals("b|c", Checks.missingIdea("a only", "a;b|c"))
-        assertNull(Checks.missingIdea("anything", "-"))
-    }
-
-    @Test
-    fun theRightFormMustComeFirst() {
-        assertTrue(Checks.rightFirst("Say \"many people\", not \"much people\".", "many people", "much people"))
-        assertFalse(Checks.rightFirst("\"Much people\" is fine; many people too.", "many people", "much people"))
-        assertTrue(Checks.rightFirst("Use \"didn't use to\".", "didn't use to", "didn't used to"))
-        assertTrue(Checks.rightFirst("'Between you and me' is correct.", "between you and me", "between you and I"))
-        assertFalse(Checks.rightFirst("The isn't form.", "is", "are"))
-    }
-
-    @Test
     fun aMissingFinalStopIsNotADifferentCorrection() {
-        assertTrue(Checks.sameCorrection("She’s here", "She's here."))
-        assertFalse(Checks.sameCorrection("She was here.", "She is here."))
+        assertTrue(Checks.sameCorrection("It's fine", "It’s fine."))
+        assertTrue(!Checks.sameCorrection("It's fine.", "Its fine."))
+    }
+
+    private fun judged(corrected: String? = null, usedAs: WordClass = WordClass.VERB) = Assessment.Judged(
+        Evaluation(
+            usedAs, SenseMatch.INTENDED, Judgement.CORRECT, Wording.NATURAL, Formality.NEUTRAL,
+            correctionRequired = corrected != null, correctedSentence = corrected, meaningPreserved = true,
+            explanation = "-", optionalImprovement = null,
+        ),
+        "model", "prompts",
+    )
+
+    @Test
+    fun verdictsAreGradedByWhatTheLearnerIsTold() {
+        fun grade(expect: Expect, outcome: Outcome, assessment: Assessment = judged()) =
+            Checks.grade(expect, assessment, outcome).first
+
+        assertEquals("pass", grade(Expect.NoChange, Outcome.CORRECT))
+        assertEquals("fail", grade(Expect.NoChange, Outcome.NEEDS_CHANGE, judged("x")))
+        assertEquals("abstain", grade(Expect.NoChange, Outcome.UNSURE))
+        assertEquals("pass", grade(Expect.Unclear, Outcome.UNSURE))
+        assertEquals("pass", grade(Expect.Usage(correct = false), Outcome.OTHER_MEANING))
+        assertEquals("fail", grade(Expect.OtherClass("verb"), Outcome.NEEDS_CHANGE, judged("x")))
+        assertEquals("pass", grade(Expect.OtherClass("verb"), Outcome.OTHER_CLASS))
+        assertEquals("fail", grade(Expect.OtherClass("noun"), Outcome.OTHER_CLASS))
     }
 
     @Test
-    fun practiceRequestsMustNotGiveTheAnswer() {
-        val targets = listOf(TargetWord("allocate", listOf("allocated", "allocates")))
-        assertNull(Checks.practiceProblem("Write one sentence using allocate about your week.", targets))
-        assertNotNull(Checks.practiceProblem("Write a sentence with allocate. For example, I allocate time.", targets))
-        assertNotNull(Checks.practiceProblem("Use allocate in a sentence. The city allocated new funds.", targets))
-        assertNotNull(Checks.practiceProblem("Allocate is a useful word.", targets))
-        assertNotNull(Checks.practiceProblem("Write a sentence about your day.", targets))
-    }
+    fun correctionsMustMatchOrGoToReview() {
+        val expect = Expect.Correction(listOf("She has filed it."), usedAs = "verb")
+        fun grade(assessment: Assessment) = Checks.grade(expect, assessment, Outcome.NEEDS_CHANGE).first
 
-    @Test
-    fun answersWithoutAClosingMarkLookCutOff() {
-        assertTrue(Checks.cutOff("Lend means to"))
-        assertFalse(Checks.cutOff("Yes, both are fine."))
+        assertEquals("pass", grade(judged("She has filed it")))
+        assertEquals("review", grade(judged("She had filed it.")))
+        assertEquals("fail", grade(judged("She has filed it.", usedAs = WordClass.NOUN)))
+        assertEquals("fail", Checks.grade(expect, judged(), Outcome.CORRECT).first)
     }
 
     @Test
     fun aShareCarriesItsInterval() {
-        assertEquals("100.0% (4 of 4; 95% CI 51.0%–100.0%)", Share(4, 4).toString())
+        assertEquals("— (n = 0)", Share(0, 0).toString())
+        assertEquals("50.0% (5 of 10; 95% CI 23.7%–76.3%)", Share(5, 10).toString())
     }
 }

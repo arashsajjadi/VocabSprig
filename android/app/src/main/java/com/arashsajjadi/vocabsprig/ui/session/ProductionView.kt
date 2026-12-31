@@ -58,7 +58,7 @@ fun ProductionView(
     position: Int,
     canSpeak: Boolean,
     model: SessionViewModel,
-    onAskTutor: ((TutorHandoff) -> Unit)?,
+    onCheckWriting: ((TutorHandoff) -> Unit)?,
     modifier: Modifier,
 ) {
     val exercise = item.exercise
@@ -160,11 +160,9 @@ fun ProductionView(
                     }
                     val target = item.targets.firstOrNull()
                     val written = if (dialogue) replies.joinToString(" ") else text
-                    if (onAskTutor != null && target != null && !speaking && written.isNotBlank()) {
-                        LinkButton("Check my sentence with the tutor", {
-                            onAskTutor(
-                                TutorHandoff(target.id, exercise = payload.prompt, attempt = written.trim(), checkAttempt = true),
-                            )
+                    if (onCheckWriting != null && target != null && !speaking && written.isNotBlank()) {
+                        LinkButton("Check my writing", {
+                            onCheckWriting(TutorHandoff(target.id, task = payload.prompt, attempt = written.trim()))
                         })
                     }
                 }

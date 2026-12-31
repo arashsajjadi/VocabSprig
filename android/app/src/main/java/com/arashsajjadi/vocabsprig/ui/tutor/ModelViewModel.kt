@@ -116,10 +116,10 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
                 val outcome = tutor.optimiser.run(model, retest) { step -> _ui.update { it.copy(testing = step) } }
                 when (outcome) {
                     is OptimiseOutcome.Done ->
-                        "Ready. The tutor uses the ${processor(outcome.tuning.compute)}."
+                        "Ready. The checker uses the ${processor(outcome.tuning.compute)}."
                     is OptimiseOutcome.Deferred -> outcome.reason
                     is OptimiseOutcome.NothingWorked ->
-                        "No setup answered the test questions correctly, so the tutor stays on the main processor."
+                        "No setup judged the test sentences correctly, so the checker stays on the main processor."
                 }
             } catch (cancelled: CancellationException) {
                 _ui.update { it.copy(testing = null, message = "Testing stopped.") }
@@ -127,7 +127,7 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
             } catch (interrupted: TutorInterrupted) {
                 interrupted.message
             } catch (failure: Exception) {
-                "Testing failed. The tutor stays on the main processor."
+                "Testing failed. The checker stays on the main processor."
             }
             _ui.update { it.copy(testing = null, message = message) }
             refresh()

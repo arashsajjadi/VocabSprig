@@ -7,14 +7,14 @@ object InputGuard {
     /** The longest writing checked at once: more would not reach the model whole. */
     const val MAX_CHECK_CHARS = 1600
 
-    /** Phrases that call for a person, not a language tutor. */
+    /** Phrases that call for a person, not a writing check. */
     private val crisis = listOf("kill myself", "end my life", "hurt myself", "harm myself", "want to die")
 
     /** These words alone are vocabulary a learner may ask about; near "I" or "my" they are about the writer. */
     private val personal = Regex("\\b(i|my)\\b[^.!?\\n]{0,40}\\b(suicid(e|al)|self[- ]harm)")
 
     const val SUPPORT_REPLY =
-        "It sounds like you may be going through something serious. I am only a language tutor, but you deserve " +
+        "It sounds like you may be going through something serious. This app only helps with English, but you deserve " +
             "real support: please talk to someone you trust or contact your local emergency number or a crisis line now."
 
     /** Why the message cannot be sent, or null when it can. */

@@ -1,2 +1,0 @@
-allocate ~ Test me on this word.
-resilient ~ Quiz me on this word.

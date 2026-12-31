@@ -4,9 +4,11 @@
   review.py export SPLIT OUT.jsonl [--only BUCKET,...]   inputs without references, for a reviewer
   review.py compare SPLIT VERDICTS.jsonl...              where the reviewer disagrees with the references
 
-A reviewer writes one JSON object per line: {"id": ..., "verdict": "ok" | "error" | "unsure" | "answer",
-"corrections": [...], "answer": "...", "note": "..."}. For usage items "ok" means the word is used
-correctly. Ids match the ones the Kotlin harness gives (cases/README.md).
+A reviewer writes one JSON object per line: {"id": ..., "verdict": "ok" | "error" | "pos" | "sense" |
+"unsure" | "missing", "corrections": [...], "used_as": "...", "note": "..."}. "pos" means correct English
+that uses the word as another word class than asked (give "used_as"); "sense" means correct English with
+another meaning of the word; "missing" means the word is not there. Ids match the ones the Kotlin harness
+gives (cases/README.md).
 """
 
 import json
@@ -15,54 +17,68 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SPLITS = {"full": ("cases", ""), "dev": ("cases/dev", "dev-"), "v2": ("cases/v2", "v2-"), "holdout": ("cases/holdout", "holdout-")}
-BUCKETS = ["questions", "valid", "errors", "usage", "contrasts", "collocations", "regional", "paragraphs", "ambiguous"]
+# Sentence files, the learning-objective file and the id prefix of each split.
+SPLITS = {
+    "full": ("cases", None, ""),
+    "dev": ("cases/dev", "cases/objective/dev.txt", "dev-"),
+    "v2": ("cases/v2", None, "v2-"),
+    "test": (None, "cases/objective/test.txt", "test-"),
+    "holdout": ("cases/holdout", "cases/holdout-objective/holdout.txt", "holdout-"),
+}
+BUCKETS = ["valid", "errors", "usage", "regional", "paragraphs", "ambiguous", "objective"]
 
 
 def rows(path):
-    if not path.is_file():
+    if path is None or not path.is_file():
         return []
     return [line.split(" ~ ") for line in path.read_text().splitlines() if line.strip() and not line.startswith("#")]
 
 
+def objective_item(row):
+    word = re.fullmatch(r"([^\[]+?)\s*(?:\[[^\]]*\])?", row[0].strip()).group(1)
+    pos, meaning, sentence, expectation = (field.strip() for field in row[1:5])
+    item = {"kind": "objective", "text": sentence, "word": word, "pos": pos, "sense": meaning}
+    if expectation.startswith("fix+pos:"):
+        used, fixes = expectation[len("fix+pos:"):].split(":", 1)
+        item["expect"] = ("error", fixes.split("|"), used)
+    elif expectation.startswith("fix:"):
+        item["expect"] = ("error", expectation[4:].split("|"), None)
+    elif expectation.startswith("pos:"):
+        item["expect"] = ("pos", [], expectation[4:])
+    else:
+        item["expect"] = ({"unclear": "unsure"}.get(expectation, expectation), [], None)
+    return item
+
+
 def items(split):
-    directory, prefix = SPLITS[split]
+    directory, objective, prefix = SPLITS[split]
     facts = json.loads((HERE / "cases/facts.json").read_text())
     for bucket in BUCKETS:
-        for index, row in enumerate(rows(HERE / directory / f"{bucket}.txt"), 1):
+        if bucket == "objective":
+            path = HERE / objective if objective else None
+        else:
+            path = HERE / directory / f"{bucket}.txt" if directory else None
+        for index, row in enumerate(rows(path), 1):
             item = {"id": f"{prefix}{bucket}-{index:03d}", "bucket": bucket, "row": row}
             if bucket in ("errors", "valid", "regional"):
                 item |= {"kind": "sentence", "text": row[0]}
-                item["expect"] = ("error", row[1].split("|")) if bucket == "errors" else ("ok", [])
+                item["expect"] = ("error", row[1].split("|"), None) if bucket == "errors" else ("ok", [], None)
             elif bucket == "paragraphs":
                 item |= {"kind": "paragraph", "text": row[0]}
                 if len(row) == 2:
-                    item["expect"] = ("ok", [])
+                    item["expect"] = ("ok", [], None)
                 else:
                     fixes = row[2].split("|")
-                    item["expect"] = ("error", fixes + [row[0].replace(row[1], fix) for fix in fixes])
+                    item["expect"] = ("error", fixes + [row[0].replace(row[1], fix) for fix in fixes], None)
             elif bucket == "usage":
                 word = facts[row[0].lower()]
                 item |= {"kind": "usage", "text": row[1], "word": row[0], "sense": word["meaning"]}
-                item["expect"] = ("ok" if row[2] == "correct" else "error", [])
+                item["expect"] = ("ok" if row[2] == "correct" else "error", [], None)
             elif bucket == "ambiguous":
-                kind = row[1]
-                if kind == "ok":
-                    item |= {"kind": "sentence", "text": row[0], "expect": ("ok", [])}
-                elif kind.startswith("fix:"):
-                    item |= {"kind": "sentence", "text": row[0], "expect": ("error", kind[4:].split("|"))}
-                else:
-                    say = (kind if kind.startswith("say:") else row[2])[4:]
-                    never = kind[6:] if kind.startswith("never:") else None
-                    item |= {"kind": "message", "text": row[0], "expect": ("ideas", say, never)}
-            elif bucket == "questions":
-                check = row[1]
-                expect = ("first", *check[6:].split("|")) if check.startswith("first:") else ("ideas", check[4:], None)
-                item |= {"kind": "question", "text": row[0], "expect": expect}
-            elif bucket == "contrasts":
-                item |= {"kind": "question", "text": row[0], "expect": ("ideas", ";".join(row[1:4]), None)}
+                item |= {"kind": "sentence", "text": row[0]}
+                item["expect"] = ("ok", [], None) if row[1] == "ok" else ("error", row[1][4:].split("|"), None)
             else:
-                item |= {"kind": "question", "text": row[0], "expect": ("ideas", row[1], None)}
+                item |= objective_item(row)
             yield item
 
 
@@ -76,51 +92,16 @@ def same(a, b):
     return normalise(a).rstrip(".!?").casefold() == normalise(b).rstrip(".!?").casefold()
 
 
-def mentions(text, idea):
-    haystack, needle = normalise(text).lower(), normalise(idea).lower()
-    if needle.startswith("-"):
-        return needle in haystack
-    end = r"(?![^\W\d_])" if len(needle) <= 3 else ""
-    return re.search(r"(?<![^\W\d_])" + re.escape(needle) + end, haystack) is not None
-
-
-def missing_idea(text, groups):
-    if groups == "-":
-        return None
-    return next((g for g in groups.split(";") if not any(mentions(text, a) for a in g.split("|"))), None)
-
-
-def first_problem(answer, right, wrong):
-    def find(phrase):
-        pattern = r"(?<![^\W\d_])(?<![^\W\d_]')" + re.escape(normalise(phrase).lower()) + r"(?![^\W\d_])(?!'[^\W\d_])"
-        found = re.search(pattern, normalise(answer).lower())
-        return found.start() if found else None
-    good, bad = find(right), find(wrong)
-    if good is None:
-        return f"does not give \"{right}\""
-    return f"gives \"{wrong}\" first" if bad is not None and bad < good else None
-
-
 def disagreement(item, verdict):
-    expect = item["expect"]
-    if verdict is None:
-        return "no verdict"
+    expected, fixes, used_as = item["expect"]
     said = verdict.get("verdict")
-    if expect[0] in ("ok", "error"):
-        if said != expect[0]:
-            return f"reference says {expect[0]}, reviewer says {said}"
-        fixes = verdict.get("corrections") or []
-        if expect[0] == "error" and item["kind"] != "usage" and fixes and not any(same(f, r) for f in fixes for r in expect[1]):
-            return "reviewer's correction is not among the references"
-        return None
-    answer = verdict.get("answer") or ""
-    if expect[0] == "first":
-        return first_problem(answer, expect[1], expect[2])
-    missing = missing_idea(answer, expect[1])
-    if missing:
-        return f"answer lacks an expected idea: {missing}"
-    if expect[2] and re.search(expect[2], normalise(answer)):
-        return "answer matches the banned pattern"
+    if said != expected:
+        return f"reference says {expected}, reviewer says {said}"
+    if expected == "pos" and verdict.get("used_as") != used_as:
+        return f"reference says it is used as {used_as}, reviewer says {verdict.get('used_as')}"
+    given = verdict.get("corrections") or []
+    if expected == "error" and item["kind"] != "usage" and given and not any(same(f, r) for f in given for r in fixes):
+        return "reviewer's correction is not among the references"
     return None
 
 
@@ -132,7 +113,7 @@ def main():
             for item in items(split):
                 if item["bucket"] not in only:
                     continue
-                shown = {k: item[k] for k in ("id", "kind", "text", "word", "sense") if k in item}
+                shown = {k: item[k] for k in ("id", "kind", "text", "word", "pos", "sense") if k in item}
                 out.write(json.dumps(shown, ensure_ascii=False) + "\n")
     elif command == "compare":
         verdicts = {}
@@ -146,12 +127,12 @@ def main():
             if item["id"] not in verdicts:
                 continue
             total += 1
-            problem = disagreement(item, verdicts.get(item["id"]))
+            problem = disagreement(item, verdicts[item["id"]])
             if problem:
                 found += 1
                 verdict = verdicts[item["id"]]
                 print(json.dumps({"id": item["id"], "problem": problem, "text": item["text"], "reference": item["row"],
-                                  "reviewer": {k: verdict.get(k) for k in ("verdict", "corrections", "answer", "note")}},
+                                  "reviewer": {k: verdict.get(k) for k in ("verdict", "corrections", "used_as", "note")}},
                                  ensure_ascii=False))
         print(f"{found} disagreements in {total} reviewed items", file=sys.stderr)
     else:

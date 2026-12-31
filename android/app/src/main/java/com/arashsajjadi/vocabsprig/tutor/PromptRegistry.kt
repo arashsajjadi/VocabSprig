@@ -3,29 +3,19 @@ package com.arashsajjadi.vocabsprig.tutor
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Output caps: routine prose, structured evaluation and a requested longer explanation. */
+/** Output caps: short prose and a structured evaluation. */
 object OutputCap {
     const val PROSE = 96
-    const val EVALUATION = 192
-    const val DETAILED = 256
+    const val EVALUATION = 256
 }
 
+/** The model's only jobs: judge the learner's writing and answer about that judgement. */
 enum class TutorTask(val key: String, val maxOutputTokens: Int = OutputCap.PROSE, val format: String = "prose") {
     GREET("greet_local"),
-    EXPLAIN_WORD("explain_word"),
-    COMPARE_WORDS("compare_words"),
-    CHECK_GRAMMAR("check_grammar"),
-    EXPLAIN_COLLOCATION("explain_collocation"),
-    PRACTICE("generate_challenge"),
     EVALUATE_SENTENCE("evaluate_sentence", OutputCap.EVALUATION, "sentence_record"),
     EVALUATE_PARAGRAPH("evaluate_paragraph", OutputCap.EVALUATION, "paragraph_record"),
     VERIFY_CORRECTION("verify_correction", OutputCap.PROSE, "verdict_record"),
-    SIMPLIFY("simplify_explanation"),
-    EXPLAIN_DIFFERENTLY("explain_differently"),
-    CHECK_UNDERSTANDING("check_understanding"),
-    DETAILED("explain_word", OutputCap.DETAILED, "detailed"),
     FOLLOW_UP("follow_up"),
-    CHAT("free_tutor_chat"),
 }
 
 @Serializable

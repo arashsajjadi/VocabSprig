@@ -61,9 +61,9 @@ fun AboutScreen(graph: AppGraph, onNotices: () -> Unit) {
         ValueRow("Exercise templates", TEMPLATE_REVISION)
         ValueRow("Voice", shown.voice)
         ValueRow("Speech recognition", shown.recogniser)
-        ValueRow("On-device tutor", shown.tutor)
-        shown.processor?.let { ValueRow("Tutor runs on", it) }
-        ValueRow("Tutor instructions", graph.tutor.promptVersion)
+        ValueRow("Sentence checker model", shown.tutor)
+        shown.processor?.let { ValueRow("Checker runs on", it) }
+        ValueRow("Checker instructions", graph.tutor.promptVersion)
         Secondary("Runs entirely on this phone. The app has no internet permission.")
 
         SectionTitle("Links")

@@ -77,7 +77,7 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
         SecondaryButton("Show recovery key", {
             act { keyCode = withContext(Dispatchers.IO) { graph.sync.keys.primaryOrCreate().code() } }
         })
-        SwitchRow("Include tutor conversations", includeChats, { includeChats = it })
+        SwitchRow("Include checked sentences", includeChats, { includeChats = it })
         ExportControls(
             graph, TransferKind.BACKUP, suggestedTitle = "VocabSprig backup ${LocalDate.now()}",
             shareLabel = "Share backup",
@@ -97,8 +97,8 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
             Secondary("Deleting also removes the copy kept to undo your last restore.")
         }
         if (contents.chats.isNotEmpty()) {
-            NavRow("Delete tutor conversations", {
-                deleting = Deletion("Delete all tutor conversations?", "This can't be undone.") {
+            NavRow("Delete checked sentences", {
+                deleting = Deletion("Delete all checked sentences?", "This can't be undone.") {
                     graph.sync.data.deleteConversations(contents.chats)
                 }
             }, count(contents.chats.size, "conversation"))
@@ -118,7 +118,7 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
             })
         }
         if (contents.chats.isEmpty() && contents.lists.isEmpty() && contents.words.isEmpty()) {
-            Secondary("No lists, own words or tutor conversations yet.")
+            Secondary("No lists, own words or checked sentences yet.")
         }
 
         SectionTitle("Erase")

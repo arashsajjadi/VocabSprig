@@ -74,14 +74,14 @@ fun QuestionView(
     position: Int,
     canSpeak: Boolean,
     model: SessionViewModel,
-    onAskTutor: ((TutorHandoff) -> Unit)?,
+    onCheckWriting: ((TutorHandoff) -> Unit)?,
     modifier: Modifier,
 ) {
     val exercise = item.exercise
     val interaction = exercise.type.interaction
     if (interaction == Interaction.WRITE || interaction == Interaction.SPEAK || interaction == Interaction.DIALOGUE) {
         val production = ItemView.Production(exercise, item.state, listOfNotNull(item.sense), item.passage)
-        ProductionView(graph, production, position, canSpeak, model, onAskTutor, modifier)
+        ProductionView(graph, production, position, canSpeak, model, onCheckWriting, modifier)
         return
     }
     // Keyed by item and attempt so typed input survives rotation but not the next question.
@@ -193,18 +193,6 @@ fun QuestionView(
                 val hint = exercise.payload.hint
                 if (item.state.hintUsed && hint != null) Secondary("Hint: $hint")
                 item.feedback?.let { Revealed { FeedbackSummary(it) } }
-                val helpWith = item.sense?.id ?: exercise.senseId
-                val feedback = item.feedback
-                if (feedback != null && helpWith != null && onAskTutor != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        LinkButton("Why?", {
-                            onAskTutor(tutorContext(helpWith, exercise, item.state, feedback.correctAnswer, "Why is that the answer?"))
-                        })
-                        LinkButton("Ask a follow-up", {
-                            onAskTutor(tutorContext(helpWith, exercise, item.state, feedback.correctAnswer, question = null))
-                        })
-                    }
-                }
                 LinkButton("Report question", { reportOpen = true })
             },
             primary = {

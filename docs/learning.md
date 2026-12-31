@@ -40,6 +40,14 @@ it once without help. These re-asks are practice: they do not change a review da
 the last five attempts, the feedback also shows how the word is used (an example, common pairings and its
 usage note) and the word is re-asked only once.
 
+## Your own sentences
+
+A lesson ends with a short, unmarked writing task, as the lesson structure asks. Beyond that, the app offers
+sentence practice only for words you have already recalled, because writing sentences while first learning
+a word can get in the way of learning its form. With the optional sentence checker installed, a first
+sentence with a clear verdict counts toward the word's usage skill only, never toward recall or review dates.
+A correction elsewhere in the sentence says nothing about the word, and flagging a verdict withdraws it.
+
 ## The weekly check
 
 Reviews favour words you find hard, so they cannot show how much you still remember in general. Once a week
@@ -61,6 +69,7 @@ words start; it is not a calibrated computerised adaptive test and not a test sc
 | Re-ask a miss until it is recalled | Rawson, K. A., & Dunlosky, J. (2011). Optimizing schedules of retrieval practice for durable and efficient learning: How much is enough? *Journal of Experimental Psychology: General, 140*(3), 283–302. [doi:10.1037/a0023956](https://doi.org/10.1037/a0023956) | Studied with course concepts, not L2 words; the limit of two is our choice. |
 | Recognising is easier than producing | Laufer, B., & Goldstein, Z. (2004). Testing vocabulary knowledge: Size, strength, and computer adaptiveness. *Language Learning, 54*(3), 399–436. [doi:10.1111/j.0023-8333.2004.00260.x](https://doi.org/10.1111/j.0023-8333.2004.00260.x) | Supports tracking the two separately. |
 | Show more than right or wrong | Van der Kleij, F. M., Feskens, R. C. W., & Eggen, T. J. H. M. (2015). Effects of feedback in a computer-based learning environment on students' learning outcomes: A meta-analysis. *Review of Educational Research, 85*(4), 475–511. [doi:10.3102/0034654314564881](https://doi.org/10.3102/0034654314564881) | Across subjects; gains in languages were smaller than in mathematics. |
+| Sentence writing comes later | Barcroft, J. (2004). Effects of sentence writing in second language lexical acquisition. *Second Language Research, 20*(4), 303–334. [doi:10.1191/0267658304sr233oa](https://doi.org/10.1191/0267658304sr233oa) | About first exposure; it does not test this app's later practice. |
 | Words differ in how widely they are known | Brysbaert, M., Keuleers, E., & Mandera, P. (2021). Which words do English non-native speakers know? *Second Language Research, 37*(2), 207–231. [doi:10.1177/0267658320934526](https://doi.org/10.1177/0267658320934526) | Background only. The app orders words by the goal and by subtitle frequency ([difficulty.md](difficulty.md)); none of these norms are included. |
 | What a calibrated vocabulary test would need | Tseng, W.-T. (2016). Measuring English vocabulary size via computerized adaptive testing. *Computers & Education, 97*, 69–85. [doi:10.1016/j.compedu.2016.02.018](https://doi.org/10.1016/j.compedu.2016.02.018) | Explains why the starting check is only an estimate: our items are not calibrated. |
 | Gentle, self-directed motivation | Sailer, M., & Homner, L. (2020). The gamification of learning: A meta-analysis. *Educational Psychology Review, 32*, 77–112. [doi:10.1007/s10648-019-09498-w](https://doi.org/10.1007/s10648-019-09498-w); Li, L., Hew, K. F., & Du, J. (2024). Gamification enhances student intrinsic motivation, perceptions of autonomy and relatedness, but minimal impact on competency. *Educational Technology Research and Development, 72*, 765–796. [doi:10.1007/s11423-023-10337-7](https://doi.org/10.1007/s11423-023-10337-7) | About motivation, not language gains. |

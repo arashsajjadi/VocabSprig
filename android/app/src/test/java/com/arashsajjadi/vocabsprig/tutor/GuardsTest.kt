@@ -19,6 +19,15 @@ class GuardsTest {
         assertFalse(goOver.usedIn("We went to the park and played all over."))
         assertFalse(mitigate.usedIn("The dam litigated the flood."))
         assertFalse(mitigate.usedIn(""))
+        // Words from an imported list may carry no forms: regular ones still count.
+        val chill = TargetWord("chill out")
+        assertTrue(chill.usedIn("We just chilled out at home."))
+        assertFalse(chill.usedIn("We just chilled at home."))
+        val careless = WordFacts("x", "careless", pos = "adjective").target
+        assertTrue(careless.usedIn("He carelessly left it open."))
+        assertTrue(WordFacts("x", "happy", pos = "adjective").target.usedIn("She is happier now."))
+        assertTrue(WordFacts("x", "big", pos = "adjective").target.usedIn("It was the biggest one."))
+        assertFalse(WordFacts("x", "friend", pos = "noun").target.usedIn("They were friendly."))
         val abide = TargetWord("abide by", listOf("abides by", "abided by", "abiding by"))
         assertEquals("abided", abide.verbWithoutParticle("He has abided to the law for years."))
         assertNull(abide.verbWithoutParticle("He likes the law."))

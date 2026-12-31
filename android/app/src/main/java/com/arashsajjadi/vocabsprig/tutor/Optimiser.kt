@@ -1,6 +1,5 @@
 package com.arashsajjadi.vocabsprig.tutor
 
-import com.arashsajjadi.vocabsprig.exercises.Grader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.fold
 import kotlinx.coroutines.withTimeoutOrNull
@@ -21,17 +20,17 @@ sealed interface OptimiseOutcome {
     data class NothingWorked(val measurements: List<Measurement>) : OptimiseOutcome
 }
 
-private data class Probe(val question: String, val passes: (List<String>) -> Boolean)
+/** A short check of the job the model is for: judging a learner's sentence. */
+private data class Probe(val word: WordFacts, val attempt: String, val passes: (Evaluation) -> Boolean)
 
-/** A vocabulary choice, a grammar correction and a constrained instruction; correctness is checked before speed. */
+/** A grammar error, a correct sentence and a right sentence with the wrong word class. */
 private val PROBES = listOf(
-    Probe("Which word means \"to make something less severe\": mitigate or imitate? Reply with that word only.") {
-        "mitigate" in it && "imitate" !in it
-    },
-    Probe("Correct this sentence: \"She go to school every day.\" Reply with the corrected sentence only.") {
-        "goes" in it
-    },
-    Probe("Reply with exactly one word: ready") { it.firstOrNull() == "ready" && it.size <= 2 },
+    Probe(WordFacts("probe-1", "mitigate", pos = "verb", meaning = "make something less severe"),
+        "Trees helps to mitigate the heat.") { it.correctionRequired },
+    Probe(WordFacts("probe-2", "discuss", pos = "verb", meaning = "talk about something in detail"),
+        "We discussed the plan yesterday.") { !it.correctionRequired },
+    Probe(WordFacts("probe-3", "appeal", pos = "noun", meaning = "a formal request to change a decision"),
+        "We appealed the decision.") { !it.correctionRequired && it.usedAs == WordClass.VERB },
 )
 
 class Optimiser(
@@ -109,12 +108,14 @@ class Optimiser(
                 val started = elapsed()
                 loader.load(model.file, settings).also { coldMs = elapsed() - started }
             }) { loaded ->
-                collect(loaded, TutorTask.CHAT, PROBES.first().question)
+                check(loaded, PROBES.first())
                 for (probe in PROBES) {
                     val started = elapsed()
-                    val reply = collect(loaded, TutorTask.CHAT, probe.question)
+                    val reply = check(loaded, probe)
                     times += elapsed() - started
-                    if (probe.passes(Grader.words(reply))) correct++
+                    val expected = Verdict.expectedClass(probe.word.pos)
+                    val parsed = EvaluationParser.parse(reply, probe.attempt, listOf(probe.word.target), expected)
+                    if (parsed is Parsed.Valid && probe.passes(parsed.evaluation)) correct++
                 }
             }
             times.sort()
@@ -136,11 +137,20 @@ class Optimiser(
             loader.load(model.file, settings)
         }) { collect(it, task, message) }
 
+    private suspend fun check(model: LoadedModel, probe: Probe): String {
+        val request = TutorRequest(
+            TutorTask.EVALUATE_SENTENCE, "Check the learner's text. Reply with the JSON record only.",
+            word = probe.word, attempt = probe.attempt,
+        )
+        return model.generate(context.build(request), EvaluationParser.schema, temperature = 0.0)
+            .fold(StringBuilder()) { text, piece -> text.append(piece) }.toString()
+    }
+
     private suspend fun collect(model: LoadedModel, task: TutorTask, message: String): String =
         model.generate(context.build(TutorRequest(task, message)), temperature = 0.0)
             .fold(StringBuilder()) { text, piece -> text.append(piece) }.toString()
 
     private companion object {
-        const val BUDGET_MS = 90_000L
+        const val BUDGET_MS = 180_000L
     }
 }

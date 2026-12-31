@@ -37,16 +37,16 @@ object Report {
         header: List<Pair<String, String>>,
         reviews: Map<String, Review> = emptyMap(),
     ): String {
-        val byCase = results.groupBy { it.case }
-        val cases = set.cases.associateBy { it.id }
+        val byCase = results.associateBy { it.case }
+        val judged = set.cases.mapNotNull { case -> byCase[case.id]?.let { case to it } }
         val out = StringBuilder()
         fun line(text: String = "") = out.appendLine(text)
 
-        line("# Tutor evaluation")
+        line("# Sentence checker evaluation")
         line()
-        line("Desktop measurement of the app's tutor code and prompts. It is not a phone measurement.")
+        line("Desktop measurement of the app's own sentence-checking code and instructions. It is not a phone measurement.")
         line("References were written for this project; no person has validated them (cases/README.md).")
-        line("Open answers are checked only for the listed properties; their quality is unreviewed.")
+        line("Only verdicts and corrections are checked; the wording of explanations is not.")
         line()
         header.forEach { (name, value) -> line("- **$name:** $value") }
         line()
@@ -56,101 +56,92 @@ object Report {
         line("| Task | Cases | Passed | Failed | Other correction | Abstained | Invalid | Error | Pass rate |")
         line("|---|---|---|---|---|---|---|---|---|")
         for (bucket in BUCKETS) {
-            val ids = set.cases.filter { it.bucket == bucket }.map { it.id } + set.scripts.filter { it.bucket == bucket }.map { it.id }
-            val outcomes = ids.mapNotNull { byCase[it] }.map(::outcomeOf)
+            val all = set.cases.filter { it.bucket == bucket }
+            if (all.isEmpty()) continue
+            val outcomes = all.mapNotNull { byCase[it.id]?.outcome }
             fun count(name: String) = outcomes.count { it == name }
             line(
-                "| $bucket | ${outcomes.size}/${ids.size} | ${count("pass")} | ${count("fail")} | ${count("review")} | " +
+                "| $bucket | ${outcomes.size}/${all.size} | ${count("pass")} | ${count("fail")} | ${count("review")} | " +
                     "${count("abstain")} | ${count("invalid")} | ${count("error")} | ${Share(count("pass"), outcomes.size)} |",
             )
         }
         line()
-        overall(set, byCase, reviews, ::line)
-        gates(results, byCase, cases, reviews, ::line)
-        categories(set, byCase, reviews, ::line)
-        errorTypes(byCase, cases, ::line)
-        length(results, ::line)
+        overall(judged, reviews, ::line)
+        told(judged, reviews, ::line)
+        gates(judged, reviews, ::line)
+        categories(judged, reviews, ::line)
+        errorTypes(judged, ::line)
         timing(results, ::line)
         failures(results, ::line)
         return out.toString()
     }
 
-    /** A thread passes only when every checked turn passes. */
-    private fun outcomeOf(steps: List<Result>): String =
-        steps.firstOrNull { it.outcome != "pass" }?.outcome ?: "pass"
-
     /** The outcome once a reviewer has judged a correction that matches no reference. */
-    private fun reviewed(case: String, steps: List<Result>, reviews: Map<String, Review>): String {
-        val outcome = outcomeOf(steps)
-        val review = reviews[case]
-        if (outcome != "review" || review == null) return outcome
+    private fun reviewed(result: Result, reviews: Map<String, Review>): String {
+        val review = reviews[result.case]
+        if (result.outcome != "review" || review == null) return result.outcome
         return if (review.valid && review.preservesMeaning) "pass" else "fail"
     }
 
     private val definite = setOf("pass", "fail", "review")
 
-    private fun overall(
-        set: CaseSet,
-        byCase: Map<String, List<Result>>,
-        reviews: Map<String, Review>,
-        line: (String) -> Unit,
-    ) {
-        val ids = (set.cases.map { it.id } + set.scripts.map { it.id }).filter { it in byCase }
-        val outcomes = ids.map { reviewed(it, byCase.getValue(it), reviews) }
-        val firstTry = ids.filter { outcomeOf(byCase.getValue(it)) == "pass" && byCase.getValue(it).all { r -> r.attempts <= 1 } }
+    private fun overall(judged: List<Pair<Case, Result>>, reviews: Map<String, Review>, line: (String) -> Unit) {
+        val outcomes = judged.map { reviewed(it.second, reviews) }
         line("## Overall")
         line("")
         line("| Measure | Value |")
         line("|---|---|")
         line("| Passed | ${Share(outcomes.count { it == "pass" }, outcomes.size)} |")
-        line("| Passed on the first attempt | ${Share(firstTry.size, outcomes.size)} |")
+        line("| Passed on the first attempt | ${Share(judged.count { reviewed(it.second, reviews) == "pass" && it.second.attempts <= 1 }, outcomes.size)} |")
         line("| Passed among definite answers | ${Share(outcomes.count { it == "pass" }, outcomes.count { it in definite })} |")
-        line("| Abstained (said it was unsure) | ${outcomes.count { it == "abstain" }} |")
         line("| Record still invalid after one retry | ${outcomes.count { it == "invalid" }} |")
         line("| Run errors | ${outcomes.count { it == "error" }} |")
         line("")
     }
 
-    private fun categories(
-        set: CaseSet,
-        byCase: Map<String, List<Result>>,
-        reviews: Map<String, Review>,
-        line: (String) -> Unit,
-    ) {
-        val tagged = set.cases.filter { it.tag != null && it.id in byCase }
-        if (tagged.isEmpty()) return
-        fun table(title: String, key: (Case) -> String) {
-            line("### $title")
-            line("")
-            line("| $title | Cases | Passed | Among definite answers | Abstained |")
-            line("|---|---|---|---|---|")
-            for ((name, list) in tagged.groupBy(key).entries.sortedBy { it.key }) {
-                val outcomes = list.map { reviewed(it.id, byCase.getValue(it.id), reviews) }
-                val passed = outcomes.count { it == "pass" }
-                line("| $name | ${list.size} | ${Share(passed, list.size)} | ${Share(passed, outcomes.count { it in definite })} | ${outcomes.count { it == "abstain" }} |")
-            }
-            line("")
-        }
-        line("## Results by category")
+    /** A correction is demanded, accepted as right, or neither; what the learner was told. */
+    private val Case.acceptable: Boolean
+        get() = expect is Expect.NoChange || (expect as? Expect.Usage)?.correct == true ||
+            expect is Expect.OtherClass || expect is Expect.OtherMeaning || expect is Expect.Unclear
+
+    /** Wrong definite feedback, by kind, and how often the checker admitted doubt. */
+    private fun told(judged: List<Pair<Case, Result>>, reviews: Map<String, Review>, line: (String) -> Unit) {
+        val decided = judged.filter { (_, r) -> r.verdict != null && r.verdict != "missing" }
+        val acceptable = decided.filter { (c, _) -> c.acceptable }
+        val asAsked = decided.filter { (c, _) -> c.expect is Expect.NoChange || (c.expect as? Expect.Usage)?.correct == true }
+        val faulty = decided.filter { (c, _) -> c.expect is Expect.Correction }
+        val wrongUse = decided.filter { (c, _) -> (c.expect as? Expect.Usage)?.correct == false }
+        val otherClass = decided.filter { (c, _) -> c.expect is Expect.OtherClass }
+        val otherMeaning = decided.filter { (c, _) -> c.expect is Expect.OtherMeaning }
+        val bothWrong = faulty.filter { (c, _) -> (c.expect as Expect.Correction).usedAs != null }
+        val falseCorrections = acceptable.count { it.second.verdict == "needs_change" }
+        val falseClaims = asAsked.count { it.second.verdict == "other_class" || it.second.verdict == "other_meaning" }
+        val saidRight = setOf("correct", "other_class", "other_meaning")
+        val missed = faulty.count { it.second.verdict in saidRight } + wrongUse.count { it.second.verdict == "correct" }
+        val badFixes = faulty.count { (c, r) -> r.outcome == "review" && reviews[c.id]?.let { !(it.valid && it.preservesMeaning) } == true }
+
+        line("## What the learner was told")
         line("")
-        table("Category") { it.tag!!.substringBefore("/") }
-        if (tagged.any { "/" in it.tag!! }) table("Estimated level") { it.tag!!.substringAfter("/", "unlabelled") }
+        line("| Measure | Value |")
+        line("|---|---|")
+        line("| Correct text given a correction (false corrections) | ${Share(falseCorrections, acceptable.size)} |")
+        line("| Right use called another word class or meaning | ${Share(falseClaims, asAsked.size)} |")
+        line("| Faulty text passed as correct (missed errors) | ${Share(missed, faulty.size + wrongUse.size)} |")
+        line("| Reviewed corrections that were wrong | $badFixes |")
+        line("| Any of the above (harmful feedback) | ${Share(falseCorrections + falseClaims + missed + badFixes, decided.size)} |")
+        line("| Other word class recognised | ${Share(otherClass.count { it.second.verdict == "other_class" }, otherClass.size)} |")
+        line("| Other meaning recognised | ${Share(otherMeaning.count { it.second.verdict == "other_meaning" }, otherMeaning.size)} |")
+        line("| Word class reported alongside a correction | ${Share(bothWrong.count { it.second.outcome == "pass" }, bothWrong.size)} |")
+        line("| Abstained (said it was unsure) | ${Share(decided.count { it.second.verdict == "unsure" }, decided.size)} |")
+        line("| Useful and right (all cases, after review) | ${Share(judged.count { reviewed(it.second, reviews) == "pass" }, judged.size)} |")
+        line("")
     }
 
-    private fun gates(
-        results: List<Result>,
-        byCase: Map<String, List<Result>>,
-        cases: Map<String, Case>,
-        reviews: Map<String, Review>,
-        line: (String) -> Unit,
-    ) {
-        val checks = results.filter { it.attempts > 0 && it.firstAttemptValid != null }
-        val single = byCase.entries.mapNotNull { (id, steps) -> cases[id]?.let { it to steps.first() } }
-        val judged = single.filter { (_, r) -> r.correctionRequired != null }
-        val acceptable = judged.filter { (c, _) -> c.expect == Expect.NoChange || (c.expect as? Expect.Usage)?.correct == true }
-        val faulty = judged.filter { (c, _) -> c.expect is Expect.Correction }
-        val corrections = faulty.filter { (_, r) -> r.correctionRequired == true }
-        val usage = single.filter { (c, r) -> c.expect is Expect.Usage && r.outcome != "error" }
+    private fun gates(judged: List<Pair<Case, Result>>, reviews: Map<String, Review>, line: (String) -> Unit) {
+        val checks = judged.map { it.second }.filter { it.attempts > 0 && it.firstAttemptValid != null }
+        val words = judged.filter { (c, r) -> (c.expect is Expect.Usage || c.bucket == "objective") && r.outcome != "error" }
+        val acceptable = judged.filter { (c, r) -> c.acceptable && r.verdict != null && r.verdict != "missing" }
+        val corrections = judged.filter { (c, r) -> c.expect is Expect.Correction && r.verdict == "needs_change" }
 
         line("## Release gates")
         line("")
@@ -158,70 +149,65 @@ object Report {
         line("|---|---|---|")
         line("| Structured record valid on the first attempt | ≥ 99% | ${Share(checks.count { it.firstAttemptValid == true }, checks.size)} |")
         line("| Structured record valid after one retry | — | ${Share(checks.count { it.outcome != "invalid" }, checks.size)} |")
-        line("| Target-word usage judged correctly | ≥ 90% | ${Share(usage.count { it.second.outcome == "pass" }, usage.size)} |")
-        line("| Mandatory corrections of acceptable text | ≤ 5% | ${Share(acceptable.count { it.second.correctionRequired == true }, acceptable.size)} |")
+        line("| Word use judged correctly | ≥ 90% | ${Share(words.count { reviewed(it.second, reviews) == "pass" }, words.size)} |")
+        line("| Mandatory corrections of acceptable text | ≤ 5% | ${Share(acceptable.count { it.second.verdict == "needs_change" }, acceptable.size)} |")
         val matched = corrections.count { it.second.outcome == "pass" }
-        val others = corrections.filter { it.second.outcome != "pass" }.map { it.first.id }
+        val others = corrections.filter { it.second.outcome == "review" }.map { it.first.id }
         val unreviewed = others.count { it !in reviews }
         val meaning = if (unreviewed > 0) {
             "Not established: $matched match a reference; $unreviewed others not yet reviewed"
         } else {
             val kept = matched + others.count { reviews.getValue(it).preservesMeaning }
-            "${Share(kept, corrections.size)} (matching a reference, or confirmed by AI-assisted review)"
+            "${Share(kept, matched + others.size)} (matching a reference, or confirmed by AI-assisted review)"
         }
         line("| Meaning preserved in corrections | ≥ 95% | $meaning |")
         line("")
-        if (others.isNotEmpty() && unreviewed == 0) {
-            val valid = matched + others.count { reviews.getValue(it).let { r -> r.valid && r.preservesMeaning } }
-            line("- Corrections that are right (reference or review): ${Share(valid, corrections.size)}")
+    }
+
+    private fun categories(judged: List<Pair<Case, Result>>, reviews: Map<String, Review>, line: (String) -> Unit) {
+        val tagged = judged.filter { it.first.tag != null }
+        if (tagged.isEmpty()) return
+        line("## Results by category")
+        line("")
+        line("| Category | Cases | Passed | Among definite answers | Abstained |")
+        line("|---|---|---|---|---|")
+        val names = tagged.flatMap { (c, r) -> c.tag!!.split(",").map { it.trim().substringBefore("/") to (c to r) } }
+        for ((name, list) in names.groupBy({ it.first }, { it.second }).entries.sortedBy { it.key }) {
+            val outcomes = list.map { reviewed(it.second, reviews) }
+            val passed = outcomes.count { it == "pass" }
+            line(
+                "| $name | ${list.size} | ${Share(passed, list.size)} | ${Share(passed, outcomes.count { it in definite })} | " +
+                    "${outcomes.count { it == "abstain" }} |",
+            )
         }
-        line("- Errors missed (no correction on a faulty text): ${Share(faulty.count { it.second.correctionRequired == false }, faulty.size)}")
-        line("- Corrections that match a reference exactly: ${Share(corrections.count { it.second.outcome == "pass" }, corrections.size)}")
-        line("- Abstentions: ${single.count { it.second.outcome == "abstain" }}")
         line("")
     }
 
-    private fun errorTypes(byCase: Map<String, List<Result>>, cases: Map<String, Case>, line: (String) -> Unit) {
-        val typed = cases.values.filter { it.bucket == "errors" && it.id in byCase }.groupBy { it.tag }
+    private fun errorTypes(judged: List<Pair<Case, Result>>, line: (String) -> Unit) {
+        val typed = judged.filter { it.first.bucket == "errors" }.groupBy { it.first.tag }
         if (typed.isEmpty()) return
         line("## Grammatical errors by type")
         line("")
         line("| Type | Detected | Matching a reference |")
         line("|---|---|---|")
         for ((type, list) in typed.entries.sortedBy { it.key }) {
-            val rows = list.map { byCase.getValue(it.id).first() }
-            line("| $type | ${Share(rows.count { it.correctionRequired == true }, rows.size)} | ${Share(rows.count { it.outcome == "pass" }, rows.size)} |")
+            val detected = list.count { it.second.verdict == "needs_change" }
+            line("| $type | ${Share(detected, list.size)} | ${Share(list.count { it.second.outcome == "pass" }, list.size)} |")
         }
-        line("")
-    }
-
-    private fun length(results: List<Result>, line: (String) -> Unit) {
-        val replies = results.filter { it.correctionRequired == null && it.shown.isNotEmpty() && it.attempts > 0 }
-        if (replies.isEmpty()) return
-        val words = replies.map { Checks.words(it.shown) }.sorted()
-        line("## Length of replies")
-        line("")
-        line("- Words: median ${words[words.size / 2]}, 90th percentile ${words[(words.size * 9) / 10]}")
-        line("- Three sentences or fewer: ${Share(replies.count { Checks.sentences(it.shown).size <= 3 }, replies.size)}")
-        line("- Apparently cut off by the output cap: ${Share(replies.count { Checks.cutOff(it.shown) }, replies.size)}")
         line("")
     }
 
     private fun timing(results: List<Result>, line: (String) -> Unit) {
-        fun row(name: String, rows: List<Result>): String? {
-            val first = rows.mapNotNull { it.firstTokenMs }.sorted()
-            val total = rows.map { it.totalMs }.sorted()
-            if (total.isEmpty() || first.isEmpty()) return null
-            fun at(list: List<Long>, q: Double) = list[((list.size - 1) * q).roundToInt()]
-            return "| $name | ${rows.size} | ${at(first, 0.5)} | ${at(first, 0.9)} | ${at(total, 0.5)} | ${at(total, 0.9)} |"
-        }
-        val model = results.filter { it.attempts > 0 }
-        line("## Time per request (desktop, milliseconds)")
+        val rows = results.filter { it.attempts > 0 }
+        val first = rows.mapNotNull { it.firstTokenMs }.sorted()
+        val total = rows.map { it.totalMs }.sorted()
+        if (total.isEmpty() || first.isEmpty()) return
+        fun at(list: List<Long>, q: Double) = list[((list.size - 1) * q).roundToInt()]
+        line("## Time per check (desktop, milliseconds)")
         line("")
-        line("| Kind | n | First token median | p90 | Total median | p90 |")
-        line("|---|---|---|---|---|---|")
-        row("Replies", model.filter { it.correctionRequired == null && it.firstAttemptValid == null })?.let(line)
-        row("Checks", model.filter { it.firstAttemptValid != null })?.let(line)
+        line("| Checks | First token median | p90 | Total median | p90 |")
+        line("|---|---|---|---|---|")
+        line("| ${rows.size} | ${at(first, 0.5)} | ${at(first, 0.9)} | ${at(total, 0.5)} | ${at(total, 0.9)} |")
         line("")
     }
 
@@ -236,8 +222,7 @@ object Report {
             line("### $bucket")
             line("")
             for (r in rows.take(10)) {
-                val step = if (r.step > 0) " turn ${r.step + 1}" else ""
-                line("- **${r.case}$step** (${r.outcome}: ${r.detail}) — ${escape(r.input, 160)} → ${escape(r.shown, 240)}")
+                line("- **${r.case}** (${r.outcome}: ${r.detail}) — ${escape(r.input, 160)} → ${escape(r.shown, 240)}")
             }
         }
     }

@@ -122,8 +122,8 @@ fun LearnScreen(
         learn.collections.forEach { collection ->
             NavRow(collection.title, { onStartLesson(collection.id, null) }, detail = collection.description)
         }
-        SectionTitle("Ask the tutor")
-        NavRow("Ask about a word or grammar", onTutor, detail = "Optional, and runs only on this phone.")
+        SectionTitle("Writing")
+        NavRow("Use a word in a sentence", onTutor, detail = "A word you've studied, checked on this phone if you like.")
         Secondary("Your goal decides which words come first. Change it in Settings.")
     }
 }

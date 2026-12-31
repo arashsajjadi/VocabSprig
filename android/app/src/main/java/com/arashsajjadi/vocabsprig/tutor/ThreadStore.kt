@@ -18,8 +18,8 @@ data class SavedMessage(
 )
 
 /**
- * Tutor threads in the learner database, one per word plus one for general questions. They are content, not
- * progress: deletable, synchronised or backed up only when the learner chooses, and never used for scoring.
+ * Checked sentences in the learner database, one thread per word. They are content, not progress: deletable,
+ * synchronised or backed up only when the learner chooses, and never used for scoring.
  */
 class ThreadStore(private val store: LearnerStore, private val clock: AppClock) {
     private val dao get() = store.dao
@@ -30,6 +30,10 @@ class ThreadStore(private val store: LearnerStore, private val clock: AppClock) 
             .map { SavedMessage(it.id, it.role == LEARNER, it.text, it.createdAt, it.modelRevision) }
         return conversation.id to messages
     }
+
+    /** When each word was last practised in a sentence. */
+    suspend fun practisedAt(): Map<String, Long> =
+        dao.conversations().mapNotNull { c -> c.senseId?.let { it to c.updatedAt } }.toMap()
 
     suspend fun create(senseId: String?, title: String): String = store.writes.withLock {
         val now = clock.nowMs()

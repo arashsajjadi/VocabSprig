@@ -215,7 +215,7 @@ private fun RemoveDialog(peer: PeerOverview, onDismiss: () -> Unit, onRemove: (n
 private fun ShareProgress(graph: AppGraph, onMessage: (String) -> Unit) {
     var includeChats by rememberSaveable { mutableStateOf(false) }
     Panel {
-        SwitchRow("Include tutor conversations", includeChats, { includeChats = it })
+        SwitchRow("Include checked sentences", includeChats, { includeChats = it })
         ExportControls(
             graph, TransferKind.SYNC, suggestedTitle = "VocabSprig progress", shareLabel = "Share",
             write = { output ->

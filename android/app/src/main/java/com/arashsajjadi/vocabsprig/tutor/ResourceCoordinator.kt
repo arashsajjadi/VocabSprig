@@ -21,10 +21,10 @@ import java.util.concurrent.atomic.AtomicInteger
 /** Why tutor work could not run or finish, other than a failure of the model. */
 sealed class TutorInterrupted(message: String) : IllegalStateException(message)
 
-class TutorBusy : TutorInterrupted("The tutor is already busy. Wait for the current answer or stop it.")
+class TutorBusy : TutorInterrupted("Another check is still running. Wait for it or stop it.")
 
 /** The app stopped the work, for example because it left the screen. */
-class TutorStopped : TutorInterrupted("The tutor stopped.")
+class TutorStopped : TutorInterrupted("Checking stopped.")
 
 /**
  * Owns the one heavy model in memory. One job runs at a time, at most one more may wait, and an idle

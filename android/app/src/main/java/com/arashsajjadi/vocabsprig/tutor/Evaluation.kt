@@ -10,15 +10,32 @@ enum class Judgement {
     @SerialName("correct") CORRECT,
     @SerialName("incorrect") INCORRECT,
     @SerialName("uncertain") UNCERTAIN,
-    @SerialName("not_applicable") NOT_APPLICABLE,
+}
+
+/** The word class the learner gave the practised word. */
+@Serializable
+enum class WordClass {
+    @SerialName("noun") NOUN,
+    @SerialName("verb") VERB,
+    @SerialName("adjective") ADJECTIVE,
+    @SerialName("adverb") ADVERB,
+    @SerialName("phrase") PHRASE,
+    @SerialName("unsure") UNSURE,
+}
+
+/** Whether the practised word carries the meaning being practised. */
+@Serializable
+enum class SenseMatch {
+    @SerialName("intended") INTENDED,
+    @SerialName("different") DIFFERENT,
+    @SerialName("unsure") UNSURE,
 }
 
 @Serializable
-enum class Naturalness {
+enum class Wording {
     @SerialName("natural") NATURAL,
-    @SerialName("acceptable") ACCEPTABLE,
     @SerialName("unnatural") UNNATURAL,
-    @SerialName("uncertain") UNCERTAIN,
+    @SerialName("unsure") UNSURE,
 }
 
 @Serializable
@@ -26,27 +43,26 @@ enum class Formality {
     @SerialName("formal") FORMAL,
     @SerialName("neutral") NEUTRAL,
     @SerialName("informal") INFORMAL,
-    @SerialName("uncertain") UNCERTAIN,
-    @SerialName("not_applicable") NOT_APPLICABLE,
 }
 
-/** The model's formative judgement of one sentence or paragraph. It never changes scores or schedules. */
+/** The model's formative judgement of one sentence or paragraph. It never changes review dates. */
 @Serializable
 data class Evaluation(
+    @SerialName("used_as") val usedAs: WordClass,
+    val meaning: SenseMatch,
     val grammar: Judgement,
-    @SerialName("target_usage") val targetUsage: Judgement,
-    val naturalness: Naturalness,
+    @SerialName("word_choice") val wordChoice: Wording,
     val register: Formality,
     @SerialName("correction_required") val correctionRequired: Boolean,
     @SerialName("corrected_sentence") val correctedSentence: String?,
     @SerialName("meaning_preserved") val meaningPreserved: Boolean,
-    @SerialName("optional_improvement") val optionalImprovement: String?,
     val explanation: String,
+    @SerialName("optional_improvement") val optionalImprovement: String?,
 ) {
     /** The record when a second look finds the text acceptable after all: unsure, never "wrong". */
     fun disputed(): Evaluation = copy(
-        grammar = if (grammar == Judgement.NOT_APPLICABLE) grammar else Judgement.UNCERTAIN,
-        targetUsage = if (targetUsage == Judgement.INCORRECT) Judgement.UNCERTAIN else targetUsage,
+        grammar = Judgement.UNCERTAIN,
+        wordChoice = if (wordChoice == Wording.UNNATURAL) Wording.UNSURE else wordChoice,
         correctionRequired = false,
         correctedSentence = null,
         meaningPreserved = true,
@@ -56,7 +72,7 @@ data class Evaluation(
 }
 
 @Serializable
-private data class Verdict(val acceptable: Boolean)
+private data class Acceptability(val acceptable: Boolean)
 
 sealed interface Parsed {
     data class Valid(val evaluation: Evaluation) : Parsed
@@ -75,10 +91,10 @@ object EvaluationParser {
     private val advice = mapOf(
         "a correction without a required change" to "When correction_required is false, corrected_sentence must be null.",
         "an error without a correction" to
-            "If grammar or target_usage is incorrect, set correction_required to true and give corrected_sentence.",
+            "If grammar is incorrect or word_choice unnatural, set correction_required to true and give corrected_sentence.",
         "a required change without a correction" to "Give corrected_sentence, or set correction_required to false.",
         "a change to a correct sentence" to
-            "If grammar and target_usage are both correct, set correction_required to false.",
+            "If grammar is correct and word_choice natural, set correction_required to false.",
         "the correction changes the meaning" to "Keep the learner's meaning in corrected_sentence.",
         "the correction changes nothing" to
             "Your corrected_sentence repeated the learner's words. Change the wrong words, or if nothing is wrong " +
@@ -89,24 +105,24 @@ object EvaluationParser {
 
     fun retryAdvice(rejection: String): String = advice[rejection] ?: SHORT
 
-    /** Closed schema: every key, no others. */
     private val json = Json { ignoreUnknownKeys = false; isLenient = false }
 
-    /** The same shape, given to the runtime so that decoding can only produce it. */
+    /** The record as a closed schema, so decoding can only produce it. The order is the order it is judged in. */
     val schema: String = """
         {"type":"object","additionalProperties":false,
-         "required":["grammar","target_usage","naturalness","register","correction_required","corrected_sentence",
-                     "meaning_preserved","optional_improvement","explanation"],
+         "required":["used_as","meaning","grammar","word_choice","register","correction_required",
+                     "corrected_sentence","meaning_preserved","explanation","optional_improvement"],
          "properties":{
-          "grammar":{"type":"string","enum":["correct","incorrect","uncertain","not_applicable"]},
-          "target_usage":{"type":"string","enum":["correct","incorrect","uncertain","not_applicable"]},
-          "naturalness":{"type":"string","enum":["natural","acceptable","unnatural","uncertain"]},
-          "register":{"type":"string","enum":["formal","neutral","informal","uncertain","not_applicable"]},
+          "used_as":{"type":"string","enum":["noun","verb","adjective","adverb","phrase","unsure"]},
+          "meaning":{"type":"string","enum":["intended","different","unsure"]},
+          "grammar":{"type":"string","enum":["correct","incorrect","uncertain"]},
+          "word_choice":{"type":"string","enum":["natural","unnatural","unsure"]},
+          "register":{"type":"string","enum":["formal","neutral","informal"]},
           "correction_required":{"type":"boolean"},
           "corrected_sentence":{"anyOf":[{"type":"string"},{"type":"null"}]},
           "meaning_preserved":{"type":"boolean"},
-          "optional_improvement":{"anyOf":[{"type":"string"},{"type":"null"}]},
-          "explanation":{"type":"string"}
+          "explanation":{"type":"string"},
+          "optional_improvement":{"anyOf":[{"type":"string"},{"type":"null"}]}
          }}
     """.trimIndent()
 
@@ -118,27 +134,37 @@ object EvaluationParser {
 
     /** Whether the second look accepts the text as written; null when its answer can't be read. */
     fun acceptable(raw: String): Boolean? =
-        runCatching { json.decodeFromString(Verdict.serializer(), unfence(raw)).acceptable }.getOrNull()
+        runCatching { json.decodeFromString(Acceptability.serializer(), unfence(raw)).acceptable }.getOrNull()
 
-    fun parse(raw: String, attempt: String, targets: List<TargetWord>): Parsed {
+    fun parse(raw: String, attempt: String, targets: List<TargetWord>, expected: WordClass? = null): Parsed {
         val text = unfence(raw)
         val record = runCatching { json.decodeFromString(Evaluation.serializer(), text) }
             .getOrElse { return Parsed.Invalid("not the expected record") }
-        val evaluation = settle(record, attempt)
-        problem(evaluation, attempt, targets)?.let { return Parsed.Invalid(it) }
+        val evaluation = settle(record, attempt, expected)
+        problem(evaluation, attempt, targets, expected)?.let { return Parsed.Invalid(it) }
         return Parsed.Valid(evaluation)
     }
 
     /**
-     * A "correction" that only swaps forms standard English allows is not a correction: it becomes an
-     * optional alternative. A verdict that the practised word is misused is left alone.
+     * Two kinds of "correction" are not corrections. One only swaps forms standard English allows: it becomes
+     * an optional alternative. The other changes a correct sentence to fit the task, when the word was used in
+     * another class or meaning: the sentence stands, and the verdict reports the mismatch.
      */
-    private fun settle(e: Evaluation, attempt: String): Evaluation {
-        if (!e.correctionRequired || e.targetUsage == Judgement.INCORRECT) return e
+    private fun settle(e: Evaluation, attempt: String, expected: WordClass?): Evaluation {
+        if (!e.correctionRequired) return e
         val correction = e.correctedSentence?.takeIf { it.isNotBlank() } ?: return e
+        // Grammatical English in another word class, or well worded in another meaning, is not wrong.
+        val correctButOffTask = e.grammar != Judgement.INCORRECT &&
+            (Verdict.otherClass(e.usedAs, expected) || e.meaning == SenseMatch.DIFFERENT && e.wordChoice != Wording.UNNATURAL)
+        if (correctButOffTask) {
+            return e.copy(
+                wordChoice = Wording.NATURAL, correctionRequired = false, correctedSentence = null, meaningPreserved = true,
+            )
+        }
+        if (e.meaning == SenseMatch.DIFFERENT || e.wordChoice == Wording.UNNATURAL) return e
         val variations = Variants.only(corrected(attempt, correction), correction) ?: return e
         return e.copy(
-            grammar = if (e.grammar == Judgement.NOT_APPLICABLE) e.grammar else Judgement.CORRECT,
+            grammar = Judgement.CORRECT,
             correctionRequired = false,
             correctedSentence = null,
             meaningPreserved = true,
@@ -148,19 +174,24 @@ object EvaluationParser {
         )
     }
 
-    private fun problem(e: Evaluation, attempt: String, targets: List<TargetWord>): String? {
+    /** The sentence uses the word in another meaning, or as another class than the task asks for. */
+    private fun offTask(e: Evaluation, expected: WordClass?): Boolean =
+        e.meaning == SenseMatch.DIFFERENT || Verdict.otherClass(e.usedAs, expected)
+
+    private fun problem(e: Evaluation, attempt: String, targets: List<TargetWord>, expected: WordClass?): String? {
         val texts = listOfNotNull(e.correctedSentence, e.optionalImprovement, e.explanation)
         if (texts.any { OutputGuard.clean(it) == null }) return "unsafe or malformed text"
         if (e.explanation.isBlank() || e.explanation.length > MAX_EXPLANATION) return "explanation missing or too long"
         if (texts.any { it.length > MAX_SENTENCE }) return "text too long"
         if (e.optionalImprovement != null && e.optionalImprovement.isBlank()) return "empty improvement"
-        val wrong = e.grammar == Judgement.INCORRECT || e.targetUsage == Judgement.INCORRECT
         if (!e.correctionRequired) {
             if (e.correctedSentence != null) return "a correction without a required change"
-            if (wrong) return "an error without a correction"
+            if (e.grammar == Judgement.INCORRECT) return "an error without a correction"
+            if (e.wordChoice == Wording.UNNATURAL && !offTask(e, expected)) return "an error without a correction"
             return null
         }
         val corrected = e.correctedSentence?.takeIf { it.isNotBlank() } ?: return "a required change without a correction"
+        val wrong = e.grammar == Judgement.INCORRECT || e.wordChoice == Wording.UNNATURAL
         if (!wrong) return "a change to a correct sentence"
         if (!e.meaningPreserved) return "the correction changes the meaning"
         val original = corrected(attempt, corrected)
@@ -169,7 +200,8 @@ object EvaluationParser {
         val before = Grader.words(original)
         val after = Grader.words(corrected)
         if (wordEdits(before, after) > maxOf(MIN_ALLOWED_EDITS, before.size / 2)) return "the correction rewrites the sentence"
-        if (targets.any { it.usedIn(original) && !it.usedIn(corrected) } && e.targetUsage != Judgement.INCORRECT) {
+        val mayDrop = e.wordChoice == Wording.UNNATURAL || offTask(e, expected)
+        if (!mayDrop && targets.any { it.usedIn(original) && !it.usedIn(corrected) }) {
             return "the correction drops the word being practised"
         }
         return null

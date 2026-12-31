@@ -1,3 +1,0 @@
-Is it "more cheap" or "cheaper"? ~ first:cheaper|more cheap
-What tense do I use for something that happened yesterday? ~ all:past
-Do I say "a advice" or "some advice"? ~ first:some advice|a advice

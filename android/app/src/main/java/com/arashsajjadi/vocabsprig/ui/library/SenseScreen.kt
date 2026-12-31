@@ -108,7 +108,7 @@ fun SenseScreen(
         SectionTitle("Your progress")
         Text(describe(state))
         Evidence(state)
-        SecondaryButton("Ask the tutor", onClick = { onAskTutor(senseId) })
+        SecondaryButton("Use it in a sentence", onClick = { onAskTutor(senseId) })
         if (senseId.startsWith(SourceIds.LOCAL_PREFIX)) SecondaryButton("Edit entry", onClick = { onEdit(senseId) })
         SecondaryButton(if (state.saved) "Remove from saved words" else "Save word", onClick = {
             scope.launch {

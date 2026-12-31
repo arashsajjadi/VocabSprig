@@ -17,11 +17,11 @@ import java.io.ByteArrayInputStream
 import java.io.File
 
 /** Right answers to every probe, in the form the optimiser checks. */
-private fun correctReply(question: String): String = when {
-    "mitigate or imitate" in question -> "mitigate"
-    "Correct this sentence" in question -> "She goes to school every day."
-    "ready" in question -> "ready"
-    else -> "Hello! Shall we practise a few words?"
+private fun correctReply(message: String): String = when {
+    "Trees helps" in message -> record(grammar = "incorrect", required = true, corrected = "Trees help to mitigate the heat.")
+    "We discussed the plan" in message -> record()
+    "We appealed" in message -> record()
+    else -> "Hello! Write me a sentence."
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -65,7 +65,7 @@ class OptimiserTest {
         assertEquals(Compute.GPU, outcome.tuning.compute)
         assertEquals(500, outcome.tuning.medianMs)
         assertTrue(outcome.tuning.complete)
-        assertEquals("Hello! Shall we practise a few words?", outcome.tuning.greeting)
+        assertEquals("Hello! Write me a sentence.", outcome.tuning.greeting)
         assertEquals(outcome.tuning, state.read().tuning)
     }
 

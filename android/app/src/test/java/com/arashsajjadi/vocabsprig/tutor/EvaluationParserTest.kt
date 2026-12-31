@@ -1,6 +1,7 @@
 package com.arashsajjadi.vocabsprig.tutor
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -8,17 +9,19 @@ private val TARGET = listOf(TargetWord("mitigate", listOf("mitigates", "mitigate
 
 internal fun record(
     grammar: String = "correct",
-    usage: String = "correct",
+    wording: String = "natural",
     required: Boolean = false,
     corrected: String? = null,
     preserved: Boolean = true,
     improvement: String? = null,
     explanation: String = "Clear and natural.",
+    usedAs: String = "verb",
+    meaning: String = "intended",
 ): String {
     fun text(value: String?) = if (value == null) "null" else "\"$value\""
-    return """{"grammar":"$grammar","target_usage":"$usage","naturalness":"natural","register":"neutral",""" +
-        """"correction_required":$required,"corrected_sentence":${text(corrected)},"meaning_preserved":$preserved,""" +
-        """"optional_improvement":${text(improvement)},"explanation":"$explanation"}"""
+    return """{"used_as":"$usedAs","meaning":"$meaning","grammar":"$grammar","word_choice":"$wording",""" +
+        """"register":"neutral","correction_required":$required,"corrected_sentence":${text(corrected)},""" +
+        """"meaning_preserved":$preserved,"explanation":"$explanation","optional_improvement":${text(improvement)}}"""
 }
 
 class EvaluationParserTest {
@@ -55,7 +58,7 @@ class EvaluationParserTest {
     fun contradictionsAreRejected() {
         invalid(record(required = true, corrected = "Trees mitigate summer heat."))
         invalid(record(grammar = "incorrect"))
-        invalid(record(usage = "incorrect"))
+        invalid(record(wording = "unnatural"))
         invalid(record(corrected = "Trees mitigate summer heat."))
         invalid(record(grammar = "incorrect", required = true, corrected = null))
         invalid(record(grammar = "incorrect", required = true, corrected = "Trees mitigate the heat in summer."))
@@ -72,9 +75,67 @@ class EvaluationParserTest {
         invalid(record(grammar = "incorrect", required = true, corrected = "Trees reduce the heat in summer."), wrong)
         // Removing a misused word is a legitimate correction.
         valid(
-            record(usage = "incorrect", required = true, corrected = "I suggest we leave early."),
+            record(wording = "unnatural", required = true, corrected = "I suggest we leave early."),
             attempt = "I mitigate we leave early.",
         )
+    }
+
+    private fun appeal(raw: String, attempt: String) = EvaluationParser.parse(
+        raw, attempt, listOf(TargetWord("appeal", listOf("appeals", "appealed"))), WordClass.NOUN,
+    ).let { (it as Parsed.Valid).evaluation }
+
+    @Test
+    fun aCorrectSentenceInAnotherWordClassIsNotCalledWrong() {
+        val e = appeal(
+            record(
+                wording = "unnatural", required = true, usedAs = "verb",
+                corrected = "We filed an appeal against the decision.",
+            ),
+            "We appealed the decision.",
+        )
+        assertEquals(false, e.correctionRequired)
+        assertNull(e.correctedSentence)
+        assertEquals(Outcome.OTHER_CLASS, Verdict.of(e, WordClass.NOUN, targeted = true))
+    }
+
+    @Test
+    fun aRealErrorStaysAnErrorInAnyWordClass() {
+        val e = appeal(
+            record(grammar = "incorrect", required = true, usedAs = "verb", corrected = "We appealed the decision."),
+            "We appealed to the decision.",
+        )
+        assertEquals("We appealed the decision.", e.correctedSentence)
+        assertEquals(Outcome.NEEDS_CHANGE, Verdict.of(e, WordClass.NOUN, targeted = true))
+    }
+
+    @Test
+    fun anotherMeaningKeepsACorrectionOnlyWhenTheWordingIsWrong() {
+        val fine = appeal(
+            record(usedAs = "noun", meaning = "different", required = true, corrected = "The film has a broad appeal."),
+            "The film has a wide appeal.",
+        )
+        assertEquals(Outcome.OTHER_MEANING, Verdict.of(fine, WordClass.NOUN, targeted = true))
+        val wrong = appeal(
+            record(
+                usedAs = "noun", meaning = "different", wording = "unnatural", required = true,
+                corrected = "The appeal of the city is obvious.",
+            ),
+            "The appeal to the city is obvious.",
+        )
+        assertEquals(Outcome.NEEDS_CHANGE, Verdict.of(wrong, WordClass.NOUN, targeted = true))
+    }
+
+    @Test
+    fun doubtIsNeverReportedAsAnError() {
+        fun outcome(raw: String, expected: WordClass? = WordClass.VERB, targeted: Boolean = true) =
+            Verdict.of((parse(raw) as Parsed.Valid).evaluation, expected, targeted)
+
+        assertEquals(Outcome.CORRECT, outcome(record()))
+        assertEquals(Outcome.UNSURE, outcome(record(grammar = "uncertain")))
+        assertEquals(Outcome.UNSURE, outcome(record(meaning = "unsure")))
+        assertEquals(Outcome.UNSURE, outcome(record(usedAs = "unsure")))
+        // Free writing has no word to check, so only its English is judged.
+        assertEquals(Outcome.CORRECT, outcome(record(usedAs = "unsure", meaning = "unsure"), null, targeted = false))
     }
 
     @Test
@@ -109,8 +170,8 @@ class EvaluationParserTest {
     @Test
     fun theRuntimeSchemaListsEveryField() {
         listOf(
-            "grammar", "target_usage", "naturalness", "register", "correction_required", "corrected_sentence",
-            "meaning_preserved", "optional_improvement", "explanation",
+            "used_as", "meaning", "grammar", "word_choice", "register", "correction_required", "corrected_sentence",
+            "meaning_preserved", "explanation", "optional_improvement",
         ).forEach { assertTrue(it, "\"$it\"" in EvaluationParser.schema) }
     }
 }

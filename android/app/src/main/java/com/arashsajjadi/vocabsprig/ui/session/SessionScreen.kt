@@ -59,14 +59,14 @@ fun SessionScreen(
     sessionId: String,
     onFinished: () -> Unit,
     onExit: () -> Unit,
-    onAskTutor: (TutorHandoff) -> Unit,
+    onCheckWriting: (TutorHandoff) -> Unit,
     onPronounce: (String) -> Unit,
 ) {
     // Offered in the lesson only when a model is installed, so it never adds clutter without one.
-    val tutorReady by produceState(false) {
+    val checkerReady by produceState(false) {
         value = withContext(Dispatchers.IO) { graph.tutor.service.status() is TutorStatus.Ready }
     }
-    val askTutor = onAskTutor.takeIf { tutorReady }
+    val checkWriting = onCheckWriting.takeIf { checkerReady }
     val model: SessionViewModel = viewModel(key = sessionId) { SessionViewModel(graph, sessionId) }
     val state by model.state.collectAsStateWithLifecycle()
     var confirmStop by rememberSaveable { mutableStateOf(false) }
@@ -121,9 +121,9 @@ fun SessionScreen(
         when {
             state.missing -> NoticeState("This session is gone", "It may have been finished already.", "Back to Today", onExit, body)
             item == null -> LoadingState("Preparing")
-            item is ItemView.Study -> StudyCard(item, state.canSpeak, model, askTutor, onPronounce, body)
-            item is ItemView.Question -> QuestionView(graph, item, view.position, state.canSpeak, model, askTutor, body)
-            item is ItemView.Production -> ProductionView(graph, item, view.position, state.canSpeak, model, askTutor, body)
+            item is ItemView.Study -> StudyCard(item, state.canSpeak, model, onPronounce, body)
+            item is ItemView.Question -> QuestionView(graph, item, view.position, state.canSpeak, model, checkWriting, body)
+            item is ItemView.Production -> ProductionView(graph, item, view.position, state.canSpeak, model, checkWriting, body)
         }
     }
 

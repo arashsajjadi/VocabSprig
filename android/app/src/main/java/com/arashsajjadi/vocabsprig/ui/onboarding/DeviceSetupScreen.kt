@@ -78,12 +78,12 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
             Secondary("Everything you need to study is inside the app. Nothing is downloaded and nothing is sent.")
         }
         Panel {
-            Text("Tutor (optional)", style = MaterialTheme.typography.titleMedium)
+            Text("Sentence checker (optional)", style = MaterialTheme.typography.titleMedium)
             Secondary(
-                "A tutor can answer questions on this phone if you add a model file of about 2.5 GB. " +
+                "Your practice sentences can be checked on this phone if you add a model file of about 2.5 GB. " +
                     "You can also do this later in Settings.",
             )
-            SecondaryButton("Set up the tutor", onTutor)
+            SecondaryButton("Set up the checker", onTutor)
         }
         Panel {
             Text("Storage", style = MaterialTheme.typography.titleMedium)

@@ -44,9 +44,9 @@ import java.time.temporal.ChronoUnit
 
 private const val USAGE = """tutor-eval --model FILE --out DIR [options]
   --root DIR        repository root (default: current directory)
-  --split NAME      full (default), smoke, screen, dev, v2 or holdout
+  --split NAME      full (default), smoke, screen, dev, v2, test or holdout
   --catalog FILE    model files to accept, for candidates the app does not list
-  --bucket A,B      only these tasks
+  --bucket A,B      only these kinds of case
   --limit N         at most N cases per task
   --backend NAME    auto (default: the app's optimiser), gpu or cpu
   --threads N       main-processor threads (default: the app's rule)
@@ -90,9 +90,9 @@ fun main(args: Array<String>) {
         runBlocking { evaluate(options, root, set, results, runFile) }
     }
     // Parallel workers finish in any order; the report lists cases in the set's order.
-    val order = (set.scripts.map { it.id } + set.cases.map { it.id }).withIndex().associate { it.value to it.index }
+    val order = set.cases.map { it.id }.withIndex().associate { it.value to it.index }
     val rows = results.readLines().filter { it.isNotBlank() }.map { json.decodeFromString(Result.serializer(), it) }
-        .sortedWith(compareBy({ order[it.case] ?: Int.MAX_VALUE }, { it.step }))
+        .sortedBy { order[it.case] ?: Int.MAX_VALUE }
     val run = Json.parseToJsonElement(runFile.readText()).jsonObject
     val reviews = File(out, "reviews.jsonl").takeIf(File::isFile)?.readLines().orEmpty()
         .filter { it.isNotBlank() }.map { json.decodeFromString(Review.serializer(), it) }.associateBy { it.case }
@@ -101,14 +101,18 @@ fun main(args: Array<String>) {
     println("Report: $report")
 }
 
-fun load(eval: File, split: String): CaseSet = when (split) {
-    "full" -> CaseSet(File(eval, "cases"))
-    "smoke" -> CaseSet(File(eval, "cases"), limit = SMOKE_PER_BUCKET)
-    "screen" -> CaseSet(File(eval, "cases"), sample = SCREEN_SAMPLE)
-    "dev" -> CaseSet(File(eval, "cases/dev"), prefix = "dev-")
-    "v2" -> CaseSet(File(eval, "cases/v2"), prefix = "v2-")
-    "holdout" -> CaseSet(File(eval, "cases/holdout"), prefix = "holdout-")
-    else -> error(USAGE)
+fun load(eval: File, split: String): CaseSet {
+    val cases = File(eval, "cases")
+    return when (split) {
+        "full" -> CaseSet(cases)
+        "smoke" -> CaseSet(cases, limit = SMOKE_PER_BUCKET)
+        "screen" -> CaseSet(cases, sample = SCREEN_SAMPLE)
+        "dev" -> CaseSet(File(cases, "dev"), File(cases, "objective/dev.txt"), prefix = "dev-")
+        "v2" -> CaseSet(File(cases, "v2"), prefix = "v2-")
+        "test" -> CaseSet(null, File(cases, "objective/test.txt"), prefix = "test-")
+        "holdout" -> CaseSet(File(cases, "holdout"), File(cases, "holdout-objective/holdout.txt"), prefix = "holdout-")
+        else -> error(USAGE)
+    }
 }
 
 private suspend fun evaluate(options: Map<String, String>, root: File, set: CaseSet, results: File, runFile: File) {
@@ -187,7 +191,8 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
     val ready = service.status() as TutorStatus.Ready
     println("Using ${ready.settings}")
 
-    val runner = Runner(service, coordinator, recorder, facts(File(root, "tools/tutor-eval/cases/facts.json")))
+    val facts = facts(File(root, "tools/tutor-eval/cases/facts.json"))
+    val runner = Runner(service, recorder, facts)
     val cancellation = runner.cancellation()
     println("Cancellation: $cancellation")
 
@@ -219,33 +224,26 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
         .filter { it.isNotBlank() }.map { json.decodeFromString(Result.serializer(), it).case }.toSet()
     val limit = options["--limit"]?.toInt() ?: Int.MAX_VALUE
     val buckets = options["--bucket"]?.split(",")?.toSet() ?: BUCKETS.toSet()
-    val items = BUCKETS.filter { it in buckets }.flatMap { bucket ->
-        val scripts = set.scripts.filter { it.bucket == bucket }
-            .map { script -> Item(script.id, isScript = true) { it.run(script) } }
-        val cases = set.cases.filter { it.bucket == bucket }.map { case -> Item(case.id, isScript = false) { it.run(case) } }
-        (scripts + cases).take(limit)
-    }
+    val items = BUCKETS.filter { it in buckets }.flatMap { bucket -> set.cases.filter { it.bucket == bucket }.take(limit) }
     val pending = shard.take(items).filterNot { it.id in done }
 
     println("${pending.size} cases to run (${done.size} already done)")
     val began = System.nanoTime()
     var finished = 0
     val writing = Any()
-    fun record(id: String, rows: List<Result>) = synchronized(writing) {
-        results.appendText(rows.joinToString("") { json.encodeToString(Result.serializer(), it) + "\n" })
+    fun record(result: Result) = synchronized(writing) {
+        results.appendText(json.encodeToString(Result.serializer(), result) + "\n")
         finished++
         if (finished % 25 == 0 || finished == pending.size) {
             val seconds = (System.nanoTime() - began) / 1_000_000_000
-            println("$finished/${pending.size} after ${seconds}s (last: $id ${rows.joinToString { it.outcome }})")
+            println("$finished/${pending.size} after ${seconds}s (last: ${result.case} ${result.outcome})")
         }
     }
-    // Multi-turn scripts run one at a time, before any parallel work.
-    val alone = if (parallel > 1) pending.filter { it.isScript } else pending
-    alone.forEach { record(it.id, it.run(runner)) }
 
+    if (parallel == 1) pending.forEach { record(runner.run(it)) }
     if (parallel > 1) {
-        val queue = Channel<Item>(Channel.UNLIMITED)
-        pending.filterNot { it.isScript }.forEach { queue.trySend(it) }
+        val queue = Channel<Case>(Channel.UNLIMITED)
+        pending.forEach { queue.trySend(it) }
         queue.close()
         val saved = File(work, "state.json")
         coroutineScope {
@@ -259,8 +257,8 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
                         models, own, held, prompts, context, TutorStateStore(copy), OS_BUILD, supported = { true },
                         secondLook = secondLook,
                     )
-                    val runs = Runner(worker, held, own, facts(File(root, "tools/tutor-eval/cases/facts.json")))
-                    for (item in queue) record(item.id, item.run(runs))
+                    val runs = Runner(worker, own, facts)
+                    for (case in queue) record(runs.run(case))
                     held.release()
                 }
             }
@@ -272,9 +270,6 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
     engine.close()
     scope.cancel()
 }
-
-/** One case or script, run by whichever worker takes it. */
-private class Item(val id: String, val isScript: Boolean, val run: suspend (Runner) -> List<Result>)
 
 fun facts(file: File): Map<String, WordFacts> =
     Json.parseToJsonElement(file.readText()).jsonObject.mapValues { (_, value) ->
@@ -361,4 +356,4 @@ private const val OS_BUILD = "desktop"
 const val SMOKE_PER_BUCKET = 5
 
 /** Screening compares many models, so it weights the judged sentences, where the gates are measured. */
-val SCREEN_SAMPLE = BUCKETS.associateWith { if (it in setOf("errors", "valid", "usage", "ambiguous")) 60 else 20 }
+val SCREEN_SAMPLE = BUCKETS.associateWith { if (it in setOf("errors", "valid", "usage")) 60 else 30 }

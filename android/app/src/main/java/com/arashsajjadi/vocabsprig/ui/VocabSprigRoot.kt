@@ -95,7 +95,7 @@ import com.arashsajjadi.vocabsprig.ui.sync.syncTitle
 import com.arashsajjadi.vocabsprig.ui.today.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
-import com.arashsajjadi.vocabsprig.ui.tutor.TutorScreen
+import com.arashsajjadi.vocabsprig.ui.tutor.SentenceScreen
 import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
 
@@ -157,9 +157,9 @@ fun VocabSprigRoot(graph: AppGraph) {
         }
     }
 
-    fun askTutor(handoff: TutorHandoff) {
+    fun checkWriting(handoff: TutorHandoff) {
         graph.tutorHandoff = handoff
-        nav.navigate(TutorRoute(handoff.senseId))
+        nav.navigate(SentenceRoute(handoff.senseId))
     }
 
     fun backToToday() {
@@ -307,7 +307,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onPractise = { startSession(SessionRequest(practice = it)) },
                             onContinue = { nav.navigate(SessionRoute(it)) },
                             onPlacement = { nav.navigate(PlacementRoute) },
-                            onTutor = { nav.navigate(TutorRoute()) },
+                            onTutor = { nav.navigate(SentenceRoute()) },
                         )
                     }
                     composable<LibraryRoute> {
@@ -333,7 +333,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onBack = { nav.popBackStack() },
                             onOpen = { other -> nav.navigate(SenseRoute(other)) },
                             onEdit = { id -> nav.navigate(EntryRoute(id)) },
-                            onAskTutor = { nav.navigate(TutorRoute(it)) },
+                            onAskTutor = { nav.navigate(SentenceRoute(it)) },
                             onPronounce = { nav.navigate(PronunciationRoute(it)) },
                             onPractise = { id -> startSession(SessionRequest(practice = Practice.Words(setOf(id)))) },
                         )
@@ -366,12 +366,16 @@ fun VocabSprigRoot(graph: AppGraph) {
                                 nav.navigate(SessionEndRoute(id)) { popUpTo<SessionRoute> { inclusive = true } }
                             },
                             onExit = { backToToday() },
-                            onAskTutor = ::askTutor,
+                            onCheckWriting = ::checkWriting,
                             onPronounce = { nav.navigate(PronunciationRoute(it)) },
                         )
                     }
-                    composable<TutorRoute> {
-                        TutorScreen(graph, it.toRoute<TutorRoute>().senseId) { nav.navigate(TutorModelRoute) }
+                    composable<SentenceRoute> {
+                        SentenceScreen(
+                            graph, it.toRoute<SentenceRoute>().senseId,
+                            onSetUp = { nav.navigate(TutorModelRoute) },
+                            onToday = { nav.switchTo(Tab.TODAY) },
+                        )
                     }
                     composable<TutorModelRoute> { ModelScreen(graph) }
                     composable<SpeechPacksRoute> { SpeechPacksScreen(graph) }
@@ -464,8 +468,8 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(AddSourceRoute::class) -> "Add a learning source"
         destination.hasRoute(CollectionRoute::class) -> "List"
         destination.hasRoute(EntryRoute::class) -> "Your entry"
-        destination.hasRoute(TutorRoute::class) -> "Tutor"
-        destination.hasRoute(TutorModelRoute::class) -> "Tutor model"
+        destination.hasRoute(SentenceRoute::class) -> "Sentence practice"
+        destination.hasRoute(TutorModelRoute::class) -> "Sentence checker"
         destination.hasRoute(SpeechPacksRoute::class) -> "Voices and speech"
         destination.hasRoute(PronunciationRoute::class) -> "Say it"
         else -> ""

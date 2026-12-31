@@ -86,7 +86,7 @@ class VariantsTest {
     @Test
     fun aMisusedTargetKeepsItsVerdict() {
         val parsed = EvaluationParser.parse(
-            record(usage = "incorrect", required = true, corrected = "I realize the colour."),
+            record(wording = "unnatural", required = true, corrected = "I realize the colour."),
             "I realise the colour.",
             listOf(TargetWord("realise", listOf("realize"))),
         ) as Parsed.Valid

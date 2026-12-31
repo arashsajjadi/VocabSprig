@@ -60,13 +60,13 @@ fun ModelScreen(graph: AppGraph) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
 
     ScreenColumn {
-        Heading("Tutor model")
+        Heading("Sentence checker")
         Secondary(
-            "The tutor runs entirely on this phone, from a model file you add yourself. It is optional: lessons, " +
-                "reviews and reports work without it.",
+            "The checker reads your practice sentences entirely on this phone, using a model file you add " +
+                "yourself. It is optional: lessons, reviews and reports work without it.",
         )
         if (!ui.supported) {
-            Panel { Secondary("This phone can't run the tutor model, which needs a 64-bit processor.") }
+            Panel { Secondary("This phone can't run the checker model, which needs a 64-bit processor.") }
             return@ScreenColumn
         }
         ui.message?.let { Secondary(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
@@ -105,7 +105,7 @@ fun ModelScreen(graph: AppGraph) {
             val tuning = ui.tuning?.takeIf { it.modelSha == installed.spec.sha256 }
             if (tuning == null) {
                 PrimaryButton("Optimise this device", { model.optimise(retest = false) }, enabled = !ui.busy)
-                Secondary("Tries the graphics and main processors with short test questions and keeps what works best.")
+                Secondary("Tries the graphics and main processors with short test sentences and keeps what works best.")
             } else {
                 Results(tuning)
                 tuning.greeting?.let { greeting ->
@@ -135,7 +135,7 @@ fun ModelScreen(graph: AppGraph) {
         AlertDialog(
             onDismissRequest = { removing = null },
             title = { Text("Remove ${spec.name}?") },
-            text = { Text("The tutor stops working until a model is added again. Your progress is not affected.") },
+            text = { Text("Sentences aren't checked until a model is added again. Your progress is not affected.") },
             confirmButton = {
                 TextButton(onClick = {
                     model.remove(spec)

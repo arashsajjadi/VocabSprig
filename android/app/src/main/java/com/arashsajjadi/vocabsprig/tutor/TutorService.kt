@@ -28,9 +28,9 @@ sealed interface Assessment {
     data object Unavailable : Assessment
 }
 
-class TutorUnavailable : IllegalStateException("No tutor model is ready.")
+class TutorUnavailable : IllegalStateException("No sentence checker is ready.")
 
-/** Answers and checks with the one installed model. Nothing here changes learning records. */
+/** Checks writing and answers about the feedback with the one installed model. It changes no learning records. */
 class TutorService(
     val models: ModelStore,
     private val loader: ModelLoader,
@@ -70,11 +70,11 @@ class TutorService(
         }
     }
 
-    /** Streams an answer. Cancelling the collector stops generation. */
+    /** Streams a short answer about feedback. Cancelling the collector stops generation. */
     fun reply(request: TutorRequest): Flow<String> = channelFlow {
         val ready = status() as? TutorStatus.Ready ?: throw TutorUnavailable()
         val prompt = context.build(request)
-        use(ready) { model -> model.generate(prompt, temperature = EXPLAIN_TEMPERATURE).collect { send(it) } }
+        use(ready) { model -> model.generate(prompt, temperature = ANSWER_TEMPERATURE).collect { send(it) } }
     }
 
     /**
@@ -108,7 +108,8 @@ class TutorService(
                 reason = failure.message ?: "the model failed"
                 return@repeat
             }
-            when (val parsed = EvaluationParser.parse(raw, attempt, targets)) {
+            val expected = Verdict.expectedClass(request.word?.pos)
+            when (val parsed = EvaluationParser.parse(raw, attempt, targets, expected)) {
                 is Parsed.Valid -> {
                     var evaluation = parsed.evaluation
                     if (secondLook && evaluation.correctionRequired &&
@@ -161,7 +162,7 @@ class TutorService(
 
     private companion object {
         const val ATTEMPTS = 2
-        const val EXPLAIN_TEMPERATURE = 0.3
+        const val ANSWER_TEMPERATURE = 0.2
         const val CHECK_TEMPERATURE = 0.0
         const val CHECK = "Check the learner's text. Reply with the JSON record only."
         const val SECOND_LOOK = "Is the learner's text acceptable exactly as written? Reply with the JSON record only."

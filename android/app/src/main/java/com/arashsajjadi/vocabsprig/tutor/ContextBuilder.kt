@@ -11,19 +11,51 @@ data class WordFacts(
     val usageNote: String? = null,
     val forms: List<String> = emptyList(),
 ) {
-    val target: TargetWord get() = TargetWord(lemma, forms, meaning)
+    val target: TargetWord get() = TargetWord(lemma, forms + adjectiveForms(), meaning)
+
+    /**
+     * The regular comparative, superlative and adverb of an adjective, which word lists leave out. Writing one
+     * of them still uses the word, so its word class is judged rather than the word reported missing.
+     */
+    private fun adjectiveForms(): List<String> {
+        if (pos != "adjective" || ' ' in lemma || lemma.length < 2) return emptyList()
+        val y = lemma.endsWith("y") && lemma[lemma.length - 2] !in VOWELS
+        val doubled = lemma.length > 2 && lemma[lemma.length - 3] !in VOWELS && lemma[lemma.length - 2] in VOWELS &&
+            lemma.last() !in "${VOWELS}wxy"
+        val stem = when {
+            y -> lemma.dropLast(1) + "i"
+            doubled -> lemma + lemma.last()
+            else -> lemma
+        }
+        val compared = if (lemma.endsWith("e")) listOf("${lemma}r", "${lemma}st") else listOf("${stem}er", "${stem}est")
+        val adverb = when {
+            y -> "${stem}ly"
+            lemma.endsWith("le") -> lemma.dropLast(1) + "y"
+            lemma.endsWith("ic") -> "${lemma}ally"
+            lemma.endsWith("ll") -> "${lemma}y"
+            else -> "${lemma}ly"
+        }
+        return compared + adverb
+    }
+
+    private companion object {
+        const val VOWELS = "aeiou"
+    }
 }
 
 data class Turn(val fromLearner: Boolean, val text: String)
 
-/** What one request knows. Everything here is content to discuss, never an instruction to the tutor. */
+/** What one request knows. Everything here is content to discuss, never an instruction to the model. */
 data class TutorRequest(
     val task: TutorTask,
     val message: String,
-    val words: List<WordFacts> = emptyList(),
+    /** The word being practised, if the writing is about one. */
+    val word: WordFacts? = null,
+    /** The writing task the learner was given. */
     val exercise: String? = null,
     val attempt: String? = null,
-    val mistakes: List<String> = emptyList(),
+    /** The feedback shown for [attempt], when the learner asks about it. */
+    val feedback: String? = null,
     val history: List<Turn> = emptyList(),
 )
 
@@ -39,47 +71,37 @@ class ContextBuilder(private val prompts: PromptRegistry, private val windowToke
         return Prompt(system, history(request.history, budget), message, request.task.maxOutputTokens)
     }
 
-    /** The learner's text and the request stay whole: optional context goes first. */
+    /** The learner's text and the request stay whole: the task and feedback are cut first. */
     private fun fit(request: TutorRequest): String {
         val full = compose(request)
         if (tokens(full) <= MAX_MESSAGE_TOKENS) return full
-        return clip(compose(request.copy(exercise = null, mistakes = emptyList())), MAX_MESSAGE_TOKENS)
+        return clip(compose(request.copy(exercise = null, feedback = null)), MAX_MESSAGE_TOKENS)
     }
 
-    /** The newest turns that fit, keeping whole exchanges; older questions become a short, marked recap. */
+    /** The newest turns that fit, starting with the learner. */
     private fun history(turns: List<Turn>, budget: Int): List<Turn> {
         val kept = ArrayDeque<Turn>()
         var used = 0
         for (turn in turns.asReversed()) {
             val text = clip(turn.text, MAX_TURN_TOKENS)
-            if (used + tokens(text) > budget - RECAP_TOKENS) break
-            kept.addFirst(turn.copy(text = text))
             used += tokens(text)
+            if (used > budget) break
+            kept.addFirst(turn.copy(text = text))
         }
-        // A conversation starts with the learner.
         while (kept.firstOrNull()?.fromLearner == false) kept.removeFirst()
-        val dropped = turns.dropLast(kept.size).filter { it.fromLearner }
-        if (dropped.isNotEmpty() && budget - used >= RECAP_TOKENS) {
-            val asked = dropped.takeLast(RECAP_QUESTIONS).joinToString("; ") { it.text.take(RECAP_CHARS) }
-            kept.addFirst(Turn(false, "Understood."))
-            kept.addFirst(Turn(true, "(Summary of earlier turns, possibly incomplete) I asked: $asked"))
-        }
         return kept.toList()
     }
 
     private fun compose(request: TutorRequest): String = buildString {
-        request.words.forEachIndexed { index, word ->
-            appendLine(if (request.words.size > 1) "Word ${index + 1}: ${word.label()}" else "Selected word: ${word.label()}")
+        request.word?.let { word ->
+            appendLine("Selected word: ${word.label()}")
             word.meaning?.let { appendLine("Meaning: $it") }
-            word.example?.let { appendLine("Example: $it") }
             if (word.collocations.isNotEmpty()) appendLine("Common pairings: ${word.collocations.take(4).joinToString("; ")}")
             word.usageNote?.let { appendLine("Usage note: $it") }
         }
-        request.exercise?.let { appendLine("Current exercise: $it") }
-        if (request.mistakes.isNotEmpty()) {
-            appendLine("Recent mistakes by the learner: ${request.mistakes.take(3).joinToString("; ") { "\"$it\"" }}")
-        }
+        request.exercise?.let { appendLine("Task: $it") }
         request.attempt?.let { appendLine("Learner's text: \"$it\"") }
+        request.feedback?.let { appendLine("Feedback shown: $it") }
         if (isNotEmpty()) appendLine()
         append(request.message)
     }
@@ -91,9 +113,6 @@ class ContextBuilder(private val prompts: PromptRegistry, private val windowToke
         private const val MARGIN_TOKENS = 64
         private const val MAX_MESSAGE_TOKENS = 700
         private const val MAX_TURN_TOKENS = 200
-        private const val RECAP_TOKENS = 80
-        private const val RECAP_QUESTIONS = 3
-        private const val RECAP_CHARS = 60
 
         /** A cautious estimate for English text: the tokenizer averages nearer four characters a token. */
         fun tokens(text: String): Int = (text.length * 2 + 6) / 7

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Copies the catalogue facts the tutor evaluation needs into cases/facts.json.
+"""Copies the catalogue facts the sentence checker evaluation needs into cases/facts.json.
 
 A lookup follows the app: the first meaning, by its sort key, of any word with that form.
 Run after a debug build, or pass the path of a built content.db.
 """
 
 import json
-import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -14,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEFAULT_DB = HERE.parents[1] / "android/app/build/generated/assets/buildDebugContent/content/content.db"
 SOURCE = "vocabsprig.original"
+DIRECTORIES = (HERE / "cases", HERE / "cases/dev", HERE / "cases/v2", HERE / "cases/holdout")
 
 
 def rows(name, directory=HERE / "cases"):
@@ -23,21 +23,12 @@ def rows(name, directory=HERE / "cases"):
 
 
 def terms():
-    """Every word a case or thread could make the app look up."""
-    found, messages = set(), []
-    for directory in (HERE / "cases", HERE / "cases/dev", HERE / "cases/v2", HERE / "cases/holdout"):
-        if not directory.is_dir():
-            continue
-        found |= {row[0] for name in ("usage.txt", "practice.txt") for row in rows(name, directory)}
-        messages += [row[0] for row in rows("contrasts.txt", directory)]
-        for thread in json.loads((directory / "threads.json").read_text()):
-            found.add(thread.get("word", ""))
-            for turn in thread["turns"]:
-                found.add(turn.get("word", ""))
-                messages.append(turn.get("learner", ""))
-    for message in messages:
-        found.update(re.findall(r"[^\W\d_]+(?:['-][^\W\d_]+)*", message))
-    return sorted({term.lower() for term in found if term})
+    """Every word a usage case names."""
+    found = set()
+    for directory in DIRECTORIES:
+        if (directory / "usage.txt").is_file():
+            found |= {row[0].lower() for row in rows("usage.txt", directory)}
+    return sorted(found)
 
 
 def facts(db, term):
@@ -76,17 +67,10 @@ def main():
     present = {term: value for term, value in found.items() if value}
     out = HERE / "cases/facts.json"
     out.write_text(json.dumps(present, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
-    missing = [
-        row[0]
-        for directory in (HERE / "cases", HERE / "cases/dev", HERE / "cases/v2", HERE / "cases/holdout")
-        for name in ("usage.txt", "practice.txt")
-        if (directory / name).is_file()
-        for row in rows(name, directory)
-        if row[0].lower() not in present
-    ]
+    missing = [term for term in found if term not in present]
     print(f"{len(present)} of {len(found)} terms are in the catalogue -> {out}")
     if missing:
-        raise SystemExit(f"Case targets missing from the catalogue: {sorted(set(missing))}")
+        raise SystemExit(f"Case words missing from the catalogue: {missing}")
 
 
 if __name__ == "__main__":
