@@ -77,8 +77,11 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
 
     private fun act(block: suspend () -> Unit) {
         interaction()
+        val shown = _state.value.view?.position
         viewModelScope.launch {
             actions.withLock {
+                // A second tap meant for the item that was on screen must not act on the next one.
+                if (_state.value.view?.position != shown) return@withLock
                 block()
                 refresh()
             }
