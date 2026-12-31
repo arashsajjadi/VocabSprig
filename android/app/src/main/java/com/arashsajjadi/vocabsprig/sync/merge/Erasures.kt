@@ -22,8 +22,12 @@ data class Erasures(
      * have no holes, and every device scrubs it the same way, so their copies still match.
      */
     fun scrub(event: LearningEvent): LearningEvent = when {
-        event is PersonalEntrySaved && event.entryId in personalEntries ->
-            event.copy(lemma = "", pos = null, gloss = null, example = null, source = null)
+        // Built afresh rather than copied, so a text field added later can't survive deletion.
+        event is PersonalEntrySaved && event.entryId in personalEntries -> PersonalEntrySaved(
+            schema = event.schema, eventId = event.eventId, learnerId = event.learnerId, originId = event.originId,
+            originSeq = event.originSeq, occurredAtUtcMs = event.occurredAtUtcMs, studyZone = event.studyZone,
+            offsetMinutes = event.offsetMinutes, entryId = event.entryId, lemma = "",
+        )
         event is MembershipAdded && event.collectionId in collections ->
             event.copy(collectionTitle = "", chapter = null)
         else -> event
