@@ -89,8 +89,13 @@ interface ContentDao {
     @Query("SELECT * FROM relation WHERE fromSense = :senseId")
     suspend fun relations(senseId: String): List<RelationEntity>
 
-    @Query("SELECT fromSense, toSense FROM relation WHERE type = 'synonym'")
-    suspend fun synonymPairs(): List<SensePairRow>
+    /** Synonyms and other senses of the same spelling: words that would give each other away in one lesson. */
+    @Query(
+        "SELECT fromSense, toSense FROM relation WHERE type = 'synonym' UNION " +
+            "SELECT a.id, b.id FROM sense a JOIN lexeme la ON la.id = a.lexemeId JOIN lexeme lb ON lb.lookup = la.lookup " +
+            "JOIN sense b ON b.lexemeId = lb.id AND b.id > a.id",
+    )
+    suspend fun relatedPairs(): List<SensePairRow>
 
     @Query("SELECT * FROM topic ORDER BY ordinal")
     suspend fun topics(): List<TopicEntity>

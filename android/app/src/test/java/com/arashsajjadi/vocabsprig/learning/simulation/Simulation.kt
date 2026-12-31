@@ -81,6 +81,7 @@ internal class Simulation(
     private val reviewsDue = HashMap<String, ArrayDeque<Long>>()
     private var events = 0L
     private var sessions = 0
+    private var themed = 0
     private var lastStudyDay: Long? = null
     private var estimatedBand = TierProbe.START_BAND
 
@@ -156,7 +157,7 @@ internal class Simulation(
             Arm.FREQUENCY -> inOrder(compareBy<SenseCandidate> { it.band ?: TierProbe.START_BAND }.thenBy { it.order }, limit)
             Arm.TOPIC -> inOrder(compareBy<SenseCandidate> { topicOrder.indexOf(it.topic) }.thenBy { it.order }, limit)
             Arm.UNCHECKED, Arm.ADAPTIVE -> {
-                val theme = Planner.chooseTheme(candidates, states, topicStats(), sessions)
+                val theme = Planner.chooseTheme(candidates, states, topicStats(), themed++)
                 val gaps = if (arm == Arm.UNCHECKED) {
                     emptyList()
                 } else {

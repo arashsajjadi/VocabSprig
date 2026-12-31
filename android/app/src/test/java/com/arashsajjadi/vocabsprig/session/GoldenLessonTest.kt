@@ -129,6 +129,15 @@ class GoldenLessonTest {
 
     private val golden = listOf("mitigate", "drainage", "allocate", "viable", "resilient")
 
+    @Test
+    fun otherSensesOfAWordAreRelatedSoTheyAreTaughtApart() = runBlocking {
+        goal()
+        val candidates = content.candidates(store.activeGoal()!!)
+        val senses = content.senses(candidates.map { it.senseId })
+        val (first, second) = candidates.filter { senses[it.senseId]?.lemma == "address" }
+        assertTrue(second.senseId in first.related && first.senseId in second.related)
+    }
+
     private suspend fun senseIds() = content.collectionSenseIds("starter-flood").take(5)
 
     @Test

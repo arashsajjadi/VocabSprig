@@ -15,8 +15,8 @@ data class SenseCandidate(
     /** Position in the chosen collection or catalogue order. */
     val order: Int,
     val topic: String,
-    /** Senses linked to this one as synonyms. They are taught apart, because similar words interfere. */
-    val synonyms: Set<String> = emptySet(),
+    /** Synonyms and other senses of the same word, taught apart: similar words interfere and give answers away. */
+    val related: Set<String> = emptySet(),
 )
 
 @Serializable
@@ -208,7 +208,7 @@ object Planner {
     }
 
     /**
-     * A synonym of a word already in the lesson waits for a later one. A collection studied in its own order
+     * A word related to one already in the lesson waits for a later one. A collection studied in its own order
      * keeps that order.
      */
     private fun tooClose(
@@ -217,7 +217,7 @@ object Planner {
         chosen: List<SenseCandidate>,
         taken: Set<String> = emptySet(),
     ): Boolean = !input.originalOrder &&
-        candidate.synonyms.any { synonym -> synonym in taken || chosen.any { it.senseId == synonym } }
+        candidate.related.any { other -> other in taken || chosen.any { it.senseId == other } }
 
     /** Claims to check first, then the theme, then fit with the goal and level (or the collection's order). */
     private fun ranked(input: PlanInput, candidates: List<SenseCandidate>): List<SenseCandidate> {

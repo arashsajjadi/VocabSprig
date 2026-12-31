@@ -54,7 +54,7 @@ class PlannerTest {
     @Test
     fun synonymsAreTaughtInSeparateLessonsUnlessTheOrderIsTheLearners() {
         val pool = listOf("shortage", "scarcity", "surplus").mapIndexed { index, id -> candidate(id, order = index) }
-            .map { if (it.senseId == "surplus") it else it.copy(synonyms = setOf("shortage", "scarcity") - it.senseId) }
+            .map { if (it.senseId == "surplus") it else it.copy(related = setOf("shortage", "scarcity") - it.senseId) }
         assertEquals(listOf("shortage", "surplus"), Planner.probeCandidates(input(candidates = pool), 5).map { it.senseId })
         assertEquals(listOf("surplus"), Planner.probeCandidates(input(candidates = pool), 5, setOf("shortage")).map { it.senseId })
         val missed = listOf("shortage", "scarcity").map { SenseState(it, origin = Origin.NEW, lastEventAtMs = 1) }

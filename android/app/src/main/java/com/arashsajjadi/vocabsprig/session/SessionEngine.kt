@@ -311,7 +311,9 @@ class SessionEngine(
         var probed = emptyList<String>()
         if (!request.reviewOnly && targeted == null && budget - spent >= LessonRules.MIN_BLOCK_SECONDS) {
             if (theme == null && request.collectionId == null) {
-                theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), dao.recentSessions(1000).size)
+                // The rotation counts lessons that chose a theme, not reviews, checks or placement.
+                val themed = dao.recentSessions(1000).count { it.kind == "lesson" && it.topicId != null }
+                theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), themed)
             }
             val limit = newLimit(goal, budget - spent, input.durations)
             val gaps = Planner.untaughtGaps(input.copy(theme = theme), limit)
