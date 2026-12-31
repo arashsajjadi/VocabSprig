@@ -54,14 +54,16 @@ class Optimiser(
     suspend fun run(model: InstalledModel, retest: Boolean = false, progress: (String) -> Unit): OptimiseOutcome {
         conditions.deferReason()?.let { return OptimiseOutcome.Deferred(it) }
         if (retest) state.update { it.copy(unsafe = emptySet()) }
-        val candidates = listOf(
-            ModelSettings(Compute.GPU),
-            ModelSettings(Compute.CPU, conditions.cpuThreads()),
-        ).filterNot { it.compute in state.read().unsafe }
+        val all = listOf(ModelSettings(Compute.GPU), ModelSettings(Compute.CPU, conditions.cpuThreads()))
+        // When the app has closed on every processor, asking to test again is the way out, so all are tried once more.
+        if (all.all { it.compute in state.read().unsafe }) state.update { it.copy(unsafe = emptySet()) }
+        val (skipped, candidates) = all.partition { it.compute in state.read().unsafe }
 
         val deadline = elapsed() + budgetMs
-        val measurements = mutableListOf<Measurement>()
-        var complete = true
+        val measurements = skipped.mapTo(mutableListOf()) {
+            Measurement(it.compute, it.threads, failure = "skipped: the app closed while loading it before")
+        }
+        var complete = skipped.isEmpty()
         for (candidate in candidates) {
             val remaining = deadline - elapsed()
             if (remaining <= 0 || conditions.severeHeat()) {
@@ -82,7 +84,11 @@ class Optimiser(
         }
 
         val best = measurements.filter { it.usable }.minByOrNull { it.medianMs!! }
-            ?: return OptimiseOutcome.NothingWorked(measurements)
+        if (best == null) {
+            // An earlier choice no longer holds; without one the model runs on the main processor.
+            state.update { it.copy(tuning = null) }
+            return OptimiseOutcome.NothingWorked(measurements)
+        }
         progress("Saying hello")
         val settings = ModelSettings(best.compute, best.threads)
         val greeting = runCatching { ask(model, settings, TutorTask.GREET, "Please greet me.") }

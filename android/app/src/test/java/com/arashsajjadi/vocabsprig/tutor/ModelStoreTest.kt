@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.security.MessageDigest
 
 class ModelStoreTest {
     @get:Rule
@@ -31,6 +32,24 @@ class ModelStoreTest {
         assertEquals(listOf("${catalog.models.single().sha256}.litertlm"), leftovers())
         store.remove(catalog.models.single())
         assertTrue(store.installed().isEmpty())
+    }
+
+    @Test
+    fun aNewModelReplacesTheOldOne() {
+        val other = "another fake model".encodeToByteArray()
+        val sha = MessageDigest.getInstance("SHA-256").digest(other).joinToString("") { "%02x".format(it) }
+        fun entry(id: String, length: Int, digest: String) = """{"id":"$id","name":"$id","role":"default",""" +
+            """"fileName":"$id.litertlm","bytes":$length,"sha256":"$digest","revision":"0000000000",""" +
+            """"licence":"Apache-2.0","source":"nowhere","minimumRamMb":1}"""
+        val first = catalog.models.single()
+        val two = ModelCatalog(
+            """{"version":1,"runtime":"fake 1","models":[${entry("fake", bytes.size, first.sha256)},${entry("second", other.size, sha)}]}""",
+        )
+        val store = ModelStore(File(folder.root, "models"), two) { Long.MAX_VALUE / 2 }
+        install(store, bytes)
+        install(store, other)
+        assertEquals(listOf("second"), store.installed().map { it.spec.id })
+        assertEquals(listOf("$sha.litertlm"), leftovers())
     }
 
     @Test

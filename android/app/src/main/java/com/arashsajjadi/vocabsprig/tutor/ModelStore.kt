@@ -95,6 +95,8 @@ class ModelStore(
                 val spec = catalog.models.firstOrNull { it.bytes == total && it.sha256 == sha }
                     ?: return@withContext InstallResult.UnknownFile
                 check(staging.renameTo(file(spec))) { "could not move the model into place" }
+                // One model at a time: the new one replaces any other.
+                catalog.models.filter { it.sha256 != spec.sha256 }.forEach { file(it).delete() }
                 InstallResult.Installed(InstalledModel(spec, file(spec)))
             } finally {
                 staging.delete()

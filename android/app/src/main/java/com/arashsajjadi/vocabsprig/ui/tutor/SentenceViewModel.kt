@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-enum class ModelState { CHECKING, UNSUPPORTED, MISSING, READY }
+enum class ModelState { CHECKING, UNSUPPORTED, MISSING, STOPPED, READY }
 
 /** A question about the feedback and its short answer. */
 data class FollowUp(val id: String, val question: String, val answer: String = "", val pending: Boolean = true)
@@ -111,6 +111,7 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
             val state = when (withContext(Dispatchers.IO) { tutor.service.status() }) {
                 is TutorStatus.Ready -> ModelState.READY
                 TutorStatus.NoModel -> ModelState.MISSING
+                TutorStatus.Stopped -> ModelState.STOPPED
                 TutorStatus.Unsupported -> ModelState.UNSUPPORTED
             }
             _ui.update { it.copy(model = state, loading = false) }

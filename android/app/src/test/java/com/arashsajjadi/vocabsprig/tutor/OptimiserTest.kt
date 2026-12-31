@@ -88,6 +88,8 @@ class OptimiserTest {
         val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
         assertEquals(Compute.CPU, outcome.tuning.compute)
         assertTrue(loader.loads.none { it.compute == Compute.GPU })
+        assertEquals(false, outcome.tuning.complete)
+        assertEquals("skipped: the app closed while loading it before", outcome.tuning.measurements.first().failure)
         val again = optimiser.run(model, retest = true) {} as OptimiseOutcome.Done
         assertEquals(Compute.GPU, again.tuning.compute)
     }
@@ -102,6 +104,17 @@ class OptimiserTest {
         assertEquals("this processor failed", outcome.tuning.measurements.first().failure)
         loader.failLoad = setOf(Compute.GPU, Compute.CPU)
         assertTrue(optimiser.run(model) {} is OptimiseOutcome.NothingWorked)
+        assertEquals("an earlier choice is dropped", null, state.read().tuning)
+    }
+
+    @Test
+    fun whenEveryProcessorClosedTheAppTestingTriesThemAllAgain() = runTest {
+        val optimiser = optimiser()
+        replyByProcessor(gpuMs = 100, cpuMs = 900)
+        state.update { it.copy(unsafe = setOf(Compute.GPU, Compute.CPU)) }
+        val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
+        assertEquals(Compute.GPU, outcome.tuning.compute)
+        assertTrue(state.read().unsafe.isEmpty())
     }
 
     @Test

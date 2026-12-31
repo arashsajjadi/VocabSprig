@@ -122,6 +122,11 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                     Secondary("Lessons work fully without it. Add the optional model file to have sentences checked on this phone.")
                     SecondaryButton("Set up the checker", onSetUp)
                 }
+                ModelState.STOPPED -> Panel {
+                    Text("The checker is off", style = MaterialTheme.typography.titleMedium)
+                    Secondary("The app closed while loading it on this phone. Lessons work fully without it.")
+                    SecondaryButton("Test it again", onSetUp)
+                }
                 ModelState.UNSUPPORTED -> Secondary(
                     "This phone can't run the checker, which needs a 64-bit processor. Lessons work fully without it.",
                 )

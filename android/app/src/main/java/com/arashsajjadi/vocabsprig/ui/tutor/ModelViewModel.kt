@@ -111,22 +111,34 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
         if (_ui.value.busy) return
         job = viewModelScope.launch {
             _ui.update { it.copy(testing = "Starting", message = null) }
+            // A test may choose again, but a test that never happens keeps the learner's own choice.
+            val preferred = tutor.state.read().preferCpu
+            fun keepChoice() = tutor.state.update { it.copy(preferCpu = preferred) }
             val message = try {
                 if (retest) tutor.state.update { it.copy(preferCpu = false) }
                 val outcome = tutor.optimiser.run(model, retest) { step -> _ui.update { it.copy(testing = step) } }
                 when (outcome) {
-                    is OptimiseOutcome.Done ->
+                    is OptimiseOutcome.Done -> if (outcome.tuning.greeting != null) {
                         "Ready. The checker is set to use the ${processor(outcome.tuning.compute)}."
-                    is OptimiseOutcome.Deferred -> outcome.reason
-                    is OptimiseOutcome.NothingWorked ->
+                    } else {
+                        "The checker passed the test but wrote no greeting. Test it again, or use the main processor."
+                    }
+                    is OptimiseOutcome.Deferred -> outcome.reason.also { keepChoice() }
+                    is OptimiseOutcome.NothingWorked -> {
+                        keepChoice()
                         "No setup judged the test sentences correctly, so the checker stays on the main processor."
+                    }
                 }
             } catch (cancelled: CancellationException) {
+                keepChoice()
                 _ui.update { it.copy(testing = null, message = "Testing stopped.") }
                 throw cancelled
             } catch (interrupted: TutorInterrupted) {
+                keepChoice()
                 interrupted.message
             } catch (failure: Exception) {
+                keepChoice()
+                tutor.state.update { it.copy(tuning = null) }
                 "Testing failed. The checker stays on the main processor."
             }
             _ui.update { it.copy(testing = null, message = message) }

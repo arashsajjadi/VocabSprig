@@ -107,6 +107,7 @@ private suspend fun installed(graph: AppGraph): Installed {
                 "set to use the " + ModelViewModel.processor(status.settings.compute) +
                 (if (status.tuned) ", chosen by a test on this phone" else ", not yet tested")
             TutorStatus.NoModel -> "no model installed" to null
+            TutorStatus.Stopped -> "off after the app closed while loading it" to null
             TutorStatus.Unsupported -> "this phone cannot run it" to null
         }
         Installed(content, voice, recogniser, tutor, processor)

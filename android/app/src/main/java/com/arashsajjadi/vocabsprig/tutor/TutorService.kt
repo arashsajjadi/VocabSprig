@@ -12,6 +12,9 @@ sealed interface TutorStatus {
     /** No accepted model file is installed. */
     data object NoModel : TutorStatus
 
+    /** The app closed while loading the model on the processor it would use, so it waits for a new test. */
+    data object Stopped : TutorStatus
+
     data class Ready(val model: InstalledModel, val settings: ModelSettings, val tuned: Boolean) : TutorStatus
 }
 
@@ -63,11 +66,12 @@ class TutorService(
             // Untuned: the main processor is the safe choice.
             else -> TutorStatus.Ready(installed.first(), ModelSettings(Compute.CPU), tuned = false)
         }
-        return if (saved.preferCpu && status.settings.compute != Compute.CPU) {
-            status.copy(settings = ModelSettings(Compute.CPU))
+        val settings = if (saved.preferCpu && status.settings.compute != Compute.CPU && Compute.CPU !in saved.unsafe) {
+            ModelSettings(Compute.CPU)
         } else {
-            status
+            status.settings
         }
+        return if (settings.compute in saved.unsafe) TutorStatus.Stopped else status.copy(settings = settings)
     }
 
     /** Streams a short answer about feedback. Cancelling the collector stops generation. */

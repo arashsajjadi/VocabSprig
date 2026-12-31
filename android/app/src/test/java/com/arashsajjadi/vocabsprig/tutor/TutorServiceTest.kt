@@ -64,6 +64,10 @@ class TutorServiceTest {
         assertEquals(Compute.GPU, (service.status() as TutorStatus.Ready).settings.compute)
         state.update { it.copy(preferCpu = true) }
         assertEquals(Compute.CPU, (service.status() as TutorStatus.Ready).settings.compute)
+        // A processor the app closed on is not used until tested again.
+        state.update { it.copy(tuning = null, preferCpu = false, unsafe = setOf(Compute.CPU)) }
+        assertEquals(TutorStatus.Stopped, service.status())
+        assertEquals(Assessment.Unavailable, service.assess(request("Trees mitigate heat."), target))
     }
 
     @Test
