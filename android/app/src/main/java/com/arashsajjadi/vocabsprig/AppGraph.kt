@@ -21,7 +21,9 @@ import com.arashsajjadi.vocabsprig.session.Capabilities
 import com.arashsajjadi.vocabsprig.session.SessionEngine
 import com.arashsajjadi.vocabsprig.speech.Speaker
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.sync.SyncModule
+import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -62,6 +64,17 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     /** Set when a reminder asks for a short review; the navigation starts it once. */
     val shortReviewRequested = MutableStateFlow(false)
     val sync by lazy { SyncModule(this) }
+    /** Replaced by tests before first use, because they cannot load a real model. */
+    var tutorFactory: () -> TutorModule = { TutorModule(this) }
+    private val tutorModule = lazy { tutorFactory() }
+    val tutor by tutorModule
+    /** Context handed to the tutor screen; learner text never goes into navigation arguments. */
+    var tutorHandoff: TutorHandoff? = null
+
+    /** Frees the tutor model, if it was ever used. */
+    fun releaseTutor() {
+        if (tutorModule.isInitialized()) tutor.coordinator.release()
+    }
     val sessions by lazy {
         SessionEngine(store, content, learnerDatabase.dao(), clock, capabilities = ::capabilities)
     }

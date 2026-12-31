@@ -1,0 +1,76 @@
+package com.arashsajjadi.vocabsprig.tutor
+
+import android.app.ActivityManager
+import android.content.Context
+import android.os.Build
+import android.os.PowerManager
+import android.os.SystemClock
+import com.arashsajjadi.vocabsprig.AppGraph
+import java.io.File
+
+/**
+ * The optional on-device tutor, created on first use like the rest of the graph. Tests pass their own
+ * loader and catalogue, since no test can hold a real model.
+ */
+class TutorModule(
+    private val graph: AppGraph,
+    modelLoader: ModelLoader? = null,
+    modelCatalog: ModelCatalog? = null,
+    private val supported: () -> Boolean = LiteRtLoader::supported,
+) {
+    private val app = graph.app
+    private val directory = File(app.noBackupFilesDir, DIRECTORY)
+
+    val catalog by lazy { modelCatalog ?: ModelCatalog(asset(ModelCatalog.ASSET)) }
+    private val prompts by lazy { PromptRegistry(asset(PromptRegistry.ASSET)) }
+    val models by lazy { ModelStore(File(directory, "models"), catalog) }
+    val coordinator by lazy { ResourceCoordinator(graph.scope) }
+    val state by lazy { TutorStateStore(File(directory, "state.json")) }
+    private val loader by lazy { modelLoader ?: LiteRtLoader(File(app.cacheDir, "litert")) }
+    private val context by lazy { ContextBuilder(prompts) }
+    val threads by lazy { ThreadStore(graph.store, graph.clock) }
+
+    /** Results measured before a system update may no longer hold. */
+    private val osBuild = Build.FINGERPRINT
+
+    val service by lazy {
+        TutorService(models, loader, coordinator, prompts, context, state, osBuild, supported)
+    }
+    val conditions: DeviceConditions by lazy { AndroidConditions(app) }
+    val optimiser by lazy {
+        Optimiser(
+            loader, coordinator, context, state, conditions, catalog.runtime, osBuild,
+            elapsed = SystemClock::elapsedRealtime, now = graph.clock::nowMs,
+        )
+    }
+
+    private fun asset(path: String): String = app.assets.open(path).bufferedReader().use { it.readText() }
+
+    companion object {
+        const val DIRECTORY = "tutor"
+    }
+}
+
+class AndroidConditions(private val context: Context) : DeviceConditions {
+    private val power get() = context.getSystemService(PowerManager::class.java)
+
+    override fun deferReason(): String? = when {
+        power.isPowerSaveMode -> "Battery saver is on. Turn it off or try later."
+        severeHeat() -> "The phone is warm. Let it cool down and try again."
+        memory().lowMemory -> "Memory is low right now. Close other apps and try again."
+        else -> null
+    }
+
+    override fun severeHeat(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE
+
+    /** Half the cores, within bounds, so the phone stays responsive. */
+    override fun cpuThreads(): Int = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 6)
+
+    fun totalMemoryMb(): Long = memory().totalMem / (1024 * 1024)
+
+    private fun memory() = ActivityManager.MemoryInfo().also {
+        context.getSystemService(ActivityManager::class.java).getMemoryInfo(it)
+    }
+}

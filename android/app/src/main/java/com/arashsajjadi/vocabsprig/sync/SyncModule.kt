@@ -13,6 +13,7 @@ import com.arashsajjadi.vocabsprig.sync.nearby.PeerIdentity
 import com.arashsajjadi.vocabsprig.sync.nearby.PeerSession
 import com.arashsajjadi.vocabsprig.sync.share.IncomingFiles
 import com.arashsajjadi.vocabsprig.sync.share.TransferFiles
+import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -79,6 +80,9 @@ class SyncModule(private val graph: AppGraph) {
         graph.settings.clear()
         files.deleteAll()
         privateDirectory.deleteRecursively()
+        // Tutor model files and test results; threads are in the database already cleared.
+        graph.releaseTutor()
+        File(app.noBackupFilesDir, TutorModule.DIRECTORY).deleteRecursively()
         Unit
     }
 

@@ -22,6 +22,7 @@ data class BackupPreferences(
     val rewardsEnabled: Boolean,
     val estimatedBand: Int? = null,
     val placementCheckedAt: Long? = null,
+    val tutorHistory: Boolean = true,
 ) {
     /** Applies the carried values, bounded, on top of what this device already has. */
     fun applyTo(current: Settings): Settings = current.copy(
@@ -38,6 +39,7 @@ data class BackupPreferences(
         rewardsEnabled = rewardsEnabled,
         estimatedBand = estimatedBand,
         placementCheckedAt = placementCheckedAt,
+        tutorHistory = tutorHistory,
     )
 
     private fun Int.minuteOr(fallback: Int) = if (this in 0 until 24 * 60) this else fallback
@@ -46,7 +48,7 @@ data class BackupPreferences(
         fun of(s: Settings) = BackupPreferences(
             s.theme.name, s.speechRate, s.autoPlayAudio, s.wakeMinute, s.sleepMinute, s.remindersEnabled,
             s.remindersPerDay, s.quietStartMinute, s.quietEndMinute, s.rewardsEnabled, s.estimatedBand,
-            s.placementCheckedAt,
+            s.placementCheckedAt, s.tutorHistory,
         )
     }
 }

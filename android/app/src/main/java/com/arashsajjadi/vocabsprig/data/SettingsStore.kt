@@ -36,6 +36,8 @@ data class Settings(
     /** Estimated band from placement, or null before it. */
     val estimatedBand: Int? = null,
     val placementCheckedAt: Long? = null,
+    /** Whether tutor threads are kept on this phone. */
+    val tutorHistory: Boolean = true,
 )
 
 private val Context.settingsData by preferencesDataStore(name = "settings")
@@ -72,6 +74,7 @@ class SettingsStore(private val context: Context) {
             rewardsEnabled = p[REWARDS] ?: d.rewardsEnabled,
             estimatedBand = p[BAND],
             placementCheckedAt = p[PLACED_AT],
+            tutorHistory = p[TUTOR_HISTORY] ?: d.tutorHistory,
         )
     }
 
@@ -91,6 +94,7 @@ class SettingsStore(private val context: Context) {
         p[REWARDS] = s.rewardsEnabled
         s.estimatedBand?.let { p[BAND] = it } ?: p.remove(BAND)
         s.placementCheckedAt?.let { p[PLACED_AT] = it } ?: p.remove(PLACED_AT)
+        p[TUTOR_HISTORY] = s.tutorHistory
     }
 
     private companion object {
@@ -109,5 +113,6 @@ class SettingsStore(private val context: Context) {
         val REWARDS = booleanPreferencesKey("rewards")
         val BAND = intPreferencesKey("estimated_band")
         val PLACED_AT = longPreferencesKey("placed_at")
+        val TUTOR_HISTORY = booleanPreferencesKey("tutor_history")
     }
 }
