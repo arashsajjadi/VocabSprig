@@ -50,4 +50,11 @@ class GuardsTest {
         assertEquals("Use it like this.", OutputGuard.clean("Use it\u0000 like this."))
         assertEquals("Go to [link removed] now", OutputGuard.stream("Go to www.example.com now"))
     }
+
+    @Test
+    fun markdownIsShownAsPlainText() {
+        assertEquals("Hard is an adjective.", OutputGuard.stream("**Hard** is an *adjective*."))
+        assertEquals("Uses\n• take a walk", OutputGuard.stream("## Uses\n* take a walk"))
+        assertEquals("5 * 3 = 15", OutputGuard.stream("5 * 3 = 15"))
+    }
 }

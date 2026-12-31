@@ -43,8 +43,20 @@ object OutputGuard {
         return text.filterNot { it.isUnsafeControl() }
     }
 
+    private val heading = Regex("(?m)^ {0,3}#{1,6} +")
+    private val bullet = Regex("(?m)^( *)[*-] +")
+    private val emphasis = Regex("(?<![\\p{L}\\p{N}*])\\*(?=\\S)([^*\n]+?)(?<=\\S)\\*(?![\\p{L}\\p{N}*])")
+
     /** Streaming text is filtered piece by piece; links are removed rather than shown. */
-    fun stream(text: String): String = link.replace(text.filterNot { it.isUnsafeControl() }, "[link removed]")
+    fun stream(text: String): String = plain(link.replace(text.filterNot { it.isUnsafeControl() }, "[link removed]"))
+
+    /** The screen shows plain text, so markdown marks are dropped and list marks become bullets. */
+    private fun plain(text: String): String = text
+        .replace("**", "")
+        .replace("`", "")
+        .replace(heading, "")
+        .replace(bullet, "$1• ")
+        .replace(emphasis, "$1")
 }
 
 private fun Char.isUnsafeControl(): Boolean =
