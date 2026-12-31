@@ -20,7 +20,7 @@ class FeasibilityTest {
         assertEquals(23, result.introductionDays)
         assertEquals(53, result.newPerDayNeeded)
         assertFalse(result.feasible)
-        assertTrue(result.options.any { it is Feasibility.Option.SmallerTarget && it.target == 180 })
+        assertTrue(result.options.any { it is Feasibility.Option.SmallerTarget && it.target == 160 })
         assertTrue(result.options.any { it is Feasibility.Option.MoreMinutes && it.minutesPerDay > 300 })
         assertTrue(result.options.any { it is Feasibility.Option.LaterDeadline })
         assertEquals(Feasibility.Option.OpenPractice, result.options.last())
@@ -47,7 +47,7 @@ class FeasibilityTest {
         val open = goal().copy(metric = GoalMetric.OPEN_PRACTICE, target = 0, deadlineDay = null)
         val result = Feasibility.assess(open, 0, day1)
         assertTrue(result.feasible)
-        assertEquals(8, result.newPerDayPossible)
+        assertEquals(7, result.newPerDayPossible)
     }
 
     @Test

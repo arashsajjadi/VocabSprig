@@ -13,7 +13,7 @@ object Feasibility {
      * Study time one new word takes over a month, its check, lesson and reviews included, until the learner's
      * own pace is known. From the planner simulation (docs/planner-evaluation.md), not yet from learners.
      */
-    const val SECONDS_PER_NEW_SENSE = 450
+    const val SECONDS_PER_NEW_SENSE = 480
     private const val DELAY_DAYS = 7
 
     /** The learner needs this much history before their own pace replaces the estimate. */
