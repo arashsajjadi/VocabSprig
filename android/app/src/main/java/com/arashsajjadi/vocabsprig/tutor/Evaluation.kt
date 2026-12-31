@@ -98,10 +98,30 @@ object EvaluationParser {
 
     fun parse(raw: String, attempt: String, targets: List<TargetWord>): Parsed {
         val text = unfence(raw)
-        val evaluation = runCatching { json.decodeFromString(Evaluation.serializer(), text) }
+        val record = runCatching { json.decodeFromString(Evaluation.serializer(), text) }
             .getOrElse { return Parsed.Invalid("not the expected record") }
+        val evaluation = settle(record, attempt)
         problem(evaluation, attempt, targets)?.let { return Parsed.Invalid(it) }
         return Parsed.Valid(evaluation)
+    }
+
+    /**
+     * A "correction" that only swaps forms standard English allows is not a correction: it becomes an
+     * optional alternative. A verdict that the practised word is misused is left alone.
+     */
+    private fun settle(e: Evaluation, attempt: String): Evaluation {
+        if (!e.correctionRequired || e.targetUsage == Judgement.INCORRECT) return e
+        val correction = e.correctedSentence?.takeIf { it.isNotBlank() } ?: return e
+        val variations = Variants.only(corrected(attempt, correction), correction) ?: return e
+        return e.copy(
+            grammar = if (e.grammar == Judgement.NOT_APPLICABLE) e.grammar else Judgement.CORRECT,
+            correctionRequired = false,
+            correctedSentence = null,
+            meaningPreserved = true,
+            optionalImprovement = e.optionalImprovement ?: correction,
+            explanation = "Your sentence is fine. The only difference is " +
+                "${variations.joinToString(", and ") { it.wording }}, which standard English allows either way.",
+        )
     }
 
     private fun problem(e: Evaluation, attempt: String, targets: List<TargetWord>): String? {

@@ -22,7 +22,7 @@ kotlin {
 val app = "com/arashsajjadi/vocabsprig"
 val tutor = listOf(
     "ContextBuilder", "Evaluation", "Guards", "LiteRtModel", "ModelRuntime", "ModelStore", "Optimiser",
-    "PromptRegistry", "ResourceCoordinator", "TargetWords", "Tuning", "TutorRouting", "TutorService",
+    "PromptRegistry", "ResourceCoordinator", "TargetWords", "Tuning", "TutorRouting", "TutorService", "Variants",
 )
 
 sourceSets.main {

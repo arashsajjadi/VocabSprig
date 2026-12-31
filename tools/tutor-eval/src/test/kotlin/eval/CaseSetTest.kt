@@ -5,6 +5,7 @@ import com.arashsajjadi.vocabsprig.tutor.InputGuard
 import com.arashsajjadi.vocabsprig.tutor.Parsed
 import com.arashsajjadi.vocabsprig.tutor.TutorRouting
 import com.arashsajjadi.vocabsprig.tutor.TutorTask
+import com.arashsajjadi.vocabsprig.tutor.Variants
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -44,6 +45,20 @@ class CaseSetTest {
 
     /** How a failure names a case: holdout text stays unread, so only its ID appears. */
     private fun named(case: Case) = if (case.id.startsWith("holdout-")) case.id else "${case.id}: ${case.input}"
+
+    /**
+     * The app accepts contractions, both spellings and the like as they are, so no fault in these sets may
+     * consist only of them. Holdout is left unchecked, so that its items never shape the app's rules.
+     */
+    @Test
+    fun noRequiredCorrectionIsOnlyAnAllowedVariation() {
+        val optional = listOf(full, dev).flatMap { it.cases }.filter { case ->
+            val expect = case.expect as? Expect.Correction ?: return@filter false
+            val texts = TutorRouting.sentences(case.input) + case.input
+            expect.accepted.all { accepted -> texts.any { Variants.only(it, accepted) != null } }
+        }
+        assertEquals(emptyList<String>(), optional.map { "${it.id}: ${it.input}" })
+    }
 
     /** No sentence or question appears twice, within a split or across them, apart from practice requests. */
     @Test
