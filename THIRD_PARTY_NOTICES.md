@@ -1,0 +1,88 @@
+# Third-party notices
+
+VocabSprig's own source code and lesson content are © 2026 Arash Sajjadi, licensed under Apache-2.0
+(see [LICENSE](LICENSE)). The components below keep their own licences.
+
+## Code
+
+### FSRS-6 scheduler (ported)
+
+`android/app/src/main/java/com/arashsajjadi/vocabsprig/learning/Fsrs6.kt` is a Kotlin port of the FSRS-6
+scheduler in [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs) 6.3.5.
+
+> MIT License
+>
+> Copyright (c) 2022 Open Spaced Repetition
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+> associated documentation files (the "Software"), to deal in the Software without restriction, including
+> without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+> following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial
+> portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+> LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+> NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+> WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+> SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+### Android and Kotlin libraries
+
+AndroidX libraries, including Jetpack Compose, Material 3, Material icons, Room, DataStore, Navigation,
+Lifecycle, Activity and Core (© The Android Open Source Project), and the Kotlin standard library,
+kotlinx.coroutines and kotlinx.serialization (© JetBrains s.r.o. and contributors), are used under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Data
+
+### CMU Pronouncing Dictionary
+
+Pronunciations in `dataset-builder/evidence/pronunciations.tsv` and the packaged database come from the
+[CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict).
+
+> Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+>
+> Redistribution and use in source and binary forms, with or without modification, are permitted provided
+> that the following conditions are met:
+>
+> 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the
+>    following disclaimer. The contents of this file are deemed to be source code.
+>
+> 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and
+>    the following disclaimer in the documentation and/or other materials provided with the distribution.
+>
+> This work was supported in part by funding from the Defense Advanced Research Projects Agency, the Office
+> of Naval Research and the National Science Foundation of the United States of America, and by member
+> companies of the Carnegie Mellon Sphinx Speech Consortium. We acknowledge the contributions of many
+> volunteers to the expansion and improvement of this dictionary.
+>
+> THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+> WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+> PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY NOR ITS EMPLOYEES BE
+> LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+> BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+> BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+> LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+> SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+### wordfreq frequency data
+
+Word frequency values in `dataset-builder/evidence/frequency.tsv`, and the difficulty bands derived from
+them, come from [wordfreq](https://github.com/rspeer/wordfreq) 3.1.1 by Robyn Speer
+(Speer, 2022, <https://doi.org/10.5281/zenodo.7199437>). The wordfreq data is available under the
+[Creative Commons Attribution-ShareAlike 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/), and
+`frequency.tsv` is distributed under the same licence.
+
+wordfreq combines, and we credit: Google Books Ngram Viewer data (<http://books.google.com/ngrams>); the
+Leeds Internet Corpus (University of Leeds Centre for Translation Studies); Wikipedia; ParaCrawl; OPUS
+OpenSubtitles 2018, originating from the OpenSubtitles project (<http://www.opensubtitles.org/>); and the
+freely available SUBTLEX word lists (SUBTLEX-US, SUBTLEX-UK, SUBTLEX-CH, SUBTLEX-DE, SUBTLEX-NL) created
+by Marc Brysbaert et al. (<http://crr.ugent.be/programs-data/subtitle-frequencies>).
+
+## Build tools
+
+Gradle and the Gradle wrapper (Apache-2.0) and the Android Gradle Plugin (Apache-2.0) build the app. They
+are not part of the installed app apart from the wrapper files in this repository.

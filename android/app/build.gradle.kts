@@ -49,6 +49,80 @@ ksp {
     arg("room.generateKotlin", "true")
 }
 
+/** Ships the notices shown inside the app, copied from the repository root so there is one source. */
+abstract class CopyNoticesTask : DefaultTask() {
+    @get:InputFile
+    abstract val notices: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val out = assets.get().asFile.resolve("notices")
+        out.mkdirs()
+        notices.get().asFile.copyTo(out.resolve("THIRD_PARTY_NOTICES.md"), overwrite = true)
+    }
+}
+
+/**
+ * Builds the packaged content database from dataset-builder/ (Python standard library only, no
+ * network). The database is generated against Room's exported schema, so the two cannot drift.
+ */
+abstract class BuildContentTask @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val schema: RegularFileProperty
+
+    @get:Internal
+    abstract val script: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun build() {
+        exec.exec {
+            environment("PYTHONDONTWRITEBYTECODE", "1")
+            commandLine(
+                "python3", script.get().asFile.path,
+                "--schema", schema.get().asFile.path,
+                "--assets", assets.get().asFile.path,
+                "--report", report.get().asFile.path,
+            )
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val suffix = variant.name.replaceFirstChar { it.uppercase() }
+        val content = tasks.register<BuildContentTask>("build${suffix}Content") {
+            val builder = rootProject.layout.projectDirectory.dir("../dataset-builder")
+            sources.from(
+                fileTree(builder) { exclude("**/__pycache__/**", "tests/**") },
+            )
+            script.set(builder.file("build.py"))
+            schema.set(layout.projectDirectory.file("schemas/com.arashsajjadi.vocabsprig.data.content.ContentDatabase/1.json"))
+            report.set(layout.buildDirectory.file("reports/content/quality-${variant.name}.json"))
+            // The schema is exported while KSP runs for this variant.
+            dependsOn("ksp${suffix}Kotlin")
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(content, BuildContentTask::assets)
+        val copyNotices = tasks.register<CopyNoticesTask>("copy${suffix}Notices") {
+            notices.set(rootProject.layout.projectDirectory.file("../THIRD_PARTY_NOTICES.md"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(copyNotices, CopyNoticesTask::assets)
+    }
+}
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.androidx.room.runtime)
