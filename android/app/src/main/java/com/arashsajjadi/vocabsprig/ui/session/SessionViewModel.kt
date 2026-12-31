@@ -139,6 +139,16 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     }
 
     /** Ends the session early; answered items stay, the rest are not counted. */
+    /** Leaves the session open so it can be continued from Today. */
+    fun pause(onDone: () -> Unit) {
+        graph.speaker.stop()
+        onBackground()
+        viewModelScope.launch {
+            actions.withLock { graph.sessions.interrupt(sessionId) }
+            onDone()
+        }
+    }
+
     fun stop(onDone: () -> Unit) {
         graph.speaker.stop()
         onBackground()

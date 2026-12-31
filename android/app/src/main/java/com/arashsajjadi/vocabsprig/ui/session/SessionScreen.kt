@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.ui.session
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -96,14 +97,27 @@ fun SessionScreen(graph: AppGraph, sessionId: String, onFinished: () -> Unit, on
         AlertDialog(
             onDismissRequest = { confirmStop = false },
             title = { Text("Stop for today?") },
-            text = { Text("Everything you have answered is saved. Unanswered items are not counted against you.") },
+            text = {
+                Text(
+                    "Everything you have answered is saved, and unanswered items are not counted against you. " +
+                        "Pause to continue later from Today.",
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirmStop = false
                     model.stop(onFinished)
                 }) { Text("Stop") }
             },
-            dismissButton = { TextButton(onClick = { confirmStop = false }) { Text("Keep going") } },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { confirmStop = false }) { Text("Keep going") }
+                    TextButton(onClick = {
+                        confirmStop = false
+                        model.pause(onExit)
+                    }) { Text("Pause") }
+                }
+            },
         )
     }
 }
