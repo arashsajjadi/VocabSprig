@@ -34,9 +34,16 @@ class ContextBuilder(private val prompts: PromptRegistry, private val windowToke
 
     fun build(request: TutorRequest): Prompt {
         val system = prompts.system(request.task)
-        val message = clip(compose(request), MAX_MESSAGE_TOKENS)
+        val message = fit(request)
         val budget = windowTokens - tokens(system) - tokens(message) - request.task.maxOutputTokens - MARGIN_TOKENS
         return Prompt(system, history(request.history, budget), message, request.task.maxOutputTokens)
+    }
+
+    /** The learner's text and the request stay whole: optional context goes first. */
+    private fun fit(request: TutorRequest): String {
+        val full = compose(request)
+        if (tokens(full) <= MAX_MESSAGE_TOKENS) return full
+        return clip(compose(request.copy(exercise = null, mistakes = emptyList())), MAX_MESSAGE_TOKENS)
     }
 
     /** The newest turns that fit, keeping whole exchanges; older questions become a short, marked recap. */

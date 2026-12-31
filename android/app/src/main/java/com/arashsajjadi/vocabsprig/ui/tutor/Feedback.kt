@@ -12,6 +12,8 @@ object Feedback {
     fun describe(assessment: Assessment, word: WordFacts?): String = when (assessment) {
         is Assessment.MissingTarget ->
             "Your sentence doesn't use \"${assessment.word.lemma}\" yet. Try again and include it."
+        is Assessment.TooLong ->
+            "That is too long to check at once. Check one paragraph at a time, up to ${assessment.limit} characters."
         is Assessment.Judged -> describe(assessment.evaluation)
         is Assessment.Unresolved -> listOfNotNull(
             "I couldn't check this reliably, so there is no verdict.",

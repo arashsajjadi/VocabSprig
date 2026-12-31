@@ -30,6 +30,19 @@ class ContextBuilderTest {
     }
 
     @Test
+    fun longWritingReachesTheModelWhole() {
+        val writing = "The council should act now. ".repeat(56)
+        val prompt = builder.build(
+            TutorRequest(
+                TutorTask.EVALUATE_PARAGRAPH, "Check this.", listOf(imply), exercise = "Write an email. ".repeat(60),
+                attempt = writing,
+            ),
+        )
+        assertTrue(writing in prompt.message)
+        assertTrue(prompt.message.endsWith("Check this."))
+    }
+
+    @Test
     fun twoWordsAreNumberedForComparison() {
         val infer = WordFacts("s-infer", "infer", meaning = "work out from evidence")
         val message = builder.build(TutorRequest(TutorTask.COMPARE_WORDS, "How are they different?", listOf(imply, infer))).message

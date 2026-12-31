@@ -75,6 +75,15 @@ class TutorServiceTest {
     }
 
     @Test
+    fun writingTooLongToCheckWholeIsNotJudged() = runTest {
+        install()
+        val long = "Trees can mitigate heat. ".repeat(70)
+        val result = service().assess(request(long), listOf(TargetWord("mitigate", emptyList(), null)))
+        assertEquals(Assessment.TooLong(InputGuard.MAX_CHECK_CHARS), result)
+        assertTrue(loader.loads.isEmpty())
+    }
+
+    @Test
     fun anAnswerThatFailsValidationIsRetriedOnce() = runTest {
         install()
         var calls = 0

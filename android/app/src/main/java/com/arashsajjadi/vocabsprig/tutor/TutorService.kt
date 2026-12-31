@@ -19,6 +19,9 @@ sealed interface Assessment {
     data class Judged(val evaluation: Evaluation, val model: String, val promptVersion: String) : Assessment
     data class MissingTarget(val word: TargetWord) : Assessment
 
+    /** Longer than the model can be shown whole, so no part of it is judged. */
+    data class TooLong(val limit: Int) : Assessment
+
     /** The model's answer could not be checked, so no verdict is shown. */
     data class Unresolved(val reason: String) : Assessment
     data object Unavailable : Assessment
@@ -79,6 +82,7 @@ class TutorService(
      */
     suspend fun assess(request: TutorRequest, targets: List<TargetWord>): Assessment {
         val attempt = InputGuard.sanitise(request.attempt.orEmpty())
+        if (attempt.length > InputGuard.MAX_CHECK_CHARS) return Assessment.TooLong(InputGuard.MAX_CHECK_CHARS)
         InputGuard.missingTarget(attempt, targets)?.let { return Assessment.MissingTarget(it) }
         val ready = status() as? TutorStatus.Ready ?: return Assessment.Unavailable
         var reason = "no answer"

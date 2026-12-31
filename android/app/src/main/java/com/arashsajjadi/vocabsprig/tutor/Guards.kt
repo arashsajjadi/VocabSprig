@@ -4,6 +4,9 @@ package com.arashsajjadi.vocabsprig.tutor
 object InputGuard {
     const val MAX_CHARS = 600
 
+    /** The longest writing checked at once: more would not reach the model whole. */
+    const val MAX_CHECK_CHARS = 1600
+
     /** Phrases that call for a person, not a language tutor. */
     private val crisis = listOf("kill myself", "end my life", "hurt myself", "harm myself", "want to die")
 
