@@ -166,8 +166,9 @@ object SenseReducer {
         var next = state.copy(
             successDays = state.successDays + day,
             productiveSuccess = state.productiveSuccess || channel == Channel.PRODUCTIVE,
+            // The week-later check must be recalled; picking it from options is not enough.
             delayedFreshSuccess = state.delayedFreshSuccess ||
-                (freshStem && event.evidenceAtMs - instructedAt >= DELAY_MS),
+                (channel == Channel.PRODUCTIVE && freshStem && event.evidenceAtMs - instructedAt >= DELAY_MS),
             acquiredAtMs = state.acquiredAtMs ?: event.evidenceAtMs,
         )
         if (next.lifecycle == Lifecycle.LEARNING) next = next.copy(lifecycle = Lifecycle.CONSOLIDATING)

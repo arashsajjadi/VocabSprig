@@ -264,6 +264,18 @@ class RetentionRulesTest {
     }
 
     @Test
+    fun theWeekLaterCheckMustBeRecalledNotPicked() {
+        val h = History()
+        h.introduce(s, h.at(1))
+        h.answer(s, h.at(1, 11), purpose = Purpose.LEARNING)
+        h.answer(s, h.at(3))
+        h.answer(s, h.at(9), channel = Channel.RECEPTIVE)
+        assertFalse(h.project().sense(s).delayedFreshSuccess)
+        h.answer(s, h.at(10), purpose = Purpose.DELAYED_CHECK)
+        assertTrue(h.project().sense(s).delayedFreshSuccess)
+    }
+
+    @Test
     fun lookingAWordUpAfterAnsweringDoesNotUndoTheAnswer() {
         val h = History()
         h.expose(s, h.at(2, 10, 1))
