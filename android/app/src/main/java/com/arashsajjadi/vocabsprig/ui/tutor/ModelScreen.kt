@@ -85,7 +85,8 @@ fun ModelScreen(graph: AppGraph) {
         }
         ui.testing?.let { step ->
             Panel {
-                Text("Testing on this phone (up to 90 seconds)", style = MaterialTheme.typography.titleMedium)
+                Text("Testing on this phone", style = MaterialTheme.typography.titleMedium)
+                Secondary("This can take a few minutes. Keep the app open.")
                 Secondary("$step…")
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 LinkButton("Cancel", model::cancel)
@@ -99,7 +100,7 @@ fun ModelScreen(graph: AppGraph) {
                 Text(installed.spec.name, style = MaterialTheme.typography.titleMedium)
                 ValueRow("Size", ModelViewModel.gigabytes(installed.spec.bytes))
                 ValueRow("Revision", installed.spec.revision.take(8))
-                ui.compute?.let { ValueRow("Used now", ModelViewModel.processor(it).replaceFirstChar(Char::uppercase)) }
+                ui.compute?.let { ValueRow("Set to use", ModelViewModel.processor(it).replaceFirstChar(Char::uppercase)) }
             }
             val tuning = ui.tuning?.takeIf { it.modelSha == installed.spec.sha256 }
             if (tuning == null) {
@@ -149,7 +150,7 @@ fun ModelScreen(graph: AppGraph) {
 @Composable
 private fun Accepted(spec: ModelSpec, totalMemoryMb: Long) {
     Panel {
-        Text(spec.name + if (spec.role == "default") " (recommended)" else "", style = MaterialTheme.typography.titleMedium)
+        Text(spec.name + if (spec.role == "default") " (default)" else "", style = MaterialTheme.typography.titleMedium)
         ValueRow("Size", ModelViewModel.gigabytes(spec.bytes))
         ValueRow("Licence", spec.licence)
         if (totalMemoryMb in 1 until spec.minimumRamMb) {

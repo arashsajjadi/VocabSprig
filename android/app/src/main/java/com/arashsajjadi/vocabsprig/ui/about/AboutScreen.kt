@@ -101,7 +101,7 @@ private suspend fun installed(graph: AppGraph): Installed {
         val (tutor, processor) = when (val status = graph.tutor.service.status()) {
             is TutorStatus.Ready -> "${status.model.spec.name} · revision ${status.model.spec.revision.take(8)}" to
                 (if (status.settings.compute == Compute.GPU) "graphics processor" else "main processor") +
-                (if (status.tuned) ", measured on this phone" else ", not yet tested")
+                (if (status.tuned) ", chosen by a test on this phone" else ", not yet tested")
             TutorStatus.NoModel -> "no model installed" to null
             TutorStatus.Unsupported -> "this phone cannot run it" to null
         }
