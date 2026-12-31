@@ -64,6 +64,7 @@ data class AnswerInput(
     val responseMode: String?,
     val attemptToken: String,
     val learnerRating: Rating? = null,
+    val answeredAtMs: Long? = null,
 )
 
 data class AnswerOutcome(val before: SenseState, val after: SenseState, val duplicate: Boolean)
@@ -194,6 +195,7 @@ class LearnerStore(
                     activeMs = input.activeMs.coerceAtLeast(0), result = input.result,
                     schedulerConfig = SchedulerConfig.idFor(goalRetention), stemId = input.stemId,
                     skill = input.skill, responseMode = input.responseMode, attemptToken = input.attemptToken,
+                    answeredAtUtcMs = input.answeredAtMs?.takeIf { it < e.atMs },
                 )
                 draft.copy(rating = ratingFor(input.result, draft.countsAsEvidence, input.learnerRating))
             }
@@ -489,8 +491,8 @@ class LearnerStore(
         hintUsed = event.hintUsed,
         attemptIndex = event.attemptIndex,
         activeMs = event.activeMs,
-        occurredAt = event.occurredAtUtcMs,
-        studyDay = StudyDay.of(event.occurredAtUtcMs, event.studyZone),
+        occurredAt = event.evidenceAtMs,
+        studyDay = StudyDay.of(event.evidenceAtMs, event.studyZone),
     )
 
     private fun decodeState(entity: SenseStateEntity): SenseState =

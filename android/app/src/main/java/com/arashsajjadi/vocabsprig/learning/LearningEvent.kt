@@ -136,7 +136,12 @@ data class AnswerRecorded(
     val skill: Skill? = null,
     val responseMode: String? = null,
     val attemptToken: String? = null,
+    /** When the answer was given, if it was recorded later, such as after the optional rating. */
+    val answeredAtUtcMs: Long? = null,
 ) : LearningEvent() {
+    /** The time retention rules use. */
+    val evidenceAtMs: Long get() = answeredAtUtcMs?.coerceAtMost(occurredAtUtcMs) ?: occurredAtUtcMs
+
     /** Comprehension questions that test no particular sense carry an empty id and change no sense. */
     override val senseKey: String? get() = senseId.takeIf { it.isNotEmpty() }
 

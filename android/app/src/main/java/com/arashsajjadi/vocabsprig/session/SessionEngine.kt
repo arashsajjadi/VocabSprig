@@ -100,6 +100,8 @@ data class ItemState(
     val revealed: Boolean = false,
     /** The study step a blind check replaced, after the learner said they know the word. */
     val claimed: PlannedStep? = null,
+    /** When the answer was given; a correct one is recorded later, after the optional rating. */
+    val answeredAtMs: Long? = null,
     /** A listening passage was shown as text because no voice could read it. */
     val readAsText: Boolean = false,
     /** Placement progress, carried by the placement checkpoints. */
@@ -480,6 +482,7 @@ class SessionEngine(
             closeness = grade.closeness,
             missed = grade.missed,
             activeMs = activeMs.coerceIn(0, MAX_ITEM_MS),
+            answeredAtMs = clock.nowMs(),
             choice = (response as? Response.Choice)?.index,
             typed = (response as? Response.Typed)?.text,
             arranged = (response as? Response.Order)?.parts.orEmpty(),
@@ -877,6 +880,7 @@ class SessionEngine(
                 attemptIndex = state.attemptIndex,
                 independent = !state.hintUsed && state.attemptIndex == 1,
                 activeMs = state.activeMs,
+                answeredAtMs = state.answeredAtMs,
                 stemId = exercise.family,
                 responseMode = exercise.type.interaction.name.lowercase(),
                 attemptToken = token,

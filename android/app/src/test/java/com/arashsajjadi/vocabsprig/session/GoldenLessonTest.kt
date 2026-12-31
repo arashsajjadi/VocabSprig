@@ -437,4 +437,19 @@ class GoldenLessonTest {
         assertTrue(again.revealed)
         assertEquals(Origin.NEW, store.senseState(card.detail.sense.id).origin)
     }
+
+    @Test
+    fun aCorrectAnswerIsDatedWhenItWasGivenNotWhenContinueWasTapped() = runBlocking<Unit> {
+        goal()
+        val engine = engine()
+        val session = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        calendar.tick()
+        val probe = engine.view(session)!!.item as ItemView.Question
+        engine.answer(session, correct(probe.exercise), 5_000)
+        val answered = calendar.now
+        calendar.now += 60 * 60 * 1000
+        engine.proceed(session)
+        val attempt = db.dao().attemptsBetween(0, Long.MAX_VALUE).single()
+        assertEquals(answered, attempt.occurredAt)
+    }
 }

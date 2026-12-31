@@ -217,7 +217,7 @@ private fun entityOf(event: LearningEvent) = EventEntity(
 
 private suspend fun LearnerStore.insertForeignAttempt(event: AnswerRecorded, zone: String?) {
     var attempt = attemptOf(event)
-    if (zone != null) attempt = attempt.copy(studyDay = StudyDay.of(event.occurredAtUtcMs, zone))
+    if (zone != null) attempt = attempt.copy(studyDay = StudyDay.of(event.evidenceAtMs, zone))
     // Tokens name a session position; a copied session on another device could reuse one.
     if (dao.attemptByToken(attempt.attemptToken) != null) {
         attempt = attempt.copy(attemptToken = "${attempt.attemptToken}@${event.originId}")

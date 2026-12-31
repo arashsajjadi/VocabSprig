@@ -86,7 +86,7 @@ object SenseReducer {
                 skills = next.skills + (skill to SkillTally(
                     successes = tally.successes + if (correct) 1 else 0,
                     attempts = tally.attempts + 1,
-                    lastAtMs = event.occurredAtUtcMs,
+                    lastAtMs = event.evidenceAtMs,
                 )),
             )
         }
@@ -94,7 +94,7 @@ object SenseReducer {
 
         if (next.instructedAtMs == null) return applyBaseline(next, event, channel, correct)
 
-        val day = StudyDay.of(event.occurredAtUtcMs, zone)
+        val day = StudyDay.of(event.evidenceAtMs, zone)
         if (event.purpose in schedulingPurposes && event.rating != null) {
             next = schedule(next, event, channel, day, fsrs)
         }
@@ -110,7 +110,8 @@ object SenseReducer {
     /** Evidence from before instruction only decides what the learner already knew. */
     private fun applyBaseline(state: SenseState, event: AnswerRecorded, channel: Channel, correct: Boolean): SenseState {
         val exposed = state.exposedAtMs
-        if (exposed != null && event.occurredAtUtcMs - exposed < EXPOSURE_DEFERRAL_MS) return state
+        // Seeing it after answering doesn't undo the answer.
+        if (exposed != null && event.evidenceAtMs - exposed in 0 until EXPOSURE_DEFERRAL_MS) return state
         // A claim confirmed blind before any teaching outweighs an earlier miss; it can only lower the count of new words.
         val confirmedClaim = state.blindCheckPending && state.origin == Origin.NEW
         val origin = when {
@@ -142,7 +143,7 @@ object SenseReducer {
             stability = updated.stability,
             difficulty = updated.difficulty,
             lastReviewDay = maxOf(day, previous?.lastReviewDay ?: day),
-            lastReviewAtMs = event.occurredAtUtcMs,
+            lastReviewAtMs = event.evidenceAtMs,
             intervalDays = interval,
             dueDay = maxOf(day, previous?.lastReviewDay ?: day) + interval,
             reps = (previous?.reps ?: 0) + 1,
@@ -165,8 +166,8 @@ object SenseReducer {
             successDays = state.successDays + day,
             productiveSuccess = state.productiveSuccess || channel == Channel.PRODUCTIVE,
             delayedFreshSuccess = state.delayedFreshSuccess ||
-                (freshStem && event.occurredAtUtcMs - instructedAt >= DELAY_MS),
-            acquiredAtMs = state.acquiredAtMs ?: event.occurredAtUtcMs,
+                (freshStem && event.evidenceAtMs - instructedAt >= DELAY_MS),
+            acquiredAtMs = state.acquiredAtMs ?: event.evidenceAtMs,
         )
         if (next.lifecycle == Lifecycle.LEARNING) next = next.copy(lifecycle = Lifecycle.CONSOLIDATING)
 
@@ -179,10 +180,10 @@ object SenseReducer {
                 lapsedAtMs = null,
                 lapsedDay = null,
                 lapsedChannel = null,
-                recoveredAtMs = event.occurredAtUtcMs,
+                recoveredAtMs = event.evidenceAtMs,
             )
         }
-        return promote(next, event.occurredAtUtcMs)
+        return promote(next, event.evidenceAtMs)
     }
 
     private fun promote(state: SenseState, atMs: Long): SenseState {
@@ -212,7 +213,7 @@ object SenseReducer {
         return state.copy(
             lifecycle = Lifecycle.LAPSED,
             retainedAtMs = null,
-            lapsedAtMs = event.occurredAtUtcMs,
+            lapsedAtMs = event.evidenceAtMs,
             lapsedDay = day,
             lapsedChannel = channel,
             lapseCount = state.lapseCount + 1,

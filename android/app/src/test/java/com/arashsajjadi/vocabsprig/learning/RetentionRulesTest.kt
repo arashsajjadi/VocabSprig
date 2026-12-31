@@ -251,4 +251,12 @@ class RetentionRulesTest {
         assertEquals(0.9, SchedulerConfig.retentionOf(SchedulerConfig.BASE)!!, 0.0)
         assertNull(SchedulerConfig.retentionOf("rules.fsrs7"))
     }
+
+    @Test
+    fun lookingAWordUpAfterAnsweringDoesNotUndoTheAnswer() {
+        val h = History()
+        h.expose(s, h.at(2, 10, 1))
+        h.answer(s, h.at(2, 10, 2), purpose = Purpose.DIAGNOSTIC, rating = null, answeredAt = h.at(2, 10))
+        assertEquals(Origin.PREVIOUSLY_KNOWN, h.project().sense(s).origin)
+    }
 }
