@@ -53,6 +53,7 @@ import com.arashsajjadi.vocabsprig.learning.Origin
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
+import com.arashsajjadi.vocabsprig.ui.common.RecordReading
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
@@ -232,7 +233,10 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                             Modifier.padding(vertical = Spacing.xs),
                         )
                     }
-                    items(shown, key = { it.id }) { SenseRow(it, progress[it.id], speak, onOpen) }
+                    items(shown, key = { it.id }) {
+                        if (it.definition != null) RecordReading(graph, it.id)
+                        SenseRow(it, progress[it.id], speak, onOpen)
+                    }
                 }
                 LibraryTab.COLLECTIONS -> items(data.collections, key = { it.first.id }) { (entry, ids) ->
                     val studied = ids.count { progress[it]?.instructedAtMs != null }

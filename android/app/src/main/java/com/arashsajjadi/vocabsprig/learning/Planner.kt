@@ -97,6 +97,12 @@ object Planner {
     private const val WEAK_ACCURACY = 0.7
 
     /** Due reviews, lapses waiting for revalidation and delayed checks, within the time budget. */
+    /** A meaning seen in the last day is still in short-term memory, so no check can measure it yet. */
+    private fun seenWithin(state: SenseState, nowMs: Long): Boolean {
+        val exposed = state.exposedAtMs ?: return false
+        return nowMs - exposed < EXPOSURE_WAIT_MS
+    }
+
     fun recovery(input: PlanInput, budgetSeconds: Int): List<PlannedStep> {
         data class Due(val senseId: String, val channel: Channel, val overdue: Long, val lapsed: Boolean, val delayed: Boolean)
 
@@ -104,7 +110,7 @@ object Planner {
         for (state in input.states.values) {
             val instructedAt = state.instructedAtMs ?: continue
             val delayedReady = !state.delayedFreshSuccess && input.nowMs - instructedAt >= SenseReducer.DELAY_MS &&
-                state.senseId !in input.delayedExhausted
+                state.senseId !in input.delayedExhausted && !seenWithin(state, input.nowMs)
             val lapsed = state.lifecycle == Lifecycle.LAPSED || state.lifecycle == Lifecycle.RELEARNING
             if (lapsed) {
                 val channel = state.lapsedChannel ?: Channel.PRODUCTIVE
@@ -166,10 +172,9 @@ object Planner {
         val eligible = input.candidates.filter { candidate ->
             if (candidate.senseId in exclude) return@filter false
             val state = input.states[candidate.senseId] ?: return@filter true
-            val exposed = state.exposedAtMs
             state.instructedAtMs == null && state.memory.isEmpty() &&
                 (state.blindCheckPending || state.origin == Origin.UNKNOWN) &&
-                (exposed == null || input.nowMs - exposed >= EXPOSURE_WAIT_MS)
+                !seenWithin(state, input.nowMs)
         }
         val chosen = mutableListOf<SenseCandidate>()
         var stretch = 0

@@ -147,7 +147,10 @@ class LearnerStore(
         }
     }
 
+    /** Records that a meaning was on screen; repeated views within ten minutes count once. */
     suspend fun expose(senseId: String) {
+        val seen = senseState(senseId).exposedAtMs
+        if (seen != null && clock.nowMs() - seen in 0 until REPEAT_VIEW_MS) return
         append { e ->
             SenseExposed(
                 eventId = e.eventId, learnerId = e.learnerId, originId = e.originId, originSeq = e.originSeq,
@@ -504,6 +507,7 @@ class LearnerStore(
     private fun decodeGoal(entity: GoalEntity): GoalSpec = Json.decodeFromString(GoalSpec.serializer(), entity.json)
 
     private companion object {
+        const val REPEAT_VIEW_MS = 10L * 60 * 1000
         const val GOAL_TYPE = "goal_set"
         const val STUDY_TYPE = "study_interval"
         const val RECOVERY_STEP = 10

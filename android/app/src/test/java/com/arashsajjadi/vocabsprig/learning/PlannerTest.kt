@@ -179,6 +179,13 @@ class PlannerTest {
     }
 
     @Test
+    fun aWordLookedUpTodayGetsItsWeekLaterCheckAnotherDay() {
+        val looked = instructed("looked", 8, due = 0).copy(exposedAtMs = todayStart + DAY / 3)
+        val steps = Planner.recovery(input(listOf(looked)), budgetSeconds = 600)
+        assertEquals(listOf(Purpose.SCHEDULED_REVIEW), steps.map { it.purpose })
+    }
+
+    @Test
     fun aDelayedCheckWithNoUnseenPromptIsNotPlanned() {
         val states = listOf(instructed("used-up", 8, due = 4), instructed("fresh", 8, due = 4))
         val steps = Planner.recovery(input(states).copy(delayedExhausted = setOf("used-up")), budgetSeconds = 600)

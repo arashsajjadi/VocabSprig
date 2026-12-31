@@ -24,6 +24,7 @@ import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.NoticeState
+import com.arashsajjadi.vocabsprig.ui.common.RecordReading
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
@@ -40,7 +41,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
 
-private const val DAY_MS = 24L * 60 * 60 * 1000
 private const val HISTORY = 10
 
 private data class SenseData(
@@ -82,12 +82,8 @@ fun SenseScreen(
         ?: return NoticeState("Word not found", "It may have been removed from your sources.", "Back", onBack)
     val state = loaded.state
 
-    LaunchedEffect(senseId) {
-        val seen = state.exposedAtMs
-        if (state.instructedAtMs == null && (seen == null || graph.clock.nowMs() - seen > DAY_MS)) {
-            graph.store.expose(senseId)
-        }
-    }
+    // Opening a word shows its meaning, which delays both a first check and a week-later check.
+    LaunchedEffect(senseId) { graph.store.expose(senseId) }
 
     ScreenColumn {
         SenseHeader(detail.sense)
@@ -100,6 +96,7 @@ fun SenseScreen(
         if (loaded.meanings.isNotEmpty()) {
             SectionTitle("Other meanings")
             loaded.meanings.forEach { other ->
+                RecordReading(graph, other.id)
                 NavRow(
                     listOfNotNull(other.lemma, other.pos?.replace('_', ' ')).joinToString(" · "),
                     onClick = { onOpen(other.id) },

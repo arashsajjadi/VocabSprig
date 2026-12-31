@@ -295,4 +295,18 @@ class RetentionRulesTest {
         h.answer(s, h.at(2, 10, 2), purpose = Purpose.DIAGNOSTIC, rating = null, answeredAt = h.at(2, 10))
         assertEquals(Origin.PREVIOUSLY_KNOWN, h.project().sense(s).origin)
     }
+
+    @Test
+    fun aWeekLaterCheckTheDayAfterALookupDoesNotCount() {
+        val h = History()
+        h.answer(s, h.at(1, 9), correct = false, purpose = Purpose.DIAGNOSTIC, rating = null)
+        h.introduce(s, h.at(1, 10))
+        h.answer(s, h.at(1, 10, 30), purpose = Purpose.LEARNING)
+        h.answer(s, h.at(3), channel = Channel.RECEPTIVE)
+        h.expose(s, h.at(7, 20))
+        h.answer(s, h.at(8, 11), purpose = Purpose.DELAYED_CHECK)
+        assertFalse(h.project().sense(s).delayedFreshSuccess)
+        h.answer(s, h.at(10), purpose = Purpose.DELAYED_CHECK)
+        assertTrue(h.project().sense(s).delayedFreshSuccess)
+    }
 }
