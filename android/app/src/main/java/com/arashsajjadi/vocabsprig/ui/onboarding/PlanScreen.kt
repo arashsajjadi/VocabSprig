@@ -76,7 +76,7 @@ fun PlanScreen(graph: AppGraph, profileId: String, onSaved: () -> Unit) {
         value = PlanData(
             current = current,
             collections = collections.map { it.id to it.title },
-            collectionSizes = collections.associate { it.id to graph.content.collectionSenseIds(it.id).size },
+            collectionSizes = collections.associate { it.id to graph.content.practisableCount(it.id) },
             profileSize = graph.content.candidates(
                 GoalSpec("", 0, profileId, GoalMetric.OPEN_PRACTICE, 0, DEFAULT_MINUTES, 127, 0),
             ).size,

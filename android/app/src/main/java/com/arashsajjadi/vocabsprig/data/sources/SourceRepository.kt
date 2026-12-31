@@ -172,7 +172,7 @@ class SourceRepository(
                 id = collection.id,
                 title = collection.title,
                 kind = source?.kind ?: WORD_LIST,
-                words = content.collectionSenseIds(collection.id).size,
+                words = content.senses(content.collectionSenseIds(collection.id)).size,
                 deferred = sources.deferred(collection.id).size,
                 originalOrder = source?.originalOrder ?: true,
                 packageId = source?.packageId,

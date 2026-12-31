@@ -164,6 +164,10 @@ class ContentRepository(
         return (packaged + installed + personal).distinct()
     }
 
+    /** Words of a collection that lessons can teach; unreviewed and lookup-only words are left out. */
+    suspend fun practisableCount(collectionId: String): Int =
+        senses(collectionSenseIds(collectionId)).values.count { it.practisable }
+
     /** Catalogue ids with their headwords, so packages link to catalogue words instead of copying them. */
     suspend fun catalogueWords(): List<Sense> = dao().sensePage(Int.MAX_VALUE, 0).map { it.toSense() }
 

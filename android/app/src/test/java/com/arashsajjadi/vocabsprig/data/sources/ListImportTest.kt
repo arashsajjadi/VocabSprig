@@ -136,6 +136,7 @@ class ListImportTest {
         assertEquals(10, result.newEntries)
         assertEquals(15, result.deferred)
         assertEquals(472, content.collectionSenseIds(result.collectionId).size)
+        assertEquals("unchecked entries cannot be a goal yet", 462, content.practisableCount(result.collectionId))
         assertEquals("Essential words", content.collections().single { it.id == result.collectionId }.title)
         assertEquals(15, repository.deferred(result.collectionId).size)
         val provisional = db.dao().allOverlaySenses()
