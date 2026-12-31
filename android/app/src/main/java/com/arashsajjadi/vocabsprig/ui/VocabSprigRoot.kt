@@ -2,7 +2,9 @@ package com.arashsajjadi.vocabsprig.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -82,6 +84,7 @@ import com.arashsajjadi.vocabsprig.ui.sync.syncTitle
 import com.arashsajjadi.vocabsprig.ui.today.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
+import com.arashsajjadi.vocabsprig.ui.tutor.TutorScreen
 import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
 
@@ -187,7 +190,7 @@ fun VocabSprigRoot(graph: AppGraph) {
         ) { padding ->
             // The session screen draws its own bar and insets.
             val inSession = entry?.destination?.hasRoute(SessionRoute::class) == true
-            Box(if (inSession) Modifier.fillMaxSize() else Modifier.padding(padding)) {
+            Box(if (inSession) Modifier.fillMaxSize() else Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
                 NavHost(nav, startDestination = if (start) TodayRoute else WelcomeRoute) {
                     composable<WelcomeRoute> {
                         WelcomeScreen(onStart = { nav.navigate(GoalRoute) }, onRestore = { nav.navigate(JoinRoute) })
@@ -263,6 +266,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onPractise = { startSession(SessionRequest(practice = it)) },
                             onContinue = { nav.navigate(SessionRoute(it)) },
                             onPlacement = { nav.navigate(PlacementRoute) },
+                            onTutor = { nav.navigate(TutorRoute()) },
                         )
                     }
                     composable<LibraryRoute> {
@@ -288,6 +292,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onBack = { nav.popBackStack() },
                             onOpen = { other -> nav.navigate(SenseRoute(other)) },
                             onEdit = { id -> nav.navigate(EntryRoute(id)) },
+                            onAskTutor = { nav.navigate(TutorRoute(it)) },
                         )
                     }
                     composable<SourcesRoute> {
@@ -319,6 +324,9 @@ fun VocabSprigRoot(graph: AppGraph) {
                             },
                             onExit = { backToToday() },
                         )
+                    }
+                    composable<TutorRoute> {
+                        TutorScreen(graph, it.toRoute<TutorRoute>().senseId) { nav.navigate(TutorModelRoute) }
                     }
                     composable<TutorModelRoute> { ModelScreen(graph) }
                     composable<SessionEndRoute> {
@@ -405,6 +413,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(AddSourceRoute::class) -> "Add a learning source"
         destination.hasRoute(CollectionRoute::class) -> "List"
         destination.hasRoute(EntryRoute::class) -> "Your entry"
+        destination.hasRoute(TutorRoute::class) -> "Tutor"
         destination.hasRoute(TutorModelRoute::class) -> "Tutor model"
         else -> ""
     }

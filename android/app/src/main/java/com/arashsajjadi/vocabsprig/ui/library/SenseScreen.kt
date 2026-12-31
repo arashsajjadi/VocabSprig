@@ -54,7 +54,14 @@ private data class SenseData(
 
 /** U18. Reading a meaning here is recorded, so a later blind check is not measuring a fresh memory of this page. */
 @Composable
-fun SenseScreen(graph: AppGraph, senseId: String, onBack: () -> Unit, onOpen: (String) -> Unit, onEdit: (String) -> Unit) {
+fun SenseScreen(
+    graph: AppGraph,
+    senseId: String,
+    onBack: () -> Unit,
+    onOpen: (String) -> Unit,
+    onEdit: (String) -> Unit,
+    onAskTutor: (String) -> Unit,
+) {
     var version by remember { mutableIntStateOf(0) }
     val data by produceState<SenseData?>(null, senseId, version) {
         val detail = graph.content.detail(senseId)
@@ -102,6 +109,7 @@ fun SenseScreen(graph: AppGraph, senseId: String, onBack: () -> Unit, onOpen: (S
         SectionTitle("Your progress")
         Text(describe(state))
         Evidence(state)
+        SecondaryButton("Ask the tutor", onClick = { onAskTutor(senseId) })
         if (senseId.startsWith(SourceIds.LOCAL_PREFIX)) SecondaryButton("Edit entry", onClick = { onEdit(senseId) })
         SecondaryButton(if (state.saved) "Remove from saved words" else "Save word", onClick = {
             scope.launch {

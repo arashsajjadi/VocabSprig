@@ -61,6 +61,7 @@ fun LearnScreen(
     onPractise: (Practice) -> Unit,
     onContinue: (sessionId: String) -> Unit,
     onPlacement: () -> Unit,
+    onTutor: () -> Unit,
 ) {
     val data by loadOnResume { load(graph) }
     val voice by graph.speaker.status.collectAsStateWithLifecycle()
@@ -122,6 +123,8 @@ fun LearnScreen(
         learn.collections.forEach { collection ->
             NavRow(collection.title, { onStartLesson(collection.id, null) }, detail = collection.description)
         }
+        SectionTitle("Ask the tutor")
+        NavRow("Ask about a word or grammar", onTutor, detail = "Optional, and runs only on this phone.")
         Secondary("Your goal decides which words come first. Change it in Settings.")
     }
 }
