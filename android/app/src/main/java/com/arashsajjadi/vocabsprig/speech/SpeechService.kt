@@ -1,8 +1,15 @@
 package com.arashsajjadi.vocabsprig.speech
 
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.data.SettingsStore
@@ -77,6 +84,8 @@ class SpeechService(
     suspend fun speakAndWait(text: String, slow: Boolean = false) = start(text, slow, word = null).join()
 
     private fun start(text: String, slow: Boolean, word: Sense?): Job {
+        // Nothing the app says should end up in a recording.
+        recorder.stop()
         stop()
         return scope.launch {
             val current = settings.current()
@@ -94,10 +103,33 @@ class SpeechService(
     /** True when media sound is turned all the way down, so nothing would be heard. */
     fun mediaMuted(): Boolean = app.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_MUSIC) == 0
 
-    /** Plays a learner's recording. */
+    /**
+     * Plays a learner's recording. It stops when another app takes the sound or headphones are unplugged, so
+     * it is never suddenly heard from the loudspeaker.
+     */
     suspend fun play(pcm: Pcm) {
         stop()
-        player.play(pcm.floats(), pcm.sampleRate)
+        val audio = app.getSystemService(AudioManager::class.java)
+        val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
+            )
+            .setOnAudioFocusChangeListener { if (it < 0) player.stop() }
+            .build()
+        val unplugged = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) = player.stop()
+        }
+        ContextCompat.registerReceiver(
+            app, unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        audio.requestAudioFocus(focus)
+        try {
+            player.play(pcm.floats(), pcm.sampleRate)
+        } finally {
+            audio.abandonAudioFocusRequest(focus)
+            app.unregisterReceiver(unplugged)
+        }
     }
 
     fun stop() {
