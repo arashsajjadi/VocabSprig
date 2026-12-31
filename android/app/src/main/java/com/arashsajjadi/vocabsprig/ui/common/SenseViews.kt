@@ -18,7 +18,8 @@ import com.arashsajjadi.vocabsprig.ui.theme.WordStyle
 @Composable
 fun SenseHeader(sense: Sense) {
     Text(sense.lemma, Modifier.semantics { heading() }, style = WordStyle)
-    val labels = listOfNotNull(sense.ipa?.let { "/$it/" }, sense.pos, sense.register, sense.sourceLabel)
+    // Dictionary transcriptions come from CMUdict, which describes American English.
+    val labels = listOfNotNull(sense.ipa?.let { "American /$it/" }, sense.pos, sense.register, sense.sourceLabel)
     if (labels.isNotEmpty()) Secondary(labels.joinToString("  ·  "))
 }
 

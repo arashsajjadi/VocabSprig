@@ -47,7 +47,6 @@ fun PronunciationScreen(graph: AppGraph, senseId: String) {
         }
         val sense = detail.sense
         SenseHeader(sense)
-        if (sense.ipa != null) Secondary("Dictionary pronunciation: American English.")
         stressCue(sense.arpabet)?.let { Text(it) }
         sense.definition?.let { Secondary(it) }
 
