@@ -148,6 +148,34 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun aFiveMinuteLessonChecksAndTeachesOnlyWhatFits() = runBlocking {
+        goal()
+        val engine = engine()
+        val short = engine.start(SessionRequest(collectionId = "starter-flood", minutes = 5)) as StartResult.Started
+        val seen = play(engine, short.sessionId)
+        assertEquals(2, seen.count { it.startsWith("PROBE") })
+        assertEquals(2, seen.count { it.startsWith("study:") })
+    }
+
+    @Test
+    fun extraChecksStayWithinTheChosenCollection() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        repeat(5) {
+            calendar.tick()
+            val item = engine.view(id)!!.item as ItemView.Question
+            engine.answer(id, correct(item.exercise), 5_000, true)
+            engine.proceed(id)
+        }
+        play(engine, id)
+        val words = content.collectionSenseIds("starter-flood").toSet()
+        val checked = db.dao().allAttempts().filter { it.purpose == "DIAGNOSTIC" }.map { it.senseId }
+        assertEquals(10, checked.size)
+        assertTrue(words.containsAll(checked))
+    }
+
+    @Test
     fun focusedPracticeRepeatsWordsWithoutMovingTheirDates() = runBlocking {
         goal()
         val engine = engine()

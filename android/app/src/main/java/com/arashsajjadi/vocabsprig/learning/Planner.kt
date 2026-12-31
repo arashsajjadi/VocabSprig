@@ -38,6 +38,9 @@ data class PlannedStep(
     /** A specific packaged item (passage question or task); otherwise the session picks a fresh one. */
     val exerciseId: String? = null,
     val targets: List<String> = emptyList(),
+    /** For a checkpoint: the length of the lesson and the list it draws from, as the learner chose them. */
+    val lessonSeconds: Int? = null,
+    val collectionId: String? = null,
 )
 
 data class TopicStat(val attempts: Int = 0, val correct: Int = 0, val introduced: Int = 0, val lastStudiedDay: Long = 0) {

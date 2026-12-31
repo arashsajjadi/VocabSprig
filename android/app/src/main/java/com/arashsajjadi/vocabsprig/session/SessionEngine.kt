@@ -193,7 +193,7 @@ class SessionEngine(
             id = ids.next(),
             kind = when {
                 request.practice != null -> PRACTICE
-                opening.steps.any { it.kind == StepKind.PROBE } -> "lesson"
+                opening.probed.isNotEmpty() -> "lesson"
                 else -> "review"
             },
             startedAt = now,
@@ -216,9 +216,9 @@ class SessionEngine(
         val input = planInput(goal, request)
         val opening = opening(goal, input, request)
         if (opening.steps.isEmpty()) return null
-        val words = opening.probed.take(Planner.MAX_NEW)
         val budget = (request.minutes ?: goal.minutesPerDay) * 60
         val planned = opening.steps.sumOf { seconds(it, input) }
+        val words = opening.probed.take(LessonRules.teachNow(opening.probed.size, budget - planned, input.durations))
         val teaching = if (words.isEmpty()) {
             emptyList()
         } else {
@@ -260,13 +260,13 @@ class SessionEngine(
             if (theme == null && request.collectionId == null) {
                 theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), dao.recentSessions(1000).size)
             }
-            val limit = newLimit(goal, budget - spent)
+            val limit = newLimit(goal, budget - spent, input.durations)
             val gaps = Planner.untaughtGaps(input.copy(theme = theme), limit)
             val candidates = Planner.probeCandidates(input.copy(theme = theme), limit - gaps.size)
             probed = (gaps + candidates).map { it.senseId }
             if (probed.isNotEmpty()) {
                 steps += Planner.probes(candidates, input.states)
-                steps += checkpoint(probed)
+                steps += checkpoint(probed, budget, request.collectionId)
             }
         }
         return Opening(steps, theme, probed)
@@ -588,14 +588,16 @@ class SessionEngine(
         }
     }
 
-    private suspend fun newLimit(goal: GoalSpec, seconds: Int): Int {
+    private suspend fun newLimit(goal: GoalSpec, seconds: Int, durations: Durations): Int {
         val last = dao.recentSessions(1).firstOrNull()
         val daysSinceLast = last?.let { StudyDay.of(clock.nowMs(), store.learner().zone) - it.studyDay }
-        return LessonRules.newLimit(goal.metric, seconds, daysSinceLast)
+        return LessonRules.newLimit(goal.metric, seconds, daysSinceLast, durations)
     }
 
-    private fun checkpoint(probed: List<String>) =
-        PlannedStep(StepKind.CHECKPOINT, Reason.CHECK_WHAT_YOU_KNOW, Purpose.PRACTICE, targets = probed)
+    private fun checkpoint(probed: List<String>, lessonSeconds: Int, collectionId: String?) = PlannedStep(
+        StepKind.CHECKPOINT, Reason.CHECK_WHAT_YOU_KNOW, Purpose.PRACTICE, targets = probed,
+        lessonSeconds = lessonSeconds, collectionId = collectionId,
+    )
 
     /** After the checks: check a few more if too few gaps appeared, then teach the gaps. */
     private suspend fun afterChecks(session: SessionEntity, item: SessionItemEntity, state: ItemState, items: List<SessionItemEntity>) {
@@ -606,18 +608,20 @@ class SessionEngine(
         dao.saveItems(listOf(item.copy(status = DONE)))
         if (goal == null) return
 
-        val budget = goal.minutesPerDay * 60
+        val budget = state.step.lessonSeconds ?: (goal.minutesPerDay * 60)
         val spent = items.sumOf { decode(it.payload).activeMs }.toInt() / 1000
-        val input = planInput(goal, SessionRequest()).copy(seed = session.seed)
+        val input = planInput(goal, SessionRequest(collectionId = state.step.collectionId)).copy(seed = session.seed)
         val rounds = items.count { decode(it.payload).step.kind == StepKind.CHECKPOINT }
-        if (LessonRules.needsMoreChecks(gaps.size, rounds, spent, budget)) {
-            val more = Planner.probeCandidates(input.copy(theme = session.topicId), Planner.MIN_NEW, probed.toSet())
+        val extra = LessonRules.moreChecks(gaps.size, rounds, spent, budget, input.durations)
+        if (extra > 0) {
+            val more = Planner.probeCandidates(input.copy(theme = session.topicId), extra, probed.toSet())
             if (more.isNotEmpty()) {
-                append(session.id, items.size, Planner.probes(more, input.states) + checkpoint(probed + more.map { it.senseId }))
+                val checked = probed + more.map { it.senseId }
+                append(session.id, items.size, Planner.probes(more, input.states) + checkpoint(checked, budget, state.step.collectionId))
                 return
             }
         }
-        val selected = gaps.take(Planner.MAX_NEW)
+        val selected = gaps.take(LessonRules.teachNow(gaps.size, budget - spent, input.durations))
         val materials = content.materials(selected.toSet(), goal.profileId)
         val steps = Planner.instruction(input, selected, materials, (budget - spent).coerceAtLeast(0))
         append(session.id, items.size, steps)
