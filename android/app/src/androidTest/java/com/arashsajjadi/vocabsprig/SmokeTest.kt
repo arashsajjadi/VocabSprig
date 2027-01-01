@@ -78,7 +78,8 @@ class SmokeTest {
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
         click("Progress")
-        await("Retained words")
+        // The chart of retained words appears from the second day of study, so a fresh install has none.
+        await("Habits and milestones")
     }
 
     private companion object {
