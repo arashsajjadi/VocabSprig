@@ -14,6 +14,13 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import com.arashsajjadi.vocabsprig.VocabSprigApp
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.data.ThemeMode
+import com.arashsajjadi.vocabsprig.download.DownloadProblem
+import com.arashsajjadi.vocabsprig.download.Downloads
+import com.arashsajjadi.vocabsprig.download.FakeTransfers
+import com.arashsajjadi.vocabsprig.download.TransferState
+import com.arashsajjadi.vocabsprig.tutor.FakeLoader
+import com.arashsajjadi.vocabsprig.tutor.FakeModelFiles
+import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import com.arashsajjadi.vocabsprig.ui.settings.SettingsScreen
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import kotlinx.coroutines.flow.first
@@ -65,6 +72,25 @@ class SettingsScreenTest {
         VocabSprigTheme(ThemeMode.LIGHT) {
             SettingsScreen(graph, { opened += "goal" }, { opened += "feedback" }, { opened += "sync" }, { opened += "about" })
         }
+    }
+
+    @Test
+    fun aModelOnItsWayIsNamedInTheCheckerRow() {
+        val transfers = FakeTransfers()
+        graph.tutorFactory = { TutorModule(graph, FakeLoader(), FakeModelFiles.tiers, supported = { true }) }
+        graph.downloadsFactory = { Downloads(graph, transfers) }
+        fun shows(text: String) = settle("“$text” is shown") {
+            compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        show()
+        shows("Choose a model")
+
+        transfers.current.value = mapOf("model:light" to TransferState.Running(1))
+        shows("Light · Downloading")
+        transfers.current.value = mapOf("model:light" to TransferState.Failed(DownloadProblem.NETWORK))
+        shows("Light · Download stopped")
+        transfers.current.value = emptyMap()
+        shows("Choose a model")
     }
 
     @Test

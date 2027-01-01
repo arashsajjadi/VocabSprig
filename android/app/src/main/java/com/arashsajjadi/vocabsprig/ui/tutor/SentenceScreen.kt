@@ -137,6 +137,11 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                     Secondary("Lessons work fully without it. With an optional model, this phone can check your sentences.")
                     SecondaryButton("Set up the AI sentence checker", onSetUp)
                 }
+                ModelState.DOWNLOADING -> Panel {
+                    Text("The checker isn't ready yet", style = MaterialTheme.typography.titleMedium)
+                    ui.checker?.let { Secondary("AI sentence checker: $it") }
+                    SecondaryButton("Manage the checker", onSetUp)
+                }
                 ModelState.STOPPED -> Panel {
                     Text("The checker is off", style = MaterialTheme.typography.titleMedium)
                     Secondary("The app closed while loading it on this phone. Test it again, or choose another option.")

@@ -28,12 +28,16 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-enum class ModelState { CHECKING, UNSUPPORTED, MISSING, STOPPED, TOO_LARGE, UNTESTED, READY }
+enum class ModelState { CHECKING, UNSUPPORTED, MISSING, DOWNLOADING, STOPPED, TOO_LARGE, UNTESTED, READY }
 
 data class CheckedSentence(
     /** The saved feedback message, so it can be flagged. */
@@ -96,13 +100,24 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
             handoff?.let { context -> _ui.update { it.copy(task = context.task, prefill = context.attempt.orEmpty()) } }
         }
         refreshModel()
+        // A download starting, stopping or ending changes what the screen says about the checker.
+        viewModelScope.launch {
+            graph.downloads.transfers.states()
+                .map { states -> states.mapValues { it.value.javaClass } }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { refreshModel() }
+        }
     }
 
     /** Checked again whenever the screen returns, for example after installing a model. */
     fun refreshModel() {
         viewModelScope.launch {
             opened.join()
-            val status = withContext(Dispatchers.IO) { tutor.service.status() }
+            val transfers = graph.downloads.transfers.states().first()
+            val (status, download) = withContext(Dispatchers.IO) {
+                tutor.service.status() to modelDownload(tutor.catalog.models, transfers)
+            }
             val state = when (status) {
                 is TutorStatus.Ready -> ModelState.READY
                 TutorStatus.NoModel -> ModelState.MISSING
@@ -111,10 +126,11 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
                 is TutorStatus.Untested -> ModelState.UNTESTED
                 TutorStatus.Unsupported, TutorStatus.NoneFits -> ModelState.UNSUPPORTED
             }
-            _ui.update { it.copy(model = state, checker = checkerSummary(status), loading = false) }
+            val shown = if (download != null && status !is TutorStatus.Ready) ModelState.DOWNLOADING else state
+            _ui.update { it.copy(model = shown, checker = checkerSummary(status, download), loading = false) }
             val attempt = handoff?.attempt
             // Words about self-harm get the reply for that at once, with or without a model.
-            if (attempt != null && (state == ModelState.READY || InputGuard.needsSupport(attempt))) {
+            if (attempt != null && (shown == ModelState.READY || InputGuard.needsSupport(attempt))) {
                 handoff = null
                 check(attempt)
             }

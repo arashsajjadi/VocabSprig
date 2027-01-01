@@ -23,6 +23,8 @@ import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import com.arashsajjadi.vocabsprig.tutor.record
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
+import com.arashsajjadi.vocabsprig.ui.tutor.ModelState
+import com.arashsajjadi.vocabsprig.ui.tutor.SentenceViewModel
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -159,6 +161,20 @@ class ModelScreenTest {
         click("Download Light")
         confirm("Download")
         assertEquals(listOf("model:light"), transfers.started)
+    }
+
+    @Test
+    fun practiceSaysAModelIsOnItsWayRatherThanOfferingSetUp() {
+        transfers.current.value = mapOf("model:light" to TransferState.Running(1))
+        val practice = SentenceViewModel(graph, null)
+        fun reaches(state: ModelState) = compose.waitUntil("practice shows $state", 30_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            practice.ui.value.model == state
+        }
+        reaches(ModelState.DOWNLOADING)
+        assertEquals("Light · Downloading", practice.ui.value.checker)
+        transfers.current.value = emptyMap()
+        reaches(ModelState.MISSING)
     }
 
     @Test

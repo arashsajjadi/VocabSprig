@@ -3,6 +3,7 @@ package com.arashsajjadi.vocabsprig.ui.settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
@@ -14,6 +15,7 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.SwitchRow
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.tutor.checkerSummary
+import com.arashsajjadi.vocabsprig.ui.tutor.modelDownload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,7 +37,13 @@ fun SettingsScreen(
         ThemeMode.DARK -> true
     }
 
-    val checker by loadOnResume { withContext(Dispatchers.IO) { checkerSummary(graph.tutor.service.status()) } }
+    val transfers by remember(graph) { graph.downloads.transfers.states() }.collectAsStateWithLifecycle(emptyMap())
+    // Read again when a download starts, stops or ends, but not for each byte.
+    val checker by loadOnResume(transfers.mapValues { it.value.javaClass }) {
+        withContext(Dispatchers.IO) {
+            checkerSummary(graph.tutor.service.status(), modelDownload(graph.tutor.catalog.models, transfers))
+        }
+    }
 
     ScreenColumn {
         NavRow("My learning goal", onGoal, icon = R.drawable.ic_setting_goal)
