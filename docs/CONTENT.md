@@ -9,7 +9,7 @@ The vocabulary, lessons and tasks in the app are built from `dataset-builder/con
 |---|---|
 | Word meanings (senses) eligible for study | 6,324 |
 | Words and phrases | 6,282 |
-| Exercise items, of 28 types | 128,053 |
+| Exercise items, of 28 types | 128,106 |
 | Reading and listening passages | 78 |
 | Writing and speaking tasks | 174 |
 | Exam practice items (gaps, transformations, replies, dictation) | 84 |
@@ -50,7 +50,7 @@ offered as a wrong word; an invented non-word that is real; sentence parts that 
 correction that changes nothing; one sentence testing two words; and words that share a definition without
 accepting each other when typed recall asks for it.
 
-Run on 1 January 2027 over all 6,324 meanings and 128,053 items, these checks find nothing. What they had
+Run on 1 January 2027 over all 6,324 meanings and 128,106 items, these checks find nothing. What they had
 found, and what changed:
 
 | Found | Action |
@@ -58,6 +58,8 @@ found, and what changed:
 | A quarter of meaning choices had the right definition styled unlike the others (capital first letter) | every definition now starts in lower case |
 | 12 pairs of words shared a definition; typing the other word of some pairs was marked wrong | each now accepts the other and asks for the target; British and American spellings of one word accept each other |
 | "bomber" was defined as a rare regional sandwich | withheld (`content/quarantine.json`) |
+| Meaning choices offered near-synonyms, such as "make something less strong" beside "mitigate" | wrong meanings now pass the same closeness check as wrong words, and never push the same way (less, more, stop) as the right one |
+| Gap and word choices offered rare or unlike words ("proprietary" as a noun), a clue in themselves | wrong options are drawn from the entries written for the app first, at a similar level |
 
 Machine checks cannot judge whether a definition, example or distractor is right. That judgement comes
 from the sampling below and from learners' reports, not from a person's review.

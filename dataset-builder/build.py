@@ -168,7 +168,7 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
     def level(entry: content.Entry) -> int | None:
         return None if " " in entry.lemma else band_of(data.frequency.get(lookup_key(entry.lemma), (None, None))[0])
 
-    distractors = exercises.Distractors(data.clean_entries, level)
+    distractors = exercises.Distractors(data.clean_entries, level, lambda e: source_of(e) == "vocabsprig.original")
 
     rows: dict[str, list[dict]] = {name: [] for name in (
         "source", "topic", "profile", "lexeme", "word_form", "sense", "example", "collocation", "relation",

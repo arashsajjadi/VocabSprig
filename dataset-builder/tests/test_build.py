@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 import build  # noqa: E402
 from vsbuild.content import parse_entry, validate_set  # noqa: E402
+from vsbuild.exercises import _directions  # noqa: E402
 from vsbuild.text import lookup_key  # noqa: E402
 
 SCHEMA = ROOT.parent / "android/app/schemas/com.arashsajjadi.vocabsprig.data.content.ContentDatabase/1.json"
@@ -131,6 +132,18 @@ class BuiltContent(unittest.TestCase):
                 options = [lookup_key(o) for o in item["options"]]
                 self.assertEqual(len(options), len(set(options)), identifier)
                 self.assertTrue(0 <= item["correct"] < len(options), identifier)
+
+    def test_a_wrong_meaning_does_not_push_the_same_way_as_the_right_one(self):
+        """A choice such as "make something less strong" beside "make a harm less severe" has two answers."""
+        query = ("SELECT e.id, e.payload FROM exercise e JOIN sense s ON s.id = e.senseId "
+                 "JOIN lexeme l ON l.id = s.lexemeId WHERE e.type IN ('E02', 'E12') "
+                 "AND l.pos IN ('noun', 'verb', 'adjective')")
+        for identifier, payload in self.rows(query):
+            item = json.loads(payload)
+            right = _directions(item["options"][item["correct"]])
+            for i, option in enumerate(item["options"]):
+                if i != item["correct"]:
+                    self.assertFalse(right & _directions(option), identifier)
 
     def test_answers_are_not_given_away(self):
         query = "SELECT id, payload, profileId FROM exercise WHERE type IN ('E06', 'E27')"

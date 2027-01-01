@@ -123,16 +123,37 @@ def _content_words(text: str) -> set[str]:
     return {word for word in tokens(lookup_key(text)) if len(word) > 2 and word not in _STOPWORDS}
 
 
+# Definitions that push the same way ("make less severe", "reduce the range") can both fit one use of a word,
+# though they share no content word.
+_DIRECTIONS = {
+    "less": {"less", "reduce", "reduces", "reducing", "decrease", "decreases", "lessen", "lower", "lowers", "weaken",
+             "weaker", "diminish", "smaller", "fewer", "shrink"},
+    "more": {"more", "increase", "increases", "increasing", "raise", "raises", "boost", "strengthen", "stronger",
+             "enlarge", "expand", "improve", "improves", "greater", "larger"},
+    "stop": {"stop", "stops", "prevent", "prevents", "avoid", "block", "blocks", "halt"},
+}
+
+
+def _directions(text: str) -> set[str]:
+    words = set(tokens(lookup_key(text)))
+    return {direction for direction, markers in _DIRECTIONS.items() if words & markers}
+
+
 class Distractors:
-    """Plausible but clearly wrong alternatives: same part of speech, another theme, no synonyms."""
+    """Plausible but clearly wrong alternatives: same part of speech, another theme, no synonyms.
+
+    [curated] entries are offered first: their words and senses are the common ones, so an option is never
+    ruled out just for being strange.
+    """
 
     ENOUGH = 60  # Candidates from other themes to choose from; drawn at random, so any size of set stays fast.
+    PLENTY = 12  # Curated candidates that make drawing from the rest unnecessary.
 
-    def __init__(self, entries: list[Entry], band=lambda entry: None):
-        self.by_pos: dict[str, list[Entry]] = {}
+    def __init__(self, entries: list[Entry], band=lambda entry: None, curated=lambda entry: True):
+        self.pools: dict[str, tuple[list[Entry], list[Entry]]] = {}
         self.by_lemma: dict[str, list[Entry]] = {}
         for entry in entries:
-            self.by_pos.setdefault(entry.pos, []).append(entry)
+            self.pools.setdefault(entry.pos, ([], []))[0 if curated(entry) else 1].append(entry)
             self.by_lemma.setdefault(lookup_key(entry.lemma), []).append(entry)
         self.words_of: dict[int, set[str]] = {}
         self.band = band
@@ -153,7 +174,11 @@ class Distractors:
         )
 
     def candidates(self, entry: Entry, rng: random.Random, pos: str | None = None) -> list[Entry]:
-        pool = self.by_pos.get(pos or entry.pos, [])
+        curated, rest = self.pools.get(pos or entry.pos, ([], []))
+        found = self._draw(entry, rng, curated)
+        return found if len(found) >= self.PLENTY else found + self._draw(entry, rng, rest)
+
+    def _draw(self, entry: Entry, rng: random.Random, pool: list[Entry]) -> list[Entry]:
         other_theme: list[Entry] = []
         same_theme: list[Entry] = []
         drawn: set[int] = set()
@@ -169,15 +194,24 @@ class Distractors:
         # Different primary theme first, so the context rules them out.
         return other_theme + same_theme
 
+    def _nearest_level(self, entry: Entry, candidates: list[Entry]) -> list[Entry]:
+        level = self.band(entry)
+        return sorted(candidates, key=lambda c: level is not None
+                      and (self.band(c) is None or abs(self.band(c) - level) > 1))
+
     def definitions(self, entry: Entry, rng: random.Random) -> list[str]:
+        """Other meanings to offer beside the entry's own. Close ones are used only when a small set, such as
+        an imported pack, has too few others."""
         chosen: list[str] = []
+        spare: list[str] = []
         for pos in (entry.pos, *_NEIGHBOURS.get(entry.pos, ())):
-            for other in self.candidates(entry, rng, pos):
+            for other in self._nearest_level(entry, self.candidates(entry, rng, pos)):
                 if len(chosen) == CHOICES - 1:
                     return chosen
-                if other.definition not in chosen and not any(contains_word(other.definition, s) for s in entry.surfaces):
-                    chosen.append(other.definition)
-        return chosen
+                if other.definition in chosen or any(contains_word(other.definition, s) for s in entry.surfaces):
+                    continue
+                (spare if self._too_close(entry, other) else chosen).append(other.definition)
+        return chosen + list(dict.fromkeys(spare))[: CHOICES - 1 - len(chosen)]
 
     def _meanings(self, entry: Entry) -> set[str]:
         """Every listed word for any meaning of the entry's word."""
@@ -191,9 +225,10 @@ class Distractors:
         theirs = self._meanings(other)
         if ours & theirs or self._meanings(entry) & {lookup_key(other.lemma)}:
             return True
-        target = _content_words(entry.definition)
+        target, direction = _content_words(entry.definition), _directions(entry.definition)
         return any(jaccard(entry.definition, e.definition) > 0.3 or len(target & _content_words(e.definition)) > 1
-                   for e in self.by_lemma.get(lookup_key(other.lemma), [other]))
+                   for e in self.by_lemma.get(lookup_key(other.lemma), [other])) or bool(
+            direction & _directions(other.definition))
 
     def _clue(self, entry: Entry, option: str) -> bool:
         """A definition sharing a stem with the answer, such as "mitigation" for "mitigate", gives it away."""
@@ -233,7 +268,9 @@ class Distractors:
     def words(self, entry: Entry, sentence: Sentence, rng: random.Random) -> list[str]:
         inflection = _inflection(entry, sentence.target, sentence.text[: sentence.start])
         chosen: list[str] = []
-        for other in self.candidates(entry, rng):
+        for other in self._nearest_level(entry, self.candidates(entry, rng)):
+            if self._too_close(entry, other):
+                continue
             form = _form_with(other, inflection)
             if form is None or (" " in form) != (" " in sentence.target):
                 continue
@@ -401,10 +438,15 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors, spellings: S
         before = re.sub(r"(?i)\b(a)n? $", r"\1(n) ", plain[:start])
         shown = before + plain[start:]
         options, correct = _choice(_rng(sense_id, "e10"), gap, entry.collocation_distractors)
-        # The meaning rules out other real phrases ("get cold hands" is English, but not the same idea).
-        meaning = "" if contains_word(entry.definition, gap) else f" It goes with this meaning: {entry.definition}"
+        if any(contains_word(shown.replace(shown[start:start + len(gap)], ""), s) for s in entry.surfaces):
+            # The word being learned is in view, and the gap is what goes with it.
+            prompt = f"Complete the collocation with “{base}”."
+        else:
+            # The meaning rules out other real phrases ("get cold hands" is English, but not the same idea).
+            meaning = "" if contains_word(entry.definition, gap) else f" It goes with this meaning: {entry.definition}"
+            prompt = f"Complete the collocation.{meaning}"
         add("E10", "", None, "collocation", {
-            "prompt": f"Complete the collocation.{meaning}", "text": blank(shown, len(before), len(before) + len(gap)),
+            "prompt": prompt, "text": blank(shown, len(before), len(before) + len(gap)),
             "options": options, "correct": correct, "accepted": [gap], "explanation": plain,
         }, skill="collocation")
 
