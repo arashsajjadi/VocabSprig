@@ -18,8 +18,10 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.testing.WorkManagerTestInitHelper
 import com.arashsajjadi.vocabsprig.MainActivity
 import com.arashsajjadi.vocabsprig.VocabSprigApp
+import com.arashsajjadi.vocabsprig.data.ThemeMode
 import com.arashsajjadi.vocabsprig.sync.FakeKeyStore
 import com.arashsajjadi.vocabsprig.sync.TestDevice
 import com.arashsajjadi.vocabsprig.sync.forgetFileProviderPaths
@@ -50,6 +52,8 @@ class DevicesAndRestoreFlowTest {
     fun setUp() {
         FakeKeyStore.install()
         forgetFileProviderPaths()
+        // Settings plans reminders, which needs WorkManager whichever test ran first.
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
         // The settings store lives as long as the test process, so each test starts it empty.
         runBlocking { app.graph.settings.clear() }
     }
@@ -129,6 +133,7 @@ class DevicesAndRestoreFlowTest {
     @Test
     fun progressFromAnotherDeviceIsImportedAndListed() {
         val file = fileFromAnotherDevice(TransferKind.SYNC)
+        runBlocking { app.graph.settings.update { it.copy(theme = ThemeMode.DARK, speechRate = 0.8f) } }
         ActivityScenario.launch(MainActivity::class.java).use {
             click("Restore or join a device")
             click("Import progress from another device")
@@ -150,6 +155,9 @@ class DevicesAndRestoreFlowTest {
             await("Exchanged by file")
             await("Phone other")
         }
+        // Progress travels between devices; each one keeps its own preferences.
+        val settings = runBlocking { app.graph.settings.current() }
+        assertEquals(ThemeMode.DARK to 0.8f, settings.theme to settings.speechRate)
     }
 
     @Test
