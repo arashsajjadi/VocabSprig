@@ -154,8 +154,11 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
         val topicIds = topic?.let { data?.members?.get(it).orEmpty() }
         val profileIds = profile?.let { id -> data?.profiles?.firstOrNull { it.first.id == id }?.second }
         val taskIds = activeTask?.let { tasks[it] }
+        // Search results come from every word, so the chosen collection is applied to them too.
+        val collectionIds = collection?.let { scopedWords?.mapTo(HashSet()) { word -> word.id } }
         base.filter {
-            (topicIds == null || it.id in topicIds) && (profileIds == null || it.id in profileIds) &&
+            (collectionIds == null || it.id in collectionIds) && (topicIds == null || it.id in topicIds) &&
+                (profileIds == null || it.id in profileIds) &&
                 (taskIds == null || it.id in taskIds) && (source == null || WordSource.of(it) == source) &&
                 (level == null || it.band == level)
         }

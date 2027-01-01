@@ -133,4 +133,24 @@ class LibraryScreenTest {
         select("Level 5")
         await("More filters (1)")
     }
+
+    @Test
+    fun aSearchStaysInsideTheChosenCollection() {
+        val collection = runBlocking { graph.content.collections().first() }
+        val outside = runBlocking {
+            val inside = graph.content.collectionSenseIds(collection.id).toSet()
+            graph.content.allSenses().first { it.id !in inside && it.lemma.length > 8 && it.definition != null }
+        }
+        compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { LibraryScreen(graph, {}, {}, {}) } }
+
+        await("meanings")
+        compose.onNode(hasSetTextAction()).performTextInput(outside.lemma)
+        await(outside.definition!!)
+        select("Collections")
+        click(collection.title)
+        await("In ${collection.title}")
+        compose.waitUntil("the word outside it is gone", 30_000) {
+            compose.onAllNodes(hasText(outside.definition!!) and !hasSetTextAction()).fetchSemanticsNodes().isEmpty()
+        }
+    }
 }

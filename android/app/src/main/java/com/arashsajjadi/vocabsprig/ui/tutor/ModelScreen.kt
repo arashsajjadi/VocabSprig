@@ -181,7 +181,11 @@ private fun TierPanel(
                 SecondaryButton("Use $name", onUse)
                 LinkButton("Remove $name", onRemove)
             }
-            TierState.InUse -> LinkButton("Remove $name", onRemove)
+            TierState.InUse -> {
+                // The way out when the checker in use stops starting.
+                LinkButton("Test $name again", onCheckAgain)
+                LinkButton("Remove $name", onRemove)
+            }
             TierState.CheckFailed -> {
                 SecondaryButton("Test again", onCheckAgain)
                 LinkButton("Remove $name", onRemove)

@@ -9,6 +9,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,11 +53,16 @@ fun AddSourceScreen(graph: AppGraph, onOpenCollection: (String) -> Unit, onDone:
         if (uri != null) model.choosePackage(resolver, uri)
     }
     val scope = rememberCoroutineScope()
+    // Kept here so that a list refused or cancelled at the preview is still in the box.
+    var pasted by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(step) { if (step is AddStep.Added) pasted = "" }
 
     when (val current = step) {
         is AddStep.Choose -> ChooseStep(
             current,
             onList = { pickList.launch(LIST_TYPES) },
+            pasted = pasted,
+            onPasted = { pasted = it },
             onPaste = model::paste,
             onPackage = { pickPackage.launch(PACKAGE_TYPES) },
             onCreate = { title -> scope.launch { onOpenCollection(graph.sources.createCollection(title)) } },
@@ -100,14 +106,15 @@ fun AddSourceScreen(graph: AppGraph, onOpenCollection: (String) -> Unit, onDone:
 private fun ChooseStep(
     step: AddStep.Choose,
     onList: () -> Unit,
+    pasted: String,
+    onPasted: (String) -> Unit,
     onPaste: (String) -> Unit,
     onPackage: () -> Unit,
     onCreate: (String) -> Unit,
     onResume: () -> Unit,
     onDiscard: () -> Unit,
 ) {
-    var pasting by rememberSaveable { mutableStateOf(false) }
-    var pasted by rememberSaveable { mutableStateOf("") }
+    var pasting by rememberSaveable { mutableStateOf(pasted.isNotEmpty()) }
     var naming by remember { mutableStateOf(false) }
 
     ScreenColumn {
@@ -129,7 +136,7 @@ private fun ChooseStep(
         if (pasting) {
             OutlinedTextField(
                 value = pasted,
-                onValueChange = { pasted = it },
+                onValueChange = { onPasted(it) },
                 label = { Text("Paste your list") },
                 minLines = 6,
                 modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),

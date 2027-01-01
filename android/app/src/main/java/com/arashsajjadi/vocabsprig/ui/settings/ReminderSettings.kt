@@ -77,7 +77,8 @@ fun DailyReminder(graph: AppGraph) {
         },
         icon = R.drawable.ic_setting_reminder,
     )
-    if ((settings.remindersEnabled && canPost == false) || (denied && !settings.remindersEnabled)) {
+    // Gone as soon as notifications are allowed, whether or not reminders are on yet.
+    if (canPost == false && (settings.remindersEnabled || denied)) {
         Secondary("Notifications are not allowed for VocabSprig, so no reminder can appear.")
         SecondaryButton("Open notification settings", { context.startActivity(notificationSettings(context)) })
     }

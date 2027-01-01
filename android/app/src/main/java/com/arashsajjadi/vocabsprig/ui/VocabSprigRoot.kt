@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -287,13 +288,13 @@ fun VocabSprigRoot(graph: AppGraph) {
                         } else {
                             PlanScreen(graph, current, dialect, examName, taskTags, onSaved = {
                                 scope.launch {
-                                    if (graph.settings.current().onboarded) {
-                                        nav.popBackStack(TodayRoute, inclusive = false)
-                                    } else {
-                                        // Setup is over; nothing else is asked before the first lesson.
-                                        graph.settings.update { it.copy(onboarded = true) }
+                                    val first = !graph.settings.current().onboarded
+                                    if (first) graph.settings.update { it.copy(onboarded = true) }
+                                    // There is no Today behind after setup or an undone restore, so it is opened.
+                                    if (!nav.popBackStack(TodayRoute, inclusive = false)) {
                                         nav.navigate(TodayRoute) { popUpTo(0) }
-                                        nav.navigate(FirstPlanRoute)
+                                        // Setup is over; nothing else is asked before the first lesson.
+                                        if (first) nav.navigate(FirstPlanRoute)
                                     }
                                 }
                             })
@@ -550,11 +551,14 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(PronunciationRoute::class) -> "Pronunciation practice"
         else -> ""
     }
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     TopAppBar(
         title = { Text(title) },
         navigationIcon = {
             if (tab == null && nav.previousBackStackEntry != null) {
-                IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                IconButton(onClick = { if (back != null) back.onBackPressed() else nav.popBackStack() }) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                }
             }
         },
         actions = {

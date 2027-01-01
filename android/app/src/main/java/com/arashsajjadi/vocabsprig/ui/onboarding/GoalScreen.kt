@@ -8,6 +8,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -36,7 +37,13 @@ private const val MAX_NAME = 40
 /** Varieties of English a learner can prefer, by language tag. */
 private val VARIETIES = listOf("en-CA" to "Canadian", "en-US" to "American", "en-GB" to "British")
 
-private data class Current(val name: String, val dialect: String, val examName: String, val taskTags: List<String>)
+private data class Current(
+    val name: String,
+    val dialect: String,
+    val examName: String,
+    val taskTags: List<String>,
+    val profileId: String?,
+)
 
 /** U02: which English the learner is working towards. Every choice leads to the same vocabulary course. */
 @Composable
@@ -57,11 +64,13 @@ fun GoalScreen(
         val goal = graph.store.activeGoal()
         value = Current(
             graph.store.learner().displayName.orEmpty(), goal?.dialect ?: VARIETIES.first().first,
-            goal?.examName.orEmpty(), goal?.taskTags.orEmpty(),
+            goal?.examName.orEmpty(), goal?.taskTags.orEmpty(), goal?.profileId,
         )
     }
     val list = profiles ?: return LoadingState("Loading goals")
     val saved = current ?: return LoadingState("Loading goals")
+    // Changing a plan starts from the goal it has.
+    LaunchedEffect(Unit) { if (selected == null) saved.profileId?.let(onSelect) }
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf(saved.name) }
