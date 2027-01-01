@@ -33,6 +33,8 @@ data class PaceEvidence(
     val pipeline: Int,
     /** Eligible words that have not been introduced. */
     val remaining: Int,
+    /** Study time on an average active day of the window, or zero when unknown. */
+    val secondsPerDay: Int = 0,
 )
 
 /**
@@ -81,7 +83,14 @@ object Forecast {
         val share = if (planned == 0) 1.0 else (active.toDouble() / planned).coerceAtMost(1.0)
         val cutoff = if (retaining) deadline - DELAY_DAYS else deadline
         val futureDays = Feasibility.studyDays(today + 1, cutoff, goal.daysMask)
-        val newWords = introduced.toDouble() / active * futureDays * share
+        var perDay = introduced.toDouble() / active
+        // In the first month the reviews of earlier words do not yet take their share of each day, so the early
+        // rate of new words is capped at what that time affords once reviews are counted.
+        val early = evidence.firstDay != null && today - evidence.firstDay < WINDOW_DAYS
+        if (early && evidence.secondsPerDay > 0) {
+            perDay = minOf(perDay, evidence.secondsPerDay.toDouble() / Feasibility.SECONDS_PER_NEW_SENSE)
+        }
+        val newWords = perDay * futureDays * share
         val low = minOf(floor(newWords * (1 - PACE_SPREAD)).toInt(), evidence.remaining)
         val high = minOf(ceil(newWords * (1 + PACE_SPREAD)).toInt(), evidence.remaining)
 

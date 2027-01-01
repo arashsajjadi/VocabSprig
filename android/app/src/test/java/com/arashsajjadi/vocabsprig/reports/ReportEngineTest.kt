@@ -287,6 +287,25 @@ class ReportEngineTest {
     }
 
     @Test
+    fun anEarlyRateOfNewWordsIsCappedByTheTimeEachWillCost() {
+        val goal = GoalSpec("g", 1, "general", GoalMetric.INTRODUCED, 200, 10, 127, 0, deadlineDay = 130)
+        val evidence = PaceEvidence(
+            today = 100, firstDay = 96, activeDays = (96L..100L).toSet(), answerDays = List(40) { 99L },
+            introductionDays = List(50) { 98L }, matured = 0, maturedRetained = 0, pipeline = 50, remaining = 500,
+            secondsPerDay = 600,
+        )
+        // Ten minutes a day afford about 1.25 new words with their reviews, not the ten a day seen so far.
+        assertEquals(
+            Outlook.Projected(OutlookStatus.BEHIND, 78, 97, 130), Forecast.outlook(goal, 50, 200, evidence),
+        )
+        // After a month the observed rate already carries the reviews.
+        assertEquals(
+            Outlook.Projected(OutlookStatus.BEHIND, 90, 117, 130),
+            Forecast.outlook(goal, 50, 200, evidence.copy(firstDay = 60)),
+        )
+    }
+
+    @Test
     fun theReplayAgreesWithTheProjectionThatSchedulesReviews() {
         val regina = EventLog(origin = "phone", zone = "America/Regina")
         regina.answer("a", regina.at(1, 9), correct = false, purpose = Purpose.DIAGNOSTIC)

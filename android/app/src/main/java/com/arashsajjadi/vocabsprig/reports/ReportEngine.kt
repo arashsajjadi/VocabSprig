@@ -310,6 +310,10 @@ object ReportEngine {
             maturedRetained = matured.count { it.lifecycle == Lifecycle.RETAINED },
             pipeline = introduced.count { it.origin == Origin.NEW && it.lifecycle != Lifecycle.RETAINED },
             remaining = context.goalCandidates.count { history.states[it]?.instructedAtMs == null },
+            secondsPerDay = (
+                history.studyMillis(StudyDay.startMillis(from, history.zone), context.nowMs + 1) / 1000 /
+                    history.activeDays.count { it in from..today }.coerceAtLeast(1)
+                ).toInt(),
         )
         return GoalProgress(goal.metric, done, target, change, Forecast.outlook(goal, done, target, evidence))
     }
