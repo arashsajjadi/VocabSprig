@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -206,6 +207,8 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
     }
 
     private fun check(screen: String) {
+        // A screen still loading would be checked empty.
+        rule.waitUntil("“$screen” has loaded", TIMEOUT_MS) { !exists(SPINNER) }
         rule.waitForIdle()
         val density = app.resources.displayMetrics.density
         val minimum = 48 * density - 1
@@ -303,6 +306,9 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
         private const val MAX_STEPS = 150
         private val FILE_OR_ADDRESS = Regex("://|\\.(tar\\.bz2|onnx|litertlm)\\b")
 
+        private val SPINNER = SemanticsMatcher.expectValue(
+            SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate,
+        )
         private val SETTINGS_PAGES = listOf(
             "Goal and plan" to "Goal",
             "Devices and sync" to "Devices and sync",
@@ -319,6 +325,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             arrayOf("320x480", "w320dp-h480dp-port-mdpi", 1.0f),
             arrayOf("360x640-font200", "w360dp-h640dp-port-xhdpi", 2.0f),
             arrayOf("390x844", "w390dp-h844dp-port-xxhdpi", 1.0f),
+            arrayOf("411x420-split-screen", "w411dp-h420dp-port-xxhdpi", 1.0f),
             arrayOf("412x915-font150", "w412dp-h915dp-port-xxhdpi", 1.5f),
             arrayOf("412x915-dark", "w412dp-h915dp-port-night-xxhdpi", 1.0f),
             arrayOf("600x960", "w600dp-h960dp-port-xhdpi", 1.0f),
