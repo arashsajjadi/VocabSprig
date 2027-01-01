@@ -7,23 +7,28 @@ The vocabulary, lessons and tasks in the app are built from `dataset-builder/con
 
 | Item | Count |
 |---|---|
-| Word meanings (senses) eligible for study | 1,570 |
-| Words and phrases | 1,528 |
-| Exercise items generated from them | 32,022 |
-| Reading and listening passages | 62 |
+| Word meanings (senses) eligible for study | 6,325 |
+| Words and phrases | 6,283 |
+| Exercise items | 121,893 |
+| Reading and listening passages | 78 |
 | Writing and speaking tasks | 174 |
+| Exam practice items (gaps, transformations, replies, dictation) | 84 |
 | Minimal-pair items | 62 |
 | Topics / goal profiles | 24 / 18 |
 
 Frequency evidence comes from Google Books (CC BY 3.0) and OpenSubtitles (CC BY-SA 4.0) counts and
-pronunciations from CMUdict (BSD-2); 446 senses have no frequency band (mostly phrases) and 32 have no
+pronunciations from CMUdict (BSD-2); 959 senses have no frequency band (mostly phrases) and 157 have no
 dictionary pronunciation. See
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 ## How it was made
 
-Definitions, examples, passages and tasks were written for this project with AI assistance, not copied from
-dictionaries, coursebooks or test materials. Originality has not been checked with a plagiarism tool.
+1,570 meanings, all passages and all tasks were written for this project with AI assistance, not copied from
+dictionaries, coursebooks or test materials. The pictures of description tasks are original drawings made by
+[code written for this project](../tools/art/scenes.py); their charts are drawn from the task's own figures. The other 4,755 meanings were written by a local language model
+for meanings in Open English WordNet and accepted by a second model and rules; see
+[VOCABULARY.md](VOCABULARY.md#writing-and-accepting-entries). Originality has not been checked with a
+plagiarism tool.
 
 ## Automated checks
 
@@ -37,7 +42,7 @@ the right definition or forms.
 
 ## Review status
 
-- **Human review: none** (0 of 1,570 entries).
+- **Human review: none** (0 of 6,325 meanings).
 - **Psychometric calibration: none.** Difficulty bands follow subtitle frequency; see
   [difficulty.md](difficulty.md).
 
@@ -51,8 +56,8 @@ the right definition or forms.
 - Passages had no second reader, and invented names were not searched for.
 - Task timings and length limits are the app's own settings, not official exam rules; only some model
   answers were proofread.
-- Picture tasks describe the scene in words. Repeat, dictation and lecture tasks in exam sets say there is no
-  recording and use read-then-look-away instead.
+- Picture tasks use simple flat illustrations, not photographs; each scene can also be read in words.
+- Repeat, dictation and lecture tasks are spoken by the phone's voice; without one, the text is shown.
 - Polysemy levels are our own judgement.
 
 ## Rebuild and check
