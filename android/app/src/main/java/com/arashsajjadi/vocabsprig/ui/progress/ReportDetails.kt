@@ -160,7 +160,7 @@ private fun VocabularyProfileSection(report: Report, actions: ProgressActions) {
     SectionTitle("By how common the word is")
     if (profile.bands.isEmpty() && profile.guided.total == 0) Secondary(ReportText.NOT_ENOUGH)
     profile.bands.forEach { band ->
-        Text("Frequency band ${band.band} of 5", style = MaterialTheme.typography.titleSmall)
+        Text("Level ${band.band} of 5", style = MaterialTheme.typography.titleSmall)
         ValueRow("Recalled without help", "${band.recalled.correct} of ${band.recalled.total}")
         ValueRow("Recognised among choices", "${band.recognised.correct} of ${band.recognised.total}")
     }

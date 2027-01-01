@@ -85,7 +85,7 @@ class AboutScreenTest {
             }
         }
 
-        for (row in listOf("Source code", "Report a problem", "Developer", "Privacy", "Third-party notices",
+        for (row in listOf("Source code", "Report a problem on GitHub", "Developer", "Privacy", "Third-party notices",
             "Accessibility", "Release notes", "How VocabSprig teaches", "Speech downloads", "Delete data")) {
             compose.onNodeWithText(row).performScrollTo().performClick()
         }

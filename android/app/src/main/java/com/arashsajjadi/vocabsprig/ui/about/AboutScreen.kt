@@ -50,7 +50,7 @@ fun AboutScreen(
 
         SectionTitle("Online")
         NavRow("Source code", { open(SOURCE_URL) })
-        NavRow("Report a problem", { open("$SOURCE_URL/issues") })
+        NavRow("Report a problem on GitHub", { open("$SOURCE_URL/issues") })
         NavRow("Developer", { open(DEVELOPER_URL) })
         Secondary("Links open in your browser. Don't put personal data in a public issue.")
 

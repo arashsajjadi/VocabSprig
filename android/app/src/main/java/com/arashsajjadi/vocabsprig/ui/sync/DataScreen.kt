@@ -73,7 +73,7 @@ fun DataScreen(graph: AppGraph) {
                 deleting = Deletion("Delete all checked sentences?", "This can't be undone.") {
                     graph.sync.data.deleteConversations(contents.chats)
                 }
-            }, ReportText.count(contents.chats.size, "conversation"))
+            }, ReportText.count(contents.chats.size, "word"))
         }
         contents.lists.forEach { list ->
             NavRow("Delete list: ${list.title}", {
@@ -117,7 +117,7 @@ private fun EraseDialog(onDismiss: () -> Unit, onErase: () -> Unit) {
     var understood by remember { mutableStateOf(false) }
     ConfirmDialog(
         title = "Erase all data?",
-        message = "Deletes your history, lists, own words, conversations, settings, keys, installed word packs and " +
+        message = "Deletes your history, lists, own words, checked sentences, settings, keys, installed word packs and " +
             "models from this device, then closes the app. Files you shared and your other devices keep their " +
             "copies. Without your recovery key, old backups can't be opened.",
         confirm = "Erase",

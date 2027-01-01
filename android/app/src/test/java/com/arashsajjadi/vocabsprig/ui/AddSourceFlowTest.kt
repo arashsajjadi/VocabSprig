@@ -96,7 +96,7 @@ class AddSourceFlowTest {
             click("Adaptive order")
             click("Install")
             await("Done")
-            click("Back to library")
+            click("Done")
             click("My sources")
             // The list and its package share a title; the list row says where it came from.
             val list = hasText("from a package", substring = true)

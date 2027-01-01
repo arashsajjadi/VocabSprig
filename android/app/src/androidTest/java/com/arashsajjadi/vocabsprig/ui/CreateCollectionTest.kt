@@ -28,11 +28,11 @@ class CreateCollectionTest {
     private val graph = ApplicationProvider.getApplicationContext<VocabSprigApp>().graph
 
     @Test
-    fun aNamedCollectionIsCreatedAndOpened() {
+    fun aNamedListIsCreatedAndOpened() {
         var opened: String? = null
         compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { AddSourceScreen(graph, { opened = it }, {}) } }
         // The section title reads the same as its button.
-        compose.onNode(hasText("Create a collection") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasText("Create a list") and hasClickAction()).performScrollTo().performClick()
         compose.onNodeWithText("Name").performTextInput("Travel words")
         compose.onNodeWithText("Create").performClick()
         compose.waitUntil(30_000) { opened != null }

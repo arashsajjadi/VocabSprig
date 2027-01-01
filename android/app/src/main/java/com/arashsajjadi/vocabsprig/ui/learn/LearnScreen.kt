@@ -60,7 +60,7 @@ private val SKILLS = listOf(
     Skill.LISTENING to "Listening",
     Skill.SPELLING to "Spelling",
     Skill.USAGE to "Usage",
-    Skill.COLLOCATION to "Collocations",
+    Skill.COLLOCATION to "Word partners",
     Skill.WORD_FORMATION to "Word forms",
 )
 

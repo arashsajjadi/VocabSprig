@@ -89,7 +89,7 @@ class SenseScreenTest {
         await("History")
         await("right")
         await(source.title)
-        await("Entry revision ${detail.sense.revision}.")
+        await("Entry version ${detail.sense.revision}.")
         assertTrue(checkSentences.isNotEmpty())
         checkSentences.forEach { assertTrue(compose.onAllNodes(hasText(it.text, substring = true)).fetchSemanticsNodes().isEmpty()) }
         click("Practise this word")

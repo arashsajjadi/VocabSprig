@@ -205,7 +205,7 @@ object ReportText {
         Skill.LISTENING -> "Listening"
         Skill.SPELLING -> "Spelling"
         Skill.USAGE -> "Grammar and usage"
-        Skill.COLLOCATION -> "Collocations"
+        Skill.COLLOCATION -> "Word partners"
         Skill.WORD_FORMATION -> "Word forms"
         Skill.READING -> "Reading"
         Skill.REGISTER -> "Register"

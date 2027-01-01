@@ -94,10 +94,10 @@ fun AddSourceScreen(graph: AppGraph, onOpenCollection: (String) -> Unit, onDone:
         }
 
         is AddStep.Added -> ScreenColumn {
-            SectionTitle("Done")
+            SectionTitle("Added")
             Text(current.message)
             current.collectionId?.let { id -> PrimaryButton("Open the list", onClick = { onOpenCollection(id) }) }
-            SecondaryButton("Back to library", onClick = onDone)
+            SecondaryButton("Done", onClick = onDone)
         }
     }
 }
@@ -146,20 +146,20 @@ private fun ChooseStep(
             SecondaryButton("Paste a list", onClick = { pasting = true })
         }
 
-        SectionTitle("Install a validated package")
-        Secondary("A .lexpack file with words, sentences and questions. Everything is checked before anything is added.")
-        SecondaryButton("Choose a package", onClick = onPackage)
+        SectionTitle("Install a word pack")
+        Secondary("A .lexpack file with words, sentences and questions. All of it is checked before anything is added.")
+        SecondaryButton("Choose a word pack", onClick = onPackage)
 
-        SectionTitle("Create a collection")
+        SectionTitle("Create a list")
         Secondary("Start an empty list and add words from search or your own.")
-        SecondaryButton("Create a collection", onClick = { naming = true })
+        SecondaryButton("Create a list", onClick = { naming = true })
     }
 
     if (naming) {
         var title by rememberSaveable { mutableStateOf("") }
         AppDialog(
             onDismissRequest = { naming = false },
-            title = { Text("Name the collection") },
+            title = { Text("Name the list") },
             text = { OutlinedTextField(title, { title = it.take(80) }, singleLine = true, label = { Text("Name") }) },
             confirmButton = {
                 TextButton(

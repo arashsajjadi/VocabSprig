@@ -111,7 +111,7 @@ fun SenseScreen(
         SectionTitle("Your progress")
         Text(describe(state))
         if (loaded.evidencePending) {
-            Secondary("Evidence pending: every check question for this word has been seen, so it can't be confirmed yet.")
+            Secondary("Not confirmed yet: you have seen every check question for this word. It needs new ones.")
         }
         Evidence(state)
         SecondaryButton("Use it in a sentence", onClick = { onAskTutor(senseId) })
@@ -134,7 +134,7 @@ fun SenseScreen(
             Secondary(detail.sense.sourceLabel ?: "Added by you.")
         } else {
             Secondary("${source.title}, revision ${source.revision}. ${source.license}.")
-            Secondary("Entry revision ${detail.sense.revision}.")
+            Secondary("Entry version ${detail.sense.revision}.")
         }
     }
 }
@@ -174,10 +174,10 @@ private fun describe(state: SenseState): String {
     val status = when (state.lifecycle) {
         Lifecycle.UNASSESSED -> "Not studied yet"
         Lifecycle.LEARNING -> "Learning"
-        Lifecycle.CONSOLIDATING -> "Consolidating"
+        Lifecycle.CONSOLIDATING -> "Learning"
         Lifecycle.RETAINED -> "Retained"
         Lifecycle.LAPSED -> "Needs review"
-        Lifecycle.RELEARNING -> "Relearning"
+        Lifecycle.RELEARNING -> "Learning again"
     }
     val due = state.memory.values.minOfOrNull { it.dueDay }?.let { " · next review ${date(it)}" }.orEmpty()
     return status + due

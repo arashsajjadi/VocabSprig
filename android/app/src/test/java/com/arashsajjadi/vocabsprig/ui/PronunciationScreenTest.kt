@@ -96,9 +96,9 @@ class PronunciationScreenTest {
 
         await(sense.definition!!)
         await("Main stress: the first of three syllables.")
-        click("Listen")
+        click("Play")
         said("mitigate")
-        click("Slow")
+        click("Play slowly")
         await("There is no automatic score")
 
         microphone(level = 0.3)
@@ -131,7 +131,7 @@ class PronunciationScreenTest {
         val sentence = hasText("Sentence") and isSelectable()
         compose.onNode(sentence).performClick()
         compose.waitForIdle()
-        click("Listen")
+        click("Play")
         val example = runBlocking { graph.content.detail(sense.id)!!.studyExamples.first() }
         said(example)
         assertEquals(1, compose.onAllNodes(hasText("Tap to speak")).fetchSemanticsNodes().size)

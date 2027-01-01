@@ -200,7 +200,7 @@ fun PlanScreen(
                 "Words retained", metric == GoalMetric.RETAINED, { metric = GoalMetric.RETAINED },
                 "Recalled on three days and again a week later.",
             )
-            ChoiceRow("Words introduced", metric == GoalMetric.INTRODUCED, { metric = GoalMetric.INTRODUCED })
+            ChoiceRow("Words met", metric == GoalMetric.INTRODUCED, { metric = GoalMetric.INTRODUCED })
             ChoiceRow("A whole word list", metric == GoalMetric.COLLECTION_COVERAGE, { metric = GoalMetric.COLLECTION_COVERAGE })
             ChoiceRow("No target", metric == GoalMetric.OPEN_PRACTICE, { metric = GoalMetric.OPEN_PRACTICE }, "Open practice.")
 

@@ -89,8 +89,8 @@ fun PronunciationScreen(graph: AppGraph, senseId: String?, onSounds: () -> Unit 
         }
         if (speak != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                SecondaryButton("Listen", { speak(target, sense) }, Modifier.weight(1f))
-                SecondaryButton("Slow", { graph.speech.speak(target, slow = true, word = sense) }, Modifier.weight(1f))
+                SecondaryButton("Play", { speak(target, sense) }, Modifier.weight(1f))
+                SecondaryButton("Play slowly", { graph.speech.speak(target, slow = true, word = sense) }, Modifier.weight(1f))
             }
         } else {
             SpeechOffer(graph, PackKind.VOICE)
@@ -102,7 +102,7 @@ fun PronunciationScreen(graph: AppGraph, senseId: String?, onSounds: () -> Unit 
         Secondary("There is no automatic score. Compare by ear: the stress first, then the sounds.")
         if (senseId == null) {
             if ((words?.size ?: 0) > 1) LinkButton("Another word", { index++ })
-            if (speak != null && free) NavRow("Sound pairs and shadowing", onSounds, detail = "Tell close sounds apart, then speak along.")
+            if (speak != null && free) NavRow("Sound pairs and speaking along", onSounds, detail = "Tell close sounds apart, then speak along.")
         }
     }
 }
