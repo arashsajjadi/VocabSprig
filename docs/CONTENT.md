@@ -9,7 +9,8 @@ The vocabulary, lessons and tasks in the app are built from `dataset-builder/con
 |---|---|
 | Word meanings (senses) eligible for study | 6,325 |
 | Words and phrases | 6,283 |
-| Exercise items, of 28 types | 128,127 |
+| Exercise items, of 29 types | 133,351 |
+| of which asked only by the starting-point check | 5,224 |
 | Reading and listening passages | 78 |
 | Writing and speaking tasks | 174 |
 | Exam practice items (gaps, transformations, replies, dictation) | 84 |
@@ -50,7 +51,7 @@ offered as a wrong word; an invented non-word that is real; sentence parts that 
 correction that changes nothing; one sentence testing two words; and words that share a definition without
 accepting each other when typed recall asks for it.
 
-Run on 1 January 2027 over all 6,325 meanings and 128,127 items, these checks find nothing. What they had
+Run on 1 January 2027 over all 6,325 meanings and 133,351 items, these checks find nothing. What they had
 found, and what changed:
 
 | Found | Action |

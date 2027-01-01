@@ -143,7 +143,7 @@ data class PassageEntity(
 data class ExerciseEntity(
     @PrimaryKey val id: String,
     val revision: Int,
-    /** E01 to E28. */
+    /** E01 to E29. */
     val type: String,
     /** practice, assessment or verification. */
     val partition: String,

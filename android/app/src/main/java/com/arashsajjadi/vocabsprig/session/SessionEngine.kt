@@ -424,7 +424,8 @@ class SessionEngine(
     /** The held-out prompts, by channel, that the audit can still ask about a word. */
     private suspend fun unseenPrompts(state: SenseState, disputed: Set<QuestionKey>): Map<Channel, String> =
         content.exercisesFor(state.senseId)
-            .filter { it.partition == "assessment" && it.family !in state.seenStems }
+            // The starting-point check's items belong to it alone.
+            .filter { it.partition == "assessment" && it.type != ExerciseType.SCREEN_CHOICE && it.family !in state.seenStems }
             .filter { QuestionKey(it.id, it.revision) !in disputed }
             .mapNotNull { exercise -> exercise.channel?.let { it to exercise.id } }
             .toMap()

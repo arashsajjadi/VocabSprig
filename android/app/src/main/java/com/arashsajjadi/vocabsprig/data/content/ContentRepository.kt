@@ -227,6 +227,14 @@ class ContentRepository(
     }
 
     /** All packaged exercises for a sense, plus personal and package ones. */
+    suspend fun screeningItems(): List<ScreeningRow> = dao().screeningItems()
+
+    /** Words the learner added or imported themselves: they are material to study, never check questions. */
+    suspend fun ownSenseIds(): Set<String> {
+        val imported = sourceDao?.let { source -> source.itemCounts().flatMap { source.items(it.collectionId) } }.orEmpty()
+        return (learnerDao.memberships().map { it.ref } + imported.map { it.ref }).toSet()
+    }
+
     suspend fun exercisesFor(senseId: String): List<Exercise> =
         dao().exercisesForSense(senseId).mapNotNull { it.toExercise() } +
             learnerDao.overlayExercises(senseId).mapNotNull { it.toExercise() }

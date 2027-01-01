@@ -111,7 +111,7 @@ Empty, denied and failed states are judged under A13.
 ## Exercises
 
 `PASS`: a test reaches the type in the lesson engine and answers it; audio is faked in tests.
-`GoldenLessonTest.everyExerciseTypeIsAnsweredThroughTheLessonEngine` answers all 28 types and resumes each
+`GoldenLessonTest.everyExerciseTypeIsAnsweredThroughTheLessonEngine` answers all 29 types and resumes each
 in a new engine. Notes name what it does not cover.
 
 | ID | Exercise | Status | Note |

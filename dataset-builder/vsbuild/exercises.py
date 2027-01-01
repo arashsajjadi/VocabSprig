@@ -15,6 +15,18 @@ from .text import blank, contains_word, jaccard, lookup_key, spelling_key, token
 
 PAYLOAD_VERSION = 1
 CHOICES = 4
+# The parts of speech the level screening asks about; each has enough words in every screened band.
+SCREEN_POS = {"noun", "verb", "adjective", "adverb"}
+# The frequency evidence counts words, not meanings. The meanings kept for the most frequent words are mostly
+# their less usual ones ("a fine", to "table" a proposal), so that band says nothing about their difficulty.
+SCREEN_MIN_BAND = 2
+
+
+def screenable(entry: Entry, band: int | None) -> bool:
+    """A single word whose difficulty has frequency evidence. Phrases, idioms and phrasal verbs have none, so
+    they are taught in lessons and never used to judge where a learner starts."""
+    return (band is not None and band >= SCREEN_MIN_BAND and " " not in entry.lemma and entry.kind == "word"
+            and entry.pos in SCREEN_POS)
 
 
 def _rng(*parts: str) -> random.Random:
@@ -157,6 +169,11 @@ class Distractors:
             self.by_lemma.setdefault(lookup_key(entry.lemma), []).append(entry)
         self.words_of: dict[int, set[str]] = {}
         self.band = band
+        # Screening options share part of speech, register label and a neighbouring band.
+        self.by_shape: dict[tuple[str, str | None, int], list[Entry]] = {}
+        for entry in entries:
+            if screenable(entry, band(entry)):
+                self.by_shape.setdefault((entry.pos, entry.register, band(entry)), []).append(entry)
 
     def _words(self, entry: Entry) -> set[str]:
         found = self.words_of.get(id(entry))
@@ -265,6 +282,37 @@ class Distractors:
                 return [c.lemma for c in chosen]
         return []
 
+    def screen_lemmas(self, entry: Entry, rng: random.Random) -> list[str]:
+        """Options for the level screening, where every rule is required so that no option stands out: single
+        words of the same part of speech and register label, at a neighbouring frequency band and of similar
+        length, none of which could also be the answer. Empty when the entry is not screenable or three such
+        words cannot be found."""
+        level = self.band(entry)
+        if not screenable(entry, level) or self._clue(entry, entry.lemma):
+            return []
+        pool = [c for near in (level - 1, level, level + 1)
+                for c in self.by_shape.get((entry.pos, entry.register, near), [])]
+        rng.shuffle(pool)
+        chosen: list[Entry] = []
+        same_theme = False
+        for other in pool:
+            key = lookup_key(other.lemma)
+            if other is entry or abs(len(other.lemma) - len(entry.lemma)) > 4 or self._too_close(entry, other):
+                continue
+            if self._clue(entry, other.lemma) or any(
+                key.startswith(lookup_key(c.lemma)[:5]) for c in [entry, *chosen]
+            ):
+                continue
+            # One word from the same theme at most, so the topic alone neither answers nor doubles the answer.
+            if other.topics[0] == entry.topics[0]:
+                if same_theme or _content_words(entry.definition) & _content_words(other.definition):
+                    continue
+                same_theme = True
+            chosen.append(other)
+            if len(chosen) == CHOICES - 1:
+                return [c.lemma for c in chosen]
+        return []
+
     def words(self, entry: Entry, sentence: Sentence, rng: random.Random) -> list[str]:
         inflection = _inflection(entry, sentence.target, sentence.text[: sentence.start])
         chosen: list[str] = []
@@ -367,6 +415,16 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors, spellings: S
             "prompt": "Which word means this?", "text": entry.definition,
             "options": options, "correct": correct, "explanation": f"{base}: {entry.definition}",
         })
+
+    # The level screening has its own item, held apart from every lesson.
+    rng = _rng(sense_id, "e29")
+    others = distractors.screen_lemmas(entry, rng)
+    if others:
+        options, correct = _choice(rng, base, others)
+        add("E29", "", "receptive", "screen", {
+            "prompt": "Which word means this?", "text": entry.definition,
+            "options": options, "correct": correct, "explanation": f"{base}: {entry.definition}",
+        }, partition="assessment")
 
     # Independent recall from the definition (productive).
     add("E03", "", "productive", "def", recall({

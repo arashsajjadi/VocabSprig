@@ -10,6 +10,7 @@ Standard library only. Exit status is non-zero on hard format errors or unregist
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import os
 import pathlib
@@ -106,6 +107,10 @@ class Content:
         for entry in self.entries:
             if entry.key in withheld:
                 entry.problems.append(f"withheld: {withheld[entry.key]}")
+        screen = content_dir / "screen_quarantine.json"
+        self.screen_withheld = json.loads(screen.read_text(encoding="utf-8")) if screen.exists() else {}
+        self.errors += [f"screen_quarantine.json: unknown entry {key}"
+                        for key in sorted(set(self.screen_withheld) - {e.key for e in self.entries})]
         # Identifiers follow the authored text, so the digests are taken before it is normalised.
         self.digests = {e.key: entry_hash(e) for e in self.entries}
         for entry in self.entries:
@@ -200,6 +205,9 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
         lexeme = registry.require("lexeme", lexeme_key, content_hash(lexeme_key))
         sense_ids[entry.key] = sense.id
         generated = exercises.generate(entry, sense.id, distractors, data.spellings)
+        if entry.key in data.screen_withheld:
+            # Still taught; only its screening item was judged to have more than one defensible answer.
+            generated = [g for g in generated if g["type"] != "E29"]
         types = {g["type"] for g in generated}
         if not {"E02", "E03", "E27"} <= types:
             quarantined.append({"key": entry.key, "where": entry.origin,
@@ -350,6 +358,7 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
     (voice.parent / "heteronyms.tsv").write_text(
         "".join(f"{lemma}\t{pos}\t{token}\n" for lemma, pos, token, _ in heteronyms), encoding="utf-8")
 
+    screened = {row["senseId"] for row in exercise_rows if row["type"] == "E29"}
     by_type: dict[str, int] = {}
     for row in exercise_rows:
         by_type[row["type"]] = by_type.get(row["type"], 0) + 1
@@ -373,6 +382,9 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
         "profileCoverage": profile_counts,
         "diagnosticItems": {"receptive": by_type.get("E02", 0), "productive": by_type.get("E03", 0),
                             "calibrated": 0},
+        "screeningItemsByBand": dict(sorted(collections.Counter(
+            str(band) for _, sid, band in eligible if sid in screened).items())),
+        "screeningItemsWithheld": len(data.screen_withheld),
         "passages": len(data.passages),
         "productionTasks": len(data.tasks),
         "examItems": len(data.exam),

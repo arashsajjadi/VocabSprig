@@ -120,7 +120,8 @@ def export(source: pathlib.Path, out: pathlib.Path, *, curriculum_distractors: b
             continue
         ids[entry.key] = sense_id
         entry_records.append(_entry_record(entry, sense_id, lexeme_id, primary, "checked"))
-        exercise_records += [_exercise_record(g, sense_id, "checked") for g in generated]
+        # The level screening belongs to the app's catalogue; a pack carries lesson exercises only.
+        exercise_records += [_exercise_record(g, sense_id, "checked") for g in generated if g["type"] != "E29"]
     if not entry_records:
         raise ExportError("no entry passed the quality gates")
 

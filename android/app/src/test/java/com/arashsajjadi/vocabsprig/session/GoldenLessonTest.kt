@@ -565,8 +565,8 @@ class GoldenLessonTest {
             "vs.q.000020.task", "vs.q.000015.task", "vs.q.000004.task", "vs.q.000001.e27-1",
             // Exam forms: letters missing from a word, a Cambridge cloze and word formation, and a dictation.
             "vs.q.000223.item", "vs.q.000175.item", "vs.q.000183.item", "vs.q.000249.item",
-            // One definition and four words.
-            "vs.q.000001.e28",
+            // One definition and four words, in a lesson and in the starting-point check.
+            "vs.q.000001.e28", "vs.q.000001.e29",
         )
         val exercises = ids.map { checkNotNull(content.exercise(it)) { it } }
         val matched = senseIds().take(4)

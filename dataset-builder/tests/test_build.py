@@ -202,6 +202,30 @@ class BuiltContent(unittest.TestCase):
         # No fixed place for the answer.
         self.assertGreater(min(positions.values()), 0.2 * len(items))
 
+    def test_the_level_screening_offers_comparable_single_words_held_apart_from_lessons(self):
+        senses = {row[0]: row[1:] for row in self.db.execute(
+            "SELECT s.id, l.lemma, l.pos, l.kind, s.band, s.register FROM sense s JOIN lexeme l ON l.id = s.lexemeId")}
+        shapes = collections.defaultdict(set)
+        for lemma, pos, kind, band, register in senses.values():
+            shapes[lookup_key(lemma)].add((pos, register, band))
+        items = self.rows("SELECT senseId, partition, payload FROM exercise WHERE type = 'E29'")
+        self.assertGreater(len(items), 4000)
+        for sense, partition, raw in items:
+            lemma, pos, kind, band, register = senses[sense]
+            self.assertEqual("assessment", partition, sense)
+            self.assertEqual(("word", True), (kind, band is not None and band >= 2), sense)
+            payload = json.loads(raw)
+            self.assertEqual(4, len({lookup_key(o) for o in payload["options"]}), sense)
+            self.assertEqual(lemma, payload["options"][payload["correct"]], sense)
+            for option in payload["options"]:
+                self.assertNotIn(" ", option, sense)
+                self.assertTrue(abs(len(option) - len(lemma)) <= 4, f"{sense}: {option}")
+                # Some sense of each word has the answer's part of speech, register label and a nearby band.
+                self.assertTrue(any(p == pos and r == register and b is not None and abs(b - band) <= 1
+                                    for p, r, b in shapes[lookup_key(option)]), f"{sense}: {option}")
+        bands = collections.Counter(senses[sense][3] for sense, _, _ in items)
+        self.assertEqual({2, 3, 4, 5}, set(bands))
+
     def test_every_exam_task_has_practice(self):
         found = set()
         for profile, payload in self.db.execute("SELECT profileId, payload FROM exercise WHERE profileId IS NOT NULL"):

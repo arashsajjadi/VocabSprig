@@ -33,6 +33,8 @@ data class SenseRow(
 /** Minimal planning columns, cheap enough to load for every sense of a profile. */
 data class CandidateRow(val id: String, val band: Int?, val relevance: Int, val sortKey: Int, val kind: String)
 
+data class ScreeningRow(val exerciseId: String, val senseId: String, val lemma: String, val band: Int, val topic: String?)
+
 data class SenseTopicRow(val senseId: String, val topicId: String, val isPrimary: Boolean)
 
 data class CefrRow(val id: String, val cefr: String)
@@ -115,6 +117,15 @@ interface ContentDao {
             "WHERE p.profileId = :profileId AND s.quality = 'eligible'",
     )
     suspend fun candidates(profileId: String): List<CandidateRow>
+
+    /** The starting-point check's own items, for every goal alike. */
+    @Query(
+        "SELECT e.id AS exerciseId, s.id AS senseId, l.lemma AS lemma, s.band AS band, t.topicId AS topic " +
+            "FROM exercise e JOIN sense s ON s.id = e.senseId JOIN lexeme l ON l.id = s.lexemeId " +
+            "LEFT JOIN sense_topic t ON t.senseId = s.id AND t.isPrimary = 1 " +
+            "WHERE e.type = 'E29' AND s.quality = 'eligible' ORDER BY e.id",
+    )
+    suspend fun screeningItems(): List<ScreeningRow>
 
     @Query("SELECT * FROM collection ORDER BY title")
     suspend fun collections(): List<CollectionEntity>

@@ -27,7 +27,7 @@ enum class Interaction {
     DIALOGUE,
 }
 
-/** The 28 exercise modes. [seconds] is a cold-start time estimate, replaced by measured medians. */
+/** The 29 exercise modes. [seconds] is a cold-start time estimate, replaced by measured medians. */
 enum class ExerciseType(
     val code: String,
     val title: String,
@@ -65,6 +65,8 @@ enum class ExerciseType(
     DELAYED_RECALL("E27", "Recall after a break", Interaction.TYPED, Channel.PRODUCTIVE, null, 30),
     /** One definition and four words: how a word not yet taught is first asked about. */
     WORD_CHOICE("E28", "Which word?", Interaction.CHOICE, Channel.RECEPTIVE, null, 12),
+    /** The starting-point check only: comparable single words, never used in a lesson. */
+    SCREEN_CHOICE("E29", "Which word?", Interaction.CHOICE, Channel.RECEPTIVE, null, 12),
     ;
 
     companion object {

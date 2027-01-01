@@ -116,9 +116,11 @@ def audit(senses, exercises):
             for index, option in enumerate(options):
                 if index != correct and fold(option) in synonyms:
                     report("a synonym is offered as a wrong word", sense_id, kind, f"{option}: {text}")
-        if kind == "E28" and options and correct is not None:
+        if kind in ("E28", "E29") and options and correct is not None:
             if len(options) != 4:
                 report("not four words", sense_id, kind, " | ".join(options))
+        if kind == "E29" and (any(" " in o for o in options or []) or exercise["partition"] != "assessment"):
+            report("screening item is not single words held apart from lessons", sense_id, kind, text)
         if kind == "E01" and options:
             for index, option in enumerate(options):
                 if index != correct and option.lower() in real_words:
