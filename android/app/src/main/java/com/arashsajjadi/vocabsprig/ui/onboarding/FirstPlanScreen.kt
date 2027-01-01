@@ -5,10 +5,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import com.arashsajjadi.vocabsprig.AppGraph
-import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.LessonPreview
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.ui.common.Heading
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -16,12 +16,19 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
+import com.arashsajjadi.vocabsprig.ui.today.lessonFacts
 
 private data class Plan(val preview: LessonPreview?, val first: Boolean)
 
-/** U07: what the next lesson holds, and the one obvious next step. */
+/** What the next lesson holds, and the one obvious next step. The level check is offered, never required. */
 @Composable
-fun FirstPlanScreen(graph: AppGraph, request: SessionRequest, onStart: () -> Unit, onChangeTopic: () -> Unit) {
+fun FirstPlanScreen(
+    graph: AppGraph,
+    request: SessionRequest,
+    onStart: () -> Unit,
+    onCheckLevel: () -> Unit,
+    onChangeTopic: () -> Unit,
+) {
     val data by loadOnResume {
         Plan(graph.sessions.preview(request), graph.store.allSenseStates().values.none { it.instructedAtMs != null })
     }
@@ -34,18 +41,15 @@ fun FirstPlanScreen(graph: AppGraph, request: SessionRequest, onStart: () -> Uni
             PrimaryButton("Change topic", onClick = onChangeTopic)
             return@ScreenColumn
         }
-        Heading(if (plan.first) "Lesson 1" else "Next lesson")
+        Heading(if (plan.first) "Your first lesson" else "Next lesson")
         Panel {
             Text(preview.title, style = MaterialTheme.typography.titleMedium)
             preview.scenario?.let { Text(it) }
-            preview.task?.let { Secondary("At the end: $it") }
+            Secondary(lessonFacts(preview))
         }
-        Text("Up to " + ReportText.count(preview.newWords, "new word"))
-        if (preview.reviews > 0) Text(ReportText.count(preview.reviews, "review"))
-        Text("About " + ReportText.count(preview.minutes, "minute"))
-        Secondary(if (preview.speaking) "Speaking is optional." else "No speaking needed.")
-        Secondary("It starts by checking which of the words you already know; those are not taught again.")
-        PrimaryButton("Start lesson", onClick = onStart)
-        SecondaryButton("Change topic", onClick = onChangeTopic)
+        Secondary("Each new word is explained first, then practised. Audio and writing are part of it; speaking is optional.")
+        PrimaryButton("Start learning", onClick = onStart)
+        if (plan.first) SecondaryButton("Check my level", onClick = onCheckLevel)
+        LinkButton("Change topic", onClick = onChangeTopic)
     }
 }

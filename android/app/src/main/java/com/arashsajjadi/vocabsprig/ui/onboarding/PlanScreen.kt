@@ -47,10 +47,11 @@ import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private const val DEFAULT_TARGET = 1200
-private const val DEFAULT_DAYS = 30
-private const val DEFAULT_MINUTES = 60
-private val MINUTE_CHOICES = listOf(15, 30, 45, 60, 90)
+/** A first plan that fits: about two new words a day at 20 minutes, reviews included (see [Feasibility]). */
+private const val DEFAULT_TARGET = 100
+private const val DEFAULT_DAYS = 60
+private const val DEFAULT_MINUTES = 20
+private val MINUTE_CHOICES = listOf(10, 20, 30, 45, 60, 90)
 
 /** Interval ratios follow from the FSRS-6 forgetting curve with its default parameters. */
 private val RETENTION_CHOICES = listOf(
@@ -114,6 +115,7 @@ fun PlanScreen(
     var mask by rememberSaveable { mutableIntStateOf(goal?.daysMask ?: 0x7F) }
     var collection by rememberSaveable { mutableStateOf(goal?.collectionIds?.firstOrNull()) }
     var retention by rememberSaveable { mutableDoubleStateOf(goal?.retention ?: SchedulerConfig.DEFAULT_RETENTION) }
+    var more by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     val dayCount = days.toIntOrNull()?.takeIf { it in 1..3650 }
@@ -153,21 +155,6 @@ fun PlanScreen(
 
     ScreenColumn {
         Heading("Your plan")
-        SectionTitle("Measure")
-        ChoiceRow(
-            "Retain new words", metric == GoalMetric.RETAINED, { metric = GoalMetric.RETAINED },
-            "Counted after spaced recall and a fresh check a week later.",
-        )
-        ChoiceRow("Introduce new words", metric == GoalMetric.INTRODUCED, { metric = GoalMetric.INTRODUCED })
-        ChoiceRow("Cover a collection", metric == GoalMetric.COLLECTION_COVERAGE, { metric = GoalMetric.COLLECTION_COVERAGE })
-        ChoiceRow("Open practice", metric == GoalMetric.OPEN_PRACTICE, { metric = GoalMetric.OPEN_PRACTICE }, "No target or date.")
-
-        SectionTitle("Words from")
-        ChoiceRow("All words for this goal", collection == null, { collection = null }, "${ReportText.number(plan.profileSize)} available")
-        plan.collections.forEach { (id, title) ->
-            ChoiceRow(title, collection == id, { collection = id }, ReportText.count(plan.collectionSizes[id] ?: 0, "word"))
-        }
-
         if (numeric) {
             NumberField("New words", target, { target = it })
             if (targetCount != null && targetCount > available) {
@@ -181,23 +168,44 @@ fun PlanScreen(
                 Secondary("Ends ${end.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))}")
             }
         }
-
         SectionTitle("Minutes a day")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            MINUTE_CHOICES.forEach { choice ->
+            (MINUTE_CHOICES + minutes).distinct().sorted().forEach { choice ->
                 FilterChip(minutes == choice, { minutes = choice }, { Text("$choice") })
             }
         }
-        SectionTitle("Study days")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            DAY_NAMES.forEachIndexed { index, name ->
-                FilterChip(mask and (1 shl index) != 0, { mask = mask xor (1 shl index) }, { Text(name) })
-            }
-        }
 
-        SectionTitle("How well to remember")
-        RETENTION_CHOICES.forEach { (value, note) ->
-            ChoiceRow("${(value * 100).roundToInt()}% recall at review time", retention == value, { retention = value }, note)
+        LinkButton(if (more) "Fewer options" else "More options", onClick = { more = !more })
+        if (more) {
+            SectionTitle("What to count")
+            ChoiceRow(
+                "Words retained", metric == GoalMetric.RETAINED, { metric = GoalMetric.RETAINED },
+                "Recalled on three days and again a week later.",
+            )
+            ChoiceRow("Words introduced", metric == GoalMetric.INTRODUCED, { metric = GoalMetric.INTRODUCED })
+            ChoiceRow("A whole word list", metric == GoalMetric.COLLECTION_COVERAGE, { metric = GoalMetric.COLLECTION_COVERAGE })
+            ChoiceRow("No target", metric == GoalMetric.OPEN_PRACTICE, { metric = GoalMetric.OPEN_PRACTICE }, "Open practice.")
+
+            SectionTitle("Words from")
+            ChoiceRow(
+                "All words for this goal", collection == null, { collection = null },
+                "${ReportText.number(plan.profileSize)} available",
+            )
+            plan.collections.forEach { (id, title) ->
+                ChoiceRow(title, collection == id, { collection = id }, ReportText.count(plan.collectionSizes[id] ?: 0, "word"))
+            }
+
+            SectionTitle("Study days")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                DAY_NAMES.forEachIndexed { index, name ->
+                    FilterChip(mask and (1 shl index) != 0, { mask = mask xor (1 shl index) }, { Text(name) })
+                }
+            }
+
+            SectionTitle("How well to remember")
+            RETENTION_CHOICES.forEach { (value, note) ->
+                ChoiceRow("${(value * 100).roundToInt()}% recall at review time", retention == value, { retention = value }, note)
+            }
         }
 
         if (valid && metric != GoalMetric.OPEN_PRACTICE) {

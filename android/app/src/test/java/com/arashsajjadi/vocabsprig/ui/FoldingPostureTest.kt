@@ -124,14 +124,11 @@ class FoldingPostureTest {
             click("IELTS Academic")
             click("Continue")
             click("Save plan")
-            click("Set up later")
-            rule.awaitPhoneCheck(TIMEOUT_MS)
-            click("Continue")
-            rule.waitUntil("today", TIMEOUT_MS) { exists(hasText("Start the first lesson")) }
+            rule.waitUntil("the first lesson", TIMEOUT_MS) { exists(hasText("Your first lesson")) }
+            checkNotNull(activity).onBackPressedDispatcher.onBackPressed()
+            rule.waitUntil("today", TIMEOUT_MS) { exists(hasText("Check my level")) }
             bothWays("today")
-            click("Start the first lesson")
-            rule.waitUntil("the lesson", TIMEOUT_MS) { exists(hasText("Start lesson")) || exists(hasText("I don't know")) }
-            if (exists(hasText("Start lesson") and hasClickAction())) click("Start lesson")
+            click("Start learning")
             walkToTypedQuestion()
             rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(ANSWER)
             rule.waitForIdle()

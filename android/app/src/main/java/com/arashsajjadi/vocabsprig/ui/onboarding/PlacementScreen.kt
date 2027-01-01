@@ -15,16 +15,15 @@ import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 @Composable
 fun PlacementScreen(onBegin: () -> Unit, onSkip: () -> Unit) {
     ScreenColumn {
-        Heading("Let's find your starting point.")
-        Text("Short questions on recognising and recalling words, to decide where new words should start.")
+        Heading("Check your level")
+        Text("Pick the word that matches a meaning. It decides where new words start.")
         Panel {
-            Text("About 5 to 10 minutes", style = MaterialTheme.typography.titleMedium)
+            Text("A few minutes", style = MaterialTheme.typography.titleMedium)
             Secondary("${TierProbe.MIN_PROMPTS} to ${TierProbe.MAX_PROMPTS} questions, fewer if your level is clear early.")
-            Secondary("Only your own answers count. Hints and skips are not held against you.")
-            Secondary("You can pause and continue later, or stop and keep what you answered.")
+            Secondary("“I don't know” is a fine answer. You can stop at any time.")
+            Secondary("Words you pick correctly are checked again later; nothing counts as mastered from this.")
         }
-        Secondary("No answers are shown during the check, and it is not a test score.")
-        PrimaryButton("Begin assessment", onClick = onBegin)
+        PrimaryButton("Begin", onClick = onBegin)
         SecondaryButton("Start learning instead", onClick = onSkip)
     }
 }

@@ -108,7 +108,7 @@ class LearnScreenTest {
         click("Difficult words")
         click("Usage")
         click(task)
-        click("Adaptive assessment")
+        click("Check my level")
         click(topics.first { it.title == "Environment" }.title)
         click(collection.title)
         click("Use a word in a sentence")

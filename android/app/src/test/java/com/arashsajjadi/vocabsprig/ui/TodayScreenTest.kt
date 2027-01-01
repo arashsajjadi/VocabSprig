@@ -53,7 +53,6 @@ class TodayScreenTest {
                 TodayScreen(
                     graph,
                     onStartLesson = { calls += "lesson" },
-                    onFirstLesson = { calls += "first lesson" },
                     onReview = { calls += "review" },
                     onContinue = { calls += "continue $it" },
                     onPlacement = { calls += "assessment" },
@@ -97,13 +96,23 @@ class TodayScreenTest {
     }
 
     @Test
-    fun itOffersReviewAssessmentAndLearningAndThenTheOpenLesson() {
+    fun aNewLearnerIsOfferedOneThingToStartAndALevelCheck() {
+        runBlocking { graph.store.setGoal(goal(graph.clock)) }
+        show()
+        click("Start learning")
+        click("Check my level")
+        assertEquals(listOf("lesson", "assessment"), calls)
+        // No totals of nothing before anything has been studied.
+        compose.onNode(hasText("Today:", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun itShowsTodaysShareAndStartsTheNextLessonThenTheOpenOne() {
         studiedBefore()
         show()
-        click("Smart review")
-        click("Quick assessment")
-        click("Continue learning")
-        assertEquals(listOf("review", "assessment", "lesson"), calls)
+        click("Start")
+        assertEquals(listOf("lesson"), calls)
+        compose.onNode(hasText("Today: 0 of", substring = true)).assertExists()
 
         val session = runBlocking { graph.sessions.start(SessionRequest()) } as StartResult.Started
         reload++

@@ -41,7 +41,12 @@ class FirstPlanScreenTest {
 
     private fun show(request: SessionRequest) = compose.setContent {
         VocabSprigTheme(ThemeMode.LIGHT) {
-            FirstPlanScreen(graph, request, onStart = { calls += "start" }, onChangeTopic = { calls += "topic" })
+            FirstPlanScreen(
+                graph, request,
+                onStart = { calls += "start" },
+                onCheckLevel = { calls += "level" },
+                onChangeTopic = { calls += "topic" },
+            )
         }
     }
 
@@ -56,18 +61,19 @@ class FirstPlanScreenTest {
     }
 
     @Test
-    fun theFirstLessonShowsItsTaskAndSizeAndBothWaysOn() {
-        val request = SessionRequest(collectionId = "starter-flood")
-        val preview = runBlocking { graph.sessions.preview(request)!! }
-        show(request)
-        await("Lesson 1")
-        listOfNotNull(preview.title, preview.scenario, preview.task?.let { "At the end: $it" }).forEach(::await)
-        await("Up to ${preview.newWords} new")
-        await("About ${preview.minutes} minute")
-        await(if (preview.speaking) "Speaking is optional." else "No speaking needed.")
-        click("Start lesson")
+    fun theFirstLessonShowsItsSizeAndBothWaysOn() {
+        // Nothing is known yet, so the next lesson is the curated one.
+        val preview = runBlocking { graph.sessions.preview(SessionRequest())!! }
+        assertEquals(runBlocking { graph.sessions.preview(SessionRequest(collectionId = "starter-flood")) }, preview)
+        show(SessionRequest())
+        await("Your first lesson")
+        listOfNotNull(preview.title, preview.scenario).forEach(::await)
+        await("${preview.newWords} new words")
+        await("about ${preview.minutes} min")
+        click("Start learning")
+        click("Check my level")
         click("Change topic")
-        assertEquals(listOf("start", "topic"), calls)
+        assertEquals(listOf("start", "level", "topic"), calls)
     }
 
     @Test

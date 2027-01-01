@@ -78,7 +78,6 @@ import com.arashsajjadi.vocabsprig.ui.onboarding.FirstPlanScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.GoalScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.PlacementScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.PlanScreen
-import com.arashsajjadi.vocabsprig.ui.onboarding.RoutineScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.WelcomeScreen
 import com.arashsajjadi.vocabsprig.ui.progress.MotivationRoute
 import com.arashsajjadi.vocabsprig.ui.progress.ProgressActions
@@ -99,7 +98,6 @@ import com.arashsajjadi.vocabsprig.ui.sync.JoinRoute
 import com.arashsajjadi.vocabsprig.ui.sync.SyncEffects
 import com.arashsajjadi.vocabsprig.ui.sync.syncDestinations
 import com.arashsajjadi.vocabsprig.ui.sync.syncTitle
-import com.arashsajjadi.vocabsprig.session.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
 import com.arashsajjadi.vocabsprig.ui.tutor.SentenceScreen
@@ -264,30 +262,24 @@ fun VocabSprigRoot(graph: AppGraph) {
                                     if (graph.settings.current().onboarded) {
                                         nav.popBackStack(TodayRoute, inclusive = false)
                                     } else {
-                                        nav.navigate(RoutineRoute)
+                                        // Setup is over; nothing else is asked before the first lesson.
+                                        graph.settings.update { it.copy(onboarded = true) }
+                                        nav.navigate(TodayRoute) { popUpTo(0) }
+                                        nav.navigate(FirstPlanRoute())
                                     }
                                 }
                             })
                         }
                     }
-                    composable<RoutineRoute> { RoutineScreen(graph) { nav.navigate(DeviceSetupRoute) } }
                     composable<DeviceSetupRoute> {
                         DeviceSetupScreen(graph, onTutor = { nav.navigate(TutorModelRoute) }, onSpeech = { nav.navigate(SpeechPacksRoute) }) {
-                            scope.launch {
-                                if (graph.settings.current().onboarded) {
-                                    nav.popBackStack()
-                                } else {
-                                    graph.settings.update { it.copy(onboarded = true) }
-                                    nav.navigate(TodayRoute) { popUpTo(0) }
-                                }
-                            }
+                            nav.popBackStack()
                         }
                     }
                     composable<TodayRoute> {
                         TodayScreen(
                             graph,
-                            onStartLesson = { startSession(SessionRequest(collectionId = it)) },
-                            onFirstLesson = { nav.navigate(FirstPlanRoute()) },
+                            onStartLesson = { startSession(SessionRequest()) },
                             onReview = { startSession(SessionRequest(reviewOnly = true)) },
                             onContinue = { nav.navigate(SessionRoute(it)) },
                             onPlacement = { nav.navigate(PlacementRoute) },
@@ -304,11 +296,12 @@ fun VocabSprigRoot(graph: AppGraph) {
                     }
                     composable<FirstPlanRoute> { backStack ->
                         val theme = backStack.toRoute<FirstPlanRoute>().theme
-                        // The first lesson is the curated one unless the level check pointed elsewhere.
-                        val request = SessionRequest(collectionId = STARTER_COLLECTION.takeIf { theme == null }, theme = theme)
+                        // The curated first lesson, unless the level check pointed to a topic.
+                        val request = SessionRequest(theme = theme)
                         FirstPlanScreen(
                             graph, request,
                             onStart = { startSession(request) },
+                            onCheckLevel = { nav.navigate(PlacementRoute) },
                             onChangeTopic = { nav.switchTo(Tab.LEARN) },
                         )
                     }
@@ -502,7 +495,6 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
     val title = tab?.label ?: syncTitle(destination) ?: when {
         destination.hasRoute(GoalRoute::class) -> "Goal"
         destination.hasRoute(PlanRoute::class) -> "Plan"
-        destination.hasRoute(RoutineRoute::class) -> "Routine"
         destination.hasRoute(DeviceSetupRoute::class) -> "Device setup"
         destination.hasRoute(PlacementRoute::class) -> "Level check"
         destination.hasRoute(FirstPlanRoute::class) -> "Lesson plan"

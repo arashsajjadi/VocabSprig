@@ -86,14 +86,11 @@ private fun PlacementResult(end: EndData.Placement, onStartWith: (String?) -> Un
             Text("Level ${probe.estimatedBand()} of ${TierProbe.MAX_BAND}", style = MaterialTheme.typography.titleMedium)
             summary.strength?.let { Text("Strength: $it") }
             Text("Gap: ${summary.gap}")
-            Secondary(
-                "Recognised ${probe.receptiveCorrect} of ${probe.receptiveTotal}, " +
-                    "recalled ${probe.productiveCorrect} of ${probe.productiveTotal}.",
-            )
+            Secondary("Recognised ${probe.receptiveCorrect} of ${probe.receptiveTotal}.")
             Secondary(summary.uncertainty)
         }
         theme?.let { (_, title) -> Text("Suggested first theme: $title, where you missed the most.") }
-        Secondary("Words you recalled are counted as already known. The others are simply new.")
+        Secondary("Words you picked are checked again later by recall. The rest are taught as new.")
         PrimaryButton(if (theme == null) "Start learning" else "Start with ${theme.second}", { onStartWith(theme?.first) })
         LinkButton("Back to Today", onDone)
     }

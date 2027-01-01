@@ -119,7 +119,7 @@ fun LearnScreen(
         } else {
             Secondary("Skill practice opens after your first lesson.")
         }
-        NavRow("Adaptive assessment", onPlacement, detail = "Changes where new words start, not your history.")
+        NavRow("Check my level", onPlacement, detail = "Changes where new words start, not your history.")
 
         learn.exam?.let { exam ->
             SectionTitle("${exam.title} tasks")

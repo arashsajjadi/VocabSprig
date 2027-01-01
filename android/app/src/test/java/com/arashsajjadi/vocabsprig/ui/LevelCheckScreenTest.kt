@@ -78,8 +78,8 @@ class LevelCheckScreenTest {
                 }
             }
         }
-        await("About 5 to 10 minutes")
-        click("Begin assessment")
+        await("A few minutes")
+        click("Begin")
         click("Start learning instead")
         assertEquals(listOf("begin", "skip"), calls)
 

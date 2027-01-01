@@ -45,8 +45,8 @@ class OnboardingFlowTest {
     }
 
     @Test
-    fun aSearchedGoalWithAVarietyAndNameLeadsToToday() {
-        ActivityScenario.launch(MainActivity::class.java).use {
+    fun aSearchedGoalWithAVarietyAndNameLeadsToTheFirstLesson() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             click("Get started")
             await("Search goals")
             rule.onNodeWithText("Search goals").performTextInput("ielts academic")
@@ -62,12 +62,14 @@ class OnboardingFlowTest {
 
             await("Save plan")
             rule.onNodeWithText("Save plan").performScrollTo().performClick()
-            click("Set up later")
-            rule.awaitPhoneCheck(TIMEOUT_MS)
-            click("Continue")
 
+            // The first lesson is one tap away, with the level check as the other choice.
+            await("Your first lesson")
+            await("Start learning")
+            await("Check my level")
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             await("Hello, Ada")
-            await("IELTS Academic · day 1 of 30")
+            await("IELTS Academic · day 1 of 60")
             val goal = runBlocking { app.graph.store.activeGoal()!! }
             assertEquals("ielts-academic", goal.profileId)
             assertEquals("en-GB", goal.dialect)

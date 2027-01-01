@@ -7,7 +7,6 @@ import kotlinx.serialization.Serializable
 @Serializable object WelcomeRoute
 @Serializable object GoalRoute
 @Serializable object PlanRoute
-@Serializable object RoutineRoute
 @Serializable object PlacementRoute
 @Serializable object DeviceSetupRoute
 @Serializable data class FirstPlanRoute(val theme: String? = null)
