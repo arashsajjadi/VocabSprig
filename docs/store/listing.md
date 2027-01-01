@@ -23,4 +23,8 @@ meaning, then get a fresh check days later to see whether it stayed.
 VocabSprig does not predict exam scores and does not score pronunciation. It is independent and not
 affiliated with or endorsed by any exam provider.
 
+**Release notes** (0.1.0-alpha.1, 297 of 500 characters):
+
+First test release. Learn word meanings by recalling and using them, and check days later that they stayed. Goals for the main English exams, exam-style practice, reviews, reminders and your own word lists. Optional voice packs and an on-device sentence checker. Works offline; no account, no ads.
+
 **Contact:** https://github.com/arashsajjadi/VocabSprig/issues
