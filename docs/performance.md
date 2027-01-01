@@ -37,6 +37,37 @@ captured system trace was empty ("no such table: slice").
 
 Memory (PSS) with the catalogue open: 241 MB, debug build.
 
+## Sentence checker on Android
+
+`TutorOnDeviceTest`, API 36 emulator with 16 KB pages, Gemma 4 E2B. The emulator has no usable graphics
+processor: engine creation there failed, and the app's device test chose the main processor (3 threads).
+
+| Step | Time |
+|---|---|
+| Import the 2.5 GB model file and verify it | 41 s |
+| Load the model (cold start) | 3.7 s |
+| Check a sentence, median during device testing | 7.2 s |
+| Four checks in sentence practice | 7.3 to 16.5 s |
+| Answer a follow-up question (first words) | 2.9 s (1.8 s) |
+
+Stopping a reply part-way worked. Memory was 1,574 MB PSS with the model loaded and 434 MB after it was
+released.
+
+## Speech on Android
+
+`SpeechOnDeviceTest`, same emulator. Installing the packs took 3 to 13 s each, and the self-check heard its
+test sentence correctly. Playback of a recording worked; the emulator microphone records silence, which the
+app flagged.
+
+| Engine | Load | Time for about 5.7 s of audio | Memory (PSS) |
+|---|---|---|---|
+| Kristin voice | 1.1 s | 1.0 s to make it | 495 MB |
+| Kokoro voice | 0.8 s | 3.8 to 4.5 s to make it | 599 MB |
+| Moonshine tiny recogniser | 0.2 s | under 0.1 s to transcribe it | 399 MB |
+
+The recogniser misheard parts of the synthetic speech, which is why its transcript can be edited before
+checking.
+
 ## Size
 
 The universal release APK (unsigned) is 136 MB, most of it native libraries for three processor types
@@ -46,7 +77,6 @@ processor type only. Sentence-checker models and speech packs are separate, opti
 ## Not measured
 
 - Any physical phone, battery drain, heat and sustained speed.
-- Model loading and inference speed on a phone (desktop figures are in
-  [tools/tutor-eval](../tools/tutor-eval/README.md)).
-- Speech recording and recognition on real hardware.
-- A 30-minute mixed study session and leak checks.
+- The sentence checker on a phone's processor or graphics processor, and the larger E4B model on Android.
+- Speech recording and recognition on real hardware and with real voices.
+- A 30-minute mixed study session, repeated model loading, and leak checks.
