@@ -113,7 +113,7 @@ fun ProductionView(
                 payload.text?.takeIf { exercise.type != ExerciseType.PARAPHRASE || it != payload.prompt }?.let {
                     Panel { Text(it, style = MaterialTheme.typography.bodyLarge) }
                 }
-                payload.audio?.let { Recording(it, canSpeak, model) }
+                payload.audio?.let { Recording(it, shown = payload.text, canSpeak, model) }
             },
             answer = {
                 if (dialogue) {
@@ -279,12 +279,19 @@ private fun Countdown(label: String, seconds: Int, done: String) {
     }
 }
 
-/** What to listen to. Sentences to repeat or type one at a time have their own buttons. */
+/**
+ * What to listen to; without a voice, its text instead, unless [shown] already is it. Sentences to repeat or
+ * type one at a time have their own buttons.
+ */
 @Composable
-private fun Recording(audio: String, canSpeak: Boolean, model: SessionViewModel) {
+private fun Recording(audio: String, shown: String?, canSpeak: Boolean, model: SessionViewModel) {
     if (!canSpeak) {
-        Secondary("Audio isn't available, so the text is shown:")
-        Panel { Text(audio, style = MaterialTheme.typography.bodyLarge) }
+        if (audio == shown) {
+            Secondary("Audio isn't available, so read the text above.")
+        } else {
+            Secondary("Audio isn't available, so the text is shown:")
+            Panel { Text(audio, style = MaterialTheme.typography.bodyLarge) }
+        }
         return
     }
     val sentences = audio.split("\n")
