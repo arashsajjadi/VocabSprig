@@ -181,6 +181,12 @@ class TutorService(
                     ) {
                         evaluation = evaluation.disputed()
                     }
+                    // Telling a learner the word means something else here needs a second, narrow look.
+                    if (request.word != null && Verdict.of(evaluation, expected, targeted = true) == Outcome.OTHER_MEANING &&
+                        meaningHolds(ready, request, attempt, constrained)
+                    ) {
+                        evaluation = evaluation.copy(meaning = SenseMatch.UNSURE, optionalImprovement = null)
+                    }
                     if (request.word != null && Verdict.of(evaluation, expected, targeted = true) == Outcome.OTHER_CLASS) {
                         // The learner is shown a rewrite with the word as asked only when it holds up.
                         val rewrite = evaluation.optionalImprovement?.takeIf {
@@ -212,6 +218,16 @@ class TutorService(
         constrained: Boolean,
     ): Boolean = judge(
         ready, request.copy(task = TutorTask.VERIFY_REWRITE, attempt = attempt, message = "Rewrite: \"$rewrite\""), constrained,
+    ) == true
+
+    /** A second, narrow judgement of the meaning; anything unreadable keeps the first one. */
+    private suspend fun meaningHolds(
+        ready: TutorStatus.Ready,
+        request: TutorRequest,
+        attempt: String,
+        constrained: Boolean,
+    ): Boolean = judge(
+        ready, request.copy(task = TutorTask.VERIFY_MEANING, attempt = attempt, message = SECOND_LOOK_MEANING), constrained,
     ) == true
 
     /** A fresh judgement of the learner's text alone; anything unreadable keeps the correction. */
@@ -265,6 +281,7 @@ class TutorService(
         const val ATTEMPTS = 2
         const val CHECK_TEMPERATURE = 0.0
         const val CHECK = "Check the learner's text. Reply with the JSON record only."
+        const val SECOND_LOOK_MEANING = "Is the Selected word used in the given Meaning? Reply with the JSON record only."
         const val SECOND_LOOK = "Is the learner's text acceptable exactly as written? Reply with the JSON record only."
         val REMARK_MARKS = listOf(":", "\"", "\u201C")
         const val NOT_STARTING = "Sentence feedback couldn't start. Check it again under Settings, Sentence feedback."

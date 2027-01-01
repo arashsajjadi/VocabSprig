@@ -282,6 +282,25 @@ class TutorServiceTest {
     }
 
     @Test
+    fun anotherMeaningIsClaimedOnlyWhenASecondLookAgrees() = runTest {
+        install()
+        var verdict = """{"acceptable":true}"""
+        loader.reply = { _, prompt, _ ->
+            flow { emit(if ("given Meaning?" in prompt.message) verdict else record(usedAs = "adjective", meaning = "different")) }
+        }
+        val word = WordFacts("s-viable", "viable", pos = "adjective", meaning = "able to work successfully")
+        val request = request("We need a viable plan.").copy(word = word)
+        suspend fun judged() = (service().assess(request, listOf(word.target)) as Assessment.Judged).evaluation
+
+        // Disputed, so the learner is told it is uncertain rather than wrong.
+        assertEquals(SenseMatch.UNSURE, judged().meaning)
+        verdict = """{"acceptable":false}"""
+        assertEquals(SenseMatch.DIFFERENT, judged().meaning)
+        verdict = "nonsense"
+        assertEquals(SenseMatch.DIFFERENT, judged().meaning)
+    }
+
+    @Test
     fun aRewriteInTheAskedWordClassIsShownOnlyWhenItHoldsUp() = runTest {
         install()
         val sentence = "The policy impacted local businesses."

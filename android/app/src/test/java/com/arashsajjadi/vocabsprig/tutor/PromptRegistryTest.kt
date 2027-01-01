@@ -18,7 +18,7 @@ class PromptRegistryTest {
             assertTrue(system.startsWith("You check writing by intermediate and advanced learners of English."))
             assertTrue(system.substringAfter("\n\nTask: ").isNotBlank())
         }
-        assertEquals("tutor.prompts.8", prompts.version)
+        assertEquals("tutor.prompts.9", prompts.version)
     }
 
     @Test

@@ -16,6 +16,7 @@ enum class TutorTask(val key: String, val maxOutputTokens: Int = OutputCap.PROSE
     EVALUATE_PARAGRAPH("evaluate_paragraph", OutputCap.EVALUATION, "paragraph_record"),
     VERIFY_CORRECTION("verify_correction", OutputCap.PROSE, "verdict_record"),
     VERIFY_REWRITE("verify_rewrite", OutputCap.PROSE, "rewrite_record"),
+    VERIFY_MEANING("verify_meaning", OutputCap.PROSE, "meaning_record"),
 }
 
 @Serializable
