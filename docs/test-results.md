@@ -19,7 +19,7 @@ checking the phone and changing height. The tests now wait for that check, and t
 passed 15 times in a row.
 
 Continuous integration runs these suites, lint, the debug and release builds and a smoke flow on an emulator
-for each push.
+for each push; it passed on `ab23412`.
 
 ## Device tests on emulators
 

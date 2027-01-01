@@ -18,7 +18,7 @@ U15, E24). The interface and reports are English only.
 
 | ID | Area | Status | Evidence | Remaining gap |
 |---|---|---|---|---|
-| A01 | Build and identity | NOT RUN | CI (clean checkout, locked dependencies, debug and release builds, debug install); `AboutScreenTest` (version, adaptive icon, public links, documents); `scripts/check_outgoing.py`; `THIRD_PARTY_NOTICES.md` covers every group in the release runtime classpath | Clean-clone build of the final commit. |
+| A01 | Build and identity | PASS | CI (clean checkout, locked dependencies, debug and release builds, debug install); `AboutScreenTest` (version, adaptive icon, public links, documents); `scripts/check_outgoing.py`; `THIRD_PARTY_NOTICES.md` covers every group in the release runtime classpath; CI passed on `ab23412` | None found. |
 | A02 | Content | PASS | `test_build.py`: same digest on rebuild, only rights-cleared sources, nothing quarantined, duplicate meanings refused, separate study, practice and check sentences, wrong options never synonyms; counts per goal and rejected rows in the build report | No human review of definitions or sentences (disclosed). |
 | A03 | Import | PASS | `ListImportTest` (504-row fixture with duplicates, ambiguous and unmatched rows; cancel, resume, corrupt, oversized and escaping inputs); `WordListTest.readsAHeaderedCsvWithABomQuotesAndUnicodeApostrophes` | None found. |
 | A04 | Learner data | NOT RUN | `GoldenLessonTest.aNewProcessResumesTheSameItemAndRepeatedTapsDoNothing`; `BackupServiceTest` (WAL copy, restore on a new device, failed restore keeps data, wrong key and damaged files refused); `ContentInstallTest.aBrokenUpdateKeepsTheWorkingCatalogueAndAGoodOneReplacesIt`; `LexpackInstallTest.aNewRevisionReplacesContentButKeepsStudiedWords` | Schema upgrades cannot be exercised: only version 1 exists. |
@@ -39,7 +39,7 @@ U15, E24). The interface and reports are English only.
 | A19 | Convergence | PASS | `SyncEngineTest` (every order and repeat, A→B→C→A, missing sequence number, answers during a merge); `BackupServiceTest.aRestoreOnANewDeviceBringsEverythingUnderANewOrigin`; `DevicesAndRestoreFlowTest.progressFromAnotherDeviceIsImportedAndListed` (device preferences stay) | None found. |
 | A20 | Offline and privacy | PASS | `BluetoothLinkTest.theManifestAsksForNothingBeyondConnecting`; `DataControlsTest` (including no Android backup or transfer); airplane mode on an emulator: the release build's main screens, and speech, checker and smoke tests after importing packs and a model; merged manifest without internet permission, backup off; no learner or instruction text in the log of a checker session ([test results](test-results.md)) | The Bluetooth transfer itself is A18. |
 | A21 | Performance | BLOCKED | [Performance](performance.md) (emulators) | No physical phone; 30-minute session, repeated model loading, leak and thermal runs. |
-| A22 | Publication | NOT RUN | Public repository, branch `main`; CI; [store checklist](store/checklist.md) | Final head: CI, clean clone, 16 KB report, signing state. |
+| A22 | Publication | PASS | Public repository, branch `main`; CI passed on `ab23412` from a clean checkout; build commands in the README; unsigned release artifacts, permissions and 16 KB check in [test results](test-results.md); [store checklist](store/checklist.md); no GitHub release or Play upload | Signing and Play submission need the owner. |
 
 ## Screens
 
