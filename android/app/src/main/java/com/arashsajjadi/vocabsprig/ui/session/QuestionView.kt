@@ -173,6 +173,9 @@ fun QuestionView(
                     val definition = item.sense?.definition.takeIf { exercise.type != ExerciseType.DEFINITION_RECALL }
                     definition?.let { Secondary("Meaning: $it") }
                     exercise.payload.accepted.firstOrNull()?.take(1)?.let { Secondary("Starts with “$it”.") }
+                } else if (exercise.type == ExerciseType.CLOZE && interaction == Interaction.TYPED && !scaffold) {
+                    // Many words fit most sentences; with the meaning, one answer does.
+                    item.sense?.definition?.takeIf { it !in exercise.payload.prompt }?.let { Secondary("Meaning: $it") }
                 }
             },
             answer = {
@@ -339,7 +342,9 @@ private fun Choices(
             }
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                color = if (index == selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                // A wrong choice keeps a plain ground: a tinted one read as chosen well.
+                color = if (index == selected && !isWrong) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth().border(border, MaterialTheme.shapes.medium)
                     .selectable(selected = index == selected, enabled = !answered, role = Role.RadioButton) { onSelect(index) },
             ) {

@@ -130,7 +130,9 @@ class QuestionScreenTest {
         // The report form is covered on a device: Robolectric never finishes laying out its text field.
         await("Which one is a real English word?")
         click("Skip")
+        // A typed gap shows its meaning, so that one word fits.
         await("Complete the sentence.")
+        await("Meaning: to make a harmful effect less severe or less likely")
         click("Skip")
         settle("the session ends") { finished }
         assertEquals(listOf("CORRECT", "CORRECT", "CORRECT", "SKIPPED", "SKIPPED"), attempts().map { it.result })
