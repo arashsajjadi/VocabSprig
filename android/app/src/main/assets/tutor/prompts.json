@@ -5,8 +5,7 @@
     "greet_local": "Greet the learner in one friendly sentence and invite them to write a sentence.",
     "evaluate_sentence": "Check the learner's sentence against the task.",
     "evaluate_paragraph": "Check the learner's text against the task and report the one most important problem.",
-    "verify_correction": "Decide only whether the learner's text is acceptable exactly as written. Do not correct it.",
-    "follow_up": "The learner asks about the feedback on their writing. Answer that question in one to three short sentences. If it is about something else, say you can only help with this piece of writing."
+    "verify_correction": "Decide only whether the learner's text is acceptable exactly as written. Do not correct it."
   },
   "formats": {
     "prose": "Plain text, at most three short sentences, no lists or markdown.",

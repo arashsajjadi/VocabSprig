@@ -65,7 +65,6 @@ private class LiteRtModel(private val engine: Engine) : LoadedModel {
         val conversation = engine.createConversation(
             ConversationConfig(
                 systemInstruction = Contents.of(prompt.system),
-                initialMessages = prompt.history.map { if (it.fromLearner) Message.user(it.text) else Message.model(it.text) },
                 samplerConfig = SamplerConfig(
                     topK = if (temperature == 0.0) 1 else 40, topP = 0.95, temperature = temperature, seed = SEED,
                 ),

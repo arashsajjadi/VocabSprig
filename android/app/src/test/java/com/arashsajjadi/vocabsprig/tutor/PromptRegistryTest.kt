@@ -34,8 +34,7 @@ class PromptRegistryTest {
             "corrected_sentence: null when",
         ).forEach { assertTrue(it, it in system) }
         assertTrue("only the one sentence" in prompts.system(TutorTask.EVALUATE_PARAGRAPH))
-        assertTrue("Plain text" in prompts.system(TutorTask.FOLLOW_UP))
-        assertTrue("only help with this piece of writing" in prompts.system(TutorTask.FOLLOW_UP))
+        assertTrue("Plain text" in prompts.system(TutorTask.GREET))
     }
 
     @Test
@@ -48,13 +47,13 @@ class PromptRegistryTest {
     @Test
     fun aMissingTaskIsRefusedWhenLoading() {
         assertThrows(IllegalArgumentException::class.java) {
-            PromptRegistry("""{"version":"1","system":"s","tasks":{"follow_up":"x"},"formats":{"prose":"p"}}""")
+            PromptRegistry("""{"version":"1","system":"s","tasks":{"greet_local":"x"},"formats":{"prose":"p"}}""")
         }
     }
 
     @Test
     fun outputCapsDependOnTheKindOfAnswer() {
-        assertEquals(96, TutorTask.FOLLOW_UP.maxOutputTokens)
+        assertEquals(96, TutorTask.GREET.maxOutputTokens)
         assertEquals(256, TutorTask.EVALUATE_SENTENCE.maxOutputTokens)
     }
 }

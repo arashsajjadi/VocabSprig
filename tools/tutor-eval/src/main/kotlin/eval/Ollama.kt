@@ -59,9 +59,6 @@ class Ollama(private val url: String, private val tag: String) {
                     jsonSchema?.let { put("format", Json.parseToJsonElement(it)) }
                     putJsonArray("messages") {
                         addJsonObject { put("role", "system"); put("content", prompt.system) }
-                        prompt.history.forEach {
-                            addJsonObject { put("role", if (it.fromLearner) "user" else "assistant"); put("content", it.text) }
-                        }
                         addJsonObject { put("role", "user"); put("content", prompt.message) }
                     }
                     putOptions(temperature, prompt.maxOutputTokens)

@@ -12,22 +12,18 @@ import com.arashsajjadi.vocabsprig.session.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.tutor.Assessment
 import com.arashsajjadi.vocabsprig.tutor.Evaluation
 import com.arashsajjadi.vocabsprig.tutor.InputGuard
-import com.arashsajjadi.vocabsprig.tutor.OutputGuard
 import com.arashsajjadi.vocabsprig.tutor.SavedMessage
-import com.arashsajjadi.vocabsprig.tutor.Turn
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.tutor.TutorRequest
 import com.arashsajjadi.vocabsprig.tutor.TutorRouting
 import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.tutor.TutorInterrupted
-import com.arashsajjadi.vocabsprig.tutor.TutorTask
 import com.arashsajjadi.vocabsprig.tutor.TutorUnavailable
 import com.arashsajjadi.vocabsprig.tutor.Verdict
 import com.arashsajjadi.vocabsprig.tutor.WordFacts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,21 +34,16 @@ import java.util.UUID
 
 enum class ModelState { CHECKING, UNSUPPORTED, MISSING, STOPPED, TOO_LARGE, UNTESTED, READY }
 
-/** A question about the feedback and its short answer. */
-data class FollowUp(val id: String, val question: String, val answer: String = "", val pending: Boolean = true)
-
 data class CheckedSentence(
     /** The saved feedback message, so it can be flagged. */
     val id: String,
     val sentence: String,
     val feedback: String,
-    /** A model judged it, so it can be asked about and flagged. */
+    /** A model judged it, so it can be flagged. */
     val judged: Boolean,
     /** The learning record this verdict made, withdrawn if it is flagged. */
     val evidence: String? = null,
     val hidden: Boolean = false,
-    val followUps: List<FollowUp> = emptyList(),
-    val asked: Int = 0,
 )
 
 data class SentenceUi(
@@ -74,10 +65,9 @@ data class SentenceUi(
 )
 
 /**
- * Practice in one sentence: the app asks for a sentence with a studied word, the model on the phone judges it,
- * and the learner may rewrite it or ask briefly about that feedback. A first sentence with a clear verdict
- * counts toward the word's usage skill only, never toward recall or review dates. The model is released when
- * the screen is left.
+ * Practice in one sentence: the app asks for a sentence with a word, the model on the phone judges it, and the
+ * learner may rewrite it. A first sentence with a clear verdict counts toward the word's usage skill only,
+ * never toward recall or review dates. The model is released when the screen is left.
  */
 class SentenceViewModel(private val graph: AppGraph, private val senseId: String?) : ViewModel() {
     private val tutor = graph.tutor
@@ -175,49 +165,6 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
         }
     }
 
-    /** A short question about the current feedback, answered by the model. */
-    fun ask(question: String) {
-        val message = InputGuard.sanitise(question)
-        InputGuard.problem(message)?.let { return notice(it) }
-        val checked = _ui.value.checked ?: return
-        if (_ui.value.busy || !checked.judged || checked.asked >= MAX_FOLLOW_UPS) return
-        val followUp = FollowUp(UUID.randomUUID().toString(), message)
-        change(checked.id) { it.copy(followUps = it.followUps + followUp, asked = it.asked + 1) }
-        if (InputGuard.needsSupport(message)) {
-            start { answer(checked.id, followUp.id, InputGuard.SUPPORT_REPLY, modelId = null, question = message) }
-            return
-        }
-        start {
-            val word = _ui.value.word
-            val request = TutorRequest(
-                task = TutorTask.FOLLOW_UP,
-                message = message,
-                word = word,
-                exercise = _ui.value.task ?: word?.let(Feedback::objective),
-                attempt = checked.sentence,
-                feedback = checked.feedback,
-                history = checked.followUps.flatMap { listOf(Turn(true, it.question), Turn(false, it.answer)) },
-            )
-            val model = withContext(Dispatchers.IO) { (tutor.service.status() as? TutorStatus.Ready)?.model?.spec?.id }
-            val text = StringBuilder()
-            try {
-                tutor.service.reply(request).collect { piece ->
-                    text.append(piece)
-                    update(checked.id, followUp.id) { it.copy(answer = OutputGuard.stream(text.toString())) }
-                }
-                answer(checked.id, followUp.id, text.toString(), model, message)
-            } catch (cancelled: CancellationException) {
-                withContext(NonCancellable) {
-                    answer(checked.id, followUp.id, text.toString(), model, message, stopped = true)
-                }
-                throw cancelled
-            } catch (failure: Exception) {
-                change(checked.id) { it.copy(followUps = it.followUps.filterNot { f -> f.id == followUp.id }, asked = it.asked - 1) }
-                fail(failure)
-            }
-        }
-    }
-
     /** Acknowledged at once; the model finishes winding down in the background. */
     fun stop() {
         generation++
@@ -232,13 +179,7 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
                 graph.store.invalidate(it, EVIDENCE_REVISION, category)
             }
             _ui.update { state ->
-                val checked = state.checked?.let { c ->
-                    if (c.id == messageId) {
-                        c.copy(hidden = true, followUps = emptyList())
-                    } else {
-                        c.copy(followUps = c.followUps.filterNot { it.id == messageId })
-                    }
-                }
+                val checked = state.checked?.let { if (it.id == messageId) it.copy(hidden = true) else it }
                 state.copy(checked = checked, earlier = state.earlier.filterNot { it.id == messageId })
             }
             notice("Hidden. The report stays on this phone; nothing was sent.")
@@ -317,36 +258,6 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
         return questionId
     }
 
-    private suspend fun answer(
-        checkedId: String,
-        followUpId: String,
-        raw: String,
-        modelId: String?,
-        question: String,
-        stopped: Boolean = false,
-    ) {
-        val cleaned = OutputGuard.stream(raw).trim()
-        val shown = when {
-            !stopped -> cleaned
-            cleaned.isEmpty() -> "Stopped."
-            else -> "$cleaned …(stopped)"
-        }
-        update(checkedId, followUpId) { it.copy(answer = shown, pending = false) }
-        save(UUID.randomUUID().toString(), fromLearner = true, text = question, modelId = null)
-        // The answer keeps its on-screen id, so flagging it flags the saved message.
-        save(followUpId, fromLearner = false, text = shown, modelId = modelId)
-    }
-
-    private fun change(checkedId: String, transform: (CheckedSentence) -> CheckedSentence) {
-        _ui.update { state ->
-            val checked = state.checked?.takeIf { it.id == checkedId } ?: return@update state
-            state.copy(checked = transform(checked))
-        }
-    }
-
-    private fun update(checkedId: String, followUpId: String, transform: (FollowUp) -> FollowUp) =
-        change(checkedId) { it.copy(followUps = it.followUps.map { f -> if (f.id == followUpId) transform(f) else f }) }
-
     private fun start(work: suspend () -> Unit) {
         _ui.update { it.copy(busy = true, notice = null) }
         val mine = ++generation
@@ -401,7 +312,6 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
     }
 
     companion object {
-        const val MAX_FOLLOW_UPS = 2
         private const val EVIDENCE_REVISION = 1
         private const val MAX_ACTIVE_MS = 5 * 60_000L
     }

@@ -4,7 +4,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -23,7 +22,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +32,7 @@ import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import android.os.Looper
 
-/** U15: a sentence is judged, can be flagged or questioned, a slow check can be stopped, history deleted. */
+/** U15: a sentence is judged and can be flagged, a slow check can be stopped, history deleted. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h2000dp")
 class SentenceScreenTest {
@@ -83,7 +81,7 @@ class SentenceScreenTest {
     }
 
     @Test
-    fun aVerdictCanBeQuestionedFlaggedAndForgotten() {
+    fun aVerdictCanBeFlaggedAndForgotten() {
         loader.answer(record())
         runBlocking {
             val earlier = graph.tutor.threads.create(imply(), "imply")
@@ -93,15 +91,7 @@ class SentenceScreenTest {
         write("Her silence implied that she agreed.")
         await("Correct.")
         await("Judged by a model on this phone, which can be wrong.")
-        loader.answer("It means she agreed without saying so.")
-        click("Simpler")
-        await("It means she agreed without saying so.")
-        assertTrue(loader.prompts.last().first.message.endsWith("Explain the feedback in simpler words."))
-        loader.answer("The verb agrees with its subject.")
-        compose.onNode(hasSetTextAction() and hasText("Question about this feedback")).performTextInput("Why?")
-        click("Ask")
-        await("The verb agrees with its subject.")
-        compose.onAllNodes(hasText("Flag response") and hasClickAction()).onFirst().performScrollTo().performClick()
+        click("Flag response")
         await("Flag this response")
         click("Hide and record")
         await("Hidden. The report stays on this phone")

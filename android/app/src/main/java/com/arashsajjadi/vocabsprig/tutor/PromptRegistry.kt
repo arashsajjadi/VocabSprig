@@ -9,13 +9,12 @@ object OutputCap {
     const val EVALUATION = 256
 }
 
-/** The model's only jobs: judge the learner's writing and answer about that judgement. */
+/** The model's only jobs: greet once as a device check, and judge the learner's writing. */
 enum class TutorTask(val key: String, val maxOutputTokens: Int = OutputCap.PROSE, val format: String = "prose") {
     GREET("greet_local"),
     EVALUATE_SENTENCE("evaluate_sentence", OutputCap.EVALUATION, "sentence_record"),
     EVALUATE_PARAGRAPH("evaluate_paragraph", OutputCap.EVALUATION, "paragraph_record"),
     VERIFY_CORRECTION("verify_correction", OutputCap.PROSE, "verdict_record"),
-    FOLLOW_UP("follow_up"),
 }
 
 @Serializable

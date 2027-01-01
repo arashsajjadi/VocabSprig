@@ -14,8 +14,7 @@ class ContextBuilderTest {
     )
 
     private fun total(prompt: Prompt, cap: Int) =
-        ContextBuilder.tokens(prompt.system) + ContextBuilder.tokens(prompt.message) +
-            prompt.history.sumOf { ContextBuilder.tokens(it.text) } + cap
+        ContextBuilder.tokens(prompt.system) + ContextBuilder.tokens(prompt.message) + cap
 
     @Test
     fun theWordAndLearnerTextAreGivenAsContent() {
@@ -26,7 +25,6 @@ class ContextBuilderTest {
         assertTrue("Meaning: suggest without saying directly" in prompt.message)
         assertTrue("Learner's text: \"He implied it.\"" in prompt.message)
         assertTrue(prompt.message.endsWith("Check this."))
-        assertTrue(prompt.history.isEmpty())
     }
 
     @Test
@@ -43,25 +41,11 @@ class ContextBuilderTest {
     }
 
     @Test
-    fun followUpsKeepTheFeedbackAndTheNewestTurnsThatFit() {
-        val history = (1..60).flatMap {
-            listOf(Turn(true, "Question number $it about words and how to use them properly?"), Turn(false, "An answer. ".repeat(20)))
-        }
-        val prompt = builder.build(
-            TutorRequest(TutorTask.FOLLOW_UP, "And now?", imply, feedback = "Correct.", history = history),
-        )
-        assertTrue("Feedback shown: Correct." in prompt.message)
-        assertTrue(total(prompt, TutorTask.FOLLOW_UP.maxOutputTokens) <= ContextBuilder.WINDOW_TOKENS)
-        assertTrue(prompt.history.first().fromLearner)
-        assertTrue(prompt.history.last().text.startsWith("An answer."))
-        assertTrue(prompt.history.size < history.size)
-    }
-
-    @Test
     fun anOverlongMessageIsClippedToFit() {
-        val prompt = builder.build(TutorRequest(TutorTask.FOLLOW_UP, "word ".repeat(2000)))
+        val task = TutorTask.EVALUATE_PARAGRAPH
+        val prompt = builder.build(TutorRequest(task, "word ".repeat(2000)))
         assertTrue(ContextBuilder.tokens(prompt.message) <= 700)
-        assertTrue(total(prompt, TutorTask.FOLLOW_UP.maxOutputTokens) <= ContextBuilder.WINDOW_TOKENS)
-        assertEquals(TutorTask.FOLLOW_UP.maxOutputTokens, prompt.maxOutputTokens)
+        assertTrue(total(prompt, task.maxOutputTokens) <= ContextBuilder.WINDOW_TOKENS)
+        assertEquals(task.maxOutputTokens, prompt.maxOutputTokens)
     }
 }

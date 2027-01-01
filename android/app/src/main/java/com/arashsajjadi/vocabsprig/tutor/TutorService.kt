@@ -1,8 +1,6 @@
 package com.arashsajjadi.vocabsprig.tutor
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.fold
 
 sealed interface TutorStatus {
@@ -137,13 +135,6 @@ class TutorService(
 
     private fun failureKey(sha256: String) = "$sha256|${models.catalog.runtime}|$osBuild|$TUNING_POLICY"
 
-    /** Streams a short answer about feedback. Cancelling the collector stops generation. */
-    fun reply(request: TutorRequest): Flow<String> = channelFlow {
-        val ready = status() as? TutorStatus.Ready ?: throw TutorUnavailable()
-        val prompt = context.build(request)
-        use(ready) { model -> model.generate(prompt, temperature = ANSWER_TEMPERATURE).collect { send(it) } }
-    }
-
     /**
      * Judges one sentence or paragraph. A missing target is found without the model; a model answer that
      * fails validation gets one retry and is otherwise left unresolved.
@@ -158,7 +149,7 @@ class TutorService(
         repeat(ATTEMPTS) { round ->
             // At zero temperature the same request gets the same answer, so the retry says what was wrong.
             val ask = if (round == 0) CHECK else "$CHECK ${EvaluationParser.retryAdvice(reason)}"
-            val prompt = context.build(request.copy(attempt = attempt, message = ask, history = emptyList()))
+            val prompt = context.build(request.copy(attempt = attempt, message = ask))
             val raw = try {
                 use(ready) { model ->
                     model.generate(prompt, EvaluationParser.schema.takeIf { constrained }, CHECK_TEMPERATURE)
@@ -200,7 +191,7 @@ class TutorService(
         constrained: Boolean,
     ): Boolean {
         val prompt = context.build(
-            request.copy(task = TutorTask.VERIFY_CORRECTION, attempt = attempt, message = SECOND_LOOK, history = emptyList()),
+            request.copy(task = TutorTask.VERIFY_CORRECTION, attempt = attempt, message = SECOND_LOOK),
         )
         val raw = try {
             use(ready) { model ->
@@ -238,7 +229,6 @@ class TutorService(
 
     private companion object {
         const val ATTEMPTS = 2
-        const val ANSWER_TEMPERATURE = 0.2
         const val CHECK_TEMPERATURE = 0.0
         const val CHECK = "Check the learner's text. Reply with the JSON record only."
         const val SECOND_LOOK = "Is the learner's text acceptable exactly as written? Reply with the JSON record only."

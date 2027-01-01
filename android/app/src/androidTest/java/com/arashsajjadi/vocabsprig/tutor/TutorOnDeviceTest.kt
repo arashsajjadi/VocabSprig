@@ -66,21 +66,6 @@ class TutorOnDeviceTest {
         return feedback
     }
 
-    private fun SentenceViewModel.question(text: String) {
-        val started = SystemClock.elapsedRealtime()
-        var first: Long? = null
-        onMain { ask(text) }
-        await("an answer to \"$text\"") {
-            if (first == null && !ui.value.checked?.followUps?.lastOrNull()?.answer.isNullOrEmpty()) {
-                first = SystemClock.elapsedRealtime() - started
-            }
-            !ui.value.busy
-        }
-        log("? $text")
-        log("< ${ui.value.checked!!.followUps.last().answer.replace("\n", " / ")}")
-        log("  first words ${first ?: "-"} ms, done ${SystemClock.elapsedRealtime() - started} ms")
-    }
-
     private fun sense(word: String, pos: String) =
         runBlocking { graph.content.matches(word).first { it.lemma == word && it.pos == pos }.id }
 
@@ -110,16 +95,16 @@ class TutorOnDeviceTest {
         val practice = open(imply)
         val right = practice.submit("By checking her watch, she implied that it was time to leave.")
         assertTrue(right, right.startsWith("Correct"))
-        practice.question("Why is it correct?")
         assertTrue("doesn't use" in practice.submit("The sky was dark and heavy."))
         practice.submit("Her silence was implying us that she disagrees.")
 
-        // Stopping midway keeps the partial answer.
-        onMain { practice.ask("Can you explain the preposition?") }
-        await("the first words") { !practice.ui.value.checked?.followUps?.lastOrNull()?.answer.isNullOrEmpty() }
+        // A check stopped midway leaves no verdict and the model usable.
+        val shown = practice.ui.value.checked?.id
+        onMain { practice.check("She implied that the meeting was over.") }
+        SystemClock.sleep(300)
         onMain { practice.stop() }
         await("the stop") { !practice.ui.value.busy }
-        log("Stopped midway: ${practice.ui.value.checked!!.followUps.last().answer}")
+        log("Stopped midway; verdict unchanged: ${practice.ui.value.checked?.id == shown}")
         log("Memory with the model loaded: ${Debug.getPss() / 1024} MB PSS")
 
         // Unloaded and reopened: the checked sentences come back from the database.

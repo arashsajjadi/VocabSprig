@@ -12,8 +12,6 @@ import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import com.arashsajjadi.vocabsprig.tutor.record
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelState
 import com.arashsajjadi.vocabsprig.ui.tutor.SentenceViewModel
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,17 +64,12 @@ class SentencePracticeTest {
         await { !ui.value.busy && ui.value.checked?.id != before }
     }
 
-    private fun SentenceViewModel.question(text: String) {
-        ask(text)
-        await { !ui.value.busy }
-    }
-
     private val checked get() = loader.prompts.last().first
 
     private fun usage(senseId: String) = runBlocking { graph.store.senseState(senseId).skills[Skill.USAGE] }
 
     @Test
-    fun aSentenceIsJudgedAgainstTheObjectiveAndQuestionsAreLimited() {
+    fun aSentenceIsJudgedAgainstTheObjectiveAndKept() {
         val vm = open(senseId("imply", "verb"))
         loader.answer(record())
         vm.submit("Her silence implied that she agreed.")
@@ -84,22 +77,9 @@ class SentencePracticeTest {
         assertTrue(checked.message, "Task: Write your own sentence with \u201Cimply\u201D as a verb." in checked.message)
         assertTrue("Learner's text: \"Her silence implied that she agreed.\"" in checked.message)
 
-        loader.answer("The verb agrees with its subject.")
-        vm.question("Why is it correct?")
-        assertTrue("Feedback shown: Correct." in checked.message)
-        assertTrue(checked.history.isEmpty())
-        loader.answer("Yes, you could.")
-        vm.question("Could I use the present tense?")
-        assertEquals(listOf("Why is it correct?", "The verb agrees with its subject."), checked.history.map { it.text })
-
-        val asked = loader.prompts.size
-        vm.ask("And the past?")
-        assertEquals(asked, loader.prompts.size)
-        assertEquals(2, vm.ui.value.checked!!.followUps.size)
-
-        // The sentence and the answers are kept for this word and shown on a later visit.
+        // The sentence and its feedback are kept for this word and shown on a later visit.
         val later = open(senseId("imply", "verb"))
-        assertEquals(6, later.ui.value.earlier.size)
+        assertEquals(2, later.ui.value.earlier.size)
     }
 
     @Test
@@ -159,19 +139,6 @@ class SentencePracticeTest {
         val feedback = vm.ui.value.checked!!.feedback
         assertTrue(feedback, "isn't judged" in feedback && "Compare with this example:" in feedback)
         assertTrue(loader.loads.isEmpty())
-    }
-
-    @Test
-    fun aStoppedAnswerIsKept() {
-        val vm = open(senseId("imply", "verb"))
-        loader.answer(record())
-        vm.submit("Her silence implied that she agreed.")
-        loader.reply = { _, _, _ -> flow { emit("The verb"); awaitCancellation() } }
-        vm.ask("Why is it correct?")
-        await { vm.ui.value.checked!!.followUps.single().answer == "The verb" }
-        vm.stop()
-        await { !vm.ui.value.busy }
-        assertEquals("The verb …(stopped)", vm.ui.value.checked!!.followUps.single().answer)
     }
 
     @Test

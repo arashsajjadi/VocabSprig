@@ -2,13 +2,10 @@ package com.arashsajjadi.vocabsprig.ui.tutor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,7 +24,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,15 +47,7 @@ import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 private val FLAG_CATEGORIES = listOf("Wrong or misleading", "Offensive or unsafe", "Not helpful", "Something else")
 
-/** Follow-ups one tap away, as label and the question asked. "Explain it more simply" drew wrong answers. */
-private val QUICK_QUESTIONS = listOf(
-    "Why?" to "Why?",
-    "Simpler" to "Explain the feedback in simpler words.",
-    "Different example" to "Give me a different example sentence with this word.",
-    "Test me" to "Give me one short task that makes me use this word again.",
-)
-
-/** U15: one sentence with a studied word, checked on this phone. */
+/** U15: one sentence with a word, checked on this phone. */
 @Composable
 fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onToday: () -> Unit) {
     val model: SentenceViewModel = viewModel(key = senseId ?: "practice") { SentenceViewModel(graph, senseId) }
@@ -114,11 +102,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
             )
             if (ui.busy) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    val answering = ui.checked?.followUps?.any { it.pending } == true
-                    Secondary(
-                        if (answering) "Answering…" else "Checking your sentence…",
-                        Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                    )
+                    Secondary("Checking your sentence…", Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
                     LinkButton("Stop", model::stop)
                 }
             } else {
@@ -135,12 +119,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                     LinkButton("Dismiss", model::dismissNotice)
                 }
             }
-            ui.checked?.let { checked ->
-                Result(
-                    checked, canAsk = ui.model == ModelState.READY, busy = ui.busy,
-                    onAsk = model::ask, onFlag = ::flag, onTyping = studyTime::touch,
-                )
-            }
+            ui.checked?.let { Result(it, onFlag = ::flag) }
             when (ui.model) {
                 ModelState.MISSING -> Panel {
                     Text("Optional: have sentences checked", style = MaterialTheme.typography.titleMedium)
@@ -189,13 +168,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
 }
 
 @Composable
-private fun Result(
-    checked: CheckedSentence,
-    canAsk: Boolean,
-    busy: Boolean,
-    onAsk: (String) -> Unit,
-    onFlag: (String, String) -> Unit, onTyping: () -> Unit,
-) {
+private fun Result(checked: CheckedSentence, onFlag: (String, String) -> Unit) {
     Panel {
         if (checked.hidden) {
             Secondary("Hidden. The report stays on this phone; nothing was sent.")
@@ -205,44 +178,6 @@ private fun Result(
         if (!checked.judged) return@Panel
         Secondary("Judged by a model on this phone, which can be wrong. It never changes your review dates.")
         LinkButton("Flag response", { onFlag(checked.id, checked.feedback) })
-        checked.followUps.forEach { followUp ->
-            Text(followUp.question, style = MaterialTheme.typography.titleSmall)
-            Text(
-                followUp.answer.ifEmpty { "…" },
-                Modifier.semantics { if (!followUp.pending) liveRegion = LiveRegionMode.Polite },
-            )
-            if (!followUp.pending && followUp.answer.isNotEmpty()) {
-                LinkButton("Flag response", { onFlag(followUp.id, followUp.answer) })
-            }
-        }
-        if (!canAsk) return@Panel
-        if (checked.asked >= SentenceViewModel.MAX_FOLLOW_UPS) {
-            Secondary("For anything else, change your sentence and check it again.")
-        } else {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                QUICK_QUESTIONS.forEach { (label, quick) ->
-                    AssistChip(onClick = { onAsk(quick) }, label = { Text(label) }, enabled = !busy)
-                }
-            }
-            var question by rememberSaveable(checked.id, checked.asked) { mutableStateOf("") }
-            OutlinedTextField(
-                value = question,
-                onValueChange = {
-                    question = it.take(InputGuard.MAX_CHARS)
-                    onTyping()
-                },
-                label = { Text("Question about this feedback") },
-                maxLines = 3,
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { if (!busy) onAsk(question) }),
-            )
-            TextButton(
-                onClick = { onAsk(question) },
-                enabled = !busy && question.isNotBlank(),
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text("Ask") }
-        }
     }
 }
 

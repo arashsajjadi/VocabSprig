@@ -53,7 +53,6 @@ class TutorServiceTest {
         val service = service()
         assertEquals(TutorStatus.NoModel, service.status())
         assertEquals(Assessment.Unavailable, service.assess(request("Trees mitigate heat."), target))
-        assertTrue(runCatching { service.reply(TutorRequest(TutorTask.FOLLOW_UP, "Why?")).toList() }.exceptionOrNull() is TutorUnavailable)
         assertTrue(loader.loads.isEmpty())
     }
 
@@ -280,14 +279,5 @@ class TutorServiceTest {
             val kept = (service.assess(attempt, emptyList()) as Assessment.Judged).evaluation
             assertEquals(true, kept.correctionRequired)
         }
-    }
-
-    @Test
-    fun repliesStreamPieceByPiece() = runTest {
-        install()
-        loader.answer("Imply ", "means suggest.")
-        val pieces = service().reply(TutorRequest(TutorTask.FOLLOW_UP, "Why is that?")).toList()
-        assertEquals(listOf("Imply ", "means suggest."), pieces)
-        assertNull(state.read().loading)
     }
 }

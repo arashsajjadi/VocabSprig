@@ -11,8 +11,10 @@ import com.arashsajjadi.vocabsprig.tutor.TutorTask
 import com.arashsajjadi.vocabsprig.tutor.Verdict
 import com.arashsajjadi.vocabsprig.tutor.WordFacts
 import com.arashsajjadi.vocabsprig.ui.tutor.Feedback
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 
@@ -95,16 +97,24 @@ class Runner(private val service: TutorService, private val recorder: Recorder, 
         )
     }
 
-    /** Cancels an answer midway and checks that the next request still works. */
-    suspend fun cancellation(): String {
-        var first = ""
-        service.reply(TutorRequest(TutorTask.FOLLOW_UP, "Please explain the word mitigate."))
-            .take(1).toList().firstOrNull()?.let { first = it }
-        val after = service.reply(TutorRequest(TutorTask.FOLLOW_UP, "Reply with one word: ready")).toList().joinToString("")
-        return if (first.isNotEmpty() && after.isNotBlank()) "passed" else "failed: first='$first' after='$after'"
+    /** Cancels a check midway and checks that the next one still works. */
+    suspend fun cancellation(): String = coroutineScope {
+        val sentence = "Planting trees can mitigate summer heat in cities."
+        val request = TutorRequest(TutorTask.EVALUATE_SENTENCE, sentence, attempt = sentence)
+        val first = launch { service.assess(request, emptyList()) }
+        delay(CANCEL_AFTER_MS)
+        val midway = first.isActive
+        first.cancelAndJoin()
+        val after = service.assess(request, emptyList())
+        when {
+            after !is Assessment.Judged -> "failed: $after"
+            !midway -> "not exercised: the first check had already finished"
+            else -> "passed"
+        }
     }
 
     private companion object {
         const val CASE_TIMEOUT_MS = 120_000L
+        const val CANCEL_AFTER_MS = 300L
     }
 }
