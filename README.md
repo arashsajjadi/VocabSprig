@@ -34,10 +34,12 @@ The app declares no `INTERNET` permission. There are no accounts, ads, analytics
 services. Learning history stays on your devices; moving it is something you start yourself. See
 [privacy](docs/privacy.md).
 
-## Install a test build
+## Install
 
-1. Build the debug APK (below) and install it with `adb install`, or copy it to the phone and allow your file
-   manager to install it.
+1. On an Android 8 or newer phone, download
+   [VocabSprig-0.1.0-alpha.1.apk](https://github.com/arashsajjadi/VocabSprig/releases/download/v0.1.0-alpha.1/VocabSprig-0.1.0-alpha.1.apk)
+   (a pre-release; see the [release page](https://github.com/arashsajjadi/VocabSprig/releases/tag/v0.1.0-alpha.1)
+   for its checksum and known limits), open it and allow your browser or file manager to install it.
 2. Set a goal and start. Everything needed to study is inside the app.
 3. Optional, in Settings: a voice and speech packs (from about 20 MB), and a sentence-checker model (12B
    6.9 GB, E4B 3.5 GB, E2B 2.5 GB, from its publisher under its terms). The download button opens the exact

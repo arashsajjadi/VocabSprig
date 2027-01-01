@@ -2,9 +2,9 @@
 
 Versions follow [SemVer](https://semver.org/). Dates are ISO 8601.
 
-## 0.1.0-alpha.1 (unreleased)
+## 0.1.0-alpha.1 (2027-01-01)
 
-First alpha. Not published to any app store.
+First public alpha, a pre-release on GitHub. Not published to any app store.
 
 - Course: 6,325 word meanings with 121,893 exercises of 27 types (1,570 written for the app, 4,755
   machine-written and accepted by a second model and rules), goals for exam and general English, a short

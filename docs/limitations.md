@@ -59,6 +59,6 @@
 
 - No physical Android device was used: results come from emulators and a desktop.
 - TalkBack and other screen readers have not been tried by a person.
-- No production signing key exists; release files are unsigned.
+- GitHub releases are signed with the owner's key. No Google Play upload key or Play App Signing exists yet.
 - A public Google Play release with the tutor is blocked by the
   [AI flagging rule](store/checklist.md#open-decision-ai-flagging).

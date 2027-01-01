@@ -9,7 +9,7 @@ Evidence basis (details in [test results](test-results.md)):
 - Unit and Robolectric tests under `android/app/src/test`, cited as `Class.test`.
 - Content builder tests under `dataset-builder/tests`.
 - Emulator runs listed in the test results. Devices: emulators and a desktop only; no physical Android
-  device and no production signing key.
+  device. GitHub releases are signed with the owner's key.
 
 The language model only checks sentences, so chat-tutor features are not required (A10, U08, U09, U10, U13,
 U15, E24). The interface and reports are English only.
@@ -39,7 +39,7 @@ U15, E24). The interface and reports are English only.
 | A19 | Convergence | PASS | `SyncEngineTest` (every order and repeat, A→B→C→A, missing sequence number, answers during a merge); `BackupServiceTest.aRestoreOnANewDeviceBringsEverythingUnderANewOrigin`; `DevicesAndRestoreFlowTest.progressFromAnotherDeviceIsImportedAndListed` (device preferences stay) | None found. |
 | A20 | Offline and privacy | PASS | `BluetoothLinkTest.theManifestAsksForNothingBeyondConnecting`; `DataControlsTest` (including no Android backup or transfer); airplane mode on an emulator: the release build's main screens, and speech, checker and smoke tests after importing packs and a model; merged manifest without internet permission, backup off; no learner or instruction text in the log of a checker session ([test results](test-results.md)) | The Bluetooth transfer itself is A18. |
 | A21 | Performance | BLOCKED | [Performance](performance.md) (emulators) | No physical phone; 30-minute session, repeated model loading, leak and thermal runs. |
-| A22 | Publication | PASS | Public repository, branch `main`; CI passed on `ab23412` from a clean checkout; build commands in the README; unsigned release artifacts, permissions and 16 KB check in [test results](test-results.md); [store checklist](store/checklist.md); no GitHub release or Play upload | Signing and Play submission need the owner. |
+| A22 | Publication | PASS | Public repository, branch `main`; CI passed on `ab23412` from a clean checkout; build commands in the README; unsigned release artifacts, permissions and 16 KB check in [test results](test-results.md); [store checklist](store/checklist.md); signed APK in the GitHub pre-release `v0.1.0-alpha.1`; no Play upload | Play signing and submission need the owner. |
 
 ## Screens
 

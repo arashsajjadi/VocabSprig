@@ -12,7 +12,7 @@ Rules were read from Google's pages on 2026-12-31; check them again before any s
 | Data safety form | [data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Prepared: [data-safety.md](data-safety.md) |
 | Privacy policy at a public URL | Data safety form | Text prepared: [privacy-policy.html](privacy-policy.html); not hosted |
 | New personal accounts: closed test with 12 testers for 14 days | [testing requirement](https://support.google.com/googleplay/android-developer/answer/14151465) | The owner's account type is not known |
-| Signing: upload key and Play App Signing | [RELEASE.md](../RELEASE.md) | No production key exists; artifacts are unsigned |
+| Signing: upload key and Play App Signing | [RELEASE.md](../RELEASE.md) | A release key signs GitHub builds; no upload key or Play enrolment yet |
 | Content rating questionnaire | Play Console | Notes: [content-rating.md](content-rating.md) |
 | Listing text and graphics | Play Console | [listing.md](listing.md); screenshots in [images](images/) |
 | Review access | Play Console | No account or login: [testing.md](testing.md) |

@@ -23,7 +23,10 @@ store listing using "VocabSprig" or `com.arashsajjadi.vocabsprig`. A search is n
 - Release builds are signed only with key material the owner controls and supplies outside Git. Without it
   the build produces unsigned artifacts that are labelled as such. Debug keys are never used for release.
 - Source is published to <https://github.com/arashsajjadi/VocabSprig>. Publishing to Google Play or
-  attaching a public binary release needs separate explicit approval from the owner.
+  attaching a public binary release needs separate explicit approval from the owner. The owner approved the
+  GitHub pre-release `v0.1.0-alpha.1` on 2027-01-01; Google Play is not approved.
+- GitHub releases are signed with the owner's release key, kept outside Git with a backup. Certificate
+  SHA-256: `d23146233c9d127ab79882b87333ee664b5531a34ee3120e7bff8d1cb999abe8`.
 
 ## Artifacts
 
