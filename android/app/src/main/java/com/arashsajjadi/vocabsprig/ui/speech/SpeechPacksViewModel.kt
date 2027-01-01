@@ -25,6 +25,9 @@ import kotlinx.coroutines.withContext
 
 data class PackRow(val pack: SpeechPack, val installed: Boolean, val missing: List<String>)
 
+/** What one engine did at its last check on this phone; nulls until checked since the app started. */
+data class EngineState(val works: Boolean?, val time: SpeechCheck.EngineTime?)
+
 data class SpeechPacksUi(
     val rows: List<PackRow> = emptyList(),
     val voices: List<NeuralChoice> = emptyList(),

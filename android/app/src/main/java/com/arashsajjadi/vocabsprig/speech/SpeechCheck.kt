@@ -7,7 +7,16 @@ import kotlin.math.sqrt
  * The voice must produce audible speech, and the recogniser must hear the bundled clip back. Neither says
  * anything about the microphone.
  */
-data class SpeechCheck(val voice: Boolean?, val recognised: Boolean?, val heard: String?) {
+data class SpeechCheck(
+    val voice: Boolean?,
+    val recognised: Boolean?,
+    val heard: String?,
+    val voiceTime: EngineTime? = null,
+    val recogniserTime: EngineTime? = null,
+) {
+    /** One run including loading the model, then one with it already loaded, in milliseconds. */
+    data class EngineTime(val coldMs: Long, val warmMs: Long)
+
     companion object {
         /** Spoken by the bundled clip (tools/speech-eval/make_check_clip.py). */
         const val SENTENCE = "Please water the young plants before the weekend."

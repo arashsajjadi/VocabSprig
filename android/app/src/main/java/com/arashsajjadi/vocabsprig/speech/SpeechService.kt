@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStream
+import kotlin.time.TimeSource
 
 /** An embedded voice chosen as "pack:speaker". */
 data class NeuralChoice(val pack: InstalledPack, val speaker: VoiceSpeaker) {
@@ -191,17 +192,33 @@ class SpeechService(
         }
     }
 
-    /** Checks the installed voice and recogniser on this device, without the microphone. */
+    /** Checks the installed voice and recogniser on this device, without the microphone, and times both. */
     suspend fun check(): SpeechCheck {
         val current = settings.current()
         val voice = voiceFor(current) ?: neuralVoices().firstOrNull()
+        var voiceTime: SpeechCheck.EngineTime? = null
         val spoke = voice?.let { choice ->
-            synthesise(choice, SpeechCheck.SENTENCE, 1f)?.let { (samples, rate) -> SpeechCheck.audible(samples, rate) } ?: false
+            val (samples, time) = timedTwice { synthesise(choice, SpeechCheck.SENTENCE, 1f) }
+            voiceTime = time.takeIf { samples != null }
+            samples?.let { (audio, rate) -> SpeechCheck.audible(audio, rate) } ?: false
         }
-        if (recogniser(current) == null) return SpeechCheck(spoke, null, null)
+        if (recogniser(current) == null) return SpeechCheck(spoke, null, null, voiceTime)
         val clip = withContext(Dispatchers.IO) { app.assets.open(SpeechCheck.CLIP).use { readWav(it.readBytes()) } }
-        val heard = transcribe(clip)
-        return SpeechCheck(spoke, heard != null && SpeechCheck.matches(heard), heard)
+        val (heard, time) = timedTwice { transcribe(clip) }
+        val recognised = heard != null && SpeechCheck.matches(heard)
+        return SpeechCheck(spoke, recognised, heard, voiceTime, time.takeIf { heard != null })
+    }
+
+    /** Runs [work] with its model unloaded, then again with it loaded. */
+    private suspend fun <T> timedTwice(work: suspend () -> T): Pair<T, SpeechCheck.EngineTime> {
+        coordinator.close()
+        val clock = TimeSource.Monotonic
+        val start = clock.markNow()
+        val result = work()
+        val cold = start.elapsedNow().inWholeMilliseconds
+        val again = clock.markNow()
+        work()
+        return result to SpeechCheck.EngineTime(cold, again.elapsedNow().inWholeMilliseconds)
     }
 
     suspend fun install(source: InputStream, size: Long?): PackInstall =
@@ -213,7 +230,8 @@ class SpeechService(
         _installed.value = packs.installed()
     }
 
-    private fun threads(): Int = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
+    /** Threads each speech engine uses; sherpa-onnx runs them on the main processor. */
+    fun threads(): Int = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
 
     companion object {
         const val DIRECTORY = "speech"

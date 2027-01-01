@@ -89,8 +89,12 @@ fun SpeechPacksScreen(graph: AppGraph) {
         }
 
         SectionTitle("Voices")
+        // The check runs the voice in use and the recogniser in use, so only those show a result.
+        val inUse = graph.speech.voiceFor(ui.settings)?.pack?.pack?.id ?: ui.voices.firstOrNull()?.pack?.pack?.id
+        val threads = graph.speech.threads()
         ui.rows.filter { it.pack.kind == PackKind.VOICE }.forEach { row ->
-            PackPanel(row, onRemove = { removing = row.pack.id }, extra = {
+            val engine = EngineState(ui.check?.voice, ui.check?.voiceTime).takeIf { row.pack.id == inUse }
+            PackPanel(row, engine, threads, onRemove = { removing = row.pack.id }, extra = {
                 if (row.installed) LinkButton("Play a sample", { model.sample(row.pack) })
             })
         }
@@ -100,7 +104,8 @@ fun SpeechPacksScreen(graph: AppGraph) {
             Secondary("Shows the words heard in your recording. It does not score pronunciation.")
             val active = graph.speech.recogniser(ui.settings)?.pack?.id
             recognisers.forEach { row ->
-                PackPanel(row, onRemove = { removing = row.pack.id }, extra = {
+                val engine = EngineState(ui.check?.recognised, ui.check?.recogniserTime).takeIf { row.pack.id == active }
+                PackPanel(row, engine, threads, onRemove = { removing = row.pack.id }, extra = {
                     if (row.installed) ChoiceRow("Use this one", row.pack.id == active, { model.useRecogniser(row.pack) })
                 })
             }
@@ -143,7 +148,7 @@ private fun CheckResult(check: SpeechCheck) {
 }
 
 @Composable
-private fun PackPanel(row: PackRow, onRemove: () -> Unit, extra: @Composable () -> Unit) {
+private fun PackPanel(row: PackRow, engine: EngineState?, threads: Int, onRemove: () -> Unit, extra: @Composable () -> Unit) {
     val pack = row.pack
     Panel {
         Text(pack.name, style = MaterialTheme.typography.titleMedium)
@@ -167,7 +172,28 @@ private fun PackPanel(row: PackRow, onRemove: () -> Unit, extra: @Composable () 
                 )
             }
         }
+        if (row.installed) EngineDetails(pack, engine, threads)
         extra()
         if (row.installed || row.missing.size < pack.files.size) LinkButton("Remove", onRemove)
+    }
+}
+
+/** The installed files, where the engine runs and what its last check on this phone measured. */
+@Composable
+internal fun EngineDetails(pack: SpeechPack, engine: EngineState?, threads: Int) {
+    Secondary("Installed files: " + pack.files.joinToString { "${it.name} (${it.sha256.take(8)})" })
+    ValueRow("Runs on", "Main processor, $threads threads")
+    ValueRow(
+        "Last check",
+        when {
+            engine == null -> "Not the one in use"
+            engine.works == null -> "Not checked yet"
+            engine.works -> "Works"
+            else -> "Did not work"
+        },
+    )
+    engine?.time?.let {
+        ValueRow("First run, with loading", "${it.coldMs} ms")
+        ValueRow("Next run", "${it.warmMs} ms")
     }
 }

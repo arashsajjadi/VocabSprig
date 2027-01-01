@@ -103,8 +103,11 @@ class ResourceCoordinator(
 
     /** Frees the model once the current work, if any, has finished. */
     fun closeWhenFree() {
-        scope.launch { mutex.withLock { closeHeld() } }
+        scope.launch { close() }
     }
+
+    /** Like [closeWhenFree], and returns once the model is gone. */
+    suspend fun close() = mutex.withLock { closeHeld() }
 
     @Suppress("UNCHECKED_CAST")
     private suspend fun <R : AutoCloseable> obtain(key: Any, fresh: Boolean, load: suspend () -> R): R {
