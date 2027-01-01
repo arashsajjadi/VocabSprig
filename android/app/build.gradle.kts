@@ -258,8 +258,6 @@ dependencies {
     implementation(variantOf(libs.sherpa.onnx) { artifactType("aar") })
     implementation(libs.commons.compress)
     implementation(libs.androidx.profileinstaller) // Installs the baseline profile outside Play.
-    implementation(libs.compose.ui.tooling.preview)
-    debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
