@@ -77,9 +77,9 @@ jobs:
             sleep 30
           done
           exit 1
-      - name: Smoke flow
+      - name: Smoke flow and report form
         working-directory: android
         run: >-
           ./gradlew :app:smokeApi36DebugAndroidTest
-          -Pandroid.testInstrumentationRunnerArguments.class=com.arashsajjadi.vocabsprig.SmokeTest
+          -Pandroid.testInstrumentationRunnerArguments.class=com.arashsajjadi.vocabsprig.SmokeTest,com.arashsajjadi.vocabsprig.ui.ReportDialogTest
           -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
