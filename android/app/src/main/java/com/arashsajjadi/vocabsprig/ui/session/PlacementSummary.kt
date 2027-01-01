@@ -24,7 +24,14 @@ fun summarise(probe: TierProbe?): PlacementSummary {
     ).joinToString(" · ")
     val notes = buildList {
         if (band == null) {
-            add("That is too little to go on, so $UNCHANGED_TAIL")
+            add(
+                if (probe.scored < TierProbe.MIN_SCORED) {
+                    "A suggestion needs ${TierProbe.MIN_SCORED} answers that aren't skips or guesses."
+                } else {
+                    "Too many questions were skipped or guessed to suggest one."
+                },
+            )
+            add("The level of new words stays as it was.")
         } else {
             add("This checked only recognising meanings. It is not a test score or an English level.")
             add("Words you picked are checked again on another day, without choices.")
@@ -34,7 +41,9 @@ fun summarise(probe: TierProbe?): PlacementSummary {
         } else if (!probe.finished && band != null) {
             add("You stopped early, so treat this as a first guess.")
         }
-        if (probe.guessed + probe.skipped > 0) add("Guesses and skips count neither for nor against you.")
+        if (probe.guessed + probe.skipped > 0) add("Guesses and skips don't count.")
+        // A miss is a word the learner doesn't know yet. Lessons take such words first, if the goal includes them.
+        if (wrong + probe.unknown > 0) add("Missed words that suit your goal are taught first.")
     }
     val headline = band?.let { "New words will start with ${range(it)}." } ?: "Not enough answers to suggest a starting point."
     return PlacementSummary(headline, counts, notes)
@@ -47,5 +56,4 @@ private fun range(band: Int): String = when (band) {
     else -> "rare words"
 }
 
-private const val UNCHANGED_TAIL = "new words start where they did before."
-private const val UNCHANGED = "New words start where they did before."
+private const val UNCHANGED = "The level of new words stays as it was."

@@ -72,6 +72,10 @@ version of these rules (scoring version 2).
 The band only orders new words, after the chosen topic and the goal: it puts the nearest bands first, and
 easier words are still taught later. Nothing is scheduled, marked as known or mastered by the check.
 
+A word answered wrongly or with “I don't know” is recorded as not yet known. If the goal or a chosen list
+includes it, lessons teach it before other new words, so the first lesson can differ from the one shown
+before the check, even when no band is suggested.
+
 ### How the rules behave
 
 Made-up learners run through the real engine and content, 60 seeds each
