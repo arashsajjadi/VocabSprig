@@ -52,7 +52,7 @@ fun StudyCard(
         answer = {
             if (!item.revealed) {
                 Text("Do you know what it means? Think before you look.")
-                Secondary("If you say you already know it, a quick check follows straight away.")
+                Secondary("If you say you already know it, a check in a later session confirms it.")
                 return@SessionLayout
             }
             Text(sense.definition ?: "No definition yet", style = MaterialTheme.typography.titleMedium)
