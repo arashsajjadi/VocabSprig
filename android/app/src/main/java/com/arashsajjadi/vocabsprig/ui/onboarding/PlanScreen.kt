@@ -29,6 +29,7 @@ import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.SchedulerConfig
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
@@ -162,15 +163,15 @@ fun PlanScreen(
         ChoiceRow("Open practice", metric == GoalMetric.OPEN_PRACTICE, { metric = GoalMetric.OPEN_PRACTICE }, "No target or date.")
 
         SectionTitle("Words from")
-        ChoiceRow("All words for this goal", collection == null, { collection = null }, "${plan.profileSize} available")
+        ChoiceRow("All words for this goal", collection == null, { collection = null }, "${ReportText.number(plan.profileSize)} available")
         plan.collections.forEach { (id, title) ->
-            ChoiceRow(title, collection == id, { collection = id }, "${plan.collectionSizes[id] ?: 0} words")
+            ChoiceRow(title, collection == id, { collection = id }, ReportText.count(plan.collectionSizes[id] ?: 0, "word"))
         }
 
         if (numeric) {
             NumberField("New words", target, { target = it })
             if (targetCount != null && targetCount > available) {
-                Secondary("This source has $available words, so a larger target cannot be reached.")
+                Secondary("This source has ${ReportText.count(available, "word")}, so a larger target cannot be reached.")
             }
         }
         if (metric != GoalMetric.OPEN_PRACTICE) {

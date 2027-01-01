@@ -46,8 +46,6 @@ import java.time.format.FormatStyle
 internal fun dateTime(ms: Long): String = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
     .format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
 
-internal fun count(n: Int, one: String, many: String = "${one}s") = "$n ${if (n == 1) one else many}"
-
 /** What went wrong and, where it helps, what to do next. */
 internal fun failureMessage(error: Throwable): String = when (error) {
     is TransferException -> error.message.orEmpty()

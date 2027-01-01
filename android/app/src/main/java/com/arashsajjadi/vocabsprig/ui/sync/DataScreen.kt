@@ -1,5 +1,7 @@
 package com.arashsajjadi.vocabsprig.ui.sync
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,12 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.sync.erase.OwnWord
 import com.arashsajjadi.vocabsprig.sync.erase.WordList
 import com.arashsajjadi.vocabsprig.sync.format.TransferKind
@@ -28,10 +29,10 @@ import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.SwitchRow
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 private data class DataContents(
     val lists: List<WordList>,
@@ -101,14 +102,14 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
                 deleting = Deletion("Delete all checked sentences?", "This can't be undone.") {
                     graph.sync.data.deleteConversations(contents.chats)
                 }
-            }, count(contents.chats.size, "conversation"))
+            }, ReportText.count(contents.chats.size, "conversation"))
         }
         contents.lists.forEach { list ->
             NavRow("Delete list: ${list.title}", {
                 deleting = Deletion("Delete ${list.title}?", "The words you studied keep their history.") {
                     graph.sync.data.deleteWordList(list.id)
                 }
-            }, count(list.words, "word"))
+            }, ReportText.count(list.words, "word"))
         }
         contents.words.forEach { word ->
             NavRow("Delete your word: ${word.lemma}", {

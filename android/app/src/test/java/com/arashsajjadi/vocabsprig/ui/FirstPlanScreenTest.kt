@@ -61,7 +61,7 @@ class FirstPlanScreenTest {
         val preview = runBlocking { graph.sessions.preview(request)!! }
         show(request)
         await("Lesson 1")
-        listOfNotNull(preview.title, preview.scenario, preview.task?.let { "At the end: $it." }).forEach(::await)
+        listOfNotNull(preview.title, preview.scenario, preview.task?.let { "At the end: $it" }).forEach(::await)
         await("Up to ${preview.newWords} new")
         await("About ${preview.minutes} minute")
         await(if (preview.speaking) "Speaking is optional." else "No speaking needed.")

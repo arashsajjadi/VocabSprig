@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.LessonPreview
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.ui.common.Heading
@@ -15,7 +16,6 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
-import com.arashsajjadi.vocabsprig.ui.today.plural
 
 private data class Plan(val preview: LessonPreview?, val first: Boolean)
 
@@ -38,11 +38,11 @@ fun FirstPlanScreen(graph: AppGraph, request: SessionRequest, onStart: () -> Uni
         Panel {
             Text(preview.title, style = MaterialTheme.typography.titleMedium)
             preview.scenario?.let { Text(it) }
-            preview.task?.let { Secondary("At the end: $it.") }
+            preview.task?.let { Secondary("At the end: $it") }
         }
-        Text("Up to ${preview.newWords} new ${plural(preview.newWords, "word")}")
-        if (preview.reviews > 0) Text("${preview.reviews} ${plural(preview.reviews, "review")}")
-        Text("About ${preview.minutes} ${plural(preview.minutes, "minute")}")
+        Text("Up to " + ReportText.count(preview.newWords, "new word"))
+        if (preview.reviews > 0) Text(ReportText.count(preview.reviews, "review"))
+        Text("About " + ReportText.count(preview.minutes, "minute"))
         Secondary(if (preview.speaking) "Speaking is optional." else "No speaking needed.")
         Secondary("It starts by checking which of the words you already know; those are not taught again.")
         PrimaryButton("Start lesson", onClick = onStart)

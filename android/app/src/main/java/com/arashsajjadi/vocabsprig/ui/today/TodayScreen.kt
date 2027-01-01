@@ -22,6 +22,7 @@ import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.LessonPreview
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
@@ -32,7 +33,6 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
-import java.util.Locale
 
 const val STARTER_COLLECTION = "starter-flood"
 
@@ -179,7 +179,8 @@ private fun ProgressLine(today: TodayData, goal: GoalSpec) {
             Triple(today.coverage?.first ?: 0, today.coverage?.second ?: goal.target, "met in this collection")
         GoalMetric.OPEN_PRACTICE -> Triple(today.retained, 0, "retained")
     }
-    val line = if (target > 0) "${count(done)} of ${count(target)} $label" else "${count(done)} $label"
+    val number = ReportText::number
+    val line = if (target > 0) "${number(done)} of ${number(target)} $label" else "${number(done)} $label"
     Text(line, style = MaterialTheme.typography.bodyLarge)
     if (target > 0) {
         LinearProgressIndicator(
@@ -189,13 +190,13 @@ private fun ProgressLine(today: TodayData, goal: GoalSpec) {
             drawStopIndicator = {},
         )
     }
-    val reviews = if (today.due == 0) "no reviews due" else "${count(today.due)} ${plural(today.due, "review")} due today"
-    Secondary("${count(today.consolidating)} consolidating · $reviews")
+    val reviews = if (today.due == 0) "no reviews due" else ReportText.count(today.due, "review") + " due today"
+    Secondary("${number(today.consolidating)} consolidating · $reviews")
 }
 
 internal fun lessonFacts(next: LessonPreview): String = listOfNotNull(
-    "${next.newWords} new ${plural(next.newWords, "word")}".takeIf { next.newWords > 0 },
-    "${next.reviews} ${plural(next.reviews, "review")}".takeIf { next.reviews > 0 },
+    ReportText.count(next.newWords, "new word").takeIf { next.newWords > 0 },
+    ReportText.count(next.reviews, "review").takeIf { next.reviews > 0 },
     "about ${next.minutes} min",
 ).joinToString(" · ")
 
@@ -255,7 +256,3 @@ private fun goalLine(title: String, goal: GoalSpec, today: Long): String {
     }
     return listOfNotNull(title, time).joinToString(" · ")
 }
-
-private fun count(value: Int): String = String.format(Locale.getDefault(), "%,d", value)
-
-internal fun plural(count: Int, word: String): String = if (count == 1) word else "${word}s"

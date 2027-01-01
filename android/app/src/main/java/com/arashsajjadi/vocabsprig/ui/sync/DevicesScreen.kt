@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.sync.ExportOptions
 import com.arashsajjadi.vocabsprig.sync.PeerOverview
 import com.arashsajjadi.vocabsprig.sync.SyncOverview
@@ -31,10 +32,10 @@ import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.SwitchRow
 import com.arashsajjadi.vocabsprig.ui.common.ValueRow
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 /** U22. This device, the others it has exchanged with, what's unconfirmed and anything that needs a choice. */
 @Composable
@@ -134,20 +135,20 @@ private fun Attention(graph: AppGraph, devices: Devices, act: (suspend () -> Uni
     }
     if (overview.conflicts > 0) {
         Panel {
-            Text(count(overview.conflicts, "record") + " didn't match what's already here and was set aside.")
+            Text(ReportText.count(overview.conflicts, "record didn't match what's already here and was", "records didn't match what's already here and were") + " set aside.")
             Secondary("Nothing was overwritten and none of it counts against you.")
             LinkButton("Discard set-aside records", { act { graph.sync.engine.discardConflicts() } })
         }
     }
     if (overview.unknownWords > 0) {
         Panel {
-            Text(count(overview.unknownWords, "word") + " can't be shown on this device yet.")
+            Text(ReportText.count(overview.unknownWords, "word") + " can't be shown on this device yet.")
             Secondary("Their history is kept. Install the same word pack as on your other device, or update the app.")
         }
     }
     if (overview.doubtfulTimes > 0) {
         Panel {
-            Text(count(overview.doubtfulTimes, "record") + " has a time that can't be right.")
+            Text(ReportText.count(overview.doubtfulTimes, "record has", "records have") + " a time that can't be right.")
             Secondary("Check the date and time on your devices. These records are kept but don't move your schedule.")
             LinkButton("Check again", { act { graph.store.rebuild() } })
         }
@@ -187,7 +188,7 @@ private fun PeerPanel(peer: PeerOverview, onRemove: () -> Unit, onForget: () -> 
         peer.lastExchangeAt?.let { ValueRow("Last exchange", dateTime(it)) }
         ValueRow(
             "Not yet confirmed there",
-            if (peer.unconfirmed == 0L) "Nothing" else count(peer.unconfirmed.toInt(), "record"),
+            if (peer.unconfirmed == 0L) "Nothing" else ReportText.count(peer.unconfirmed.toInt(), "record"),
         )
         if (peer.paired && !peer.revoked) LinkButton("Remove", onRemove) else LinkButton("Forget", onForget)
     }

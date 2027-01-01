@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.sync.nearby.PairingRequest
 import com.arashsajjadi.vocabsprig.sync.nearby.PeerResult
 import com.arashsajjadi.vocabsprig.sync.nearby.PeerStep
@@ -130,8 +131,8 @@ private fun ConfirmPairing(request: PairingRequest, onAnswer: (Boolean) -> Unit)
                 }
                 if (request.combinesHistories) {
                     Text(
-                        "Both devices have their own learning history (here ${count(request.localWords, "word")}, " +
-                            "there ${count(request.peerWords, "word")}). Combining keeps everything from both. " +
+                        "Both devices have their own learning history (here ${ReportText.count(request.localWords, "word")}, " +
+                            "there ${ReportText.count(request.peerWords, "word")}). Combining keeps everything from both. " +
                             "Continue only if both are yours.",
                     )
                 }
@@ -158,12 +159,12 @@ private fun Outcome(result: PeerResult, onDone: () -> Unit) {
                 "Saved ${result.peerName}'s progress. It didn't confirm saving yours; sync again to check."
             },
         )
-        Secondary("Received ${count(received.added, "new record")}, sent ${count(result.sent, "record")}.")
-        if (received.newWords > 0) Secondary(count(received.newWords, "new word") + " added.")
+        Secondary("Received ${ReportText.count(received.added, "new record")}, sent ${ReportText.count(result.sent, "record")}.")
+        if (received.newWords > 0) Secondary(ReportText.count(received.newWords, "new word") + " added.")
         if (received.joined) Secondary("Reminders stay on ${received.alias}. You can turn them on here in Settings.")
-        if (received.conflicts > 0) Secondary(count(received.conflicts, "record") + " set aside for review.")
+        if (received.conflicts > 0) Secondary(ReportText.count(received.conflicts, "record") + " set aside for review.")
         if (received.unknownWords > 0) {
-            Secondary(count(received.unknownWords, "word") + " need a word pack this device doesn't have.")
+            Secondary(ReportText.count(received.unknownWords, "word needs", "words need") + " a word pack this device doesn't have.")
         }
         if (received.goalChoices > 1) Secondary("Your devices had different goals. Choose one under Devices and sync.")
     }

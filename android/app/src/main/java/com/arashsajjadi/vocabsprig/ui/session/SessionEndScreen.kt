@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.learning.TierProbe
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.AUDIT_SESSION
 import com.arashsajjadi.vocabsprig.session.SessionSummary
 import com.arashsajjadi.vocabsprig.ui.common.Heading
@@ -16,7 +17,6 @@ import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
-import com.arashsajjadi.vocabsprig.ui.today.plural
 
 private sealed interface EndData {
     data class Lesson(val summary: SessionSummary) : EndData
@@ -105,10 +105,10 @@ private fun Summary(summary: SessionSummary, onDone: () -> Unit, onMore: () -> U
         Heading(if (summary.stoppedEarly) "Stopped for today" else "Session complete")
         Panel {
             val minutes = (summary.activeMs + 30_000) / 60_000
-            Text(if (minutes < 1) "Less than a minute active" else "$minutes ${plural(minutes.toInt(), "minute")} active")
-            Text("${summary.introduced.size} new ${plural(summary.introduced.size, "word")}" +
+            Text(if (minutes < 1) "Less than a minute active" else ReportText.count(minutes.toInt(), "minute") + " active")
+            Text(ReportText.count(summary.introduced.size, "new word") +
                 if (summary.introduced.isEmpty()) "" else ": ${summary.introduced.joinToString { it.lemma }}")
-            Text("${summary.reviews} ${plural(summary.reviews, "review")}")
+            Text(ReportText.count(summary.reviews, "review"))
             if (summary.independent > 0) {
                 Text("${summary.independentCorrect} of ${summary.independent} correct without help")
             }
@@ -123,7 +123,7 @@ private fun Summary(summary: SessionSummary, onDone: () -> Unit, onMore: () -> U
         }
         summary.focus?.let { Text("Next focus: ${it.lemma}. It will come back soon.") }
         if (summary.dueTomorrow > 0) {
-            Secondary("Next: ${summary.dueTomorrow} ${plural(summary.dueTomorrow, "word")} come back tomorrow.")
+            Secondary("Next: ${ReportText.count(summary.dueTomorrow, "word comes", "words come")} back tomorrow.")
         } else {
             Secondary("Next: nothing is scheduled for tomorrow yet.")
         }

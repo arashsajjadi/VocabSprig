@@ -16,6 +16,7 @@ import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.learning.TaskTag
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.LessonPreview
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
@@ -30,7 +31,6 @@ import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import com.arashsajjadi.vocabsprig.ui.today.lessonFacts
-import com.arashsajjadi.vocabsprig.ui.today.plural
 
 private data class OpenSession(val id: String, val title: String)
 
@@ -93,14 +93,14 @@ fun LearnScreen(
 
         SectionTitle("Review and practise")
         if (learn.due > 0) {
-            NavRow("Smart review", onReview, detail = "${learn.due} ${plural(learn.due, "word")} due")
+            NavRow("Smart review", onReview, detail = ReportText.count(learn.due, "word") + " due")
         } else {
             Secondary("Smart review: nothing is due now.")
         }
         if (learn.difficult > 0) {
             NavRow(
                 "Difficult words", { onPractise(Practice.Difficult) },
-                detail = "${learn.difficult} ${plural(learn.difficult, "word")} you keep missing",
+                detail = ReportText.count(learn.difficult, "word") + " you keep missing",
             )
         } else {
             Secondary("Difficult words: none yet. A word appears here after repeated misses.")
@@ -124,7 +124,7 @@ fun LearnScreen(
         learn.exam?.let { exam ->
             SectionTitle("${exam.title} tasks")
             exam.tasks.forEach { (task, items) ->
-                NavRow(task, { onPractise(Practice.ExamTask(exam.profileId, task)) }, detail = "$items practice ${plural(items, "item")}")
+                NavRow(task, { onPractise(Practice.ExamTask(exam.profileId, task)) }, detail = ReportText.count(items, "practice item"))
             }
             Secondary("Written for VocabSprig, not official test material. Practice does not count towards progress.")
         }
@@ -132,7 +132,7 @@ fun LearnScreen(
         learn.custom?.let { custom ->
             SectionTitle("${custom.title} practice")
             custom.tags.forEach { (tag, items) ->
-                NavRow(tag.title, { onPractise(Practice.Tagged(tag)) }, detail = "$items practice ${plural(items, "item")}")
+                NavRow(tag.title, { onPractise(Practice.Tagged(tag)) }, detail = ReportText.count(items, "practice item"))
             }
             Secondary("Written for VocabSprig and not tied to any official exam. Practice does not count towards progress.")
         }

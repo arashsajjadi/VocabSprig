@@ -21,6 +21,7 @@ import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.SenseState
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.NoticeState
@@ -33,7 +34,6 @@ import com.arashsajjadi.vocabsprig.ui.common.SenseBody
 import com.arashsajjadi.vocabsprig.ui.common.SenseHeader
 import com.arashsajjadi.vocabsprig.ui.common.ValueRow
 import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
-import com.arashsajjadi.vocabsprig.ui.today.plural
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -138,7 +138,7 @@ private fun Evidence(state: SenseState) {
     Channel.entries.forEach { channel ->
         val memory = state.memory[channel] ?: return@forEach
         val label = if (channel == Channel.RECEPTIVE) "Recognising" else "Producing"
-        ValueRow(label, "${memory.reps} ${plural(memory.reps, "review")}, next ${date(memory.dueDay)}")
+        ValueRow(label, "${ReportText.count(memory.reps, "review")}, next ${date(memory.dueDay)}")
     }
     state.skills.forEach { (skill, tally) ->
         ValueRow(skill.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }, "${tally.successes} of ${tally.attempts} right")

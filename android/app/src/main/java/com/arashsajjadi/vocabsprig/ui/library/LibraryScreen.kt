@@ -38,8 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +53,7 @@ import com.arashsajjadi.vocabsprig.data.content.TopicEntity
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.Origin
 import com.arashsajjadi.vocabsprig.learning.SenseState
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.RecordReading
@@ -243,7 +244,7 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                         }
                     }
                     item {
-                        val count = if (shown.size == 1) "1 meaning" else "${shown.size} meanings"
+                        val count = ReportText.count(shown.size, "meaning")
                         Secondary(
                             if (shown.isEmpty()) "No match. Try another filter or a shorter part of the word." else count,
                             Modifier.padding(vertical = Spacing.xs),
@@ -256,7 +257,7 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                 }
                 LibraryTab.COLLECTIONS -> items(data.collections, key = { it.first.id }) { (entry, ids) ->
                     val studied = ids.count { progress[it]?.instructedAtMs != null }
-                    NavRow(entry.title, detail = "${ids.size} words · $studied studied · ${entry.description}", onClick = {
+                    NavRow(entry.title, detail = "${ReportText.count(ids.size, "word")} · $studied studied · ${entry.description}", onClick = {
                         collection = entry.id
                         profile = null
                         query = ""
@@ -265,7 +266,7 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                 }
                 LibraryTab.PROFILES -> items(data.profiles, key = { it.first.id }) { (entry, ids) ->
                     val studied = ids.count { progress[it]?.instructedAtMs != null }
-                    NavRow(entry.title, detail = "${ids.size} words · $studied studied", onClick = {
+                    NavRow(entry.title, detail = "${ReportText.count(ids.size, "word")} · $studied studied", onClick = {
                         profile = entry.id
                         collection = null
                         query = ""

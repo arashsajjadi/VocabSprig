@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.sync.ExportOptions
 import com.arashsajjadi.vocabsprig.sync.ImportPreview
 import com.arashsajjadi.vocabsprig.sync.ImportResult
@@ -71,7 +72,7 @@ fun ImportScreen(graph: AppGraph, onDone: () -> Unit, onClose: () -> Unit) {
             is ImportStep.Imported -> Imported(graph, current.result, model, onDone)
             is ImportStep.Restored -> {
                 Panel {
-                    Text("Restored ${count(current.result.words, "word")} and ${count(current.result.events, "record")}.")
+                    Text("Restored ${ReportText.count(current.result.words, "word")} and ${ReportText.count(current.result.events, "record")}.")
                     Secondary("This device now writes as a new device. Pair your other devices again before syncing nearby.")
                     if (current.result.askAboutReminders) {
                         Secondary("Reminders were on in the backup. Turn them on in Settings if you want them here.")
@@ -126,7 +127,7 @@ private fun ReviewSync(preview: ImportPreview, onImport: (combine: Boolean) -> U
         Secondary("Everything in it is already here.")
     }
     if (preview.conflicts > 0) {
-        Secondary(count(preview.conflicts, "record") + " disagree with what's here and will be set aside, not applied.")
+        Secondary(ReportText.count(preview.conflicts, "record disagrees", "records disagree") + " with what's here and will be set aside, not applied.")
     }
     if (preview.clockAheadMs > CLOCK_WARNING_MS) {
         Secondary("The sending device's clock looks ahead of this one. Check the date and time on both.")
@@ -135,15 +136,15 @@ private fun ReviewSync(preview: ImportPreview, onImport: (combine: Boolean) -> U
         Secondary("Word packs on that device that aren't here: " + preview.missingPackages.joinToString { it.title })
     }
     if (preview.unknownWords > 0) {
-        Secondary(count(preview.unknownWords, "word") + " can't be shown yet. Their history is kept.")
+        Secondary(ReportText.count(preview.unknownWords, "word") + " can't be shown yet; the history is kept.")
     }
     if (preview.fromRemovedDevice) Secondary("You removed this device. Importing its file doesn't trust it again.")
     if (preview.relation == Relation.SEPARATE) {
         Panel {
             Text("These two histories were started separately.")
             Secondary(
-                "Here: ${count(preview.localWords, "word")}, ${count(preview.localEvents, "record")}. In the file: " +
-                    "${count(preview.words, "word")}, ${count(preview.events, "record")}. Combining keeps both.",
+                "Here: ${ReportText.count(preview.localWords, "word")}, ${ReportText.count(preview.localEvents, "record")}. In the file: " +
+                    "${ReportText.count(preview.words, "word")}, ${ReportText.count(preview.events, "record")}. Combining keeps both.",
             )
             SwitchRow("Both are mine; combine them", combine, { combine = it })
         }
@@ -165,12 +166,12 @@ private fun Imported(graph: AppGraph, result: ImportResult, model: ImportViewMod
             if (result.added == 0) {
                 "Nothing new: it was already here."
             } else {
-                "Imported ${count(result.added, "new record")} from ${result.alias}."
+                "Imported ${ReportText.count(result.added, "new record")} from ${result.alias}."
             },
         )
-        if (result.newWords > 0) Secondary(count(result.newWords, "new word") + " added.")
+        if (result.newWords > 0) Secondary(ReportText.count(result.newWords, "new word") + " added.")
         if (result.joined) Secondary("Reminders stay on ${result.alias}. You can turn them on here in Settings.")
-        if (result.conflicts > 0) Secondary(count(result.conflicts, "record") + " set aside for review.")
+        if (result.conflicts > 0) Secondary(ReportText.count(result.conflicts, "record") + " set aside for review.")
         if (result.goalChoices > 1) Secondary("Your devices had different goals. Choose one under Devices and sync.")
         if (result.peerId != null) {
             Secondary("That was one way. To give ${result.alias} your progress too, send updates back.")
@@ -209,20 +210,22 @@ private fun ReviewBackup(preview: BackupPreview, onRestore: (keepDeletions: Bool
     if (preview.differentHistory) Secondary("This backup is from a different history than the one on this device.")
     if (preview.onlyHere > 0) {
         Secondary(
-            count(preview.onlyHere, "record") + " made on this device aren't in the backup and will be removed " +
-                "here. Share your progress first to keep them on another device.",
+            ReportText.count(preview.onlyHere, "record made on this device isn't", "records made on this device aren't") +
+                " in the backup and will be removed " +
+                "here. Share your progress first to keep it on another device.",
         )
     }
     if (preview.removedPackages.isNotEmpty()) {
         Secondary("Word packs installed here but not in the backup: " + preview.removedPackages.joinToString())
     }
     if (preview.unknownWords > 0) {
-        Secondary(count(preview.unknownWords, "word") + " need a word pack or app version this device doesn't have.")
+        Secondary(ReportText.count(preview.unknownWords, "word needs", "words need") + " a word pack or app version this device doesn't have.")
     }
     if (preview.deletedSince > 0) {
         SwitchRow(
             "Keep later deletions", keepDeletions, { keepDeletions = it },
-            detail = count(preview.deletedSince, "item") + " deleted after this backup stay deleted",
+            detail = ReportText.count(preview.deletedSince, "item deleted after this backup stays", "items deleted after this backup stay") +
+                " deleted",
         )
     }
     PrimaryButton("Restore", { confirming = true })
