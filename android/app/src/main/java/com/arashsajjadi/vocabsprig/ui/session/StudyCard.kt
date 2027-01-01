@@ -47,7 +47,6 @@ fun StudyCard(
         cue = {
             Secondary(listOfNotNull(item.reason.label(), detail.topics.firstOrNull()?.title).joinToString(" · "))
             SenseHeader(sense)
-            if (!canSpeak) voiceOffer()
             if (canSpeak) {
                 FlowRow(
                     Modifier.fillMaxWidth(),
@@ -62,6 +61,8 @@ fun StudyCard(
         },
         answer = {
             Text(sense.definition ?: "No definition yet", style = MaterialTheme.typography.titleMedium)
+            // Below the meaning, so that the offer never pushes it off a small screen.
+            if (!canSpeak) voiceOffer()
             detail.studyExamples.firstOrNull()?.let { Example(it, sense, canSpeak, model) }
             if (detail.collocations.isNotEmpty()) Text("Goes with: ${detail.collocations.take(2).joinToString()}")
             if (more) {
