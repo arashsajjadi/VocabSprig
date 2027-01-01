@@ -13,6 +13,9 @@ import androidx.core.content.ContextCompat
 import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.data.SettingsStore
+import com.arashsajjadi.vocabsprig.download.Download
+import com.arashsajjadi.vocabsprig.download.Downloads
+import com.arashsajjadi.vocabsprig.download.RemoteFile
 import com.arashsajjadi.vocabsprig.tutor.ResourceCoordinator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -36,7 +39,8 @@ data class NeuralChoice(val pack: InstalledPack, val speaker: VoiceSpeaker) {
 
 /**
  * Speech in and out: the phone's own voice, installed embedded voices, installed recognisers and the
- * microphone. Nothing here uses the network, and recordings are kept only in memory by the caller.
+ * microphone. Only a download the learner starts uses the network, and recordings are kept only in memory by the
+ * caller.
  */
 class SpeechService(
     private val app: Application,
@@ -64,6 +68,22 @@ class SpeechService(
     suspend fun canSpeakNow(): Boolean {
         if (installed.value.any { it.pack.kind == PackKind.VOICE }) return true
         return system.awaitReady() == VoiceStatus.READY
+    }
+
+    /** Kinds of speech files the learner put off downloading since the app started. */
+    var declined: Set<PackKind> = emptySet()
+
+    /**
+     * The one pack of a kind to offer: the natural voice where there is memory for it, else the small one; the
+     * better recogniser, else the tiny one.
+     */
+    fun suggested(kind: PackKind, totalMemoryMb: Long): SpeechPack? {
+        val ids = when (kind) {
+            PackKind.VOICE -> if (totalMemoryMb in 1 until NATURAL_VOICE_MB) listOf(LIGHT_VOICE) else listOf(NATURAL_VOICE, LIGHT_VOICE)
+            PackKind.RECOGNISER ->
+                if (totalMemoryMb in 1 until BASE_RECOGNISER_MB) listOf(TINY_RECOGNISER) else listOf(BASE_RECOGNISER, TINY_RECOGNISER)
+        }
+        return ids.firstNotNullOfOrNull(catalog::pack)
     }
 
     fun neuralVoices(): List<NeuralChoice> = installed.value.filter { it.pack.kind == PackKind.VOICE }
@@ -222,7 +242,28 @@ class SpeechService(
     }
 
     suspend fun install(source: InputStream, size: Long?): PackInstall =
-        packs.install(source, size).also { _installed.value = withContext(Dispatchers.IO) { packs.installed() } }
+        packs.install(source, size).also { refresh() }
+
+    /** The download of a voice or recogniser, as the background work sees it. */
+    fun download(packId: String): Download? {
+        val pack = catalog.pack(packId) ?: return null
+        fun file(remote: RemoteFile) = pack.files.first { it.sha256 == remote.sha256 }
+        return Download(
+            id = Downloads.SPEECH_PREFIX + pack.id,
+            name = if (pack.kind == PackKind.VOICE) "an offline voice" else "speech recognition",
+            files = pack.files.map { RemoteFile(it.source, it.bytes, it.sha256) },
+            extraBytes = pack.installedBytes,
+            present = { packs.has(pack, file(it)) },
+            adopt = { remote, downloaded ->
+                packs.adopt(downloaded, remote.sha256)
+                refresh()
+            },
+        )
+    }
+
+    private suspend fun refresh() {
+        _installed.value = withContext(Dispatchers.IO) { packs.installed() }
+    }
 
     fun remove(pack: SpeechPack) {
         coordinator.closeWhenFree()
@@ -239,5 +280,11 @@ class SpeechService(
         private const val LEXICON = "speech/lexicon.txt"
         private const val HETERONYMS = "speech/heteronyms.tsv"
         private const val SLOW = 0.75f
+        private const val NATURAL_VOICE = "voice-kokoro"
+        private const val LIGHT_VOICE = "voice-kristin"
+        private const val BASE_RECOGNISER = "asr-moonshine-base"
+        private const val TINY_RECOGNISER = "asr-moonshine-tiny"
+        private const val NATURAL_VOICE_MB = 5_200L
+        private const val BASE_RECOGNISER_MB = 3_500L
     }
 }

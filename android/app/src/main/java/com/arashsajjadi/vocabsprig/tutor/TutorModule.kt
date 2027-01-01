@@ -8,6 +8,9 @@ import android.os.Debug
 import android.os.PowerManager
 import android.os.SystemClock
 import com.arashsajjadi.vocabsprig.AppGraph
+import com.arashsajjadi.vocabsprig.download.Download
+import com.arashsajjadi.vocabsprig.download.Downloads
+import com.arashsajjadi.vocabsprig.download.RemoteFile
 import java.io.File
 
 /**
@@ -22,6 +25,9 @@ class TutorModule(
 ) {
     private val app = graph.app
     private val directory = File(app.noBackupFilesDir, DIRECTORY)
+
+    /** Whether the phone's processor can run the runtime at all. */
+    val deviceSupported: Boolean get() = supported()
 
     val catalog by lazy { modelCatalog ?: ModelCatalog(asset(ModelCatalog.ASSET)) }
     private val prompts by lazy { PromptRegistry(asset(PromptRegistry.ASSET)) }
@@ -51,6 +57,21 @@ class TutorModule(
         Optimiser(
             loader, coordinator, context, state, conditions, catalog.runtime, osBuild,
             elapsed = SystemClock::elapsedRealtime, now = graph.clock::nowMs,
+        )
+    }
+
+    /** The download of a model, as the background work sees it. */
+    fun download(modelId: String): Download? {
+        val spec = catalog.models.firstOrNull { it.id == modelId } ?: return null
+        val tier = Tier.of(spec) ?: return null
+        return Download(
+            id = Downloads.MODEL_PREFIX + spec.id,
+            name = "${tier.label} sentence feedback",
+            files = listOf(RemoteFile(spec.downloadUrl, spec.bytes, spec.sha256)),
+            // What the runtime builds from the model when it first loads it.
+            extraBytes = spec.bytes / 4,
+            present = { models.installed(spec) != null },
+            adopt = { _, file -> models.adopt(file, spec, spec.sha256) },
         )
     }
 
@@ -96,6 +117,9 @@ class AndroidConditions(private val context: Context) : DeviceConditions {
     override fun cpuThreads(): Int = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 6)
 
     override fun totalMemoryMb(): Long = memory().totalMem / (1024 * 1024)
+
+    override fun lowMemoryDevice(): Boolean =
+        context.getSystemService(ActivityManager::class.java).isLowRamDevice
 
     override fun availableMemoryMb(): Long = memory().availMem / (1024 * 1024)
 

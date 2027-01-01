@@ -281,3 +281,10 @@ fun NoticeState(title: String, message: String, action: String, onAction: () -> 
         PrimaryButton(action, onAction, Modifier.widthIn(max = 320.dp))
     }
 }
+
+/** A file size as a learner reads it: "3.5 GB", "111 MB". */
+fun formatSize(bytes: Long): String = when {
+    bytes >= 1_000_000_000 -> "%.1f GB".format(bytes / 1e9)
+    bytes >= 1_000_000 -> "${bytes / 1_000_000} MB"
+    else -> "${(bytes + 999) / 1_000} KB"
+}

@@ -46,9 +46,6 @@ data class ModelSpec(
     /** The memory of the smallest phones it can be added on. */
     val minimumGb: Int get() = soldAs(minimumRamMb)
 
-    /** Free space needed to add it: the downloaded file stays until the app has copied it. */
-    val bytesToAdd: Long get() = 2 * bytes
-
     private fun soldAs(memoryMb: Int) = (memoryMb + 2047) / 2048 * 2
 }
 
@@ -105,26 +102,26 @@ class ModelStore(
     /** Storage free for model files, which is not memory. */
     fun freeSpace(): Long = freeBytes()
 
-    /**
-     * The most accurate model suggested for this much memory that is installed or that storage has room to add,
-     * else the smallest. A high-end model, not yet run on a physical phone, is offered but never suggested.
-     */
-    fun recommended(totalMemoryMb: Long): ModelSpec {
-        val installed = installed().map { it.spec }
-        val free = freeBytes()
-        return catalog.models.firstOrNull {
-            !it.highEnd && (totalMemoryMb <= 0 || totalMemoryMb >= it.recommendedRamMb) &&
-                (it in installed || free >= it.bytesToAdd)
-        } ?: catalog.models.minBy { it.bytes }
-    }
+    fun installed(): List<InstalledModel> = catalog.models.mapNotNull(::installed)
 
-    fun installed(): List<InstalledModel> = catalog.models.mapNotNull { spec ->
+    fun installed(spec: ModelSpec): InstalledModel? =
         file(spec).takeIf { it.isFile && it.length() == spec.bytes }?.let { InstalledModel(spec, it) }
+
+    /**
+     * Moves a complete file of [spec] into place. [sha256] is the digest the caller computed from its bytes,
+     * which must be the one the catalogue pins.
+     */
+    fun adopt(file: File, spec: ModelSpec, sha256: String): InstalledModel {
+        require(sha256 == spec.sha256 && file.length() == spec.bytes) { "not the expected model file" }
+        directory.mkdirs()
+        check(file.renameTo(file(spec))) { "could not move the model into place" }
+        clearRuntimeCache(spec.sha256)
+        return InstalledModel(spec, file(spec))
     }
 
     /**
-     * Copies a model from [source] while checking it. Other installed models are kept; see [keepOnly]. [size] is the length the file picker reports, which
-     * lets an unknown file be refused before several gigabytes are copied.
+     * Copies a model from [source] while checking it. Other installed models are kept. [size], when the
+     * source knows it, lets an unknown file be refused before several gigabytes are copied.
      */
     suspend fun install(source: InputStream, size: Long?, progress: (Long) -> Unit = {}): InstallResult =
         withContext(Dispatchers.IO) {
@@ -162,9 +159,7 @@ class ModelStore(
                 val spec = catalog.models.firstOrNull { it.bytes == total && it.sha256 == sha }
                     ?: return@withContext InstallResult.UnknownFile
                 if (!fits(spec)) return@withContext InstallResult.TooLittleMemory(spec)
-                check(staging.renameTo(file(spec))) { "could not move the model into place" }
-                clearRuntimeCache(spec.sha256)
-                InstallResult.Installed(InstalledModel(spec, file(spec)))
+                InstallResult.Installed(adopt(staging, spec, sha))
             } finally {
                 staging.delete()
             }
@@ -178,12 +173,6 @@ class ModelStore(
     /** Deletes what the runtime built from a model: gigabytes for a large one, and half-written after a crash. */
     fun clearRuntimeCache(sha256: String) {
         runtimeCache?.listFiles { _, name -> name.startsWith(sha256) }?.forEach { it.deleteRecursively() }
-    }
-
-    /** Removes every model but [keep], once the one that stays is known to be the one to use. */
-    fun keepOnly(vararg keep: ModelSpec) {
-        val kept = keep.mapTo(mutableSetOf()) { it.sha256 }
-        catalog.models.filter { it.sha256 !in kept }.forEach { remove(it) }
     }
 
     private fun file(spec: ModelSpec) = File(directory, "${spec.sha256}.litertlm")

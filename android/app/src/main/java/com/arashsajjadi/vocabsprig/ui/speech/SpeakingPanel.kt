@@ -109,7 +109,11 @@ fun SpeakingPanel(
                         LinkButton("Compare", { listen { recorder.compare(model) } })
                     }
                 }
-                if (installed.any { it.pack.kind == PackKind.RECOGNISER }) Transcript(current.heard, recorder::transcribe, onCheck)
+                if (installed.any { it.pack.kind == PackKind.RECOGNISER }) {
+                    Transcript(current.heard, recorder::transcribe, onCheck)
+                } else {
+                    SpeechOffer(graph, PackKind.RECOGNISER)
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     LinkButton("Record again", ::record)
                     LinkButton("Delete", recorder::discard)
@@ -137,11 +141,11 @@ fun SpeakingPanel(
 @Composable
 private fun Transcript(heard: Heard?, onAsk: () -> Unit, onCheck: ((String) -> Unit)?) {
     when (heard) {
-        null -> LinkButton("Show what a recogniser hears", onAsk)
+        null -> LinkButton("Show what was heard", onAsk)
         Heard.Listening -> Secondary("Listening to your recording…")
-        Heard.Failed -> Secondary("The recogniser couldn't process this recording.")
+        Heard.Failed -> Secondary("This recording couldn't be turned into words.")
         is Heard.Words -> {
-            Text(if (heard.text.isBlank()) "The recogniser heard no words." else "The recogniser heard: “${heard.text}”")
+            Text(if (heard.text.isBlank()) "No words were heard." else "Heard: “${heard.text}”")
             Secondary(
                 "A computer's guess at your words, not a pronunciation score. It can mishear clear speech, " +
                     "especially with an accent, and can guess past real mistakes.",

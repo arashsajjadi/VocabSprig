@@ -1,7 +1,8 @@
 # Privacy
 
-VocabSprig runs on your device. It has no account, server, ads, analytics or subscriptions, and it does not
-declare the `INTERNET` permission, so it cannot send anything over the network.
+VocabSprig runs on your device. It has no account, server, ads, analytics or subscriptions. It uses the internet
+for one thing only: downloading the sentence feedback and speech files you choose. Nothing you write, say or
+learn is ever sent anywhere.
 
 ## What is stored, and where
 
@@ -9,7 +10,7 @@ Everything is kept in the app's private storage on your device:
 
 - your goals and settings;
 - your learning history: what you practised, your answers and their results, and reviews due;
-- words and lists you add, and word packs or models you install;
+- words and lists you add, and word packs, sentence feedback and speech files you download or add;
 - sentences you had checked and the answers about them, which you can delete;
 - reports you make about questions or checker answers (kept on the device; nothing is sent to anyone).
 
@@ -31,8 +32,17 @@ written to storage or shared.
 | Microphone | speaking practice | the first time you tap to speak |
 | Notifications | study reminders | when you turn reminders on |
 | Nearby devices (Bluetooth) | exchanging progress with your other devices | when you use Sync & backup |
+| Internet and network state | downloading files you choose, and asking before using mobile data | not asked; used only when you tap Download |
+| Foreground service | keeping a download going, with a notification, when you leave the app | not asked |
 
-Android also lists *run at startup* and *prevent sleep*, which the reminder scheduler uses.
+Android also lists *run at startup* and *prevent sleep*, which the reminder and download scheduler uses.
+
+## Downloads
+
+Sentence feedback models are downloaded from Hugging Face and speech files from GitHub, over HTTPS, from those
+sites and their own file hosts only. The request names the file and the app ("VocabSprig"); like any web
+request, it shows your network address to the publisher, whose terms apply. No account, identifier or learning
+data is sent. Every file is checked against a pinned checksum before it is used, and you can remove it in the app.
 
 ## Sharing you choose
 
@@ -41,9 +51,7 @@ Android also lists *run at startup* and *prevent sleep*, which the reminder sche
   record counts; learning records are sent only after that, and a new device only after you have compared and
   confirmed the numbers on both screens. See [SYNC.md](SYNC.md).
 - **Backups:** a file you save yourself; checked sentences are included only if you choose.
-- **Links:** About and the model download buttons open web pages in your browser only when you tap them.
-- **Models and voices:** you download them from their publishers in your browser, under the publishers' own
-  terms, and import the files. The app checks each file against a pinned checksum.
+- **Links:** About opens web pages in your browser only when you tap them.
 
 ## Contact
 

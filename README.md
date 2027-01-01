@@ -22,16 +22,17 @@ Created by Arash Sajjadi. Original concept, product direction and project owners
 - Your own words from pasted text, TXT or CSV, and `.lexpack` word packages.
 - Speaking: record and compare, shadowing and minimal pairs, with the phone's offline voice or optional voice
   packs and recognisers. Pronunciation is not scored.
-- Optional sentence checker: Gemma 4 running on the phone through LiteRT-LM checks your sentence against what
-  you are practising, and says when it isn't sure. Choose E4B (suggested; 8 GB of memory), E2B (lightest, 6 GB),
-  12B (most accurate, 12 GB or more, not yet tried on a physical phone) or no model. Without one, everything
-  else works and no sentence is marked right or wrong. Its quality is still provisional.
+- Optional sentence feedback: Gemma 4 running on the phone through LiteRT-LM checks your sentence against what
+  you are practising, and says when it isn't sure. One tap downloads Light or Balanced (High accuracy is not yet
+  offered: it has not been tried on a physical phone); the phone checks it and then you can try it. Without it,
+  everything else works and no sentence is marked right or wrong. Its quality is still provisional.
 - Progress moves between your devices over Bluetooth or in encrypted files; backup, restore and erase.
 
 ## Privacy
 
-The app declares no `INTERNET` permission. There are no accounts, ads, analytics, subscriptions or cloud
-services. Learning history stays on your devices; moving it is something you start yourself. See
+The internet is used only to download the sentence feedback and speech files you choose, over HTTPS from their
+publishers. There are no accounts, ads, analytics, subscriptions or cloud services, and nothing you write, say or
+learn is sent anywhere. Moving your history between devices is something you start yourself. See
 [privacy](docs/privacy.md).
 
 ## Install

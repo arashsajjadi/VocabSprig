@@ -10,6 +10,7 @@ import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
 import com.arashsajjadi.vocabsprig.data.sources.ImportStaging
 import com.arashsajjadi.vocabsprig.data.sources.SourceRepository
 import com.arashsajjadi.vocabsprig.data.sources.TrustList
+import com.arashsajjadi.vocabsprig.download.Downloads
 import com.arashsajjadi.vocabsprig.learning.TierProbe
 import com.arashsajjadi.vocabsprig.reminders.ReminderEngine
 import com.arashsajjadi.vocabsprig.reminders.ReminderNotifier
@@ -20,6 +21,7 @@ import com.arashsajjadi.vocabsprig.session.Capabilities
 import com.arashsajjadi.vocabsprig.session.SessionEngine
 import com.arashsajjadi.vocabsprig.speech.Speaker
 import com.arashsajjadi.vocabsprig.speech.SpeechService
+import com.arashsajjadi.vocabsprig.tutor.FeedbackSetup
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.sync.SyncModule
 import com.arashsajjadi.vocabsprig.tutor.ResourceCoordinator
@@ -71,6 +73,10 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     var tutorFactory: () -> TutorModule = { TutorModule(this) }
     private val tutorModule = lazy { tutorFactory() }
     val tutor by tutorModule
+    /** Replaced by tests before first use, so nothing reaches the network. */
+    var downloadsFactory: () -> Downloads = { Downloads(this) }
+    val downloads by lazy { downloadsFactory() }
+    val feedback by lazy { FeedbackSetup(this) }
     /** Context handed to the tutor screen; learner text never goes into navigation arguments. */
     var tutorHandoff: TutorHandoff? = null
 

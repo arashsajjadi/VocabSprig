@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
         graph.appVisible = false
         // Nothing runs the model off screen; a rotation is not leaving the screen.
         if (!isChangingConfigurations) {
+            graph.feedback.pause()
             graph.releaseModels()
             graph.speech.stop()
             graph.speech.recorder.stop()
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val graph = (application as VocabSprigApp).graph
+        graph.feedback.checkPending()
         graph.scope.launch {
             // A scheduling problem must never stop anyone from studying.
             runCatching {

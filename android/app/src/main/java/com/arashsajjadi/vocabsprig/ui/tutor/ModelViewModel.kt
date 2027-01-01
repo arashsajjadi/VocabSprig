@@ -1,248 +1,132 @@
 package com.arashsajjadi.vocabsprig.ui.tutor
 
-import android.content.ContentResolver
-import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arashsajjadi.vocabsprig.AppGraph
-import com.arashsajjadi.vocabsprig.tutor.Compute
-import com.arashsajjadi.vocabsprig.tutor.InstallResult
-import com.arashsajjadi.vocabsprig.tutor.InstalledModel
+import com.arashsajjadi.vocabsprig.download.Downloads
+import com.arashsajjadi.vocabsprig.download.TransferState
+import com.arashsajjadi.vocabsprig.tutor.CheckStatus
+import com.arashsajjadi.vocabsprig.tutor.ModelFacts
 import com.arashsajjadi.vocabsprig.tutor.ModelSpec
-import com.arashsajjadi.vocabsprig.tutor.OptimiseOutcome
-import com.arashsajjadi.vocabsprig.tutor.Optimiser
-import com.arashsajjadi.vocabsprig.tutor.TutorInterrupted
-import com.arashsajjadi.vocabsprig.tutor.TutorStatus
-import com.arashsajjadi.vocabsprig.tutor.Tuning
-import kotlinx.coroutines.CancellationException
+import com.arashsajjadi.vocabsprig.tutor.PhoneFacts
+import com.arashsajjadi.vocabsprig.tutor.TierRow
+import com.arashsajjadi.vocabsprig.tutor.TierState
+import com.arashsajjadi.vocabsprig.tutor.tierRows
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 data class ModelUi(
     val loading: Boolean = true,
-    val supported: Boolean = true,
-    val models: List<ModelSpec> = emptyList(),
-    val installed: List<InstalledModel> = emptyList(),
-    /** The installed model checks use, or the one waiting for its first test. */
-    val current: InstalledModel? = null,
-    /** Added while [current] works, and not yet tested; it replaces [current] once it passes. */
-    val waiting: InstalledModel? = null,
-    val tuning: Tuning? = null,
-    /** The compute the tutor will use now; null without a model. */
-    val compute: Compute? = null,
-    val preferCpu: Boolean = false,
-    val totalMemoryMb: Long = 0,
-    val availableMemoryMb: Long = 0,
-    val freeBytes: Long = 0,
-    /** The id of the model best suited to this phone's memory. */
-    val recommended: String? = null,
-    /** Bytes copied of the file being installed. */
-    val installing: Long? = null,
-    val installSize: Long? = null,
-    /** The test running now. */
-    val testing: String? = null,
-    val message: String? = null,
-    /** The id of the model whose last test ran out of time before trying everything. */
-    val offerLonger: String? = null,
+    val rows: List<TierRow> = emptyList(),
+    /** Why the last check could not run or finish. */
+    val problem: String? = null,
 ) {
-    val busy: Boolean get() = installing != null || testing != null
+    /** A checked model is in use, so a sentence can be checked now. */
+    val ready: Boolean get() = rows.any { it.state == TierState.InUse }
+
+    val unsupported: Boolean get() = rows.isNotEmpty() && rows.all { it.state is TierState.Unsupported }
 }
 
-/** Installing, testing and removing the tutor model. */
+/** Downloading, checking, choosing and removing the sentence feedback models. */
 class ModelViewModel(private val graph: AppGraph) : ViewModel() {
     private val tutor = graph.tutor
+    private val downloads = graph.downloads
     private val _ui = MutableStateFlow(ModelUi())
     val ui: StateFlow<ModelUi> = _ui.asStateFlow()
-    private var job: Job? = null
+    private val looks = MutableStateFlow(0)
 
+    init {
+        viewModelScope.launch {
+            combine(
+                downloads.transfers.states().onStart { emit(emptyMap()) },
+                graph.feedback.status,
+                downloads.finished,
+                looks,
+            ) { transfers, check, _, _ -> transfers to check }
+                .collectLatest { (transfers, check) -> _ui.value = load(transfers, check) }
+        }
+    }
+
+    /** Looks again, as when the screen returns, and starts a check that is waiting. */
     fun refresh() {
+        graph.feedback.checkPending()
+        look()
+    }
+
+    fun download(spec: ModelSpec) {
+        graph.feedback.want(spec)
+        downloads.transfers.start(id(spec))
+        look()
+    }
+
+    fun stop(row: TierRow) {
+        if (row.state == TierState.Checking) graph.feedback.cancel() else downloads.transfers.cancel(id(row.spec))
+        look()
+    }
+
+    fun discard(spec: ModelSpec) {
         viewModelScope.launch {
-            val snapshot = withContext(Dispatchers.IO) {
-                val status = tutor.service.status()
-                val memory = tutor.conditions.totalMemoryMb()
-                val installed = tutor.models.installed()
-                val current = tutor.service.inUse()
-                ModelUi(
-                    loading = false,
-                    supported = status != TutorStatus.Unsupported,
-                    models = tutor.catalog.models,
-                    installed = installed,
-                    current = current,
-                    waiting = installed.firstOrNull { it.spec != current?.spec },
-                    tuning = tutor.state.read().tuning?.takeIf { it.modelSha == current?.spec?.sha256 },
-                    compute = (status as? TutorStatus.Ready)?.settings?.compute,
-                    preferCpu = tutor.state.read().preferCpu,
-                    totalMemoryMb = memory,
-                    availableMemoryMb = tutor.conditions.availableMemoryMb(),
-                    freeBytes = tutor.models.freeSpace(),
-                    recommended = tutor.models.recommended(memory).id,
-                )
-            }
-            _ui.update {
-                snapshot.copy(
-                    installing = it.installing, installSize = it.installSize, testing = it.testing, message = it.message,
-                    offerLonger = it.offerLonger,
-                )
-            }
-        }
-    }
-
-    fun install(resolver: ContentResolver, uri: Uri) {
-        if (_ui.value.busy) return
-        job = viewModelScope.launch {
-            _ui.update { it.copy(installing = 0, installSize = null, message = null) }
-            val message = try {
-                val size = withContext(Dispatchers.IO) { sizeOf(resolver, uri) }
-                _ui.update { it.copy(installSize = size) }
-                // Opened and used in one block, so cancelling cannot leave the stream open.
-                val result = withContext(Dispatchers.IO) {
-                    resolver.openInputStream(uri)?.use { source ->
-                        tutor.models.install(source, size) { copied -> _ui.update { it.copy(installing = copied) } }
-                    }
-                } ?: throw IOException("no data")
-                when (result) {
-                    is InstallResult.Installed -> withContext(Dispatchers.IO) { added(result.model.spec) }
-                    InstallResult.UnknownFile ->
-                        "This isn't one of the accepted model files: its size or checksum differs, as when a download " +
-                            "hasn't finished. Nothing was kept."
-                    is InstallResult.NotEnoughSpace ->
-                        "Not enough space: ${gigabytes(result.needed)} is needed and ${gigabytes(result.free)} is free."
-                    is InstallResult.TooLittleMemory -> "${result.model.name} needs a phone with " +
-                        "${result.model.minimumGb} GB of memory, so it wasn't added." + instead()
-                }
-            } catch (cancelled: CancellationException) {
-                _ui.update { it.copy(installing = null, message = "Stopped. Nothing was kept.") }
-                throw cancelled
-            } catch (failure: Exception) {
-                "The file couldn't be read. Choose it again."
-            }
-            _ui.update { it.copy(installing = null, message = message) }
-            refresh()
-        }
-    }
-
-    /**
-     * Keeps a working model until [spec] passes its test: one that passed a test itself, or, if [spec] can't be
-     * used before its test, one that needs none. Any other is removed.
-     */
-    private fun added(spec: ModelSpec): String {
-        val tested = tutor.state.read().tuning?.modelSha
-        val others = tutor.models.installed().map { it.spec }.filter { it != spec }
-        val working = others.firstOrNull { it.sha256 == tested } ?: others.firstOrNull { spec.highEnd && !it.highEnd }
-        tutor.models.keepOnly(*listOfNotNull(spec, working).toTypedArray())
-        tutor.coordinator.closeWhenFree()
-        tutor.service.forgetFailedLoad()
-        // Adding a file again is a fresh start, after a system update for example.
-        tutor.state.update { it.copy(unsafe = it.unsafe.filterTo(mutableSetOf()) { s -> s.modelSha != spec.sha256 }) }
-        return if (working == null) {
-            "Installed ${spec.name}. Test it next."
-        } else {
-            "Added ${spec.name}. ${working.name} is used until it passes the test."
-        }
-    }
-
-    /** [retest] also retries a setup that crashed before; [extended] allows the test more time. */
-    fun optimise(model: InstalledModel, retest: Boolean, extended: Boolean = false) {
-        if (_ui.value.busy) return
-        job = viewModelScope.launch {
-            _ui.update { it.copy(testing = "Starting", message = null, offerLonger = null) }
-            // A test may choose again, but a test that never happens keeps the learner's own choice.
-            val preferred = tutor.state.read().preferCpu
-            fun keepChoice() = tutor.state.update { it.copy(preferCpu = preferred) }
-            val message = try {
-                if (retest) tutor.state.update { it.copy(preferCpu = false) }
-                val outcome = tutor.optimiser.run(model, retest, extended) { step -> _ui.update { it.copy(testing = step) } }
-                tutor.service.forgetFailedLoad()
-                when (outcome) {
-                    is OptimiseOutcome.Done -> {
-                        withContext(Dispatchers.IO) { tutor.models.keepOnly(model.spec) }
-                        if (outcome.tuning.greeting != null) {
-                            "Ready. The checker is set to use the ${processor(outcome.tuning.compute)}."
-                        } else {
-                            "The checker passed the test but wrote no greeting. Test it again, or use the main processor."
-                        }
-                    }
-                    is OptimiseOutcome.Deferred -> outcome.reason.also { keepChoice() }
-                    is OptimiseOutcome.NothingWorked -> {
-                        keepChoice()
-                        val other = tutor.models.installed().firstOrNull { it.spec != model.spec }?.spec
-                        if (outcome.measurements.any { it.failure == Optimiser.OUT_OF_TIME }) {
-                            _ui.update { it.copy(offerLonger = model.spec.id.takeUnless { extended }) }
-                            "The test ran out of time on this phone."
-                        } else if (other != null) {
-                            "${model.spec.name} didn't pass the test on this phone, so ${other.name} is still used."
-                        } else if (model.spec.highEnd) {
-                            "${model.spec.name} didn't pass the test on this phone, so it isn't used." + instead()
-                        } else {
-                            "No setup judged the test sentences correctly, so the checker stays on the main processor."
-                        }
-                    }
-                }
-            } catch (cancelled: CancellationException) {
-                keepChoice()
-                _ui.update { it.copy(testing = null, message = "Testing stopped.") }
-                throw cancelled
-            } catch (interrupted: TutorInterrupted) {
-                keepChoice()
-                interrupted.message
-            } catch (failure: Exception) {
-                keepChoice()
-                tutor.state.update { it.copy(tuning = it.tuning?.takeIf { t -> t.modelSha != model.spec.sha256 }) }
-                "Testing failed. The checker stays on the main processor."
-            }
-            _ui.update { it.copy(testing = null, message = message) }
-            refresh()
-        }
-    }
-
-    fun cancel() {
-        job?.cancel()
-    }
-
-    fun useCpu(preferred: Boolean) {
-        viewModelScope.launch(Dispatchers.IO) {
-            tutor.state.update { it.copy(preferCpu = preferred) }
-            tutor.coordinator.closeWhenFree()
-            refresh()
-        }
-    }
-
-    fun remove(specs: List<ModelSpec>) {
-        viewModelScope.launch {
-            tutor.coordinator.release()
-            val removed = specs.mapTo(mutableSetOf()) { it.sha256 }
             withContext(Dispatchers.IO) {
-                specs.forEach(tutor.models::remove)
-                tutor.state.update { s -> s.copy(tuning = s.tuning?.takeIf { it.modelSha !in removed }) }
+                downloads.discard(id(spec))
+                tutor.state.update { it.copy(wanted = it.wanted?.takeIf { sha -> sha != spec.sha256 }) }
             }
-            tutor.service.forgetFailedLoad()
-            _ui.update { it.copy(message = "Removed ${specs.joinToString(" and ") { spec -> spec.name }}.") }
-            refresh()
+            look()
         }
     }
 
-    fun say(message: String) {
-        _ui.update { it.copy(message = message) }
+    fun use(spec: ModelSpec) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { graph.feedback.use(spec) }
+        }
     }
 
-    private fun instead() = tutor.catalog.compatibility?.let { " Add ${it.name} instead." }.orEmpty()
+    fun checkAgain(spec: ModelSpec) = graph.feedback.checkAgain(spec)
 
-    private fun sizeOf(resolver: ContentResolver, uri: Uri): Long? =
-        resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+    fun remove(spec: ModelSpec) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { downloads.discard(id(spec)) }
+            graph.feedback.remove(spec)
+        }
+    }
+
+    /** True on a network that may charge for data. */
+    fun metered(): Boolean = downloads.metered()
+
+    private fun look() = looks.update { it + 1 }
+
+    private suspend fun load(transfers: Map<String, TransferState>, check: CheckStatus): ModelUi =
+        withContext(Dispatchers.IO) {
+            val service = tutor.service
+            val inUse = service.inUse()?.spec
+            val phone = PhoneFacts(
+                tutor.deviceSupported,
+                tutor.conditions.totalMemoryMb(),
+                tutor.conditions.lowMemoryDevice(),
+            )
+            val rows = tierRows(tutor.catalog.models, phone, tutor.models.freeSpace()) { spec ->
+                val download = tutor.download(spec.id)
+                val installed = tutor.models.installed(spec) != null
+                ModelFacts(
+                    installed = installed,
+                    inUse = spec == inUse,
+                    passed = installed && service.passed(spec.sha256),
+                    failed = service.failed(spec.sha256),
+                    checking = check.checking == spec.sha256,
+                    transfer = transfers[id(spec)],
+                    done = download?.let(downloads.job::done) ?: 0,
+                    needed = download?.let(downloads.job::needed) ?: spec.bytes,
+                )
+            }
+            ModelUi(loading = false, rows = rows, problem = check.problem)
         }
 
-    companion object {
-        fun processor(compute: Compute): String = if (compute == Compute.GPU) "graphics processor" else "main processor"
-
-        fun gigabytes(bytes: Long): String = "%.1f GB".format(bytes / 1_000_000_000.0)
-    }
+    private fun id(spec: ModelSpec) = Downloads.MODEL_PREFIX + spec.id
 }

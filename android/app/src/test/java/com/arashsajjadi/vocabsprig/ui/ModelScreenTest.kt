@@ -1,7 +1,7 @@
 package com.arashsajjadi.vocabsprig.ui
 
-import android.content.Intent
-import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.NetworkInfo
 import android.os.BatteryManager
 import android.os.Looper
 import androidx.compose.ui.test.hasClickAction
@@ -12,6 +12,10 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.arashsajjadi.vocabsprig.VocabSprigApp
 import com.arashsajjadi.vocabsprig.data.ThemeMode
+import com.arashsajjadi.vocabsprig.download.Downloads
+import com.arashsajjadi.vocabsprig.download.DownloadProblem
+import com.arashsajjadi.vocabsprig.download.FakeTransfers
+import com.arashsajjadi.vocabsprig.download.TransferState
 import com.arashsajjadi.vocabsprig.tutor.Compute
 import com.arashsajjadi.vocabsprig.tutor.FakeLoader
 import com.arashsajjadi.vocabsprig.tutor.FakeModelFiles
@@ -19,11 +23,10 @@ import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import com.arashsajjadi.vocabsprig.tutor.record
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
-import com.arashsajjadi.vocabsprig.ui.tutor.ModelViewModel
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -31,11 +34,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowNetworkInfo
 import org.robolectric.shadows.ShadowSystemClock
 import java.io.ByteArrayInputStream
 import java.time.Duration
 
-/** U06 and U24: add a model, watch it being tested, read what was measured, choose a processor, remove it. */
+/** Sentence feedback: download a tier, have it checked on this phone, try it, switch and remove. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h4000dp")
 class ModelScreenTest {
@@ -45,21 +49,24 @@ class ModelScreenTest {
     private val app = ApplicationProvider.getApplicationContext<VocabSprigApp>()
     private val graph = app.graph
     private val loader = FakeLoader()
-    private val gate = CompletableDeferred<Unit>()
+    private val transfers = FakeTransfers()
+    private var passes = true
+    private var tried = 0
 
     @Before
-    fun model() {
+    fun phone() {
         val battery = app.getSystemService(BatteryManager::class.java)
         shadowOf(battery).setIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY, 90)
         shadowOf(battery).setIsCharging(true)
-        graph.tutorFactory = { TutorModule(graph, loader, FakeModelFiles.catalog, supported = { true }) }
+        onWifi(true)
+        graph.tutorFactory = { TutorModule(graph, loader, FakeModelFiles.tiers, supported = { true }) }
+        graph.downloadsFactory = { Downloads(graph, transfers) }
         loader.reply = { settings, prompt, _ ->
             flow {
-                gate.await()
-                // The test times the answers, so they take time: less on the graphics processor.
                 ShadowSystemClock.advanceBy(Duration.ofMillis(if (settings.compute == Compute.GPU) 100 else 900))
                 emit(
                     when {
+                        !passes -> record()
                         "Trees helps" in prompt.message ->
                             record(grammar = "incorrect", required = true, corrected = "Trees help to mitigate the heat.")
                         "We discussed the plan" in prompt.message || "We appealed" in prompt.message -> record()
@@ -70,7 +77,17 @@ class ModelScreenTest {
         }
     }
 
+    private fun onWifi(wifi: Boolean) {
+        val connectivity = app.getSystemService(ConnectivityManager::class.java)
+        val type = if (wifi) ConnectivityManager.TYPE_WIFI else ConnectivityManager.TYPE_MOBILE
+        shadowOf(connectivity).setActiveNetworkInfo(
+            ShadowNetworkInfo.newInstance(NetworkInfo.DetailedState.CONNECTED, type, 0, true, NetworkInfo.State.CONNECTED),
+        )
+        shadowOf(connectivity).setDefaultNetworkActive(true)
+    }
+
     private fun await(text: String) = compose.waitUntil("“$text” is shown", 30_000) {
+        shadowOf(Looper.getMainLooper()).idle()
         compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
     }
 
@@ -80,126 +97,107 @@ class ModelScreenTest {
         compose.waitForIdle()
     }
 
-    private fun show() = compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { ModelScreen(graph) } }
+    /** A dialog's button, which has nothing to scroll. */
+    private fun confirm(text: String) {
+        await(text)
+        compose.onNode(hasText(text) and hasClickAction()).performClick()
+        compose.waitForIdle()
+    }
 
-    private fun install() = runBlocking { graph.tutor.models.install(ByteArrayInputStream(FakeModelFiles.bytes), null) }
+    private fun show() = compose.setContent {
+        VocabSprigTheme(ThemeMode.LIGHT) { ModelScreen(graph, onTryIt = { tried++ }) }
+    }
+
+    /** As the background download would: the bytes arrive and are moved into place. */
+    private fun arrive(id: String, index: Int) {
+        val spec = graph.tutor.catalog.models.first { it.id == id }
+        val file = graph.downloads.job.part(graph.tutor.download(id)!!.files.single())
+        file.parentFile!!.mkdirs()
+        file.writeBytes(FakeModelFiles.tierBytes[index])
+        runBlocking { graph.downloads.perform(graph.tutor.download(id)!!) {} }
+        transfers.current.value = transfers.current.value - "model:${spec.id}"
+        graph.feedback.checkPending()
+    }
 
     @Test
-    fun anEmptyPhoneShowsWhatCanBeAddedAndHow() {
+    fun anEmptyPhoneSeesThreeChoicesWithOneRecommended() {
         show()
-        listOf("Add a model", "Choose the downloaded file", "Storage free", "Fake model", "Suits this phone", "No model",
-            "In use now").forEach(::await)
-        click("Details")
-        await("SHA-256:")
-        await("Apache-2.0")
+        listOf("Light", "Balanced", "High accuracy", "Recommended", "Not supported on this device").forEach(::await)
+        assertEquals(1, compose.onAllNodes(hasText("Recommended")).fetchSemanticsNodes().size)
+        compose.onNode(hasText("Download High accuracy")).assertDoesNotExist()
     }
 
     @Test
-    fun downloadingOpensThePinnedFileInTheBrowser() {
+    fun aDownloadedModelIsCheckedAndThenCanBeTried() {
         show()
-        click("Download Fake model")
-        val opened = shadowOf(app).nextStartedActivity
-        assertEquals(Intent.ACTION_VIEW, opened.action)
-        assertEquals("https://example.org/fake/resolve/0000000000/fake.litertlm?download=true", opened.dataString)
-        await("choose it")
-    }
-
-    @Test
-    fun aWorkingModelStaysUntilItsReplacementPassesTheTest() {
-        gate.complete(Unit)
-        val (model, second) = twoModels()
-        model.refresh()
-        until(model) { model.ui.value.current != null }
-        model.optimise(model.ui.value.current!!, retest = false)
-        until(model) { !model.ui.value.busy && model.ui.value.tuning != null }
-
-        add(model, second)
-        until(model) { !model.ui.value.busy && model.ui.value.waiting?.spec?.id == "second" }
-        assertEquals("fake", model.ui.value.current?.spec?.id)
-
-        model.optimise(model.ui.value.waiting!!, retest = false)
-        until(model) { !model.ui.value.busy && model.ui.value.current?.spec?.id == "second" && model.ui.value.waiting == null }
-        assertEquals(listOf("second"), graph.tutor.models.installed().map { it.spec.id })
-    }
-
-    @Test
-    fun aModelNeverTestedStaysWhileItsHighEndReplacementWaitsForItsTest() {
-        val (model, second) = twoModels(extra = ""","highEnd":true""")
-        add(model, second)
-        until(model) { !model.ui.value.busy && model.ui.value.waiting?.spec?.id == "second" }
-        assertEquals("fake", model.ui.value.current?.spec?.id)
-        assertEquals(setOf("fake", "second"), graph.tutor.models.installed().map { it.spec.id }.toSet())
-    }
-
-    /** The fake model installed, and a catalogue that also accepts a second one. */
-    private fun twoModels(extra: String = ""): Pair<ModelViewModel, ByteArray> {
-        val second = "a second fake model".encodeToByteArray()
-        graph.tutorFactory = { TutorModule(graph, loader, FakeModelFiles.withSecond(second, extra), supported = { true }) }
-        install()
-        return ModelViewModel(graph) to second
-    }
-
-    private fun add(model: ModelViewModel, bytes: ByteArray) {
-        val file = Uri.parse("content://downloads/second.litertlm")
-        shadowOf(app.contentResolver).registerInputStream(file, ByteArrayInputStream(bytes))
-        model.install(app.contentResolver, file)
-    }
-
-    private fun until(model: ModelViewModel, condition: () -> Boolean) {
-        val deadline = System.currentTimeMillis() + 30_000
-        while (!condition()) {
-            check(System.currentTimeMillis() < deadline) { "timed out: ${model.ui.value}" }
-            shadowOf(Looper.getMainLooper()).idle()
-            Thread.sleep(10)
-        }
-    }
-
-    @Test
-    fun aTestShowsItsStageAndCanBeCancelled() {
-        install()
-        show()
-        click("Test on this phone")
-        await("Testing on this phone")
-        await("processor…")
+        click("Download Balanced")
+        assertEquals(listOf("model:balanced"), transfers.started)
+        await("Waiting for a connection")
+        transfers.current.value = mapOf("model:balanced" to TransferState.Running(5))
+        await("downloaded,")
         click("Cancel")
-        await("Testing stopped.")
+        assertEquals(listOf("model:balanced"), transfers.cancelled)
+        click("Download Balanced")
+
+        arrive("balanced", 1)
+        await("Sentence feedback is ready")
+        await("In use")
+        click("Try it now")
+        assertEquals(1, tried)
     }
 
     @Test
-    fun aTestedModelShowsItsResultsAndCanBeKeptOnTheProcessorOrRemoved() {
-        gate.complete(Unit)
-        install()
+    fun mobileDataIsAskedAboutFirst() {
+        onWifi(false)
         show()
-        click("Test on this phone")
-        await("Last test")
-        listOf("Chosen", "First load", "Typical answer", "of 3 correct", "Hello! Write me a sentence.", "Listen").forEach(::await)
-        click("Use the main processor instead")
-        click("Let the app choose the processor")
-        click("Remove model")
-        await("Remove Fake model?")
-        compose.onNode(hasText("Remove") and hasClickAction()).performClick()
-        await("In use now")
+        click("Download Light")
+        await("Use mobile data?")
+        confirm("Not now")
+        assertTrue(transfers.started.isEmpty())
+        click("Download Light")
+        confirm("Download")
+        assertEquals(listOf("model:light"), transfers.started)
     }
 
     @Test
-    fun aProcessorThatFailsIsNamedWithoutTheRuntimesErrorText() {
-        gate.complete(Unit)
-        loader.failLoad = setOf(Compute.GPU)
-        install()
+    fun aStoppedDownloadSaysWhyAndCanBeTriedAgain() {
         show()
-        click("Test on this phone")
-        await("Graphics processor: didn't work on this phone")
-        compose.onNode(hasText("this processor failed", substring = true)).assertDoesNotExist()
+        transfers.current.value = mapOf("model:light" to TransferState.Failed(DownloadProblem.UNAVAILABLE))
+        await("isn't available right now")
+        click("Try again")
+        assertEquals(listOf("model:light"), transfers.started)
     }
 
     @Test
-    fun aMainProcessorThatFailedIsNotOfferedInstead() {
-        gate.complete(Unit)
-        loader.failLoad = setOf(Compute.CPU)
-        install()
+    fun theLastCheckedChoiceStaysUntilAnotherPassesAndEachCanBeRemoved() {
+        runBlocking { graph.tutor.models.install(ByteArrayInputStream(FakeModelFiles.tierBytes[0]), null) }
         show()
-        click("Test on this phone")
-        await("Main processor: didn't work on this phone")
-        compose.onNode(hasText("Use the main processor instead")).assertDoesNotExist()
+        click("Use Light")
+        await("Sentence feedback is ready")
+        passes = false
+        click("Download Balanced")
+        arrive("balanced", 1)
+        await("It didn't pass the check on this phone.")
+        await("In use")
+        assertEquals("light", graph.tutor.service.inUse()?.spec?.id)
+
+        passes = true
+        click("Check again")
+        await("Use Light")
+        assertEquals("balanced", graph.tutor.service.inUse()?.spec?.id)
+        // Switching back to one that passed needs no new check.
+        val loads = loader.loads.size
+        click("Use Light")
+        await("Use Balanced")
+        assertEquals("light", graph.tutor.service.inUse()?.spec?.id)
+        assertEquals(loads, loader.loads.size)
+
+        click("Remove Light")
+        await("Remove Light?")
+        confirm("Remove")
+        await("Download Light")
+        assertEquals(listOf("balanced"), graph.tutor.models.installed().map { it.spec.id })
+        assertEquals("balanced", graph.tutor.service.inUse()?.spec?.id)
+        await("Sentence feedback is ready")
     }
 }

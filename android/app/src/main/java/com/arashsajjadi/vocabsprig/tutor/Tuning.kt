@@ -68,6 +68,12 @@ data class TutorDeviceState(
     val preferCpu: Boolean = false,
     /** Tests run so far, so that their order can alternate. */
     val sessions: Int = 0,
+    /** Passed tests of other installed models, by model digest, so switching back needs no new test. */
+    val earlier: Map<String, Tuning> = emptyMap(),
+    /** Models that did not pass their check, as "digest|runtime|system|policy". */
+    val failed: Set<String> = emptySet(),
+    /** The model the learner asked for, waiting for its download or check. */
+    val wanted: String? = null,
 )
 
 class TutorStateStore(private val file: File) {

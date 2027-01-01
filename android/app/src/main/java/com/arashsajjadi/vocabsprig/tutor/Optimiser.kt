@@ -19,6 +19,9 @@ interface DeviceConditions {
     /** The phone's total memory (RAM), or 0 when unknown. */
     fun totalMemoryMb(): Long = 0
 
+    /** Android says this phone is low on memory by design. */
+    fun lowMemoryDevice(): Boolean = false
+
     /** Memory free for new work now, or 0 when unknown. */
     fun availableMemoryMb(): Long = 0
 
@@ -132,7 +135,7 @@ class Optimiser(
         val best = chosen(measurements)
         if (best == null) {
             // An earlier choice of this model no longer holds; without one it runs on the main processor.
-            state.update { it.copy(tuning = it.tuning?.takeIf { t -> t.modelSha != sha }) }
+            state.update { it.copy(tuning = it.tuning?.takeIf { t -> t.modelSha != sha }, earlier = it.earlier - sha) }
             return OptimiseOutcome.NothingWorked(measurements)
         }
         progress("Saying hello")
@@ -147,7 +150,11 @@ class Optimiser(
             complete = complete, measurements = measurements, greeting = greeting, policy = TUNING_POLICY,
             speculative = best.speculative, warmed = conditions.warm(),
         )
-        state.update { it.copy(tuning = tuning) }
+        state.update {
+            val previous = it.tuning?.takeIf { t -> t.modelSha != sha }
+            val earlier = if (previous == null) it.earlier else it.earlier + (previous.modelSha to previous)
+            it.copy(tuning = tuning, earlier = earlier - sha, failed = it.failed.filterNot { f -> f.startsWith("$sha|") }.toSet())
+        }
         return OptimiseOutcome.Done(tuning)
     }
 

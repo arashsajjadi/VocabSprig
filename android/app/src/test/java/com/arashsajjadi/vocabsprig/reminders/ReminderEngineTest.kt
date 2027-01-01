@@ -195,7 +195,5 @@ class ReminderEngineTest {
         val permissions = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
             .requestedPermissions.orEmpty().toSet()
         assertTrue("android.permission.RECEIVE_BOOT_COMPLETED" in permissions)
-        assertTrue("android.permission.INTERNET" !in permissions)
-        assertTrue("android.permission.ACCESS_NETWORK_STATE" !in permissions)
     }
 }

@@ -407,7 +407,9 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onToday = { nav.switchTo(Tab.TODAY) },
                         )
                     }
-                    composable<TutorModelRoute> { ModelScreen(graph) }
+                    composable<TutorModelRoute> {
+                        ModelScreen(graph, onTryIt = { nav.navigate(SentenceRoute()) })
+                    }
                     composable<SpeechPacksRoute> { SpeechPacksScreen(graph) }
                     composable<PronunciationRoute> { PronunciationScreen(graph, it.toRoute<PronunciationRoute>().senseId) }
                     composable<SessionEndRoute> {

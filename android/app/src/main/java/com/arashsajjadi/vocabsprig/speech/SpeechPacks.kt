@@ -108,12 +108,7 @@ class SpeechPackStore(
             val extracted = matches.filter { it.second.extract.isNotEmpty() }
             val space = extracted.sumOf { it.first.installedBytes } + SPACE_MARGIN
             if (freeBytes() < space) return@withContext PackInstall.NotEnoughSpace(space, freeBytes())
-            extracted.forEach { (pack, file) -> extract(staging, pack, file) }
-            matches.firstOrNull { it.second.extract.isEmpty() }?.let { (_, file) ->
-                val shared = shared(file)
-                shared.parentFile?.mkdirs()
-                check(staging.renameTo(shared)) { "could not keep ${file.name}" }
-            }
+            place(staging, matches)
             val touched = matches.map { it.first }.distinct()
             PackInstall.Accepted(
                 completed = touched.filter { missing(it).isEmpty() },
@@ -121,6 +116,30 @@ class SpeechPackStore(
             )
         } finally {
             staging.delete()
+        }
+    }
+
+    /**
+     * Installs a complete, verified download of the file with this digest: archives are unpacked and other
+     * files moved into place.
+     */
+    suspend fun adopt(file: File, sha256: String): Unit = withContext(Dispatchers.IO) {
+        val matches = catalog.packs.flatMap { p -> p.files.map { p to it } }
+            .filter { it.second.sha256 == sha256 && it.second.bytes == file.length() }
+        require(matches.isNotEmpty()) { "not an expected speech file" }
+        directory.mkdirs()
+        place(file, matches)
+    }
+
+    /** Whether [file] of [pack] is installed. */
+    fun has(pack: SpeechPack, file: PackFile): Boolean = present(pack, file)
+
+    private suspend fun place(staged: File, matches: List<Pair<SpeechPack, PackFile>>) {
+        matches.filter { it.second.extract.isNotEmpty() }.forEach { (pack, file) -> extract(staged, pack, file) }
+        matches.firstOrNull { it.second.extract.isEmpty() }?.let { (_, file) ->
+            val shared = shared(file)
+            shared.parentFile?.mkdirs()
+            check(staged.renameTo(shared)) { "could not keep ${file.name}" }
         }
     }
 
@@ -160,6 +179,8 @@ class SpeechPackStore(
         partial.deleteRecursively()
         check(partial.mkdirs()) { "could not create ${partial.name}" }
         val wanted = file.extract.toMutableSet()
+        // The listed files never exceed the pack's declared size by much; anything bigger is refused.
+        var room = pack.installedBytes + pack.installedBytes / 4 + EXPANSION_SLACK
         TarArchiveInputStream(BZip2CompressorInputStream(archive.inputStream().buffered())).use { tar ->
             while (wanted.isNotEmpty()) {
                 currentCoroutineContext().ensureActive()
@@ -167,6 +188,8 @@ class SpeechPackStore(
                 // Only "<folder>/<listed name>" files are written, so an entry can't escape the folder.
                 val parts = entry.name.removePrefix("./").split('/')
                 if (!entry.isFile || parts.size != 2 || parts[1] !in wanted) continue
+                room -= entry.size
+                check(room >= 0) { "${file.name} expands further than expected" }
                 File(partial, parts[1]).outputStream().use { tar.copyTo(it, BUFFER) }
                 wanted.remove(parts[1])
             }
@@ -194,5 +217,6 @@ class SpeechPackStore(
     private companion object {
         const val BUFFER = 1 shl 16
         const val SPACE_MARGIN = 100L * 1024 * 1024
+        const val EXPANSION_SLACK = 5L * 1024 * 1024
     }
 }

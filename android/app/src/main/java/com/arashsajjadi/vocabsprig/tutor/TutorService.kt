@@ -73,9 +73,9 @@ class TutorService(
             state.recover()?.let { models.clearRuntimeCache(it.modelSha) }
         }
         val saved = state.read()
-        val tuning = currentTuning(saved)
         val model = inUse() ?: return TutorStatus.NoModel
-        val tuned = model.takeIf { it.spec.sha256 == tuning?.modelSha }
+        val tuning = tuningFor(model.spec.sha256, saved)
+        val tuned = model.takeIf { tuning != null }
         if (!models.fits(model.spec)) return TutorStatus.TooLittleMemory(model.spec)
         if (tuned == null && model.spec.highEnd) return TutorStatus.Untested(model.spec)
         val status = if (tuned != null && tuning != null) {
@@ -94,19 +94,48 @@ class TutorService(
     }
 
     /**
-     * The installed model checks use: the one whose test still holds, else one that needs no test, else the
-     * high-end one waiting for its test.
+     * The installed model checks use: the one chosen last while its test still holds, else another that passed,
+     * else one that needs no test, else the high-end one waiting for its test.
      */
     fun inUse(): InstalledModel? {
         val installed = models.installed()
-        val tested = currentTuning(state.read())?.modelSha
-        return installed.firstOrNull { it.spec.sha256 == tested }
+        val saved = state.read()
+        val chosen = saved.tuning?.takeIf(::isCurrent)?.modelSha
+        return installed.firstOrNull { it.spec.sha256 == chosen }
+            ?: installed.firstOrNull { tuningFor(it.spec.sha256, saved) != null }
             ?: installed.firstOrNull { !it.spec.highEnd }
             ?: installed.firstOrNull()
     }
 
-    private fun currentTuning(saved: TutorDeviceState): Tuning? = saved.tuning
-        ?.takeIf { it.runtime == models.catalog.runtime && it.osBuild == osBuild && it.policy == TUNING_POLICY }
+    /** Whether the check of this model still holds on this system. */
+    fun passed(sha256: String): Boolean = tuningFor(sha256, state.read()) != null
+
+    fun failed(sha256: String): Boolean = failureKey(sha256) in state.read().failed
+
+    fun markFailed(sha256: String) = state.update { it.copy(failed = it.failed + failureKey(sha256)) }
+
+    /** Makes a model that already passed its check the one in use; false when it has to be checked first. */
+    fun switchTo(sha256: String): Boolean {
+        val saved = state.read()
+        val tuning = tuningFor(sha256, saved) ?: return false
+        if (saved.tuning?.modelSha != sha256) {
+            state.update {
+                val previous = it.tuning
+                val earlier = if (previous == null) it.earlier else it.earlier + (previous.modelSha to previous)
+                it.copy(tuning = tuning, earlier = earlier - sha256, preferCpu = false)
+            }
+            coordinator.closeWhenFree()
+        }
+        return true
+    }
+
+    private fun tuningFor(sha256: String, saved: TutorDeviceState): Tuning? =
+        listOfNotNull(saved.tuning?.takeIf { it.modelSha == sha256 }, saved.earlier[sha256]).firstOrNull(::isCurrent)
+
+    private fun isCurrent(tuning: Tuning): Boolean =
+        tuning.runtime == models.catalog.runtime && tuning.osBuild == osBuild && tuning.policy == TUNING_POLICY
+
+    private fun failureKey(sha256: String) = "$sha256|${models.catalog.runtime}|$osBuild|$TUNING_POLICY"
 
     /** Streams a short answer about feedback. Cancelling the collector stops generation. */
     fun reply(request: TutorRequest): Flow<String> = channelFlow {
@@ -213,6 +242,6 @@ class TutorService(
         const val CHECK_TEMPERATURE = 0.0
         const val CHECK = "Check the learner's text. Reply with the JSON record only."
         const val SECOND_LOOK = "Is the learner's text acceptable exactly as written? Reply with the JSON record only."
-        const val NOT_STARTING = "The checker couldn't start on this phone. Test it again under Settings, Checker model."
+        const val NOT_STARTING = "Sentence feedback couldn't start. Check it again under Settings, Sentence feedback."
     }
 }

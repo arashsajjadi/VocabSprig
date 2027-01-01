@@ -19,10 +19,10 @@ Rules were read from Google's pages on 2026-12-31; check them again before any s
 
 ## Open decision: AI flagging
 
-The app has no internet permission and no server, so flagged checker feedback is recorded only on the phone.
+The app has no server and sends nothing, so flagged checker feedback is recorded only on the phone.
 That does not meet the reporting rule, so a public Play release with the sentence checker stays blocked. The options,
 which only the owner can choose between:
 
 1. Publish a build without the sentence checker (no generated content), keeping everything else.
-2. Add a reporting channel, which means a network permission and a place that receives reports.
+2. Add a reporting channel, which means a place that receives reports.
 3. Keep the sentence checker out of Google Play and distribute it only outside the store.

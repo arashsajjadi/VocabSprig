@@ -2,9 +2,13 @@ package com.arashsajjadi.vocabsprig
 
 import android.app.Application
 import android.content.ComponentCallbacks2
+import androidx.work.Configuration
 
-class VocabSprigApp : Application() {
+class VocabSprigApp : Application(), Configuration.Provider {
     val graph: AppGraph by lazy { AppGraph(this) }
+
+    /** WorkManager starts when something first needs it, rather than with every launch. */
+    override val workManagerConfiguration: Configuration get() = Configuration.Builder().build()
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)

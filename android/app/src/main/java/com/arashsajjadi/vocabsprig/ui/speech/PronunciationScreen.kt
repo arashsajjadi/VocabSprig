@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.SenseDetail
+import com.arashsajjadi.vocabsprig.speech.PackKind
 import com.arashsajjadi.vocabsprig.speech.stressCue
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.Panel
@@ -68,7 +69,7 @@ fun PronunciationScreen(graph: AppGraph, senseId: String) {
                 SecondaryButton("Slow", { graph.speech.speak(target, slow = true, word = sense) }, Modifier.weight(1f))
             }
         } else {
-            Secondary("There is no offline voice yet. You can still record and listen to yourself.")
+            SpeechOffer(graph, PackKind.VOICE)
         }
         SpeakingPanel(
             graph, recorder, maxSeconds = if (sentence) SENTENCE_SECONDS else WORD_SECONDS, model = target,

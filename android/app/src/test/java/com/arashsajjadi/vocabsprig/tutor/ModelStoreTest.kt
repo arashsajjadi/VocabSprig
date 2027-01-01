@@ -36,7 +36,7 @@ class ModelStoreTest {
     }
 
     @Test
-    fun anInstalledModelStaysUntilItIsReplaced() {
+    fun installingAnotherModelKeepsTheFirstUntilItIsRemoved() {
         val other = "another fake model".encodeToByteArray()
         val sha = MessageDigest.getInstance("SHA-256").digest(other).joinToString("") { "%02x".format(it) }
         fun entry(id: String, length: Int, digest: String) = """{"id":"$id","name":"$id","role":"default",""" +
@@ -50,26 +50,9 @@ class ModelStoreTest {
         install(store, bytes)
         install(store, other)
         assertEquals(listOf("fake", "second"), store.installed().map { it.spec.id })
-        store.keepOnly(two.models[1])
+        store.remove(two.models[0])
         assertEquals(listOf("second"), store.installed().map { it.spec.id })
         assertEquals(listOf("$sha.litertlm"), leftovers())
-    }
-
-    @Test
-    fun theMostAccurateModelSuggestedForThisMemoryIsRecommended() {
-        fun entry(id: String, size: Int, ram: Int) = """{"id":"$id","name":"$id","role":"default",""" +
-            """"fileName":"$id.litertlm","bytes":$size,"sha256":"${id.padEnd(64, '0')}","revision":"0000000000",""" +
-            """"licence":"Apache-2.0","source":"nowhere","minimumRamMb":$ram}"""
-        val two = ModelCatalog(
-            """{"version":1,"runtime":"fake 1","models":[${entry("large", 20, 7500)},${entry("small", 10, 5500)}]}""",
-        )
-        val store = ModelStore(File(folder.root, "models"), two) { Long.MAX_VALUE / 2 }
-        assertEquals("large", store.recommended(12_000).id)
-        assertEquals("small", store.recommended(6_000).id)
-        assertEquals("small", store.recommended(3_000).id)
-        assertEquals("large", store.recommended(0).id) // Unknown memory.
-        // Room to download and add only the smaller one.
-        assertEquals("small", ModelStore(File(folder.root, "tight"), two) { 25 }.recommended(12_000).id)
     }
 
     @Test
@@ -137,13 +120,10 @@ class ModelStoreTest {
         assertEquals("big", (install(store, big, size = null) as InstallResult.TooLittleMemory).model.id)
         assertEquals(listOf("fake"), store.installed().map { it.spec.id })
         assertEquals(listOf("${small.sha256}.litertlm"), leftovers())
-        assertEquals("fake", store.recommended(memory).id)
         assertEquals(16, two.models.first().minimumGb)
 
         memory = 15_200L
         assertTrue(install(store, big) is InstallResult.Installed)
-        // Offered, but not suggested until it has run on physical phones.
-        assertEquals("fake", store.recommended(memory).id)
         assertEquals(setOf("$sha.litertlm", "${small.sha256}.litertlm"), leftovers().toSet())
     }
 }
