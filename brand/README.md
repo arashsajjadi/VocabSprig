@@ -1,7 +1,7 @@
 # Brand
 
 The logo is the owner's design redrawn as vector paths: a white capital A and a double-storey a with a
-two-leaf sprig, on deep green (`#286851`).
+two-leaf sprig, on deep green (`#216C50`).
 
 | File | Use |
 |---|---|

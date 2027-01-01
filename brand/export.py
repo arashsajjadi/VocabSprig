@@ -14,7 +14,7 @@ BRAND = pathlib.Path(__file__).resolve().parent
 ROOT = BRAND.parent
 DRAWABLE = ROOT / "android/app/src/main/res/drawable"
 STORE = ROOT / "docs/store/images"
-GREEN = "#286851"
+GREEN = "#216C50"
 SVG = "{http://www.w3.org/2000/svg}"
 
 # The mark's smallest enclosing circle and its bounding box, in the master's units.
