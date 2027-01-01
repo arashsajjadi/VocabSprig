@@ -35,7 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -48,6 +50,7 @@ import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.studying
+import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.arashsajjadi.vocabsprig.session.ItemView
@@ -118,6 +121,14 @@ fun SessionScreen(
                             }
                         },
                         drawStopIndicator = {},
+                    )
+                }
+                // What Skip did, said once, and how it differs from not knowing.
+                if (state.skipped) {
+                    Text(
+                        "Skipped. It counts neither for nor against you.",
+                        Modifier.padding(horizontal = Spacing.md).semantics { liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }

@@ -144,7 +144,8 @@ data class Feedback(
 )
 
 sealed interface ItemView {
-    data class Study(val detail: SenseDetail, val reason: Reason, val saved: Boolean) : ItemView
+    /** [moreCards]: another word is introduced before any practice. */
+    data class Study(val detail: SenseDetail, val reason: Reason, val saved: Boolean, val moreCards: Boolean = false) : ItemView
     data class Question(
         val exercise: Exercise,
         val state: ItemState,
@@ -226,6 +227,10 @@ class SessionEngine(
 
     suspend fun openSession(): SessionEntity? = lock.withLock { resumable() }
 
+    /** True once an update has closed a lesson it could not continue, until the next one is started. */
+    var closedOldLesson = false
+        private set
+
     /**
      * What "the next lesson" means, wherever it is previewed or started, so every screen agrees on its words
      * and length: until anything is known about the learner, the curated first lesson.
@@ -263,6 +268,7 @@ class SessionEngine(
         if (!blind) return false
         val answered = items.mapNotNull { decode(it.payload).answeredAtMs }
         close(sessionId, answered.maxOrNull() ?: clock.nowMs())
+        closedOldLesson = true
         return true
     }
 
@@ -294,6 +300,7 @@ class SessionEngine(
         )
         dao.saveSession(session)
         append(session.id, 0, opening.steps, audit = opening.audit)
+        closedOldLesson = false
         StartResult.Started(session.id)
     }
 
@@ -554,7 +561,11 @@ class SessionEngine(
                         store.expose(it.sense.id)
                         save(current, state.copy(revealed = true))
                     }
-                    ItemView.Study(it, state.step.reason, store.senseState(it.sense.id).saved)
+                    val next = items.firstOrNull { other ->
+                        other.position > current.position && other.status == PENDING && other.kind != StepKind.CHECKPOINT.name
+                    }
+                    val saved = store.senseState(it.sense.id).saved
+                    ItemView.Study(it, state.step.reason, saved, moreCards = next?.kind == StepKind.STUDY.name)
                 }
                 StepKind.PRODUCTION -> production(current, state)
                 StepKind.PROBE, StepKind.EXERCISE -> question(current, state)

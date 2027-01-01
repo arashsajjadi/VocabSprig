@@ -155,7 +155,7 @@ class FoldingPostureTest {
 
     /** Taps through the lesson until a question or task with a text field is on screen. */
     private fun walkToTypedQuestion() {
-        val onward = listOf("Continue", "Practise", "I don't know", "Done", "Skip")
+        val onward = listOf("Continue", "Next word", "Practise", "I don't know", "Done", "Skip")
         repeat(MAX_STEPS) {
             rule.waitUntil("a step", TIMEOUT_MS) { onward.any { exists(hasText(it) and hasClickAction() and isEnabled()) } }
             if (exists(hasSetTextAction() and isEnabled()) && exists(hasText("I don't know"))) return

@@ -15,12 +15,15 @@ import com.arashsajjadi.vocabsprig.data.content.SenseDetail
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import com.arashsajjadi.vocabsprig.ui.theme.WordStyle
 
+/** A line may otherwise break before a stress mark, splitting a transcription in two. */
+private fun unbroken(ipa: String) = ipa.replace("ˈ", "\u2060ˈ").replace("ˌ", "\u2060ˌ")
+
 /** The headword, pronunciation and grammar labels used on study cards and sense pages. */
 @Composable
 fun SenseHeader(sense: Sense) {
     Text(sense.lemma, Modifier.semantics { heading() }, style = WordStyle)
-    // Dictionary transcriptions come from CMUdict, which describes American English.
-    val labels = listOfNotNull(sense.ipa?.let { "American /$it/" }, sense.pos, sense.register, sense.sourceLabel)
+    // Dictionary transcriptions come from CMUdict, which describes North American English.
+    val labels = listOfNotNull(sense.ipa?.let { "North American /${unbroken(it)}/" }, sense.pos, sense.register, sense.sourceLabel)
     if (labels.isNotEmpty()) Secondary(labels.joinToString("  ·  "))
 }
 

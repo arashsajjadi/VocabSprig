@@ -28,6 +28,8 @@ data class SessionUiState(
     val finished: Boolean = false,
     val missing: Boolean = false,
     val canSpeak: Boolean = false,
+    /** The last item was skipped; said once on the next. */
+    val skipped: Boolean = false,
 )
 
 class SessionViewModel(private val graph: AppGraph, private val sessionId: String) : ViewModel() {
@@ -55,13 +57,14 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
         }
     }
 
-    private suspend fun refresh() {
+    /** [skipped] changes with the item, so that the notice never shows over the one just skipped. */
+    private suspend fun refresh(skipped: Boolean = false) {
         val view = graph.sessions.view(sessionId)
         if (view == null) {
-            _state.value = _state.value.copy(busy = false, missing = true)
+            _state.value = _state.value.copy(busy = false, missing = true, skipped = false)
             return
         }
-        _state.value = _state.value.copy(view = view, busy = false, finished = view.item == null)
+        _state.value = _state.value.copy(view = view, busy = false, finished = view.item == null, skipped = skipped)
         onShown(view)
     }
 
@@ -78,7 +81,7 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
         }
     }
 
-    private fun act(block: suspend () -> Unit) {
+    private fun act(skipped: Boolean = false, block: suspend () -> Unit) {
         interaction()
         val shown = _state.value.view?.position
         viewModelScope.launch {
@@ -86,7 +89,7 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
                 // A second tap meant for the item that was on screen must not act on the next one.
                 if (_state.value.view?.position != shown) return@withLock
                 block()
-                refresh()
+                refresh(skipped)
             }
         }
     }
@@ -102,7 +105,7 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     }
     fun retry() = act { graph.sessions.retry(sessionId) }
     fun hint() = act { graph.sessions.hint(sessionId) }
-    fun skip() = act {
+    fun skip() = act(skipped = true) {
         graph.speech.stop()
         graph.sessions.skip(sessionId)
     }

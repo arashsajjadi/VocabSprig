@@ -242,8 +242,8 @@ fun PlanScreen(
         if (valid && metric != GoalMetric.OPEN_PRACTICE) {
             Panel {
                 if (assessment.feasible) {
-                    Text("About ${assessment.newPerDayNeeded} new words per study day.")
-                    Secondary("Your time allows about ${assessment.newPerDayPossible}, counting the reviews that follow.")
+                    Text("Your goal needs about ${assessment.newPerDayNeeded} new words per study day.")
+                    Secondary("$minutes minutes is enough for about ${assessment.newPerDayPossible}, reviews included.")
                 } else {
                     Text(
                         "This does not fit: it needs ${assessment.newPerDayNeeded} new words a day, " +

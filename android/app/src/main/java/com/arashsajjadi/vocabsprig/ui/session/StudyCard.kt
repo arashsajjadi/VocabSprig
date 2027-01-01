@@ -93,10 +93,9 @@ fun StudyCard(
                 LinkButton("Pronunciation practice", onClick = { onPronounce(sense.id) })
                 onAskTutor?.let { ask -> LinkButton("Use it in a sentence", onClick = { ask(sense.id) }) }
             }
-            LinkButton("I already know this", onClick = { model.claimKnown() })
-            Secondary("It is left out for now and checked on another day.")
+            LinkButton("I know this word: check me later", onClick = { model.claimKnown() })
         },
-        primary = { PrimaryButton("Practise", onClick = { model.studied() }) },
+        primary = { PrimaryButton(if (item.moreCards) "Next word" else "Practise", onClick = { model.studied() }) },
     )
 }
 

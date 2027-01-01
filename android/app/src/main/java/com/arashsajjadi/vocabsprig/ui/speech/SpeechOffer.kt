@@ -83,13 +83,13 @@ fun SpeechOffer(graph: AppGraph, kind: PackKind) {
             LinkButton("Try again", ::download)
         }
         null -> if (later) {
-            LinkButton("Add $name ($size)", ::download)
+            LinkButton("Add $name ($size download)", ::download)
         } else {
             Secondary(
                 if (kind == PackKind.VOICE) {
-                    "This phone has no offline voice. Add one to hear words and sentences ($size)."
+                    "This phone has no offline voice. Add one to hear words and sentences ($size download)."
                 } else {
-                    "To see what was heard, add speech recognition ($size). It runs on this phone."
+                    "To see what was heard, add speech recognition ($size download). It runs on this phone."
                 },
             )
             SecondaryButton("Download $name", ::download)

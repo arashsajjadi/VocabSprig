@@ -86,6 +86,6 @@ class SmokeTest {
         const val TIMEOUT_MS = 30_000L
         const val STEPS = 8
         val START = listOf("Start learning", "Start lesson", "Continue")
-        val ADVANCE = listOf("Continue", "Practise", "I don't know", "Show the meaning", "Skip")
+        val ADVANCE = listOf("Continue", "Next word", "Practise", "I don't know", "Show the meaning", "Skip")
     }
 }

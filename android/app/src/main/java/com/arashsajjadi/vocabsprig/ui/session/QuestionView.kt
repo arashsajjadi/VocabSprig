@@ -452,18 +452,24 @@ private fun OrderAnswer(parts: List<String>, display: List<Int>, chosen: List<In
 private fun FeedbackSummary(feedback: Feedback) {
     val status = LocalStatusColors.current
     val correct = feedback.result == AnswerResult.CORRECT
+    // Saying you don't know is an honest answer, not a mistake, so it is shown without error colours.
+    val unknown = feedback.result == AnswerResult.DONT_KNOW
     Panel(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         val headline = when (feedback.result) {
             AnswerResult.CORRECT -> "Correct"
-            AnswerResult.DONT_KNOW -> "Here it is"
+            AnswerResult.DONT_KNOW -> "Here is the answer"
             else -> if (feedback.closeness == Closeness.SPELLING) "Almost: check the spelling" else "Not yet"
         }
+        val tone = when {
+            correct -> status.success
+            unknown -> MaterialTheme.colorScheme.onSurface
+            else -> status.error
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                if (correct) Icons.Default.Check else Icons.Default.Close, contentDescription = null,
-                tint = if (correct) status.success else status.error,
-            )
-            Text(headline, style = MaterialTheme.typography.titleMedium, color = if (correct) status.success else status.error)
+            if (!unknown) {
+                Icon(if (correct) Icons.Default.Check else Icons.Default.Close, contentDescription = null, tint = tone)
+            }
+            Text(headline, style = MaterialTheme.typography.titleMedium, color = tone)
         }
         if (!correct) feedback.correctAnswer?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         if (feedback.missed.isNotEmpty()) Secondary("Missed: ${feedback.missed.joinToString()}")

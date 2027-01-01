@@ -111,11 +111,12 @@ class StudyCardTest {
         click("More examples")
         click("Pronunciation practice")
         assertEquals(listOf(senses[0]), spoken)
-        click("Practise")
+        // A second card follows, so the button says so; practice has not started.
+        click("Next word")
 
         val second = runBlocking { graph.content.detail(senses[1])!! }
         await(second.sense.lemma)
-        click("I already know this")
+        click("I know this word: check me later")
         settle("the session ends") { finished }
 
         assertTrue(state(senses[0]).saved)

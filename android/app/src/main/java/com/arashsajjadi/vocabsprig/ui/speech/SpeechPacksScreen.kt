@@ -39,7 +39,7 @@ fun SpeechPacksScreen(graph: AppGraph) {
         installed.forEach { item ->
             Panel {
                 Text(item.pack.learnerName, style = MaterialTheme.typography.titleMedium)
-                Secondary(formatSize(item.pack.installedBytes))
+                Secondary("${formatSize(item.pack.installedBytes)} on this phone")
                 LinkButton("Remove ${item.pack.learnerName.lowercase()}", { removing = item.pack.id })
             }
         }

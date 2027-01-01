@@ -182,7 +182,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
 
     /** Goes on through the lesson, checking every step: study cards, every kind of question, tasks and the summary. */
     private fun finishLesson() {
-        val buttons = listOf("Finish session", "Continue", "Practise", "I don't know", "Done", "Skip")
+        val buttons = listOf("Finish session", "Continue", "Next word", "Practise", "I don't know", "Done", "Skip")
             .map { it to (hasText(it) and hasClickAction() and isEnabled()) }
         repeat(MAX_STEPS) { step ->
             rule.waitUntil("the next step of the lesson", TIMEOUT_MS) { buttons.any { exists(it.second) } }

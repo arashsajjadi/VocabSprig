@@ -9,8 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.learning.Feasibility
@@ -56,6 +58,8 @@ internal data class TodayData(
     val finishedToday: Boolean,
     /** Nothing has been studied yet, so there is one thing to offer. */
     val beginner: Boolean,
+    /** An update closed a lesson that was paused. */
+    val closedOldLesson: Boolean,
     val next: LessonPreview?,
     val auditDue: Boolean,
 )
@@ -87,13 +91,20 @@ fun TodayScreen(
         Text(greeting, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         Secondary(goalLine(today.goalTitle, goal, today.today))
         if (!today.beginner) Progress(today, goal, onEditGoal)
+        if (today.closedOldLesson) {
+            Secondary(
+                "A lesson paused before the update couldn't be continued, so it was closed. Your answers are kept " +
+                    "and its words will come back.",
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
 
         val open = today.open
         when {
             open != null -> {
                 Panel {
                     if (open.placement) {
-                        Text("Your level check is paused", style = MaterialTheme.typography.titleMedium)
+                        Text("Your starting-point check is paused", style = MaterialTheme.typography.titleMedium)
                     } else {
                         Text("You have a lesson in progress", style = MaterialTheme.typography.titleMedium)
                         Secondary(open.title)
@@ -167,7 +178,7 @@ private fun Progress(today: TodayData, goal: GoalSpec, onEditGoal: () -> Unit) {
         val line = if (daily.introduced < daily.newWords) {
             "New today: ${number(daily.introduced)} · your goal needs ${number(daily.newWords)} a day"
         } else {
-            "Today: ${ReportText.count(daily.introduced, "new word")}, plan met"
+            "Today: ${ReportText.count(daily.introduced, "new word")}, daily goal reached"
         }
         Text(line, style = MaterialTheme.typography.bodyLarge)
         Bar(daily.introduced, daily.newWords)
@@ -258,6 +269,7 @@ internal suspend fun todayData(graph: AppGraph): TodayData {
         today = today,
         finishedToday = due == 0 && studiedToday && enough,
         beginner = beginner,
+        closedOldLesson = graph.sessions.closedOldLesson,
         next = if (goal == null || open != null) null else graph.sessions.preview(SessionRequest()),
         auditDue = open == null && graph.sessions.auditDue(),
     )
