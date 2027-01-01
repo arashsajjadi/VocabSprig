@@ -133,7 +133,7 @@ fun ModelScreen(graph: AppGraph) {
 
         SectionTitle(if (installed == null) "Add a model" else "Replace the model")
         Secondary("Download a file on any computer or phone, copy it here, then choose it. The app checks it is exact.")
-        ui.models.forEach { spec -> Accepted(spec, ui.totalMemoryMb) }
+        ui.models.forEach { spec -> Accepted(spec, ui.totalMemoryMb, spec.id == ui.recommended) }
         val context = LocalContext.current
         val free = remember(ui.installed) { context.filesDir.usableSpace }
         Secondary("${ModelViewModel.gigabytes(free)} free on this phone.")
@@ -158,9 +158,9 @@ fun ModelScreen(graph: AppGraph) {
 }
 
 @Composable
-private fun Accepted(spec: ModelSpec, totalMemoryMb: Long) {
+private fun Accepted(spec: ModelSpec, totalMemoryMb: Long, recommended: Boolean) {
     Panel {
-        Text(spec.name + if (spec.role == "default") " (default)" else "", style = MaterialTheme.typography.titleMedium)
+        Text(spec.name + if (recommended) " (recommended for this phone)" else "", style = MaterialTheme.typography.titleMedium)
         ValueRow("Size", ModelViewModel.gigabytes(spec.bytes))
         ValueRow("Licence", spec.licence)
         if (totalMemoryMb in 1 until spec.minimumRamMb) {

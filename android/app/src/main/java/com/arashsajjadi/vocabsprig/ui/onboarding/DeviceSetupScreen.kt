@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.tutor.AndroidConditions
 import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
@@ -46,6 +47,12 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
     }
     val checker by produceState<TutorStatus?>(null) {
         value = withContext(Dispatchers.IO) { graph.tutor.service.status() }
+    }
+    val modelSize by produceState<Long?>(null) {
+        value = withContext(Dispatchers.IO) {
+            val memory = (graph.tutor.conditions as? AndroidConditions)?.totalMemoryMb() ?: 0
+            graph.tutor.models.recommended(memory).bytes
+        }
     }
     ScreenColumn {
         Heading("Your phone")
@@ -94,8 +101,9 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
                 TutorStatus.Unsupported -> Secondary("This phone can't run it.")
             }
             Secondary(
-                "Your practice sentences can be checked on this phone if you add a model file of about 2.5 GB. " +
-                    "You can also do this later in Settings.",
+                "Your practice sentences can be checked on this phone if you add a model file" +
+                    (modelSize?.let { " of about ${ModelViewModel.gigabytes(it)}" } ?: "") +
+                    ". You can also do this later in Settings.",
             )
             SecondaryButton("Set up the checker", onTutor)
         }

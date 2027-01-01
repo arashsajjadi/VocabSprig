@@ -37,6 +37,8 @@ data class ModelUi(
     val compute: Compute? = null,
     val preferCpu: Boolean = false,
     val totalMemoryMb: Long = 0,
+    /** The id of the model best suited to this phone's memory. */
+    val recommended: String? = null,
     /** Bytes copied of the file being installed. */
     val installing: Long? = null,
     val installSize: Long? = null,
@@ -60,6 +62,7 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
         viewModelScope.launch {
             val snapshot = withContext(Dispatchers.IO) {
                 val status = tutor.service.status()
+                val memory = (tutor.conditions as? AndroidConditions)?.totalMemoryMb() ?: 0
                 ModelUi(
                     loading = false,
                     supported = status != TutorStatus.Unsupported,
@@ -68,7 +71,8 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
                     tuning = tutor.state.read().tuning,
                     compute = (status as? TutorStatus.Ready)?.settings?.compute,
                     preferCpu = tutor.state.read().preferCpu,
-                    totalMemoryMb = (tutor.conditions as? AndroidConditions)?.totalMemoryMb() ?: 0,
+                    totalMemoryMb = memory,
+                    recommended = tutor.models.recommended(memory).id,
                 )
             }
             _ui.update {

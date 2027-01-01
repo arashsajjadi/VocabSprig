@@ -53,6 +53,21 @@ class ModelStoreTest {
     }
 
     @Test
+    fun theLargestModelThePhoneFitsIsRecommended() {
+        fun entry(id: String, size: Int, ram: Int) = """{"id":"$id","name":"$id","role":"default",""" +
+            """"fileName":"$id.litertlm","bytes":$size,"sha256":"${id.padEnd(64, '0')}","revision":"0000000000",""" +
+            """"licence":"Apache-2.0","source":"nowhere","minimumRamMb":$ram}"""
+        val two = ModelCatalog(
+            """{"version":1,"runtime":"fake 1","models":[${entry("small", 10, 5500)},${entry("large", 20, 7500)}]}""",
+        )
+        val store = ModelStore(File(folder.root, "models"), two) { Long.MAX_VALUE / 2 }
+        assertEquals("large", store.recommended(12_000).id)
+        assertEquals("small", store.recommended(6_000).id)
+        assertEquals("small", store.recommended(3_000).id)
+        assertEquals("large", store.recommended(0).id) // Unknown memory.
+    }
+
+    @Test
     fun alteredOrUnknownFilesAreNeverKept() {
         val store = store()
         val altered = bytes.copyOf().also { it[0] = 'N'.code.toByte() }

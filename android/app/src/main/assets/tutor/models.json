@@ -5,7 +5,7 @@
     {
       "id": "gemma-4-e2b-it",
       "name": "Gemma 4 E2B",
-      "role": "default",
+      "role": "smaller",
       "fileName": "gemma-4-E2B-it.litertlm",
       "bytes": 2481831936,
       "sha256": "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
@@ -17,7 +17,7 @@
     {
       "id": "gemma-4-e4b-it",
       "name": "Gemma 4 E4B",
-      "role": "larger",
+      "role": "default",
       "fileName": "gemma-4-E4B-it.litertlm",
       "bytes": 3486040064,
       "sha256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",

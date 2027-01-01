@@ -56,6 +56,11 @@ class ModelStore(
     val catalog: ModelCatalog,
     private val freeBytes: () -> Long = { directory.apply { mkdirs() }.usableSpace },
 ) {
+    /** The most accurate model the phone's memory fits; the smallest when none does. */
+    fun recommended(totalMemoryMb: Long): ModelSpec =
+        catalog.models.filter { totalMemoryMb <= 0 || totalMemoryMb >= it.minimumRamMb }.maxByOrNull { it.bytes }
+            ?: catalog.models.minBy { it.bytes }
+
     fun installed(): List<InstalledModel> = catalog.models.mapNotNull { spec ->
         file(spec).takeIf { it.isFile && it.length() == spec.bytes }?.let { InstalledModel(spec, it) }
     }
