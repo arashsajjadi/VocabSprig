@@ -294,6 +294,13 @@ class SessionEngine(
         StartResult.Started(session.id)
     }
 
+    /** Words with a review or a later check waiting today: what a review session would ask about. */
+    suspend fun reviewsWaiting(): Int = lock.withLock {
+        val goal = store.activeGoal() ?: return 0
+        val input = planInput(goal, SessionRequest(reviewOnly = true))
+        Planner.recovery(input, Int.MAX_VALUE).mapTo(mutableSetOf()) { it.senseId }.size
+    }
+
     /** Describes a lesson before it starts. Nothing is saved, and starting it gives exactly this plan. */
     suspend fun preview(asked: SessionRequest): LessonPreview? = lock.withLock {
         val goal = store.activeGoal() ?: return null

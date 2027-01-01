@@ -181,9 +181,10 @@ object ReportEngine {
             states = history.states.filterKeys { view.has(it) && it !in context.unavailable },
             candidates = emptyList(),
         )
+        // One per word: reviews are counted in words everywhere.
         return Planner.recovery(input, Int.MAX_VALUE).mapNotNull { step ->
             step.senseId?.let { DuePrompt(it, step.type?.channel, context.topicOf[it]) }
-        }
+        }.distinctBy { it.senseId }
     }
 
     private fun focus(context: ReportContext, checks: List<Check>, due: List<DuePrompt>): Focus {

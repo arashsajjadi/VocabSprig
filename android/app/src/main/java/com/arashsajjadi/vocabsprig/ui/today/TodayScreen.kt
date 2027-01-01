@@ -212,7 +212,7 @@ private suspend fun load(graph: AppGraph): TodayData {
     val zone = StudyDay.zoneOf(graph.store.learner().zone)
     val dao = graph.learnerDatabase.dao()
     val open = graph.sessions.openSession()
-    val due = dao.dueCount(today)
+    val due = graph.sessions.reviewsWaiting()
     val beginner = states.values.none { it.instructedAtMs != null }
     val words = goal?.collectionIds?.takeIf(List<String>::isNotEmpty)
         ?.flatMapTo(mutableSetOf()) { graph.content.collectionSenseIds(it) }

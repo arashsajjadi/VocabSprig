@@ -17,7 +17,6 @@ import com.arashsajjadi.vocabsprig.data.content.TopicEntity
 import com.arashsajjadi.vocabsprig.learning.CUSTOM_PROFILE
 import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.learning.Skill
-import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.learning.TaskTag
 import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.LessonPreview
@@ -185,7 +184,6 @@ private suspend fun load(graph: AppGraph): LearnData {
     val topicsWithWords = graph.content.database().dao().allSenseTopics().filter { it.isPrimary }.map { it.topicId }.toSet()
     val open = graph.sessions.openSession()
     val states = graph.store.allSenseStates().values
-    val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
     val goal = graph.store.activeGoal()
     return LearnData(
         exam = goal?.let { examPractice(graph, it.profileId, it.taskTags, it.examName) },
@@ -193,7 +191,7 @@ private suspend fun load(graph: AppGraph): LearnData {
         collections = graph.content.collections(),
         open = open?.let { OpenSession(it.id, it.title) },
         next = if (open == null) graph.sessions.preview(SessionRequest()) else null,
-        due = graph.learnerDatabase.dao().dueCount(today),
+        due = graph.sessions.reviewsWaiting(),
         difficult = states.count { it.instructedAtMs != null && it.isDifficult },
         learned = states.any { it.instructedAtMs != null },
     )
