@@ -24,3 +24,44 @@ store listing using "VocabSprig" or `com.arashsajjadi.vocabsprig`. A search is n
   the build produces unsigned artifacts that are labelled as such. Debug keys are never used for release.
 - Source is published to <https://github.com/arashsajjadi/VocabSprig>. Publishing to Google Play or
   attaching a public binary release needs separate explicit approval from the owner.
+
+## Artifacts
+
+```sh
+cd android
+./gradlew :app:assembleRelease :app:bundleRelease
+```
+
+| File under `app/build/outputs/` | Use |
+|---|---|
+| `apk/release/app-release-unsigned.apk` | all processor types; sign before installing |
+| `bundle/release/app-release.aab` | Google Play, which delivers one processor type per phone |
+
+Record `sha256sum` of every file handed out.
+
+## Installing a test build
+
+A debug build installs directly: `adb install app/build/outputs/apk/debug/app-debug.apk`, or copy it to the
+phone and allow the file manager to install unknown apps. To test the release build without the owner's key,
+sign it with a throwaway key kept outside Git (`apksigner sign --ks test.jks app-release-unsigned.apk`) and
+never pass it on as a release.
+
+## Updates
+
+- Android installs an update only if it is signed with the same key as the installed app. Changing keys means
+  uninstalling, which deletes learning history, so learners need a backup first.
+- With Play App Signing, Google signs what Play delivers. Choose at enrolment whether Play uses the same app
+  signing key as builds shared directly; otherwise those installs cannot be updated by Play.
+- Every release increases `versionCode`.
+
+## Learner database
+
+Before anyone else has a build, the schema may change freely. From the first shared build on, every schema
+change needs a new Room version, a migration and a migration test against the exported schemas in
+`app/schemas/`. Destructive migration is never allowed.
+
+## Before sharing a build
+
+- Unit, smoke and device tests pass; results recorded in [test-results.md](test-results.md).
+- `android/app/src/main/assets` content, licences and [store checklist](store/checklist.md) reviewed.
+- Version, changelog and checksums updated.
