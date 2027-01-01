@@ -38,7 +38,10 @@ class TutorModule(
         ModelStore(File(directory, "models"), catalog, runtimeCache, totalMemoryMb = { conditions.totalMemoryMb() })
     }
     val coordinator: ResourceCoordinator get() = graph.coordinator
-    val state by lazy { TutorStateStore(File(directory, "state.json")) }
+    private val stateFile = File(directory, "state.json")
+    val state by lazy { TutorStateStore(stateFile) }
+    /** False until a model has been asked for or loaded, so that opening the app need not build the checker. */
+    val used: Boolean get() = stateFile.exists()
     private val loader by lazy { modelLoader ?: LiteRtLoader(runtimeCache) }
     private val context by lazy { ContextBuilder(prompts) }
     val threads by lazy { ThreadStore(graph.store, graph.clock) }

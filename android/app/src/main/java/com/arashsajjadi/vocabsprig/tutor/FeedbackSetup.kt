@@ -52,6 +52,7 @@ class FeedbackSetup(private val graph: AppGraph) {
         if (job?.isActive == true) return
         job = graph.scope.launch {
             val model = withContext(Dispatchers.IO) {
+                if (!graph.tutor.used) return@withContext null
                 // Reading the status records a load that closed the app, before anything loads it again.
                 graph.tutor.service.status()
                 val wanted = graph.tutor.state.read().wanted ?: return@withContext null
