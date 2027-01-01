@@ -67,6 +67,47 @@ class OptimiserTest {
         assertTrue(outcome.tuning.complete)
         assertEquals("Hello! Write me a sentence.", outcome.tuning.greeting)
         assertEquals(outcome.tuning, state.read().tuning)
+        assertEquals(500L, outcome.tuning.measurements.first { it.compute == Compute.GPU }.firstTokenMs)
+    }
+
+    @Test
+    fun speculativeDecodingIsKeptOnlyWhenItIsClearlyFaster() = runTest {
+        val optimiser = optimiser()
+        var on = 600L
+        loader.reply = { settings, prompt, _ ->
+            flow {
+                delay(
+                    when {
+                        settings.compute == Compute.CPU -> 3_000
+                        settings.speculative == Speculative.ON -> on
+                        settings.speculative == Speculative.ADAPTIVE -> 800
+                        else -> 1_000
+                    },
+                )
+                emit(correctReply(prompt.message))
+            }
+        }
+        val faster = optimiser.run(model) {} as OptimiseOutcome.Done
+        assertEquals(ModelSettings(Compute.GPU, speculative = Speculative.ON), faster.tuning.settings)
+        assertTrue(loader.loads.none { it.compute == Compute.CPU && it.speculative != Speculative.OFF })
+        on = 950
+        val close = optimiser.run(model) {} as OptimiseOutcome.Done
+        assertEquals(Speculative.ADAPTIVE, close.tuning.speculative)
+    }
+
+    @Test
+    fun aCrashWithSpeculativeDecodingKeepsPlainDecoding() = runTest {
+        val optimiser = optimiser()
+        replyByProcessor(gpuMs = 100, cpuMs = 900)
+        state.update { it.copy(loading = Setup(model.spec.sha256, Compute.GPU, speculative = true)) }
+        state.recover()
+        val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
+        assertEquals(ModelSettings(Compute.GPU), outcome.tuning.settings)
+        assertTrue(loader.loads.none { it.speculative != Speculative.OFF })
+        assertEquals(
+            listOf(Speculative.ON, Speculative.ADAPTIVE),
+            outcome.tuning.measurements.filter { it.failure == Optimiser.SKIPPED_AFTER_CRASH }.map { it.speculative },
+        )
     }
 
     @Test
@@ -91,9 +132,9 @@ class OptimiserTest {
     fun aProcessorThatCrashedWhileLoadingIsSkippedUntilARetest() = runTest {
         val optimiser = optimiser()
         replyByProcessor(gpuMs = 100, cpuMs = 900)
-        state.update { it.copy(loading = Compute.GPU) }
+        state.update { it.copy(loading = Setup(model.spec.sha256, Compute.GPU, speculative = false)) }
         state.recover()
-        assertEquals(setOf(Compute.GPU), state.read().unsafe)
+        assertEquals(setOf(Setup(model.spec.sha256, Compute.GPU, speculative = false)), state.read().unsafe)
         val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
         assertEquals(Compute.CPU, outcome.tuning.compute)
         assertTrue(loader.loads.none { it.compute == Compute.GPU })
@@ -120,7 +161,8 @@ class OptimiserTest {
     fun whenEveryProcessorClosedTheAppTestingTriesThemAllAgain() = runTest {
         val optimiser = optimiser()
         replyByProcessor(gpuMs = 100, cpuMs = 900)
-        state.update { it.copy(unsafe = setOf(Compute.GPU, Compute.CPU)) }
+        val sha = model.spec.sha256
+        state.update { it.copy(unsafe = setOf(Setup(sha, Compute.GPU, false), Setup(sha, Compute.CPU, false))) }
         val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
         assertEquals(Compute.GPU, outcome.tuning.compute)
         assertTrue(state.read().unsafe.isEmpty())
@@ -143,7 +185,7 @@ class OptimiserTest {
         replyByProcessor(gpuMs = 1_000, cpuMs = 1_050)
         val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
         assertEquals(Compute.CPU, outcome.tuning.compute)
-        assertTrue(outcome.tuning.measurements.all { it.total == 5 })
+        assertTrue(outcome.tuning.measurements.filter { it.speculative == Speculative.OFF }.all { it.total == 5 })
     }
 
     @Test
@@ -161,7 +203,8 @@ class OptimiserTest {
         val optimiser = optimiser(budgetMs = 1_000)
         replyByProcessor(gpuMs = 100, cpuMs = 900)
         val outcome = optimiser.run(model, extended = true) {} as OptimiseOutcome.Done
-        assertEquals(listOf(null, 4, 6), outcome.tuning.measurements.map { it.threads })
+        val plain = outcome.tuning.measurements.filter { it.speculative == Speculative.OFF }
+        assertEquals(listOf(null, 4, 6), plain.map { it.threads })
         assertTrue(outcome.tuning.complete)
     }
 

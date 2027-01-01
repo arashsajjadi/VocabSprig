@@ -5,7 +5,10 @@ import java.io.File
 
 enum class Compute { GPU, CPU }
 
-data class ModelSettings(val compute: Compute, val threads: Int? = null)
+/** Multi-token prediction with the drafter inside Gemma 4 files: it changes speed and memory, not the answer. */
+enum class Speculative { OFF, ON, ADAPTIVE }
+
+data class ModelSettings(val compute: Compute, val threads: Int? = null, val speculative: Speculative = Speculative.OFF)
 
 /** Identifies a loaded model, so the same setup is reused instead of loaded twice. */
 data class ModelKey(val sha256: String, val settings: ModelSettings)

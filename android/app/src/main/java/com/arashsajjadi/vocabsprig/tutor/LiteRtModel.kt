@@ -10,6 +10,8 @@ import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.ResponseFormat
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingMode
 import com.google.ai.edge.litertlm.ThinkingConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -38,6 +40,11 @@ fun openLiteRtModel(path: String, settings: ModelSettings, cacheDir: String): Lo
             backend = backend,
             maxNumTokens = ContextBuilder.WINDOW_TOKENS,
             cacheDir = cacheDir,
+            speculativeDecodingConfig = when (settings.speculative) {
+                Speculative.OFF -> null // The runtime's default.
+                Speculative.ON -> SpeculativeDecodingConfig(SpeculativeDecodingMode.ON)
+                Speculative.ADAPTIVE -> SpeculativeDecodingConfig(SpeculativeDecodingMode.ADAPTIVE)
+            },
         ),
     )
     try {

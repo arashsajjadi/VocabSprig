@@ -33,7 +33,7 @@ class TutorServiceTest {
         supported: Boolean = true,
         secondLook: Boolean? = null,
         store: ModelStore = models,
-        deferReason: (Boolean) -> String? = { null },
+        deferReason: (Long?) -> String? = { null },
     ): TutorService {
         val prompts = PromptRegistry(File("src/main/assets/tutor/prompts.json").readText())
         val coordinator = ResourceCoordinator(backgroundScope, closing = StandardTestDispatcher(testScheduler))
@@ -107,9 +107,25 @@ class TutorServiceTest {
         state.update { it.copy(preferCpu = true) }
         assertEquals(Compute.CPU, (service.status() as TutorStatus.Ready).settings.compute)
         // A processor the app closed on is not used until tested again.
-        state.update { it.copy(tuning = null, preferCpu = false, unsafe = setOf(Compute.CPU)) }
+        val sha = FakeModelFiles.catalog.models.single().sha256
+        state.update { it.copy(tuning = null, preferCpu = false, unsafe = setOf(Setup(sha, Compute.CPU, false))) }
         assertEquals(TutorStatus.Stopped, service.status())
         assertEquals(Assessment.Unavailable, service.assess(request("Trees mitigate heat."), target))
+    }
+
+    @Test
+    fun aModelThatFailedToLoadIsNotTriedAgainUntilItIsTested() = runTest {
+        install()
+        loader.failLoad = setOf(Compute.CPU)
+        val service = service()
+        val error = runCatching { service.assess(request("Trees mitigate heat."), target) }.exceptionOrNull()
+        assertTrue("$error", error is TutorDeferred)
+        assertTrue(runCatching { service.assess(request("Trees mitigate heat."), target) }.exceptionOrNull() is TutorDeferred)
+        assertEquals(1, loader.loads.size)
+        loader.failLoad = emptySet()
+        loader.answer(record())
+        service.forgetFailedLoad()
+        assertTrue(service.assess(request("Trees mitigate heat."), target) is Assessment.Judged)
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Debug
 import android.os.PowerManager
 import android.os.SystemClock
 import com.arashsajjadi.vocabsprig.AppGraph
@@ -64,7 +65,7 @@ class AndroidConditions(private val context: Context) : DeviceConditions {
     override fun deferReason(): String? = when {
         power.isPowerSaveMode -> "Battery saver is on. Turn it off or try later."
         severeHeat() -> "The phone is warm. Let it cool down and try again."
-        memory().lowMemory -> "Memory is low right now. Close other apps and try again."
+        memory().lowMemory -> LOW_MEMORY
         lowBattery() -> "The battery is low. Charge the phone, then test."
         else -> null
     }
@@ -74,10 +75,15 @@ class AndroidConditions(private val context: Context) : DeviceConditions {
         return !battery.isCharging && battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 1 until LOW_BATTERY
     }
 
-    override fun checkDeferReason(loading: Boolean): String? = when {
+    override fun checkDeferReason(loadingBytes: Long?): String? = when {
         severeHeat() -> "The phone is too warm to check sentences now. Let it cool down, then try again."
-        loading && memory().lowMemory -> "Memory is low right now. Close other apps and try again."
+        loadingBytes != null && shortOfMemory(loadingBytes) -> LOW_MEMORY
         else -> null
+    }
+
+    /** Already low, or without room for half the model's weights above the system's own threshold. */
+    private fun shortOfMemory(modelBytes: Long): Boolean = memory().let {
+        it.lowMemory || it.availMem > 0 && it.availMem - it.threshold < modelBytes / 2
     }
 
     override fun severeHeat(): Boolean =
@@ -89,11 +95,24 @@ class AndroidConditions(private val context: Context) : DeviceConditions {
 
     override fun totalMemoryMb(): Long = memory().totalMem / (1024 * 1024)
 
+    override fun availableMemoryMb(): Long = memory().availMem / (1024 * 1024)
+
+    override fun warm(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            power.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
+
+    override fun appMemoryMb(): Int? {
+        val info = Debug.MemoryInfo()
+        Debug.getMemoryInfo(info)
+        return info.totalPss.takeIf { it > 0 }?.let { it / 1024 }
+    }
+
     private fun memory() = ActivityManager.MemoryInfo().also {
         context.getSystemService(ActivityManager::class.java).getMemoryInfo(it)
     }
 
     private companion object {
         const val LOW_BATTERY = 15
+        const val LOW_MEMORY = "Not enough memory is free right now. Close other apps and try again."
     }
 }

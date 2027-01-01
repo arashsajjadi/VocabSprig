@@ -14,12 +14,17 @@ data class Measurement(
     val correct: Int = 0,
     val total: Int = 0,
     val failure: String? = null,
+    val speculative: Speculative = Speculative.OFF,
+    /** Median time to the first piece of an answer. */
+    val firstTokenMs: Long? = null,
+    /** The app's memory with the model loaded, including what the system counts for its graphics buffers. */
+    val memoryMb: Int? = null,
 ) {
     val usable: Boolean get() = failure == null && medianMs != null && total > 0 && correct == total
 }
 
 /** Raised whenever what a test measures or how it chooses changes, so old results are measured again. */
-const val TUNING_POLICY = 2
+const val TUNING_POLICY = 3
 
 /** The chosen setup, valid only for this model file, runtime, system version and testing policy. */
 @Serializable
@@ -38,15 +43,27 @@ data class Tuning(
     /** A short greeting the chosen setup really produced. */
     val greeting: String? = null,
     val policy: Int = 0,
-)
+    val speculative: Speculative = Speculative.OFF,
+    /** The phone got warm while testing, so later checks may be slower than measured. */
+    val warmed: Boolean = false,
+) {
+    val settings: ModelSettings get() = ModelSettings(compute, threads, speculative)
+}
+
+/** One way of loading one model, to remember which ones closed the app. */
+@Serializable
+data class Setup(val modelSha: String, val compute: Compute, val speculative: Boolean) {
+    constructor(modelSha: String, settings: ModelSettings) :
+        this(modelSha, settings.compute, settings.speculative != Speculative.OFF)
+}
 
 /** Device-local state. It is never synced or backed up. */
 @Serializable
 data class TutorDeviceState(
     val tuning: Tuning? = null,
-    /** Set while a backend is being loaded; still set at start-up means the app died while loading it. */
-    val loading: Compute? = null,
-    val unsafe: Set<Compute> = emptySet(),
+    /** Set while a model is being loaded; still set at start-up means the app died while loading it. */
+    val loading: Setup? = null,
+    val unsafe: Set<Setup> = emptySet(),
     /** The learner asked for the main processor, whatever the test chose. */
     val preferCpu: Boolean = false,
     /** Tests run so far, so that their order can alternate. */
@@ -72,10 +89,12 @@ class TutorStateStore(private val file: File) {
         cached = next
     }
 
-    /** After a crash while loading, that backend is avoided until the learner asks to test again. */
+    /** After a crash while loading, that setup is avoided until the learner asks to test again. */
     fun recover() {
-        val state = read()
-        val crashed = state.loading ?: return
-        update { it.copy(loading = null, unsafe = it.unsafe + crashed, tuning = it.tuning?.takeIf { t -> t.compute != crashed }) }
+        val crashed = read().loading ?: return
+        update {
+            val tuning = it.tuning?.takeIf { t -> Setup(t.modelSha, t.settings) != crashed }
+            it.copy(loading = null, unsafe = it.unsafe + crashed, tuning = tuning)
+        }
     }
 }

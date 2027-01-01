@@ -15,6 +15,10 @@ import org.robolectric.Shadows.shadowOf
 /** A12: when the real phone is saving power, hot, short of memory or nearly flat, work waits. */
 @RunWith(RobolectricTestRunner::class)
 class AndroidConditionsTest {
+    private companion object {
+        const val GIGABYTE = 1L shl 30
+    }
+
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val conditions = AndroidConditions(app)
     private val power = app.getSystemService(PowerManager::class.java)
@@ -35,16 +39,22 @@ class AndroidConditionsTest {
     fun heatPowerSavingMemoryAndBatteryDeferWork() {
         charge(80, charging = false)
         assertNull(conditions.deferReason())
-        assertNull(conditions.checkDeferReason(loading = true))
+        assertNull(conditions.checkDeferReason(loadingBytes = GIGABYTE))
+
+        // A model needs room for half its weights above the system's low-memory threshold.
+        shadowOf(activity).setMemoryInfo(ActivityManager.MemoryInfo().apply { availMem = GIGABYTE; threshold = GIGABYTE / 2 })
+        startsWith("Not enough memory", conditions.checkDeferReason(loadingBytes = 2 * GIGABYTE))
+        assertNull(conditions.checkDeferReason(loadingBytes = GIGABYTE / 2))
+        assertNull("a model already loaded keeps working", conditions.checkDeferReason(loadingBytes = null))
+        lowMemory(false)
 
         shadowOf(power).setIsPowerSaveMode(true)
         startsWith("Battery saver", conditions.deferReason())
         shadowOf(power).setIsPowerSaveMode(false)
 
         lowMemory(true)
-        startsWith("Memory is low", conditions.deferReason())
-        startsWith("Memory is low", conditions.checkDeferReason(loading = true))
-        assertNull("a model already loaded keeps working", conditions.checkDeferReason(loading = false))
+        startsWith("Not enough memory", conditions.deferReason())
+        startsWith("Not enough memory", conditions.checkDeferReason(loadingBytes = 1))
         lowMemory(false)
 
         charge(5, charging = false)
@@ -54,6 +64,6 @@ class AndroidConditionsTest {
 
         shadowOf(power).setCurrentThermalStatus(PowerManager.THERMAL_STATUS_SEVERE)
         startsWith("The phone is warm", conditions.deferReason())
-        startsWith("The phone is too warm", conditions.checkDeferReason(loading = false))
+        startsWith("The phone is too warm", conditions.checkDeferReason(loadingBytes = null))
     }
 }
