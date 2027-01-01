@@ -44,7 +44,11 @@ fun StudyCard(
             Secondary(listOfNotNull(item.reason.label(), detail.topics.firstOrNull()?.title).joinToString(" · "))
             SenseHeader(sense)
             if (canSpeak) {
-                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
                     SecondaryButton("Play", onClick = { model.speak(sense.lemma, word = sense) }, modifier = Modifier.weight(1f))
                     SecondaryButton("Play slowly", onClick = { model.speak(sense.lemma, slow = true, word = sense) },
                         modifier = Modifier.weight(1f))
@@ -68,7 +72,11 @@ fun StudyCard(
                 // Authored synonym lists include loose neighbours, so the label does not promise equivalence.
                 if (detail.synonyms.isNotEmpty()) Secondary("Related: ${detail.synonyms.joinToString()}")
             }
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
                 SecondaryButton(if (item.saved) "Saved ✓" else "Save", onClick = { model.save(sense.id, !item.saved) })
                 val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 1 || sense.usageNote != null ||
                     detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
