@@ -21,8 +21,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Build numbers increase for every distributed build; see docs/RELEASE.md.
-        versionCode = 1
-        versionName = "0.1.0-alpha.1"
+        versionCode = 2
+        versionName = "0.1.0-alpha.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
