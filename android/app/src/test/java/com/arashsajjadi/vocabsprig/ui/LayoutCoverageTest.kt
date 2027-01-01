@@ -137,18 +137,33 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             rule.onAllNodes(result).onFirst().performClick()
             await("Practise this word")
             check("word")
+            open("Practise saying it", title = "Say it")
             back()
 
             click("Progress")
             await("Retained words")
             check("progress")
+            // Wide windows show the details beside the summary instead.
+            if (exists(hasText("Details") and hasClickAction())) open("Details", title = "Details")
+            open("Habits and milestones", title = "Habits and milestones")
             click("Today")
             rule.waitUntil("the settings button", TIMEOUT_MS) { exists(hasContentDescription("Settings")) }
             rule.onAllNodes(hasContentDescription("Settings") and hasClickAction()).onFirst().performClick()
             await("About VocabSprig")
             check("settings")
+            for ((row, title) in SETTINGS_PAGES) open(row, title)
         }
         assertTrue("$name:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    /** Opens a screen from a row or button, checks it, and comes back. */
+    private fun open(row: String, title: String) {
+        val button = hasText(row) and hasClickAction()
+        click(row)
+        rule.waitUntil("“$title” opens", TIMEOUT_MS) { exists(hasText(title)) && !exists(button) }
+        check(title.lowercase())
+        back()
+        rule.waitUntil("“$row” is back", TIMEOUT_MS) { exists(button) }
     }
 
     private fun check(screen: String) {
@@ -198,7 +213,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             if (cut || (truncated && !preview)) report("clipped text “${result.layoutInput.text.text.take(60)}”")
             val text = result.layoutInput.text.text
             val broken = (0 until result.lineCount - 1).map { result.getLineEnd(it) }.any { end ->
-                end in 1 until text.length && text[end - 1].isLetter() && text[end].isLetter()
+                end in 1 until text.length && text[end - 1].isLetter() && text[end].isLetter() && !inAddress(text, end)
             }
             if (broken) report("word broken across lines in “${text.take(60)}”")
             val right = node.positionInRoot.x + node.size.width
@@ -211,6 +226,13 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             File(folder, "%02d-%s.png".format(++shot, screen.replace(' ', '-'))).outputStream()
                 .use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
+    }
+
+    /** A web address or a file name has no words to keep whole; a long one has to wrap somewhere. */
+    private fun inAddress(text: String, at: Int): Boolean {
+        val start = text.lastIndexOfAny(charArrayOf(' ', '\n'), at - 1) + 1
+        val end = text.indexOfAny(charArrayOf(' ', '\n'), at).takeIf { it >= 0 } ?: text.length
+        return FILE_OR_ADDRESS.containsMatchIn(text.substring(start, end))
     }
 
     private fun SemanticsNode.fullyShown(): Boolean {
@@ -235,6 +257,17 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
 
     companion object {
         private const val TIMEOUT_MS = 30_000L
+        private val FILE_OR_ADDRESS = Regex("://|\\.(tar\\.bz2|onnx|litertlm)\\b")
+
+        private val SETTINGS_PAGES = listOf(
+            "Goal and plan" to "Goal",
+            "Devices and sync" to "Devices and sync",
+            "Backup and erase" to "Backup and erase",
+            "Voices and speech" to "Voices and speech",
+            "Checker model" to "Sentence checker",
+            "About VocabSprig" to "About",
+            "Third-party notices" to "Third-party notices",
+        )
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

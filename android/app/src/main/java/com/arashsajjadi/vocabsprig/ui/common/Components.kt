@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -211,12 +212,12 @@ fun NavRow(label: String, onClick: () -> Unit, detail: String? = null) {
     }
 }
 
+/** Label and value on one line; a value too long for the rest of the line moves to its own. */
 @Composable
 fun ValueRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xxs), horizontalArrangement = Arrangement.SpaceBetween) {
-        Secondary(label, Modifier.weight(1f).padding(end = Spacing.xs))
-        Spacer(Modifier.height(0.dp))
-        Text(value, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.End)
+    FlowRow(Modifier.fillMaxWidth().padding(vertical = Spacing.xxs), horizontalArrangement = Arrangement.SpaceBetween) {
+        Secondary(label, Modifier.padding(end = Spacing.xs))
+        Text(value, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
