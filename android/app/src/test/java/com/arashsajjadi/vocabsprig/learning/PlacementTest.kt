@@ -115,6 +115,22 @@ class PlacementTest {
     }
 
     @Test
+    fun aBandThatWasMostlySkippedIsNotPassed() {
+        fun TierProbe.times(count: Int, outcome: ProbeOutcome, band: Int) =
+            (1..count).fold(this) { probe, i -> probe.record(outcome, band, "$band-$outcome-$i") }
+
+        // Two right in band 5 out of seven asked: only the two the learner knew were answered.
+        val probe = TierProbe().times(4, ProbeOutcome.CORRECT, 3)
+            .times(2, ProbeOutcome.CORRECT, 5).times(5, ProbeOutcome.SKIPPED, 5)
+        assertEquals(3, probe.suggestedBand())
+        // A band marked mostly as guesses is no better known.
+        assertEquals(3, probe.times(3, ProbeOutcome.CORRECT, 4).times(4, ProbeOutcome.GUESSED, 4).suggestedBand())
+        val skippedEverywhere = TierProbe().times(6, ProbeOutcome.CORRECT, 4).times(7, ProbeOutcome.SKIPPED, 4)
+        assertNull("no band can be judged", skippedEverywhere.suggestedBand())
+        assertEquals("half answered is enough", 4, skippedEverywhere.times(1, ProbeOutcome.CORRECT, 4).suggestedBand())
+    }
+
+    @Test
     fun theSuggestionIsTheHardestBandPassedElseTheEasiest() {
         val probe = TierProbe(history = listOf(2 to true, 2 to true, 3 to true, 3 to true, 4 to true, 4 to true, 4 to false, 5 to true))
         assertEquals("one answer in band 5 is not enough", 4, probe.suggestedBand())

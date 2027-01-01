@@ -102,6 +102,8 @@ data class TierProbe(
     val guessed: Int = 0,
     val skipped: Int = 0,
     val assisted: Int = 0,
+    /** Bands of the questions that counted neither way: skipped, marked as a guess or aided. */
+    val unscored: List<Int> = emptyList(),
     /** Topics of the scored answers. */
     val domains: Set<String> = emptySet(),
     /** No unmet word was left to ask, so the check is shorter than usual. */
@@ -122,10 +124,11 @@ data class TierProbe(
     /** Adds one closed question about a word of [band] and [domain]. */
     fun record(outcome: ProbeOutcome, band: Int, domain: String): TierProbe {
         val next = copy(answered = answered + 1)
+        val uncounted = next.copy(unscored = unscored + band)
         return when (outcome) {
-            ProbeOutcome.SKIPPED -> next.copy(skipped = skipped + 1)
-            ProbeOutcome.GUESSED -> next.copy(guessed = guessed + 1)
-            ProbeOutcome.ASSISTED -> next.copy(assisted = assisted + 1)
+            ProbeOutcome.SKIPPED -> uncounted.copy(skipped = skipped + 1)
+            ProbeOutcome.GUESSED -> uncounted.copy(guessed = guessed + 1)
+            ProbeOutcome.ASSISTED -> uncounted.copy(assisted = assisted + 1)
             ProbeOutcome.CORRECT -> next.scored(true, band, domain)
             ProbeOutcome.WRONG -> next.scored(false, band, domain)
             ProbeOutcome.DONT_KNOW -> next.scored(false, band, domain).copy(unknown = unknown + 1)
@@ -149,13 +152,18 @@ data class TierProbe(
 
     /**
      * The band to start lessons at: the highest with at least two answers, and half of them, correct, else the
-     * easiest band screened. Null with fewer than [MIN_SCORED] scored answers, which is too little to change
-     * anything: all skips, an early stop or one lucky pick leave the earlier setting alone.
+     * easiest band screened. A band is judged only when at least half of its questions counted, since answering
+     * only the words one knows says nothing about the rest. Null with fewer than [MIN_SCORED] scored answers or
+     * no band to judge, which is too little to change anything: all skips, an early stop or one lucky pick
+     * leave the earlier setting alone.
      */
     fun suggestedBand(): Int? {
         if (history.size < MIN_SCORED) return null
-        val passed = history.groupBy({ it.first }, { it.second })
-            .filterValues { results -> results.count { it }.let { it >= 2 && it * 2 >= results.size } }
+        val uncounted = unscored.groupingBy { it }.eachCount()
+        val judged = history.groupBy({ it.first }, { it.second })
+            .filter { (band, results) -> results.size >= (uncounted[band] ?: 0) }
+        if (judged.isEmpty()) return null
+        val passed = judged.filterValues { results -> results.count { it }.let { it >= 2 && it * 2 >= results.size } }
         return passed.keys.maxOrNull() ?: MIN_BAND
     }
 
