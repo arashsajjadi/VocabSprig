@@ -2,6 +2,29 @@
 
 Versions follow [SemVer](https://semver.org/). Dates are ISO 8601.
 
+## 0.1.0-alpha.2 (2027-01-01)
+
+A pre-release on GitHub. It installs over 0.1.0-alpha.1 and keeps your progress.
+
+- Lessons teach before they ask. A new word is shown on its card, picked out, recalled with the choices in
+  view, used, and typed alone at the end. A word can first be checked with one definition, four words and
+  "I don't know"; picking it counts only as provisional recognition until it is recalled later. Five new words
+  a day by default.
+- Setup is a goal and a plan with sensible defaults, then **Start learning**; checking your level is optional.
+- Learn puts sentence practice, sentence building and pronunciation practice one tap away, and groups exam
+  tasks by skill.
+- Sentence feedback checks your own sentence for grammar, meaning, collocation, register and naturalness,
+  and says when it is unsure. When your sentence is correct but uses the word as the wrong part of speech, it
+  can show a rewrite that has been checked again. The follow-up chat is gone.
+- Models and voices download inside the app, with progress, cancel and resume; each file is checked byte for
+  byte and each model tested on the phone before use. The app now asks for the internet for this only.
+- Settings has six rows. Colours and text sizes are easier to read.
+- Progress invites a first lesson until there is something to show, counts words you used correctly in your
+  own sentences, and says when a week-later check has no unused question left.
+- Library can filter by level.
+- Content: an audit fixed meaning choices that gave themselves away by their style, accepts words that share a
+  definition, and withholds one misleading entry (6,324 meanings, 128,053 exercises of 28 types).
+
 ## 0.1.0-alpha.1 (2027-01-01)
 
 First public alpha, a pre-release on GitHub. Not published to any app store.

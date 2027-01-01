@@ -7,14 +7,14 @@ need, produce language of your own, find out exactly what to improve, and check 
 
 Created by Arash Sajjadi. Original concept, product direction and project ownership by Arash Sajjadi.
 
-> Status: `0.1.0-alpha.1`. An alpha: not on any app store and not yet tested on a physical phone. What passed
+> Status: `0.1.0-alpha.2`. An alpha: not on any app store and not yet tested on a physical phone. What passed
 > and what did not is in the [acceptance ledger](docs/ACCEPTANCE.md) and [known limitations](docs/limitations.md).
 
 ## What it does
 
-- 6,325 word meanings with 121,893 exercises of 27 types, with goals for CELPIP, IELTS, TOEFL, the Duolingo
+- 6,324 word meanings with 128,053 exercises of 28 types, with goals for CELPIP, IELTS, TOEFL, the Duolingo
   English Test, PTE, Cambridge B2–C2, the Oxford Test of English, general English or a custom goal with your
-  own exam name and task kinds. 1,570 meanings were written for the app; 4,755 more are machine-written
+  own exam name and task kinds. 1,570 meanings were written for the app; 4,754 more are machine-written
   for Open English WordNet meanings and accepted by a second model and automated rules,
   [not reviewed by a person](docs/VOCABULARY.md#writing-and-accepting-entries).
 - A short adaptive check, FSRS-6 spaced review, a delayed check a week after first learning, and progress
@@ -38,14 +38,19 @@ learn is sent anywhere. Moving your history between devices is something you sta
 ## Install
 
 1. On an Android 8 or newer phone, download
-   [VocabSprig-0.1.0-alpha.1.apk](https://github.com/arashsajjadi/VocabSprig/releases/download/v0.1.0-alpha.1/VocabSprig-0.1.0-alpha.1.apk)
-   (a pre-release; see the [release page](https://github.com/arashsajjadi/VocabSprig/releases/tag/v0.1.0-alpha.1)
-   for its checksum and known limits), open it and allow your browser or file manager to install it.
-2. Set a goal and start. Everything needed to study is inside the app.
-3. Optional, in Settings: a voice and speech packs (from about 20 MB), and a sentence-checker model (12B
-   6.9 GB, E4B 3.5 GB, E2B 2.5 GB, from its publisher under its terms). The download button opens the exact
-   file in your browser; then choose it in the app. The app checks every byte, tests the model on your phone to
-   pick the processor and settings, and keeps a model you already use until the new one passes.
+   [VocabSprig-0.1.0-alpha.2.apk](https://github.com/arashsajjadi/VocabSprig/releases/download/v0.1.0-alpha.2/VocabSprig-0.1.0-alpha.2.apk)
+   (a pre-release; the [release page](https://github.com/arashsajjadi/VocabSprig/releases/tag/v0.1.0-alpha.2)
+   gives its checksum and known limits), open it and allow your browser or file manager to install it.
+2. Choose a goal and press **Start learning**. Everything needed to study is inside the app and works in
+   airplane mode.
+3. Optional: Settings → Sentence feedback downloads Light (2.5 GB) or Balanced (3.5 GB); voices and speech
+   recognisers (about 20 to 110 MB each) are offered where you first need them. Use Wi-Fi for large files.
+
+**Upgrading from 0.1.0-alpha.1:** install the new APK over the old app; don't uninstall, which would erase your
+progress. Model files added by hand before stay in use.
+
+The APK is signed with certificate SHA-256
+`1785080d63fc91e0dc6fcb1d2f425c7098103440862960d7d1dd2966a8f0c0a6`.
 
 ## Build and test
 
