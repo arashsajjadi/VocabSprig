@@ -96,6 +96,7 @@ fun ModelScreen(graph: AppGraph) {
         }
 
         val installed = ui.installed.firstOrNull()
+        val compatibility = ui.models.firstOrNull { it.role == "compatibility" }
         if (installed != null) {
             SectionTitle("Installed")
             Panel {
@@ -104,15 +105,25 @@ fun ModelScreen(graph: AppGraph) {
                 ValueRow("Revision", installed.spec.revision.take(8))
                 ui.compute?.let { ValueRow("Set to use", ModelViewModel.processor(it).replaceFirstChar(Char::uppercase)) }
             }
-            val tuning = ui.tuning?.takeIf { it.modelSha == installed.spec.sha256 }
-            if (tuning == null) {
+            val spec = installed.spec
+            val tuning = ui.tuning?.takeIf { it.modelSha == spec.sha256 }
+            if (!spec.fits(ui.totalMemoryMb)) {
+                Secondary(
+                    "This phone doesn't have enough memory for ${spec.name}, so it isn't used." +
+                        compatibility?.let { " Add ${it.name} instead." }.orEmpty(),
+                )
+            } else if (tuning == null) {
                 PrimaryButton("Optimise this device", { model.optimise(retest = false) }, enabled = !ui.busy)
                 Secondary("Tries the graphics and main processors with short test sentences and keeps what works best.")
+                if (spec.highEnd) Secondary("${spec.name} is used only after it passes this test.")
                 if (ui.offerLonger) {
                     SecondaryButton("Test with more time", { model.optimise(retest = false, extended = true) }, enabled = !ui.busy)
                 }
             } else {
                 Results(tuning)
+                if (spec.highEnd && tuning.medianMs > SLOW_ANSWER_MS && compatibility != null) {
+                    Secondary("Checks take a while with this model here. ${compatibility.name} is much quicker.")
+                }
                 if (!tuning.complete) {
                     SecondaryButton("Test again with more time", { model.optimise(retest = true, extended = true) }, enabled = !ui.busy)
                 }
@@ -126,7 +137,9 @@ fun ModelScreen(graph: AppGraph) {
             }
             if (ui.preferCpu) {
                 LinkButton("Let the app choose the processor", { model.useCpu(false) })
-            } else if (ui.compute == Compute.GPU) {
+            } else if (ui.compute == Compute.GPU &&
+                (!spec.highEnd || tuning?.measurements?.any { it.compute == Compute.CPU && it.usable } == true)
+            ) {
                 LinkButton("Use the main processor instead", { model.useCpu(true) })
             }
             LinkButton("Remove model", { removing = installed.spec.id })
@@ -164,7 +177,9 @@ private fun Accepted(spec: ModelSpec, totalMemoryMb: Long, recommended: Boolean)
         Text(spec.name + if (recommended) " (recommended for this phone)" else "", style = MaterialTheme.typography.titleMedium)
         ValueRow("Size", ModelViewModel.gigabytes(spec.bytes))
         ValueRow("Licence", spec.licence)
-        if (totalMemoryMb in 1 until spec.minimumRamMb) {
+        if (!spec.fits(totalMemoryMb)) {
+            Secondary("Needs a phone with ${spec.memoryGb} GB of memory.")
+        } else if (totalMemoryMb in 1 until spec.minimumRamMb) {
             Secondary("This phone has about ${"%.0f".format(totalMemoryMb / 1024.0)} GB of memory, which may be too little.")
         }
         SelectionContainer {
@@ -196,6 +211,9 @@ private fun Results(tuning: Tuning) {
 }
 
 private fun seconds(ms: Long): String = "%.1f s".format(ms / 1000.0)
+
+/** Above this typical test answer, a high-end model makes a learner wait longer than is comfortable. */
+private const val SLOW_ANSWER_MS = 15_000L
 
 @Composable
 private fun KeepScreenOn() {

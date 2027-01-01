@@ -3,6 +3,33 @@
   "runtime": "LiteRT-LM 0.21.0",
   "models": [
     {
+      "id": "gemma-4-12b-it",
+      "name": "Gemma 4 12B",
+      "role": "primary",
+      "fileName": "gemma-4-12B-it.litertlm",
+      "bytes": 6883278368,
+      "sha256": "58fd31b778ca2c21c80d634fb34fc5a89d11d563a38dfd3cbf1b40dbf252a8b6",
+      "revision": "df3ff553432f708b7a32cf47246e275a5a7274a8",
+      "licence": "Apache-2.0",
+      "source": "https://huggingface.co/litert-community/gemma-4-12B-it-litert-lm",
+      "minimumRamMb": 14500,
+      "secondLook": true,
+      "highEnd": true
+    },
+    {
+      "id": "gemma-4-e4b-it",
+      "name": "Gemma 4 E4B",
+      "role": "compatibility",
+      "fileName": "gemma-4-E4B-it.litertlm",
+      "bytes": 3486040064,
+      "sha256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
+      "revision": "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
+      "licence": "Apache-2.0",
+      "source": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm",
+      "minimumRamMb": 7500,
+      "secondLook": true
+    },
+    {
       "id": "gemma-4-e2b-it",
       "name": "Gemma 4 E2B",
       "role": "smaller",
@@ -13,19 +40,6 @@
       "licence": "Apache-2.0",
       "source": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm",
       "minimumRamMb": 5500
-    },
-    {
-      "id": "gemma-4-e4b-it",
-      "name": "Gemma 4 E4B",
-      "role": "default",
-      "fileName": "gemma-4-E4B-it.litertlm",
-      "bytes": 3486040064,
-      "sha256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
-      "revision": "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
-      "licence": "Apache-2.0",
-      "source": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm",
-      "minimumRamMb": 7500,
-      "secondLook": true
     }
   ]
 }

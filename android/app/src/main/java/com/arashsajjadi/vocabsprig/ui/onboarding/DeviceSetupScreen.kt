@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
-import com.arashsajjadi.vocabsprig.tutor.AndroidConditions
 import com.arashsajjadi.vocabsprig.tutor.TutorStatus
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
@@ -50,7 +49,7 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
     }
     val modelSize by produceState<Long?>(null) {
         value = withContext(Dispatchers.IO) {
-            val memory = (graph.tutor.conditions as? AndroidConditions)?.totalMemoryMb() ?: 0
+            val memory = graph.tutor.conditions.totalMemoryMb()
             graph.tutor.models.recommended(memory).bytes
         }
     }
@@ -98,6 +97,8 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
                 is TutorStatus.Ready -> Secondary("A model is installed.")
                 TutorStatus.NoModel -> Secondary("Not set up.")
                 TutorStatus.Stopped -> Secondary("Off after the app closed while loading it. Test it again to use it.")
+                is TutorStatus.TooLittleMemory -> Secondary("The installed model needs more memory than this phone has.")
+                is TutorStatus.Untested -> Secondary("A model is installed. Test it once to use it.")
                 TutorStatus.Unsupported -> Secondary("This phone can't run it.")
             }
             Secondary(

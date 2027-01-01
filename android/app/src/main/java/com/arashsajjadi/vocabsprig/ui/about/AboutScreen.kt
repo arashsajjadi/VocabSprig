@@ -110,6 +110,8 @@ private suspend fun installed(graph: AppGraph): Installed {
                 (if (status.tuned) ", chosen by a test on this phone" else ", not yet tested")
             TutorStatus.NoModel -> "no model installed" to null
             TutorStatus.Stopped -> "off after the app closed while loading it" to null
+            is TutorStatus.TooLittleMemory -> "${status.model.name}, not used: too little memory" to null
+            is TutorStatus.Untested -> "${status.model.name}, not used until it passes the test" to null
             TutorStatus.Unsupported -> "this phone cannot run it" to null
         }
         Installed(content, voice, recogniser, tutor, processor)

@@ -24,7 +24,15 @@ data class ModelSpec(
     val minimumRamMb: Int,
     /** Whether a proposed correction is checked again before it is shown; on where measurement showed it helps. */
     val secondLook: Boolean = false,
-)
+    /** Used only on a phone with [minimumRamMb] of memory, and only after it passes the test on that phone. */
+    val highEnd: Boolean = false,
+) {
+    /** False only for a high-end model on a phone known to have too little memory. */
+    fun fits(totalMemoryMb: Long): Boolean = !highEnd || totalMemoryMb <= 0 || totalMemoryMb >= minimumRamMb
+
+    /** The memory of the phones it suits, as they are sold: a 16 GB phone reports about 14,500 MB or more. */
+    val memoryGb: Int get() = (minimumRamMb + 2047) / 2048 * 2
+}
 
 @Serializable
 private data class ModelFile(val version: Int, val runtime: String, val models: List<ModelSpec>)
@@ -33,6 +41,9 @@ class ModelCatalog(source: String) {
     private val file = Json.decodeFromString(ModelFile.serializer(), source)
     val runtime: String get() = file.runtime
     val models: List<ModelSpec> get() = file.models
+
+    /** The model to offer a phone that can't use a high-end one. */
+    val compatibility: ModelSpec? get() = models.firstOrNull { it.role == "compatibility" }
 
     companion object {
         const val ASSET = "tutor/models.json"
@@ -45,6 +56,9 @@ sealed interface InstallResult {
     data class Installed(val model: InstalledModel) : InstallResult
     data class NotEnoughSpace(val needed: Long, val free: Long) : InstallResult
 
+    /** A high-end model on a phone without the memory for it; nothing was kept. */
+    data class TooLittleMemory(val model: ModelSpec) : InstallResult
+
     /** The bytes do not match any accepted model, so nothing was kept. */
     data object UnknownFile : InstallResult
 }
@@ -56,8 +70,12 @@ sealed interface InstallResult {
 class ModelStore(
     private val directory: File,
     val catalog: ModelCatalog,
+    /** The phone's total memory, or 0 when unknown. */
+    private val totalMemoryMb: () -> Long = { 0 },
     private val freeBytes: () -> Long = { directory.apply { mkdirs() }.usableSpace },
 ) {
+    fun fits(spec: ModelSpec): Boolean = spec.fits(totalMemoryMb())
+
     /** The most accurate model the phone's memory fits; the smallest when none does. */
     fun recommended(totalMemoryMb: Long): ModelSpec =
         catalog.models.filter { totalMemoryMb <= 0 || totalMemoryMb >= it.minimumRamMb }.maxByOrNull { it.bytes }
@@ -73,13 +91,18 @@ class ModelStore(
      */
     suspend fun install(source: InputStream, size: Long?, progress: (Long) -> Unit = {}): InstallResult =
         withContext(Dispatchers.IO) {
-            if (size != null && catalog.models.none { it.bytes == size }) return@withContext InstallResult.UnknownFile
+            if (size != null) {
+                // Refused before copying, so a model that can't be used never replaces one that can.
+                val sized = catalog.models.filter { it.bytes == size }
+                if (sized.isEmpty()) return@withContext InstallResult.UnknownFile
+                if (sized.none(::fits)) return@withContext InstallResult.TooLittleMemory(sized.first())
+            }
             val expected = size ?: catalog.models.minOf { it.bytes }
             val free = freeBytes()
             if (free < expected + SPACE_MARGIN) return@withContext InstallResult.NotEnoughSpace(expected + SPACE_MARGIN, free)
 
             directory.mkdirs()
-            val staging = File(directory, "incoming.part")
+            val staging = File(directory, STAGING)
             try {
                 val digest = MessageDigest.getInstance("SHA-256")
                 val largest = catalog.models.maxOf { it.bytes }
@@ -101,6 +124,7 @@ class ModelStore(
                 val sha = digest.digest().joinToString("") { "%02x".format(it) }
                 val spec = catalog.models.firstOrNull { it.bytes == total && it.sha256 == sha }
                     ?: return@withContext InstallResult.UnknownFile
+                if (!fits(spec)) return@withContext InstallResult.TooLittleMemory(spec)
                 check(staging.renameTo(file(spec))) { "could not move the model into place" }
                 // One model at a time: the new one replaces any other.
                 catalog.models.filter { it.sha256 != spec.sha256 }.forEach { file(it).delete() }
@@ -117,6 +141,7 @@ class ModelStore(
     private fun file(spec: ModelSpec) = File(directory, "${spec.sha256}.litertlm")
 
     private companion object {
+        const val STAGING = "incoming.part"
         const val BUFFER = 1 shl 20
         const val SPACE_MARGIN = 200L * 1024 * 1024
     }

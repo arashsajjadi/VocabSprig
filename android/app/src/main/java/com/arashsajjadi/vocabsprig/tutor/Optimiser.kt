@@ -15,6 +15,9 @@ interface DeviceConditions {
     fun checkDeferReason(loading: Boolean): String? = null
 
     fun cpuThreads(): Int
+
+    /** The phone's total memory, or 0 when unknown. */
+    fun totalMemoryMb(): Long = 0
 }
 
 sealed interface OptimiseOutcome {
@@ -71,12 +74,15 @@ class Optimiser(
         )
         // When the app has closed on every processor, asking to test again is the way out, so all are tried once more.
         if (all.all { it.compute in state.read().unsafe }) state.update { it.copy(unsafe = emptySet()) }
-        // The order alternates between tests, so warming up doesn't always count against the same processor.
+        // The order alternates between tests, so warming up doesn't always count against the same processor. A
+        // high-end model tries the graphics processor first, which is far more likely to run it, with more time.
+        val large = model.spec.highEnd
         val session = state.read().sessions
         state.update { it.copy(sessions = session + 1) }
-        val (skipped, candidates) = (if (session % 2 == 0) all else all.reversed()).partition { it.compute in state.read().unsafe }
+        val (skipped, candidates) = (if (large || session % 2 == 0) all else all.reversed())
+            .partition { it.compute in state.read().unsafe }
 
-        val deadline = elapsed() + if (extended) EXTENDED_BUDGET_MS else budgetMs
+        val deadline = elapsed() + if (extended || large) EXTENDED_BUDGET_MS else budgetMs
         val trials = skipped.mapTo(mutableListOf()) {
             Trial(it, Measurement(it.compute, it.threads, failure = SKIPPED_AFTER_CRASH))
         }

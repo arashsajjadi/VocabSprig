@@ -87,4 +87,34 @@ class ModelStoreTest {
         assertTrue("$result", result is InstallResult.NotEnoughSpace)
         assertTrue(store.installed().isEmpty())
     }
+
+    @Test
+    fun aHighEndModelIsRefusedOnAPhoneWithoutItsMemoryAndTheInstalledOneStays() {
+        val big = "a large fake model".encodeToByteArray()
+        val sha = MessageDigest.getInstance("SHA-256").digest(big).joinToString("") { "%02x".format(it) }
+        val small = catalog.models.single()
+        fun entry(id: String, length: Int, digest: String, ram: Int, highEnd: Boolean) =
+            """{"id":"$id","name":"$id","role":"default","fileName":"$id.litertlm","bytes":$length,""" +
+                """"sha256":"$digest","revision":"0000000000","licence":"Apache-2.0","source":"nowhere",""" +
+                """"minimumRamMb":$ram,"highEnd":$highEnd}"""
+        val two = ModelCatalog(
+            """{"version":1,"runtime":"fake 1","models":[""" +
+                """${entry("fake", bytes.size, small.sha256, 1, false)},${entry("big", big.size, sha, 14500, true)}]}""",
+        )
+        var memory = 8_000L
+        val store = ModelStore(File(folder.root, "models"), two, totalMemoryMb = { memory }) { Long.MAX_VALUE / 2 }
+        install(store, bytes)
+
+        assertEquals("big", (install(store, big) as InstallResult.TooLittleMemory).model.id)
+        assertEquals("big", (install(store, big, size = null) as InstallResult.TooLittleMemory).model.id)
+        assertEquals(listOf("fake"), store.installed().map { it.spec.id })
+        assertEquals(listOf("${small.sha256}.litertlm"), leftovers())
+        assertEquals("fake", store.recommended(memory).id)
+        assertEquals(16, two.models.last().memoryGb)
+
+        memory = 15_200L
+        assertTrue(install(store, big) is InstallResult.Installed)
+        assertEquals("big", store.recommended(memory).id)
+        assertEquals(listOf("$sha.litertlm"), leftovers())
+    }
 }

@@ -146,6 +146,16 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                     Secondary("The app closed while loading it on this phone. Lessons work fully without it.")
                     SecondaryButton("Test it again", onSetUp)
                 }
+                ModelState.TOO_LARGE -> Panel {
+                    Text("The checker is off", style = MaterialTheme.typography.titleMedium)
+                    Secondary("This phone doesn't have enough memory for the installed model. Lessons work fully without it.")
+                    SecondaryButton("Choose another model", onSetUp)
+                }
+                ModelState.UNTESTED -> Panel {
+                    Text("Test the checker first", style = MaterialTheme.typography.titleMedium)
+                    Secondary("This model is used only after it passes a short test on this phone.")
+                    SecondaryButton("Test it", onSetUp)
+                }
                 ModelState.UNSUPPORTED -> Secondary(
                     "This phone can't run the checker, which needs a 64-bit processor. Lessons work fully without it.",
                 )

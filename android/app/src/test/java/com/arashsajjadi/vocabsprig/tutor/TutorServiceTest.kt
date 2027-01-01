@@ -56,6 +56,41 @@ class TutorServiceTest {
     }
 
     @Test
+    fun aHighEndModelIsUsedOnlyWithEnoughMemoryAndAfterPassingTheTest() = runTest {
+        install()
+        val spec = FakeModelFiles.highEnd.models.single()
+        val small = ModelStore(File(folder.root, "models"), ModelCatalog(
+            """{"version":1,"runtime":"fake 1","models":[{"id":"fake","name":"Fake model","role":"default",""" +
+                """"fileName":"fake.litertlm","bytes":${spec.bytes},"sha256":"${spec.sha256}",""" +
+                """"revision":"0000000000","licence":"Apache-2.0","source":"nowhere","minimumRamMb":16000,""" +
+                """"highEnd":true}]}""",
+        ), totalMemoryMb = { 8_000 })
+        assertEquals("fake", (service(store = small).status() as TutorStatus.TooLittleMemory).model.id)
+
+        val store = ModelStore(File(folder.root, "models"), FakeModelFiles.highEnd)
+        val service = service(store = store)
+        assertEquals(spec, (service.status() as TutorStatus.Untested).model)
+        assertEquals(Assessment.Unavailable, service.assess(request("Trees mitigate heat."), target))
+        assertTrue(loader.loads.isEmpty())
+
+        fun passed(compute: Compute) = Measurement(compute, coldMs = 10, medianMs = 10, correct = 3, total = 3)
+        fun tuned(vararg measurements: Measurement) = state.update {
+            it.copy(
+                tuning = Tuning(
+                    spec.sha256, "fake 1", "os-1", Compute.GPU, null, 10, 10, 0, true, measurements.toList(),
+                    policy = TUNING_POLICY,
+                ),
+                preferCpu = true,
+            )
+        }
+        // The main processor didn't pass, so asking for it keeps the graphics processor.
+        tuned(passed(Compute.GPU), Measurement(Compute.CPU, failure = "out of memory"))
+        assertEquals(Compute.GPU, (service.status() as TutorStatus.Ready).settings.compute)
+        tuned(passed(Compute.GPU), passed(Compute.CPU))
+        assertEquals(Compute.CPU, (service.status() as TutorStatus.Ready).settings.compute)
+    }
+
+    @Test
     fun anUntunedModelUsesTheMainProcessorAndATunedOneItsChoice() = runTest {
         install()
         val service = service()

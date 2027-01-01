@@ -6,7 +6,6 @@ import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arashsajjadi.vocabsprig.AppGraph
-import com.arashsajjadi.vocabsprig.tutor.AndroidConditions
 import com.arashsajjadi.vocabsprig.tutor.Compute
 import com.arashsajjadi.vocabsprig.tutor.InstallResult
 import com.arashsajjadi.vocabsprig.tutor.InstalledModel
@@ -62,7 +61,7 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
         viewModelScope.launch {
             val snapshot = withContext(Dispatchers.IO) {
                 val status = tutor.service.status()
-                val memory = (tutor.conditions as? AndroidConditions)?.totalMemoryMb() ?: 0
+                val memory = tutor.conditions.totalMemoryMb()
                 ModelUi(
                     loading = false,
                     supported = status != TutorStatus.Unsupported,
@@ -100,6 +99,8 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
                         "This isn't one of the accepted model files: its size or checksum differs. Nothing was kept."
                     is InstallResult.NotEnoughSpace ->
                         "Not enough space: ${gigabytes(result.needed)} is needed and ${gigabytes(result.free)} is free."
+                    is InstallResult.TooLittleMemory -> "${result.model.name} needs a phone with " +
+                        "${result.model.memoryGb} GB of memory, so it wasn't added." + instead()
                 }
             } catch (cancelled: CancellationException) {
                 _ui.update { it.copy(installing = null, message = "Stopped. Nothing was kept.") }
@@ -136,6 +137,8 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
                         if (outcome.measurements.any { it.failure == Optimiser.OUT_OF_TIME }) {
                             _ui.update { it.copy(offerLonger = !extended) }
                             "The test ran out of time on this phone."
+                        } else if (model.spec.highEnd) {
+                            "${model.spec.name} didn't pass the test on this phone, so it isn't used." + instead()
                         } else {
                             "No setup judged the test sentences correctly, so the checker stays on the main processor."
                         }
@@ -181,6 +184,8 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
             refresh()
         }
     }
+
+    private fun instead() = tutor.catalog.compatibility?.let { " Add ${it.name} instead." }.orEmpty()
 
     private fun sizeOf(resolver: ContentResolver, uri: Uri): Long? =
         resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->

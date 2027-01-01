@@ -12,6 +12,12 @@ sealed interface TutorStatus {
     /** No accepted model file is installed. */
     data object NoModel : TutorStatus
 
+    /** The installed model needs more memory than this phone has. */
+    data class TooLittleMemory(val model: ModelSpec) : TutorStatus
+
+    /** A high-end model that has not yet passed the test on this phone. */
+    data class Untested(val model: ModelSpec) : TutorStatus
+
     /** The app closed while loading the model on the processor it would use, so it waits for a new test. */
     data object Stopped : TutorStatus
 
@@ -63,13 +69,18 @@ class TutorService(
         val tuning = saved.tuning
             ?.takeIf { it.runtime == models.catalog.runtime && it.osBuild == osBuild && it.policy == TUNING_POLICY }
         val tuned = installed.firstOrNull { it.spec.sha256 == tuning?.modelSha }
-        val status = when {
-            tuned != null && tuning != null -> TutorStatus.Ready(tuned, ModelSettings(tuning.compute, tuning.threads), tuned = true)
-            installed.isEmpty() -> return TutorStatus.NoModel
+        val model = tuned ?: installed.firstOrNull() ?: return TutorStatus.NoModel
+        if (!models.fits(model.spec)) return TutorStatus.TooLittleMemory(model.spec)
+        if (tuned == null && model.spec.highEnd) return TutorStatus.Untested(model.spec)
+        val status = if (tuned != null && tuning != null) {
+            TutorStatus.Ready(tuned, ModelSettings(tuning.compute, tuning.threads), tuned = true)
+        } else {
             // Untuned: the main processor is the safe choice.
-            else -> TutorStatus.Ready(installed.first(), ModelSettings(Compute.CPU), tuned = false)
+            TutorStatus.Ready(model, ModelSettings(Compute.CPU), tuned = false)
         }
-        val settings = if (saved.preferCpu && status.settings.compute != Compute.CPU && Compute.CPU !in saved.unsafe) {
+        // A high-end model runs only on a processor it passed the test on.
+        val cpuAllowed = !model.spec.highEnd || tuning?.measurements?.any { it.compute == Compute.CPU && it.usable } == true
+        val settings = if (saved.preferCpu && cpuAllowed && status.settings.compute != Compute.CPU && Compute.CPU !in saved.unsafe) {
             ModelSettings(Compute.CPU)
         } else {
             status.settings

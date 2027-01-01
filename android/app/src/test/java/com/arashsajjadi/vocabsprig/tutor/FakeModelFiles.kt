@@ -9,6 +9,7 @@ internal object FakeModelFiles {
 
     val catalog = catalog()
     val checkingTwice = catalog(""","secondLook":true""")
+    val highEnd = catalog(""","highEnd":true""")
 
     private fun catalog(extra: String = "") = ModelCatalog(
         """{"version":1,"runtime":"fake 1","models":[{"id":"fake","name":"Fake model","role":"default",""" +

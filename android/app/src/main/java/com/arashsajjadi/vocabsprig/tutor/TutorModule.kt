@@ -25,7 +25,9 @@ class TutorModule(
     val catalog by lazy { modelCatalog ?: ModelCatalog(asset(ModelCatalog.ASSET)) }
     private val prompts by lazy { PromptRegistry(asset(PromptRegistry.ASSET)) }
     val promptVersion: String get() = prompts.version
-    val models by lazy { ModelStore(File(directory, "models"), catalog) }
+    val models by lazy {
+        ModelStore(File(directory, "models"), catalog, totalMemoryMb = { conditions.totalMemoryMb() })
+    }
     val coordinator: ResourceCoordinator get() = graph.coordinator
     val state by lazy { TutorStateStore(File(directory, "state.json")) }
     private val loader by lazy { modelLoader ?: LiteRtLoader(File(app.cacheDir, "litert")) }
@@ -85,7 +87,7 @@ class AndroidConditions(private val context: Context) : DeviceConditions {
     /** Half the cores, within bounds, so the phone stays responsive. */
     override fun cpuThreads(): Int = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 6)
 
-    fun totalMemoryMb(): Long = memory().totalMem / (1024 * 1024)
+    override fun totalMemoryMb(): Long = memory().totalMem / (1024 * 1024)
 
     private fun memory() = ActivityManager.MemoryInfo().also {
         context.getSystemService(ActivityManager::class.java).getMemoryInfo(it)
