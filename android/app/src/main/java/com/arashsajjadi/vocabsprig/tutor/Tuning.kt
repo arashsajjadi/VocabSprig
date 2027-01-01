@@ -89,12 +89,13 @@ class TutorStateStore(private val file: File) {
         cached = next
     }
 
-    /** After a crash while loading, that setup is avoided until the learner asks to test again. */
-    fun recover() {
-        val crashed = read().loading ?: return
+    /** After a crash while loading, that setup is avoided until the learner asks to test again; returns it. */
+    fun recover(): Setup? {
+        val crashed = read().loading ?: return null
         update {
             val tuning = it.tuning?.takeIf { t -> Setup(t.modelSha, t.settings) != crashed }
             it.copy(loading = null, unsafe = it.unsafe + crashed, tuning = tuning)
         }
+        return crashed
     }
 }

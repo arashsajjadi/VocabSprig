@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -153,6 +154,18 @@ class TutorServiceTest {
             )
         }
         assertEquals("large", (service.status() as TutorStatus.Ready).model.spec.id)
+    }
+
+    @Test
+    fun aLoadTheAppDiedInLeavesNothingHalfBuilt() = runTest {
+        val cache = folder.newFolder("cache")
+        val store = ModelStore(File(folder.root, "crash"), FakeModelFiles.catalog, cache) { Long.MAX_VALUE / 2 }
+        runBlocking { store.install(ByteArrayInputStream(FakeModelFiles.bytes), null) }
+        val sha = FakeModelFiles.catalog.models.single().sha256
+        val half = File(cache, "$sha.litertlm_1_2.xnnpack_cache").apply { writeText("half") }
+        state.update { it.copy(loading = Setup(sha, Compute.CPU, false)) }
+        assertEquals(TutorStatus.Stopped, service(store = store).status())
+        assertFalse(half.exists())
     }
 
     @Test

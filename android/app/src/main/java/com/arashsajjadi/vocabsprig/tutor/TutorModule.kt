@@ -26,12 +26,14 @@ class TutorModule(
     val catalog by lazy { modelCatalog ?: ModelCatalog(asset(ModelCatalog.ASSET)) }
     private val prompts by lazy { PromptRegistry(asset(PromptRegistry.ASSET)) }
     val promptVersion: String get() = prompts.version
+    /** What the runtime builds from a model; Android may delete it when storage runs short. */
+    private val runtimeCache by lazy { File(app.cacheDir, "litert") }
     val models by lazy {
-        ModelStore(File(directory, "models"), catalog, totalMemoryMb = { conditions.totalMemoryMb() })
+        ModelStore(File(directory, "models"), catalog, runtimeCache, totalMemoryMb = { conditions.totalMemoryMb() })
     }
     val coordinator: ResourceCoordinator get() = graph.coordinator
     val state by lazy { TutorStateStore(File(directory, "state.json")) }
-    private val loader by lazy { modelLoader ?: LiteRtLoader(File(app.cacheDir, "litert")) }
+    private val loader by lazy { modelLoader ?: LiteRtLoader(runtimeCache) }
     private val context by lazy { ContextBuilder(prompts) }
     val threads by lazy { ThreadStore(graph.store, graph.clock) }
 

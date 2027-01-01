@@ -86,6 +86,8 @@ sealed interface InstallResult {
 class ModelStore(
     private val directory: File,
     val catalog: ModelCatalog,
+    /** Where the runtime keeps what it builds from a model, in files named after the model's file. */
+    private val runtimeCache: File? = null,
     /** The phone's total memory, or 0 when unknown. */
     private val totalMemoryMb: () -> Long = { 0 },
     private val freeBytes: () -> Long = { directory.apply { mkdirs() }.usableSpace },
@@ -150,6 +152,7 @@ class ModelStore(
                     ?: return@withContext InstallResult.UnknownFile
                 if (!fits(spec)) return@withContext InstallResult.TooLittleMemory(spec)
                 check(staging.renameTo(file(spec))) { "could not move the model into place" }
+                clearRuntimeCache(spec.sha256)
                 InstallResult.Installed(InstalledModel(spec, file(spec)))
             } finally {
                 staging.delete()
@@ -158,6 +161,12 @@ class ModelStore(
 
     fun remove(spec: ModelSpec) {
         file(spec).delete()
+        clearRuntimeCache(spec.sha256)
+    }
+
+    /** Deletes what the runtime built from a model: gigabytes for a large one, and half-written after a crash. */
+    fun clearRuntimeCache(sha256: String) {
+        runtimeCache?.listFiles { _, name -> name.startsWith(sha256) }?.forEach { it.deleteRecursively() }
     }
 
     /** Removes every model but [keep], once the one that stays is known to be the one to use. */

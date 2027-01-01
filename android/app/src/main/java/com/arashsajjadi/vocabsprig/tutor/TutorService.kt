@@ -70,7 +70,7 @@ class TutorService(
         if (!supported()) return TutorStatus.Unsupported
         if (!recovered) {
             recovered = true
-            state.recover()
+            state.recover()?.let { models.clearRuntimeCache(it.modelSha) }
         }
         val saved = state.read()
         val tuning = currentTuning(saved)

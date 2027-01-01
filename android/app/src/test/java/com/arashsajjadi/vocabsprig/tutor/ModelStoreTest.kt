@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.tutor
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -67,6 +68,19 @@ class ModelStoreTest {
         assertEquals("small", store.recommended(6_000).id)
         assertEquals("small", store.recommended(3_000).id)
         assertEquals("large", store.recommended(0).id) // Unknown memory.
+    }
+
+    @Test
+    fun removingAModelDeletesWhatTheRuntimeBuiltFromIt() {
+        val cache = folder.newFolder("cache")
+        val store = ModelStore(File(folder.root, "models"), catalog, cache) { Long.MAX_VALUE / 2 }
+        assertTrue(install(store, bytes) is InstallResult.Installed)
+        val spec = catalog.models.single()
+        val built = File(cache, "${spec.sha256}.litertlm_1_2.xnnpack_cache").apply { writeText("weights") }
+        val other = File(cache, "another.litertlm_1_2.xnnpack_cache").apply { writeText("weights") }
+        store.remove(spec)
+        assertFalse(built.exists())
+        assertTrue(other.exists())
     }
 
     @Test
