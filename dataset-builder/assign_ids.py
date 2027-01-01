@@ -33,7 +33,7 @@ def main() -> int:
         registry.upsert("lexeme", lexeme, content_hash(lexeme))
     for _, raw in data.passages:
         registry.upsert("passage", raw["key"], content_hash(raw))
-    for _, raw in data.tasks:
+    for _, raw in [*data.tasks, *data.exam]:
         registry.upsert("task", raw["key"], content_hash(raw))
     registry.save()
     added = sum(1 for k in registry.records if k not in before)

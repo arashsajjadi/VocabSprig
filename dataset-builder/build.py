@@ -102,10 +102,17 @@ class Content:
         keys = {e.key for e in self.entries}
         surfaces = {e.key: e.surfaces for e in self.entries}
         profile_ids = {p["id"] for p in self.profiles}
+        profile_tasks = {p["id"]: p["tasks"] for p in self.profiles}
         self.passages = materials.read_jsonl(content_dir / "passages")
         self.tasks = materials.read_jsonl(content_dir / "tasks")
+        self.exam = materials.read_jsonl(content_dir / "exam")
         for where, raw in self.passages:
             self.errors += materials.check_passage(where, raw, topic_ids, keys, surfaces)
+            self.errors += materials.check_exam_task(where, raw, profile_tasks)
+        for where, raw in self.exam:
+            self.errors += materials.check_item(where, raw, profile_tasks, keys)
+            if raw.get("word") in self.pseudowords:
+                self.errors.append(f"{where}: {raw['word']} is listed as a non-word")
         for where, raw in self.tasks:
             self.errors += materials.check_task(where, raw, topic_ids, profile_ids, keys)
         for collection in self.collections:
@@ -283,6 +290,7 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
 
     exercise_rows += passage_rows(data, registry, sense_ids, rows["passage"])
     exercise_rows += task_rows(data, registry, sense_ids)
+    exercise_rows += exam_rows(data, registry, sense_ids)
     exercise_rows += recognition_rows(data, eligible)
     pair_items, rejected_pairs = materials.minimal_pairs(data.pairs, data.pronunciations)
     exercise_rows += pair_rows(pair_items, lemma_index)
@@ -340,6 +348,7 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
                             "calibrated": 0},
         "passages": len(data.passages),
         "productionTasks": len(data.tasks),
+        "examItems": len(data.exam),
         "minimalPairs": len(pair_items),
         "rejectedMinimalPairs": rejected_pairs,
         "missingPronunciation": len(missing_pronunciation),
@@ -403,15 +412,51 @@ def passage_rows(data: Content, registry: Registry, sense_ids: dict[str, str], p
                        "explanation": question["why"], "targets": [sense] if sense else targets,
                        "questionType": question["type"], "skill": "listening" if listening else "reading"}
             kind = "E16" if infer else "E15"
+            if raw.get("task"):
+                payload["task"] = raw["task"]
             out.append(exercise_row(
                 item(f"vs.q.p{number}.{index}", kind, f"{record.id}.q{index}", payload,
                      channel="receptive" if infer and sense else None, modality="audio" if listening else "text"),
-                record.revision, sense, passage=record.id))
+                record.revision, sense, passage=record.id, profile=raw.get("profile")))
         summary = {"prompt": "Summarise the main points in your own words.", "points": raw["summary"],
                    "targets": targets}
         out.append(exercise_row(
             item(f"vs.q.p{number}.s", "E14", f"{record.id}.summary", summary,
-                 modality="audio" if listening else "text"), record.revision, None, passage=record.id))
+                 modality="audio" if listening else "text"),
+            record.revision, None, passage=record.id, profile=raw.get("profile")))
+    return out
+
+
+def exam_rows(data: Content, registry: Registry, sense_ids: dict[str, str]) -> list[dict]:
+    """Practice items for exam task types. They belong to no word, so ordinary lessons never pick them."""
+    out = []
+    for _, raw in data.exam:
+        record = registry.require("task", raw["key"], content_hash(raw))
+        kind = raw["type"]
+        rng = random.Random(raw["key"])
+        targets = [sense_ids[k] for k in raw.get("targets", []) if k in sense_ids]
+        payload = {"task": raw["task"], "targets": targets}
+        if kind == "E01":
+            options = [raw["word"], *rng.sample(data.pseudowords, 3)]
+            payload["prompt"] = "Which one is a real English word?"
+        else:
+            options = list(raw.get("options", []))
+            payload["prompt"] = raw.get("prompt", "Listen and type the sentence.")
+        if options:
+            correct = options[raw.get("answer", 0)]
+            rng.shuffle(options)
+            payload["options"] = options
+            payload["correct"] = options.index(correct)
+        for field in ("text", "audio", "accepted"):
+            if field in raw:
+                payload[field] = raw[field]
+        if kind == "E11":
+            payload["accepted"] = [raw["audio"]]
+        payload["explanation"] = raw.get("why", raw.get("audio"))
+        out.append(exercise_row(
+            item(f"vs.q.{record.id.rsplit('.', 1)[1]}.item", kind, record.id, payload,
+                 modality="audio" if "audio" in raw else "text"),
+            record.revision, None, profile=raw["profile"]))
     return out
 
 

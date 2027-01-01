@@ -32,8 +32,11 @@ import com.arashsajjadi.vocabsprig.ui.today.plural
 
 private data class OpenSession(val id: String, val title: String)
 
+private data class ExamPractice(val profileId: String, val title: String, val tasks: Map<String, Int>)
+
 private data class LearnData(
     val topics: List<TopicEntity>,
+    val exam: ExamPractice?,
     val collections: List<CollectionEntity>,
     val open: OpenSession?,
     val next: LessonPreview?,
@@ -113,6 +116,14 @@ fun LearnScreen(
         }
         NavRow("Adaptive assessment", onPlacement, detail = "Changes where new words start, not your history.")
 
+        learn.exam?.let { exam ->
+            SectionTitle("${exam.title} tasks")
+            exam.tasks.forEach { (task, items) ->
+                NavRow(task, { onPractise(Practice.ExamTask(exam.profileId, task)) }, detail = "$items practice ${plural(items, "item")}")
+            }
+            Secondary("Written for VocabSprig, not official test material. Practice does not count towards progress.")
+        }
+
         SectionTitle("Choose a topic")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             learn.topics.forEach { topic ->
@@ -149,7 +160,13 @@ private suspend fun load(graph: AppGraph): LearnData {
     val open = graph.sessions.openSession()
     val states = graph.store.allSenseStates().values
     val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
+    val profile = graph.store.activeGoal()?.profileId?.let { graph.content.profile(it) }
+    val exam = profile?.let { entity ->
+        val tasks = graph.content.examTasks(entity.id).mapValues { it.value.size }
+        ExamPractice(entity.id, entity.title, tasks).takeIf { tasks.isNotEmpty() }
+    }
     return LearnData(
+        exam = exam,
         topics = graph.content.topics().filter { it.id in topicsWithWords },
         collections = graph.content.collections(),
         open = open?.let { OpenSession(it.id, it.title) },

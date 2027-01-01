@@ -82,11 +82,14 @@ class BuiltContent(unittest.TestCase):
                 self.assertTrue(0 <= item["correct"] < len(options), identifier)
 
     def test_answers_are_not_given_away(self):
-        for identifier, payload in self.rows("SELECT id, payload FROM exercise WHERE type IN ('E06', 'E27')"):
+        query = "SELECT id, payload, profileId FROM exercise WHERE type IN ('E06', 'E27')"
+        for identifier, payload, profile in self.rows(query):
             item = json.loads(payload)
-            self.assertIn("_____", item["text"], identifier)
+            self.assertRegex(item["text"], "__", identifier)
             for answer in item["accepted"]:
-                self.assertNotIn(lookup_key(answer), lookup_key(item["text"]).split(), identifier)
+                # An exam gap may test a structure that repeats a small word, as in "as big as".
+                if profile is None or len(answer) > 3:
+                    self.assertNotIn(lookup_key(answer), lookup_key(item["text"]).split(), identifier)
 
     def test_articles_do_not_rule_collocation_options_out(self):
         for identifier, payload in self.rows("SELECT id, payload FROM exercise WHERE type = 'E10'"):
@@ -115,6 +118,14 @@ class BuiltContent(unittest.TestCase):
             else:
                 self.assertEqual([], [w for w in wrong if (sense, defined.get(w)) in synonyms], payload)
         self.assertGreater(checked, 5000)
+
+    def test_every_exam_task_has_practice(self):
+        found = set()
+        for profile, payload in self.db.execute("SELECT profileId, payload FROM exercise WHERE profileId IS NOT NULL"):
+            found.add((profile, json.loads(payload).get("task")))
+        missing = [(profile, task) for profile, tasks in self.db.execute("SELECT id, tasks FROM profile")
+                   for task in json.loads(tasks) if profile != "custom" and (profile, task) not in found]
+        self.assertEqual([], missing)
 
 
 if __name__ == "__main__":

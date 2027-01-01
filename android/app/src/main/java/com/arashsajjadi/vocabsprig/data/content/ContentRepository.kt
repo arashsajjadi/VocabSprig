@@ -231,7 +231,9 @@ class ContentRepository(
     suspend fun materials(senseIds: Set<String>, profileId: String): List<Material> {
         val dao = dao()
         val kinds = dao.allPassages().associate { it.id to it.kind }
-        val passages = dao.passageExercises().mapNotNull { it.toExercise() }.groupBy { it.passageId!! }
+        // An exam passage belongs to its exam; other goals don't meet it in lessons.
+        val passages = dao.passageExercises().filter { it.profileId == null || it.profileId == profileId }
+            .mapNotNull { it.toExercise() }.groupBy { it.passageId!! }
             .map { (passageId, items) ->
                 val questions = items.filter { it.type == ExerciseType.READING_COMPREHENSION || it.type == ExerciseType.INFER_MEANING }
                 Material(
@@ -258,12 +260,25 @@ class ContentRepository(
 
     /** The words each exam or communication task of [profileId] practises, in the profile's task order. */
     suspend fun taskWords(profileId: String): Map<String, Set<String>> {
-        val words = dao().productionTasks(profileId).mapNotNull { it.toExercise() }
+        val items = (dao().productionTasks(profileId) + dao().profileExercises(profileId)).distinctBy { it.id }
+        val words = items.mapNotNull { it.toExercise() }
             .mapNotNull { exercise -> exercise.payload.task?.let { it to exercise.payload.targets } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, targets) -> targets.flatten().toSet() }
+        return inTaskOrder(profileId, words.filterValues { it.isNotEmpty() })
+    }
+
+    /** The practice written for each task of [profileId], in the profile's task order. */
+    suspend fun examTasks(profileId: String): Map<String, List<Exercise>> =
+        inTaskOrder(
+            profileId,
+            dao().profileExercises(profileId).mapNotNull { it.toExercise() }
+                .filter { it.payload.task != null }.groupBy { it.payload.task!! },
+        )
+
+    private suspend fun <T> inTaskOrder(profileId: String, byTask: Map<String, T>): Map<String, T> {
         val order = dao().profile(profileId)?.tasks?.let(::strings).orEmpty()
-        return words.filterValues { it.isNotEmpty() }.toSortedMap(compareBy<String> { order.indexOf(it) }.thenBy { it })
+        return byTask.toSortedMap(compareBy<String> { order.indexOf(it) }.thenBy { it })
     }
 
     /** Full-text search over catalogue and overlay. Every word must match as a prefix. */

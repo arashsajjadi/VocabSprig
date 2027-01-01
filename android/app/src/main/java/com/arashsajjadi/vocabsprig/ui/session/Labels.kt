@@ -21,6 +21,7 @@ fun Reason.label(): String = when (this) {
     Reason.PRACTISE_DIFFICULT -> "A word to strengthen"
     Reason.PRACTISE_SKILL -> "Skill practice"
     Reason.PRACTISE_CHOSEN -> "Extra practice"
+    Reason.PRACTISE_TASK -> "Exam practice"
     Reason.RELEARN -> "Once more"
     Reason.WEEKLY_CHECK -> "Weekly check"
 }
@@ -44,6 +45,9 @@ fun Reason.explain(): String = when (this) {
     Reason.PRACTISE_DIFFICULT -> "You have missed this word more than once. Extra practice does not change its review date."
     Reason.PRACTISE_SKILL -> "Practice of one skill with a word you have learned. It does not count towards progress."
     Reason.PRACTISE_CHOSEN -> "You chose this word. Extra practice does not change its review date."
+    Reason.PRACTISE_TASK ->
+        "Practice for a task of your exam, written for VocabSprig. It is not an official test item and does not " +
+            "count towards progress."
     Reason.RELEARN -> "You missed this earlier. Recalling it once now helps it stick; its review date is unchanged."
     Reason.WEEKLY_CHECK -> "A word picked at random from those you knew or have retained, in a sentence you have not seen."
 }

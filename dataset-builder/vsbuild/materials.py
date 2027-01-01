@@ -1,20 +1,27 @@
-"""Passages, production tasks, collections and minimal pairs."""
+"""Passages, production tasks, exam practice items, collections and minimal pairs."""
 
 from __future__ import annotations
 
 import json
 import pathlib
+import re
 
 from . import phonetics
 from .text import contains_word, lookup_key, nfc
 
-PASSAGE_FIELDS = {"key", "title", "kind", "topic", "text", "questions", "summary", "targets"}
+PASSAGE_FIELDS = {"key", "title", "kind", "topic", "text", "questions", "summary", "targets", "profile", "task"}
 QUESTION_TYPES = {"main", "detail", "implied", "infer_word"}
 TASK_FIELDS = {
     "key", "type", "profile", "task", "title", "prompt", "points", "targets", "reference", "topic",
-    "prepSeconds", "speakSeconds", "minutes", "turns", "opening", "scene", "sceneDescription",
+    "prepSeconds", "speakSeconds", "minutes", "turns", "opening", "scene", "sceneDescription", "audio",
 }
 TASK_TYPES = {"E23", "E24", "E25", "E26"}
+EXAM_FIELDS = {
+    "key", "profile", "task", "type", "prompt", "text", "options", "answer", "accepted", "audio", "word", "why",
+    "targets",
+}
+EXAM_TYPES = {"E01", "E05", "E06", "E10", "E11", "E15"}
+GAP = re.compile(r"_{2,}")
 
 
 def read_jsonl(directory: pathlib.Path) -> list[tuple[str, dict]]:
@@ -24,6 +31,49 @@ def read_jsonl(directory: pathlib.Path) -> list[tuple[str, dict]]:
             if line.strip() and not line.startswith("//"):
                 rows.append((f"{path.name}:{number}", json.loads(line)))
     return rows
+
+
+def check_exam_task(where: str, raw: dict, tasks: dict[str, list[str]]) -> list[str]:
+    """An exam item or passage names a profile and one of its tasks, or neither."""
+    profile, task = raw.get("profile"), raw.get("task")
+    if profile is None and task is None:
+        return []
+    if profile not in tasks:
+        return [f"{where}: unknown profile {profile}"]
+    return [] if task in tasks[profile] else [f"{where}: {profile} has no task {task!r}"]
+
+
+def check_item(where: str, raw: dict, tasks: dict[str, list[str]], sense_keys: set[str]) -> list[str]:
+    problems = check_exam_task(where, raw, tasks)
+    kind = raw.get("type")
+    if set(raw) - EXAM_FIELDS:
+        problems.append(f"{where}: unknown fields {sorted(set(raw) - EXAM_FIELDS)}")
+    if kind not in EXAM_TYPES:
+        return problems + [f"{where}: type must be one of {sorted(EXAM_TYPES)}"]
+    if not raw.get("profile"):
+        problems.append(f"{where}: needs a profile and task")
+    if kind == "E01":
+        if not raw.get("word", "").isalpha():
+            problems.append(f"{where}: needs one word")
+    elif kind == "E11":
+        if len(raw.get("audio", "").split()) < 4:
+            problems.append(f"{where}: needs a sentence to hear")
+    elif not (raw.get("prompt") and raw.get("why")):
+        problems.append(f"{where}: needs a prompt and a reason")
+    if kind in ("E05", "E06", "E10") and len(GAP.findall(raw.get("text", ""))) != 1:
+        problems.append(f"{where}: the text needs exactly one gap")
+    if kind in ("E05", "E06") and not raw.get("accepted"):
+        problems.append(f"{where}: needs accepted answers")
+    if kind in ("E10", "E15"):
+        options = raw.get("options", [])
+        if len(options) != 4 or len({lookup_key(o) for o in options}) != 4:
+            problems.append(f"{where}: needs four distinct options")
+        if not 0 <= raw.get("answer", -1) < len(options):
+            problems.append(f"{where}: answer index out of range")
+    if kind == "E15" and not raw.get("audio"):
+        problems.append(f"{where}: needs something to hear")
+    problems += [f"{where}: unknown target {key}" for key in raw.get("targets", []) if key not in sense_keys]
+    return problems
 
 
 def check_passage(where: str, raw: dict, topic_ids: set[str], sense_keys: set[str],
@@ -106,7 +156,8 @@ def task_payload(raw: dict, targets: list[str]) -> dict:
         "prompt": nfc(raw["prompt"]), "title": nfc(raw["title"]), "points": raw["points"],
         "task": raw.get("task"), "targets": targets,
     }
-    for name in ("reference", "prepSeconds", "speakSeconds", "minutes", "turns", "opening", "scene", "sceneDescription"):
+    for name in ("reference", "audio", "prepSeconds", "speakSeconds", "minutes", "turns", "opening", "scene",
+                 "sceneDescription"):
         if raw.get(name) is not None:
             payload[name] = raw[name]
     if raw["type"] == "E24":

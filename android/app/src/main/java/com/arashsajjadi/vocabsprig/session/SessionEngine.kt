@@ -379,12 +379,26 @@ class SessionEngine(
             .mapNotNull { exercise -> exercise.channel?.let { it to exercise.id } }
             .toMap()
 
+    /** The items written for one exam task, in order. Without a voice, audio-only items are left out. */
+    private suspend fun examSteps(practice: Practice.ExamTask): List<PlannedStep> {
+        val canSpeak = capabilities().canSpeak
+        return content.examTasks(practice.profileId)[practice.task].orEmpty()
+            .filter { canSpeak || it.type !in AUDIO_REQUIRED }
+            .take(EXAM_ITEMS)
+            .map { exercise ->
+                val kind = if (exercise.type.interaction in PRODUCED) StepKind.PRODUCTION else StepKind.EXERCISE
+                PlannedStep(kind, Reason.PRACTISE_TASK, Purpose.PRACTICE, type = exercise.type, exerciseId = exercise.id,
+                    targets = exercise.payload.targets)
+            }
+    }
+
     private suspend fun practiceSteps(input: PlanInput, practice: Practice): List<PlannedStep> {
         val canSpeak = capabilities().canSpeak
         val reason = when (practice) {
             Practice.Difficult -> Reason.PRACTISE_DIFFICULT
             is Practice.OneSkill -> Reason.PRACTISE_SKILL
             is Practice.Words -> Reason.PRACTISE_CHOSEN
+            is Practice.ExamTask -> return examSteps(practice)
         }
         val steps = mutableListOf<PlannedStep>()
         var taken = 0
@@ -1174,6 +1188,7 @@ class SessionEngine(
     private fun practiceTitle(practice: Practice): String = when (practice) {
         Practice.Difficult -> "Difficult words"
         is Practice.Words -> "Extra practice"
+        is Practice.ExamTask -> practice.task
         is Practice.OneSkill -> when (practice.skill) {
             Skill.LISTENING -> "Listening practice"
             Skill.SPELLING -> "Spelling practice"
@@ -1193,6 +1208,7 @@ class SessionEngine(
         const val STALE_SESSION_MS = 12L * 60 * 60 * 1000
         val PRODUCED = setOf(Interaction.WRITE, Interaction.SPEAK, Interaction.DIALOGUE)
         const val SOUND_PAIRS = 3
+        const val EXAM_ITEMS = 10
         const val IDLE_FACTOR = 4
         val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
         val DELAYED_SUBSTITUTES = setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)

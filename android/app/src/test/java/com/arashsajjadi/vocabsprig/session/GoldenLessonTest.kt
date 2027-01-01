@@ -505,6 +505,48 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun everyExamTaskCanBePractisedToTheEnd() = runBlocking {
+        goal()
+        val engine = engine()
+        var practised = 0
+        for (profile in content.profiles().filter { it.id != "custom" }) {
+            val tasks = content.examTasks(profile.id)
+            assertTrue(profile.id, tasks.isNotEmpty())
+            for ((task, items) in tasks) {
+                calendar.tick()
+                val request = SessionRequest(practice = Practice.ExamTask(profile.id, task))
+                val session = (engine.start(request) as StartResult.Started).sessionId
+                val seen = mutableSetOf<String>()
+                while (true) {
+                    calendar.tick()
+                    when (val item = engine.view(session)!!.item ?: break) {
+                        is ItemView.Question -> {
+                            val feedback = item.feedback
+                            if (feedback == null) {
+                                engine.answer(session, correct(item.exercise), 5_000)
+                            } else {
+                                assertEquals("$task ${item.exercise.id}", AnswerResult.CORRECT, feedback.result)
+                                seen += item.exercise.id
+                                engine.proceed(session)
+                            }
+                        }
+                        is ItemView.Production -> {
+                            seen += item.exercise.id
+                            engine.productionDone(session, spoken = false, activeMs = 30_000)
+                        }
+                        is ItemView.Study -> error("a study card in $task")
+                    }
+                }
+                assertEquals(task, minOf(items.size, 10), seen.size)
+                engine.finish(session)
+                practised++
+            }
+        }
+        assertTrue("$practised", practised > 60)
+        assertTrue("practice schedules nothing", store.allSenseStates().values.all { it.memory.isEmpty() })
+    }
+
+    @Test
     fun aWordJustReadAboutCanBePractisedWithoutCountingAsStudied() = runBlocking {
         goal()
         val engine = engine()

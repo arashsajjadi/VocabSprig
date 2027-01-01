@@ -15,6 +15,9 @@ sealed interface Practice {
 
     /** Words the learner picked, studied or not; a word just read about can be practised straight away. */
     data class Words(val senses: Set<String>) : Practice
+
+    /** The practice written for one task of an exam profile. */
+    data class ExamTask(val profileId: String, val task: String) : Practice
 }
 
 object PracticePlan {
@@ -59,6 +62,8 @@ object PracticePlan {
                 val known = states.associateBy { it.senseId }
                 practice.senses.sorted().map { known[it] ?: SenseState(it) }
             }
+            // Exam practice uses its own items, not words.
+            is Practice.ExamTask -> emptyList()
         }
     }
 
