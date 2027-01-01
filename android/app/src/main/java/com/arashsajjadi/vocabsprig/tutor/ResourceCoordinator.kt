@@ -31,7 +31,8 @@ class TutorStopped : TutorInterrupted("Checking stopped.")
 
 /**
  * Owns the one heavy model in memory. One job runs at a time, at most one more may wait, and an idle
- * model is released after a short pause, when the app leaves the screen or when memory runs short.
+ * model is released after a few minutes, when the learner leaves sentence practice or the app, or when memory
+ * runs short. The wait keeps a model loaded between consecutive checks while the learner reads and types.
  */
 class ResourceCoordinator(
     private val scope: CoroutineScope,
@@ -132,7 +133,7 @@ class ResourceCoordinator(
     }
 
     private companion object {
-        const val IDLE_MILLIS = 30_000L
+        const val IDLE_MILLIS = 180_000L
         const val MAX_QUEUED = 2
     }
 }
