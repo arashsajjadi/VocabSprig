@@ -38,7 +38,11 @@ class ContentInstallTest {
         val mitigate = dao.sense(starter.first())!!
         assertEquals("mitigate", mitigate.lemma)
         assertNotNull(mitigate.ipa)
-        assertEquals(5, dao.examples(mitigate.id).size)
+        // Two to study, two kept for later checks, and one to practise plus any further review sentences.
+        val roles = dao.examples(mitigate.id).groupingBy { it.role }.eachCount()
+        assertEquals(2, roles["study"])
+        assertEquals(2, roles["evaluation"])
+        assertTrue(roles.getValue("practice") in 1..3)
 
         val found = dao.searchIds("miti*", 10)
         assertTrue(mitigate.id in found)

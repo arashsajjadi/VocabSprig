@@ -12,6 +12,17 @@
       "changes": "Authored for this project with AI assistance. Checked by automated rules; see docs/CONTENT.md for the review record."
     },
     {
+      "id": "vocabsprig.generated",
+      "title": "VocabSprig machine-written vocabulary",
+      "revision": "1",
+      "url": "https://github.com/arashsajjadi/VocabSprig",
+      "accessed": "2026-12-31",
+      "license": "Apache-2.0; meanings chosen from Open English WordNet 2025 (CC BY 4.0)",
+      "classification": "bundle",
+      "permittedUses": "Use, redistribution and adaptation under the Apache License 2.0, keeping its notices and crediting Open English WordNet.",
+      "changes": "Definitions and sentences written by a local language model for meanings in Open English WordNet, accepted by a second model and automated rules. Not reviewed by a person; see docs/VOCABULARY.md."
+    },
+    {
       "id": "scowl",
       "title": "SCOWL word lists (Debian wamerican and wbritish)",
       "revision": "2020.12.07",

@@ -77,7 +77,8 @@ def spoken_words() -> set[str]:
     words: set[str] = set()
     for path in sorted((ROOT / "content").rglob("*.json*")):
         text = path.read_text(encoding="utf-8")
-        lines = [l for l in text.splitlines() if l.strip()] if path.suffix == ".jsonl" else [text]
+        lines = [text] if path.suffix != ".jsonl" else [
+            l for l in text.splitlines() if l.strip() and not l.startswith("//")]  # As content.py reads them.
         for line in lines:
             for value in strings(json.loads(line)):
                 plain = value.replace("{", "").replace("}", "")  # "{busker}'s" is one word.

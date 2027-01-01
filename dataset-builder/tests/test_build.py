@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import collections
 import json
 import pathlib
 import sqlite3
@@ -99,8 +100,16 @@ class BuiltContent(unittest.TestCase):
             self.assertEqual(types.count("E27"), 2, sense)
 
     def test_study_practice_and_delayed_sentences_are_separate(self):
-        for sense, roles in self.rows("SELECT senseId, group_concat(role) FROM example GROUP BY senseId"):
-            self.assertEqual(sorted(roles.split(",")), ["evaluation", "evaluation", "practice", "study", "study"])
+        texts: dict[str, list[str]] = {}
+        for sense, roles, sentences in self.rows(
+                "SELECT senseId, group_concat(role), group_concat(text, char(10)) FROM example GROUP BY senseId"):
+            counts = collections.Counter(roles.split(","))
+            # Up to two further review sentences are practice ones too.
+            self.assertEqual((2, 2), (counts["study"], counts["evaluation"]), sense)
+            self.assertIn(counts["practice"], (1, 2, 3), sense)
+            texts[sense] = sentences.split("\n")
+        for sense, sentences in texts.items():
+            self.assertEqual(len(sentences), len(set(sentences)), sense)
 
     def test_examples_mark_a_listed_form(self):
         forms: dict[str, set[str]] = {}
