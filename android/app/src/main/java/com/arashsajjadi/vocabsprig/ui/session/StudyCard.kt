@@ -77,13 +77,19 @@ fun StudyCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
-                SecondaryButton(if (item.saved) "Saved ✓" else "Save", onClick = { model.save(sense.id, !item.saved) })
+                SecondaryButton(
+                    if (item.saved) "Saved ✓" else "Save",
+                    onClick = { model.save(sense.id, !item.saved) },
+                    modifier = Modifier.weight(1f),
+                )
                 val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 1 || sense.usageNote != null ||
                     detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
-                if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true })
+                if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = Modifier.weight(1f))
             }
-            LinkButton("Practise saying it", onClick = { onPronounce(sense.id) })
-            onAskTutor?.let { ask -> LinkButton("Use it in a sentence", onClick = { ask(sense.id) }) }
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                LinkButton("Practise saying it", onClick = { onPronounce(sense.id) })
+                onAskTutor?.let { ask -> LinkButton("Use it in a sentence", onClick = { ask(sense.id) }) }
+            }
             LinkButton("I already know this", onClick = { model.claimKnown() })
             Secondary("A check in a later session confirms it, because you have now seen the meaning.")
         },
