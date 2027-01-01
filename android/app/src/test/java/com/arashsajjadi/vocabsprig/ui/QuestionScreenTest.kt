@@ -100,7 +100,7 @@ class QuestionScreenTest {
         var finished = false
         compose.setContent {
             VocabSprigTheme(ThemeMode.LIGHT) {
-                SessionScreen(graph, id, onFinished = { finished = true }, onExit = {}, onCheckWriting = {}, onPronounce = {})
+                SessionScreen(graph, id, onFinished = { finished = true }, onExit = {}, onCheckWriting = {}, onPronounce = {}, onAskTutor = {})
             }
         }
 

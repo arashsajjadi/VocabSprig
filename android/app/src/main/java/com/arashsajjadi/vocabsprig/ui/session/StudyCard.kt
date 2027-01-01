@@ -31,6 +31,8 @@ fun StudyCard(
     canSpeak: Boolean,
     model: SessionViewModel,
     onPronounce: (String) -> Unit,
+    /** Absent without a checker, which would make the link lead nowhere. */
+    onAskTutor: ((String) -> Unit)?,
     modifier: Modifier,
 ) {
     val detail = item.detail
@@ -73,6 +75,7 @@ fun StudyCard(
                 if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true })
             }
             LinkButton("Practise saying it", onClick = { onPronounce(sense.id) })
+            onAskTutor?.let { ask -> LinkButton("Use it in a sentence", onClick = { ask(sense.id) }) }
             LinkButton("I already know this", onClick = { model.claimKnown() })
             Secondary("A check in a later session confirms it, because you have now seen the meaning.")
         },

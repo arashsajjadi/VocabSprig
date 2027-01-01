@@ -410,6 +410,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onExit = { backToToday() },
                             onCheckWriting = ::checkWriting,
                             onPronounce = { nav.navigate(PronunciationRoute(it)) },
+                            onAskTutor = { nav.navigate(SentenceRoute(it)) },
                         )
                     }
                     composable<SentenceRoute> {

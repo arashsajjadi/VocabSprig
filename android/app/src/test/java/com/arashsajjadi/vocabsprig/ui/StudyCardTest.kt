@@ -19,8 +19,12 @@ import com.arashsajjadi.vocabsprig.learning.Reason
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.session.ItemState
+import com.arashsajjadi.vocabsprig.tutor.FakeLoader
+import com.arashsajjadi.vocabsprig.tutor.FakeModelFiles
+import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import com.arashsajjadi.vocabsprig.ui.session.SessionScreen
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
+import java.io.ByteArrayInputStream
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -35,7 +39,7 @@ import org.robolectric.annotation.Config
 
 /** U10: the meaning stays hidden until asked for, and a known word can be claimed before or after. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h2000dp")
+@Config(qualifiers = "w411dp-h2000dp", shadows = [WorkingTextToSpeech::class])
 class StudyCardTest {
     @get:Rule
     val compose = createComposeRule()
@@ -62,28 +66,31 @@ class StudyCardTest {
         condition()
     }
 
+    /** A lesson session of two study cards. */
+    private fun twoCards(): List<String> = runBlocking {
+        val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
+        graph.store.setGoal(GoalSpec("g", 0, "general", GoalMetric.RETAINED, 100, 30, 127, today))
+        val senses = graph.content.collectionSenseIds("starter-flood").take(2)
+        val dao = graph.learnerDatabase.dao()
+        dao.saveSession(
+            SessionEntity("cards", "lesson", graph.clock.nowMs(), null, graph.store.today(), "active", 1, "Cards", null, 0),
+        )
+        dao.saveItems(
+            senses.mapIndexed { position, sense ->
+                val step = PlannedStep(StepKind.STUDY, Reason.NEW_TO_YOU, Purpose.LEARNING, senseId = sense)
+                SessionItemEntity(
+                    sessionId = "cards", position = position, kind = step.kind.name, exerciseId = null,
+                    senseId = sense, purpose = step.purpose.name, attemptToken = "cards:$position",
+                    status = "pending", payload = Json.encodeToString(ItemState.serializer(), ItemState(step)),
+                )
+            },
+        )
+        senses
+    }
+
     @Test
     fun theMeaningIsRevealedSavedAndPractisedOrClaimedBlind() {
-        val senses = runBlocking {
-            val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
-            graph.store.setGoal(GoalSpec("g", 0, "general", GoalMetric.RETAINED, 100, 30, 127, today))
-            val senses = graph.content.collectionSenseIds("starter-flood").take(2)
-            val dao = graph.learnerDatabase.dao()
-            dao.saveSession(
-                SessionEntity("cards", "lesson", graph.clock.nowMs(), null, graph.store.today(), "active", 1, "Cards", null, 0),
-            )
-            dao.saveItems(
-                senses.mapIndexed { position, sense ->
-                    val step = PlannedStep(StepKind.STUDY, Reason.NEW_TO_YOU, Purpose.LEARNING, senseId = sense)
-                    SessionItemEntity(
-                        sessionId = "cards", position = position, kind = step.kind.name, exerciseId = null,
-                        senseId = sense, purpose = step.purpose.name, attemptToken = "cards:$position",
-                        status = "pending", payload = Json.encodeToString(ItemState.serializer(), ItemState(step)),
-                    )
-                },
-            )
-            senses
-        }
+        val senses = twoCards()
         val first = runBlocking { graph.content.detail(senses[0])!! }
         val spoken = mutableListOf<String>()
         var finished = false
@@ -92,6 +99,7 @@ class StudyCardTest {
                 SessionScreen(
                     graph, "cards", onFinished = { finished = true }, onExit = {}, onCheckWriting = {},
                     onPronounce = { spoken += it },
+                    onAskTutor = {},
                 )
             }
         }
@@ -117,5 +125,29 @@ class StudyCardTest {
         assertNotNull(state(senses[0]).instructedAtMs)
         assertTrue(state(senses[1]).blindCheckPending)
         assertEquals(null, state(senses[1]).instructedAtMs)
+    }
+
+    @Test
+    fun theWordAndItsExampleCanBeHeardAndPutInASentence() {
+        addOfflineVoice()
+        graph.tutorFactory = { TutorModule(graph, FakeLoader(), FakeModelFiles.catalog, supported = { true }) }
+        runBlocking { graph.tutor.models.install(ByteArrayInputStream(FakeModelFiles.bytes), null) }
+        val senses = twoCards()
+        val first = runBlocking { graph.content.detail(senses[0])!! }
+        var asked: String? = null
+        compose.setContent {
+            VocabSprigTheme(ThemeMode.LIGHT) {
+                SessionScreen(graph, "cards", {}, {}, {}, {}, { asked = it })
+            }
+        }
+
+        click("Play")
+        settle("the word is said") { spokenAloud().lastOrNull() == first.sense.lemma }
+        click("Play slowly")
+        click("Show the meaning")
+        click(first.studyExamples.first())
+        settle("the example is said") { spokenAloud().lastOrNull() == first.studyExamples.first() }
+        click("Use it in a sentence")
+        assertEquals(senses[0], asked)
     }
 }
