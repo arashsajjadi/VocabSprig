@@ -64,8 +64,10 @@ class Optimiser(
 ) {
     /**
      * Tries the graphics and main processors, then speculative decoding on the better one, and keeps the fastest
-     * setup that answered every test correctly. [retest] forgets setups of this model that were marked unsafe
-     * after a crash; [extended] allows more time and also tries another number of threads.
+     * setup that answered every test correctly. A high-end model is tried on the graphics processor only: on the
+     * main processor it takes gigabytes more memory and storage and answers too slowly to use. [retest] forgets
+     * setups of this model that were marked unsafe after a crash; [extended] allows more time and also tries
+     * another number of threads.
      */
     suspend fun run(
         model: InstalledModel,
@@ -79,20 +81,19 @@ class Optimiser(
         fun crashed(settings: ModelSettings) = Setup(sha, settings) in state.read().unsafe
         if (retest) forgetCrashes()
         val threads = conditions.cpuThreads()
+        val large = model.spec.highEnd
         val all = listOfNotNull(
             ModelSettings(Compute.GPU),
-            ModelSettings(Compute.CPU, threads),
-            ModelSettings(Compute.CPU, if (threads <= 4) threads + 2 else threads - 2).takeIf { extended },
+            ModelSettings(Compute.CPU, threads).takeUnless { large },
+            ModelSettings(Compute.CPU, if (threads <= 4) threads + 2 else threads - 2).takeIf { extended && !large },
         )
-        // When the app has closed on every processor, asking to test again is the way out, so all are tried once more.
-        if (all.all(::crashed)) forgetCrashes()
-        // The order alternates between tests, so warming up doesn't always count against the same processor. A
-        // high-end model tries the graphics processor first, which is far more likely to run it, with more time.
-        val large = model.spec.highEnd
+        // When the app has closed on every processor, asking to test again is the way out, so all are tried once
+        // more. Not for a high-end model's only processor: adding the model again is the way to retry that.
+        if (!large && all.all(::crashed)) forgetCrashes()
+        // The order alternates between tests, so warming up doesn't always count against the same processor.
         val session = state.read().sessions
         state.update { it.copy(sessions = session + 1) }
-        val (skipped, candidates) = (if (large || session % 2 == 0) all else all.reversed())
-            .partition(::crashed)
+        val (skipped, candidates) = (if (session % 2 == 0) all else all.reversed()).partition(::crashed)
 
         val deadline = elapsed() + if (extended || large) EXTENDED_BUDGET_MS else budgetMs
         val trials = skipped.mapTo(mutableListOf()) { Trial(it, failed(it, SKIPPED_AFTER_CRASH)) }

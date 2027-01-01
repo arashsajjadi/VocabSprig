@@ -140,6 +140,8 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
         tutor.models.keepOnly(*listOfNotNull(spec, working).toTypedArray())
         tutor.coordinator.closeWhenFree()
         tutor.service.forgetFailedLoad()
+        // Adding a file again is a fresh start, after a system update for example.
+        tutor.state.update { it.copy(unsafe = it.unsafe.filterTo(mutableSetOf()) { s -> s.modelSha != spec.sha256 }) }
         return if (working == null) {
             "Installed ${spec.name}. Test it next."
         } else {

@@ -34,9 +34,9 @@ class OptimiserTest {
     private lateinit var state: TutorStateStore
     private lateinit var model: InstalledModel
 
-    private fun TestScope.optimiser(budgetMs: Long = 90_000): Optimiser {
+    private fun TestScope.optimiser(budgetMs: Long = 90_000, catalog: ModelCatalog = FakeModelFiles.catalog): Optimiser {
         state = TutorStateStore(File(folder.root, "state.json"))
-        val store = ModelStore(File(folder.root, "models"), FakeModelFiles.catalog) { Long.MAX_VALUE / 2 }
+        val store = ModelStore(File(folder.root, "models"), catalog) { Long.MAX_VALUE / 2 }
         kotlinx.coroutines.runBlocking { store.install(ByteArrayInputStream(FakeModelFiles.bytes), null) }
         model = store.installed().single()
         val coordinator = ResourceCoordinator(backgroundScope, closing = StandardTestDispatcher(testScheduler))
@@ -93,6 +93,20 @@ class OptimiserTest {
         on = 950
         val close = optimiser.run(model) {} as OptimiseOutcome.Done
         assertEquals(Speculative.ADAPTIVE, close.tuning.speculative)
+    }
+
+    @Test
+    fun aHighEndModelRunsOnlyOnTheGraphicsProcessor() = runTest {
+        val optimiser = optimiser(catalog = FakeModelFiles.highEnd)
+        replyByProcessor(gpuMs = 500, cpuMs = 100)
+        val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
+        assertEquals(Compute.GPU, outcome.tuning.compute)
+        assertTrue(loader.loads.none { it.compute == Compute.CPU })
+        // After the app closed on it, testing again doesn't load it there a second time.
+        state.update { it.copy(unsafe = setOf(Setup(model.spec.sha256, Compute.GPU, speculative = false))) }
+        loader.loads.clear()
+        assertTrue(optimiser.run(model) {} is OptimiseOutcome.NothingWorked)
+        assertTrue(loader.loads.isEmpty())
     }
 
     @Test

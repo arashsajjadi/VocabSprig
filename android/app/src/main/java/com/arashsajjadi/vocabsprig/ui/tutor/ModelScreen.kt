@@ -198,8 +198,13 @@ private fun Current(graph: AppGraph, model: ModelViewModel, ui: ModelUi, current
         )
     } else if (tuning == null) {
         PrimaryButton("Test on this phone", { model.optimise(current, retest = false) }, enabled = !ui.busy)
-        Secondary("Tries the graphics and main processors with short test sentences and keeps what works best.")
-        if (spec.highEnd) Secondary("${spec.name} is used only after it passes this test.")
+        Secondary(
+            if (spec.highEnd) {
+                "Tries the graphics processor with short test sentences. ${spec.name} is used only if it passes."
+            } else {
+                "Tries the graphics and main processors with short test sentences and keeps what works best."
+            },
+        )
         LongerTest(ui, current, model)
     } else {
         Results(tuning)
