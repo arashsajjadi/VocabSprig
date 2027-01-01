@@ -37,6 +37,7 @@ fun StudyCard(
     /** Absent without a checker, which would make the link lead nowhere. */
     onAskTutor: ((String) -> Unit)?,
     modifier: Modifier,
+    voiceOffer: @Composable () -> Unit = {},
 ) {
     val detail = item.detail
     val sense = detail.sense
@@ -46,6 +47,7 @@ fun StudyCard(
         cue = {
             Secondary(listOfNotNull(item.reason.label(), detail.topics.firstOrNull()?.title).joinToString(" · "))
             SenseHeader(sense)
+            if (!canSpeak) voiceOffer()
             if (canSpeak) {
                 FlowRow(
                     Modifier.fillMaxWidth(),

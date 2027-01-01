@@ -1,5 +1,8 @@
 package com.arashsajjadi.vocabsprig.ui.session
 
+import com.arashsajjadi.vocabsprig.ui.speech.SpeechOffer
+import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.speech.PackKind
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,6 +72,7 @@ fun SessionScreen(
     val checkWriting = onCheckWriting.takeIf { checkerReady }
     val model: SessionViewModel = viewModel(key = sessionId) { SessionViewModel(graph, sessionId) }
     val state by model.state.collectAsStateWithLifecycle()
+    val voice by graph.speaker.status.collectAsStateWithLifecycle()
     var confirmStop by rememberSaveable { mutableStateOf(false) }
 
     val owner = LocalLifecycleOwner.current
@@ -121,7 +125,11 @@ fun SessionScreen(
         when {
             state.missing -> NoticeState("This session is gone", "It may have been finished already.", "Back to Today", onExit, body)
             item == null -> LoadingState("Preparing")
-            item is ItemView.Study -> StudyCard(item, state.canSpeak, model, onPronounce, onAskTutor.takeIf { checkerReady }, body)
+            item is ItemView.Study -> StudyCard(
+                item, state.canSpeak, model, onPronounce, onAskTutor.takeIf { checkerReady }, body,
+                // Playback is part of meeting a word, so a phone without a voice is offered one here.
+                voiceOffer = { if (voice != VoiceStatus.STARTING) SpeechOffer(graph, PackKind.VOICE) },
+            )
             item is ItemView.Question -> QuestionView(graph, item, view.position, state.canSpeak, model, checkWriting, body)
             item is ItemView.Production -> ProductionView(graph, item, view.position, state.canSpeak, model, checkWriting, body)
         }
