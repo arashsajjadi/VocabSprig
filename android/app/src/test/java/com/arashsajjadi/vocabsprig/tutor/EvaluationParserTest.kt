@@ -113,7 +113,19 @@ class EvaluationParserTest {
         assertNull(evaluation.correctedSentence)
         assertEquals(Outcome.NEEDS_CHANGE, Verdict.of(evaluation, WordClass.VERB, targeted = true))
         assertEquals(false, Verdict.wordUse(evaluation, WordClass.VERB, attempt, TARGET.single()))
-        // Not for grammatical text, nor when the fix keeps the word.
+        // A confused word: grammatical, in another meaning, and the fix swaps in the word the learner meant.
+        val confused = (
+            valid(
+                record(
+                    wording = "unnatural", meaning = "different", required = true, preserved = false,
+                    corrected = "Many birds migrate south in winter.",
+                ),
+                "Many birds mitigate south in winter.",
+            ) as Parsed.Valid
+            ).evaluation
+        assertNull(confused.correctedSentence)
+        assertEquals(Outcome.NEEDS_CHANGE, Verdict.of(confused, WordClass.VERB, targeted = true))
+        // Not for grammatical text in the intended meaning, nor when the fix keeps the word.
         invalid(record(wording = "unnatural", required = true, preserved = false, corrected = "Trees cool summers."))
         invalid(
             record(

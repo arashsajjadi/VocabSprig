@@ -165,8 +165,10 @@ object EvaluationParser {
                 wordChoice = Wording.NATURAL, correctionRequired = false, correctedSentence = null, meaningPreserved = true,
             )
         }
-        // The practised word is wrong and the fix offered says something else: keep the verdict, not the fix.
-        if (!e.meaningPreserved && e.grammar == Judgement.INCORRECT && e.wordChoice == Wording.UNNATURAL &&
+        // The practised word is wrong, or confused with another, and the fix offered says something else: keep
+        // the verdict, not the fix.
+        if (!e.meaningPreserved && e.wordChoice == Wording.UNNATURAL &&
+            (e.grammar == Judgement.INCORRECT || e.meaning == SenseMatch.DIFFERENT) &&
             targets.any { it.usedIn(attempt) && !it.usedIn(correction) }
         ) {
             return e.copy(correctedSentence = null)
