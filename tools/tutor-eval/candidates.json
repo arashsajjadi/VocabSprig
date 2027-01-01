@@ -184,6 +184,18 @@
       "minimumRamMb": 12000
     },
     {
+      "id": "nvidia-nemotron-3.5-bolt-e4b",
+      "name": "Nemotron 3.5 Bolt E4B",
+      "role": "phone",
+      "fileName": "NVIDIA-Nemotron-3.5-Bolt-E4B_int4.litertlm",
+      "bytes": 4404805632,
+      "sha256": "aaa6f232d03ead39a799296b31b68f6f281a5ed443e692cc5bc5228af817a2c8",
+      "revision": "9eafcbb2277304484c09ce28b8e5c58be554828e",
+      "licence": "OpenMDW-1.1",
+      "source": "https://huggingface.co/litert-community/NVIDIA-Nemotron-3.5-Bolt-E4B",
+      "minimumRamMb": 7500
+    },
+    {
       "id": "gemma-4-12b-it",
       "name": "Gemma 4 12B",
       "role": "high-end",

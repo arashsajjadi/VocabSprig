@@ -7,7 +7,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /** One generation as the runtime produced it, before any validation. */
-data class Call(val constrained: Boolean, val output: String, val firstTokenMs: Long?, val totalMs: Long, val failure: String?)
+data class Call(
+    val constrained: Boolean,
+    val output: String,
+    val firstTokenMs: Long?,
+    val totalMs: Long,
+    val failure: String?,
+    /** Streamed pieces: one per token in LiteRT-LM and Ollama, so a close count of generated tokens. */
+    val pieces: Int = 0,
+)
 
 /** Records what each generation returned, without changing it. */
 class Recorder(private val inner: ModelLoader) : ModelLoader {
@@ -24,17 +32,19 @@ class Recorder(private val inner: ModelLoader) : ModelLoader {
                 val text = StringBuilder()
                 var first: Long? = null
                 var failure: String? = null
+                var pieces = 0
                 try {
                     model.generate(prompt, jsonSchema, temperature).collect { piece ->
                         if (first == null) first = since(began)
                         text.append(piece)
+                        pieces++
                         emit(piece)
                     }
                 } catch (thrown: Throwable) {
                     failure = thrown.message ?: thrown.javaClass.simpleName
                     throw thrown
                 } finally {
-                    calls += Call(jsonSchema != null, text.toString(), first, since(began), failure)
+                    calls += Call(jsonSchema != null, text.toString(), first, since(began), failure, pieces)
                 }
             }
 

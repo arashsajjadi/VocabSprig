@@ -29,16 +29,62 @@ data class Share(val hits: Int, val of: Int) {
 @Serializable
 data class Review(val case: String, val valid: Boolean, val preservesMeaning: Boolean, val note: String = "")
 
+/** Wrong definite feedback one answer would give, by kind. Doubt ("unsure") harms no one and is counted apart. */
+data class Harm(val falseCorrection: Boolean, val falseClaim: Boolean, val missed: Boolean, val badFix: Boolean) {
+    val any: Boolean get() = falseCorrection || falseClaim || missed || badFix
+}
+
+private val Case.asAsked: Boolean get() = expect is Expect.NoChange || (expect as? Expect.Usage)?.correct == true
+
+/** A correction is demanded of none of these. */
+private val Case.acceptable: Boolean
+    get() = asAsked || expect is Expect.OtherClass || expect is Expect.OtherMeaning || expect is Expect.Unclear
+
+fun harm(case: Case, verdict: String?, outcome: String, review: Review?): Harm {
+    val decided = verdict != null && verdict != "missing"
+    val saidRight = setOf("correct", "other_class", "other_meaning")
+    return Harm(
+        falseCorrection = decided && case.acceptable && verdict == "needs_change",
+        falseClaim = decided && case.asAsked && (verdict == "other_class" || verdict == "other_meaning"),
+        missed = decided && ((case.expect is Expect.Correction && verdict in saidRight) ||
+            ((case.expect as? Expect.Usage)?.correct == false && verdict == "correct")),
+        badFix = decided && case.expect is Expect.Correction && outcome == "review" &&
+            review?.let { !(it.valid && it.preservesMeaning) } == true,
+    )
+}
+
+/** One case's result in comparable form, for paired comparisons between runs (compare.py). */
+@Serializable
+data class Score(
+    val case: String,
+    val bucket: String,
+    /** What the case asks for: no_change, right_use, wrong_use, correction, other_class, other_meaning, unclear or missing. */
+    val expect: String,
+    val tag: String? = null,
+    /** After review of other corrections: pass, fail, review (not yet reviewed), abstain, invalid or error. */
+    val outcome: String,
+    val verdict: String? = null,
+    val harm: List<String> = emptyList(),
+    /** The same without the second look. */
+    val firstOutcome: String,
+    val firstVerdict: String? = null,
+    val firstHarm: List<String> = emptyList(),
+    val totalMs: Long = 0,
+    val firstTokenMs: Long? = null,
+    val tokens: Int = 0,
+    val attempts: Int = 0,
+)
+
 /** Summarises the recorded results; it can be rebuilt from results.jsonl without the model. */
 object Report {
     fun build(
-        set: CaseSet,
+        cases: List<Case>,
         results: List<Result>,
         header: List<Pair<String, String>>,
         reviews: Map<String, Review> = emptyMap(),
     ): String {
         val byCase = results.associateBy { it.case }
-        val judged = set.cases.mapNotNull { case -> byCase[case.id]?.let { case to it } }
+        val judged = cases.mapNotNull { case -> byCase[case.id]?.let { case to it } }
         val out = StringBuilder()
         fun line(text: String = "") = out.appendLine(text)
 
@@ -56,7 +102,7 @@ object Report {
         line("| Task | Cases | Passed | Failed | Other correction | Abstained | Invalid | Error | Pass rate |")
         line("|---|---|---|---|---|---|---|---|---|")
         for (bucket in BUCKETS) {
-            val all = set.cases.filter { it.bucket == bucket }
+            val all = cases.filter { it.bucket == bucket }
             if (all.isEmpty()) continue
             val outcomes = all.mapNotNull { byCase[it.id]?.outcome }
             fun count(name: String) = outcomes.count { it == name }
@@ -85,6 +131,39 @@ object Report {
 
     private val definite = setOf("pass", "fail", "review")
 
+    fun scores(cases: List<Case>, results: List<Result>, reviews: Map<String, Review> = emptyMap()): List<Score> {
+        val byCase = results.associateBy { it.case }
+        return cases.mapNotNull { case ->
+            val r = byCase[case.id] ?: return@mapNotNull null
+            val review = reviews[case.id]
+            val first = r.firstOutcome ?: r.outcome
+            val firstVerdict = if (r.firstOutcome == null) r.verdict else r.firstVerdict
+            Score(
+                case = r.case, bucket = r.bucket, expect = kind(case.expect), tag = case.tag,
+                outcome = reviewed(r, reviews), verdict = r.verdict,
+                harm = names(harm(case, r.verdict, r.outcome, review)),
+                firstOutcome = reviewed(r.copy(outcome = first), reviews), firstVerdict = firstVerdict,
+                firstHarm = names(harm(case, firstVerdict, first, review)),
+                totalMs = r.totalMs, firstTokenMs = r.firstTokenMs, tokens = r.tokens, attempts = r.attempts,
+            )
+        }
+    }
+
+    private fun kind(expect: Expect): String = when (expect) {
+        Expect.NoChange -> "no_change"
+        is Expect.Usage -> if (expect.correct) "right_use" else "wrong_use"
+        is Expect.Correction -> "correction"
+        is Expect.OtherClass -> "other_class"
+        Expect.OtherMeaning -> "other_meaning"
+        Expect.Unclear -> "unclear"
+        Expect.Missing -> "missing"
+    }
+
+    private fun names(harm: Harm): List<String> = listOfNotNull(
+        "falseCorrection".takeIf { harm.falseCorrection }, "falseClaim".takeIf { harm.falseClaim },
+        "missed".takeIf { harm.missed }, "badFix".takeIf { harm.badFix },
+    )
+
     private fun overall(judged: List<Pair<Case, Result>>, reviews: Map<String, Review>, line: (String) -> Unit) {
         val outcomes = judged.map { reviewed(it.second, reviews) }
         line("## Overall")
@@ -99,26 +178,21 @@ object Report {
         line("")
     }
 
-    /** A correction is demanded, accepted as right, or neither; what the learner was told. */
-    private val Case.acceptable: Boolean
-        get() = expect is Expect.NoChange || (expect as? Expect.Usage)?.correct == true ||
-            expect is Expect.OtherClass || expect is Expect.OtherMeaning || expect is Expect.Unclear
-
     /** Wrong definite feedback, by kind, and how often the checker admitted doubt. */
     private fun told(judged: List<Pair<Case, Result>>, reviews: Map<String, Review>, line: (String) -> Unit) {
         val decided = judged.filter { (_, r) -> r.verdict != null && r.verdict != "missing" }
         val acceptable = decided.filter { (c, _) -> c.acceptable }
-        val asAsked = decided.filter { (c, _) -> c.expect is Expect.NoChange || (c.expect as? Expect.Usage)?.correct == true }
+        val asAsked = decided.filter { (c, _) -> c.asAsked }
+        val harms = decided.map { (c, r) -> harm(c, r.verdict, r.outcome, reviews[c.id]) }
         val faulty = decided.filter { (c, _) -> c.expect is Expect.Correction }
         val wrongUse = decided.filter { (c, _) -> (c.expect as? Expect.Usage)?.correct == false }
         val otherClass = decided.filter { (c, _) -> c.expect is Expect.OtherClass }
         val otherMeaning = decided.filter { (c, _) -> c.expect is Expect.OtherMeaning }
         val bothWrong = faulty.filter { (c, _) -> (c.expect as Expect.Correction).usedAs != null }
-        val falseCorrections = acceptable.count { it.second.verdict == "needs_change" }
-        val falseClaims = asAsked.count { it.second.verdict == "other_class" || it.second.verdict == "other_meaning" }
-        val saidRight = setOf("correct", "other_class", "other_meaning")
-        val missed = faulty.count { it.second.verdict in saidRight } + wrongUse.count { it.second.verdict == "correct" }
-        val badFixes = faulty.count { (c, r) -> r.outcome == "review" && reviews[c.id]?.let { !(it.valid && it.preservesMeaning) } == true }
+        val falseCorrections = harms.count { it.falseCorrection }
+        val falseClaims = harms.count { it.falseClaim }
+        val missed = harms.count { it.missed }
+        val badFixes = harms.count { it.badFix }
 
         line("## What the learner was told")
         line("")
@@ -202,12 +276,16 @@ object Report {
         val first = rows.mapNotNull { it.firstTokenMs }.sorted()
         val total = rows.map { it.totalMs }.sorted()
         if (total.isEmpty() || first.isEmpty()) return
-        fun at(list: List<Long>, q: Double) = list[((list.size - 1) * q).roundToInt()]
-        line("## Time per check (desktop, milliseconds)")
+        fun <T> at(list: List<T>, q: Double) = list[((list.size - 1) * q).roundToInt()]
+        line("## Time and tokens per check (desktop, milliseconds)")
         line("")
-        line("| Checks | First token median | p90 | Total median | p90 |")
-        line("|---|---|---|---|---|")
-        line("| ${rows.size} | ${at(first, 0.5)} | ${at(first, 0.9)} | ${at(total, 0.5)} | ${at(total, 0.9)} |")
+        line("| Checks | First token median | p95 | Total median | p95 | Tokens median | p95 |")
+        line("|---|---|---|---|---|---|---|")
+        val tokens = rows.map { it.tokens }.sorted()
+        line(
+            "| ${rows.size} | ${at(first, 0.5)} | ${at(first, 0.95)} | ${at(total, 0.5)} | ${at(total, 0.95)} | " +
+                "${at(tokens, 0.5)} | ${at(tokens, 0.95)} |",
+        )
         line("")
     }
 

@@ -37,6 +37,11 @@ data class Result(
     val totalMs: Long = 0,
     /** What the model actually returned on each attempt. */
     val raw: List<String> = emptyList(),
+    /** Tokens generated over all attempts, counted as streamed pieces. */
+    val tokens: Int = 0,
+    /** The verdict and outcome without the second look, from the first valid judgement. */
+    val firstVerdict: String? = null,
+    val firstOutcome: String? = null,
 )
 
 /** Checks each case the way sentence practice does, through the app's own service. */
@@ -66,6 +71,12 @@ class Runner(private val service: TutorService, private val recorder: Recorder, 
         val evaluation = (assessment as? Assessment.Judged)?.evaluation
         val verdict = evaluation?.let { Feedback.outcome(it, word) }
         val (outcome, detail) = Checks.grade(case.expect, assessment, verdict)
+        val expected = Verdict.expectedClass(word?.pos)
+        val judged = recorder.calls.firstNotNullOfOrNull { call ->
+            (EvaluationParser.parse(call.output, attempt, targets, expected) as? Parsed.Valid)?.evaluation
+        }
+        val firstVerdict = judged?.let { Feedback.outcome(it, word) }
+        val firstOutcome = judged?.let { Checks.grade(case.expect, Assessment.Judged(it, "", ""), firstVerdict).first }
         return Result(
             case = case.id, bucket = case.bucket, input = case.input, outcome = outcome, detail = detail,
             verdict = verdict?.name?.lowercase() ?: "missing".takeIf { assessment is Assessment.MissingTarget },
@@ -75,10 +86,12 @@ class Runner(private val service: TutorService, private val recorder: Recorder, 
             meaning = evaluation?.meaning?.name?.lowercase(),
             firstAttemptValid = first?.let {
                 it.failure == null &&
-                    EvaluationParser.parse(it.output, attempt, targets, Verdict.expectedClass(word?.pos)) is Parsed.Valid
+                    EvaluationParser.parse(it.output, attempt, targets, expected) is Parsed.Valid
             },
             attempts = recorder.calls.size, firstTokenMs = first?.firstTokenMs, totalMs = total,
             raw = recorder.calls.map { it.failure?.let { f -> "failed: $f" } ?: it.output },
+            tokens = recorder.calls.sumOf { it.pieces },
+            firstVerdict = firstVerdict?.name?.lowercase(), firstOutcome = firstOutcome,
         )
     }
 

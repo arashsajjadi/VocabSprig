@@ -51,6 +51,29 @@ python3 -I tools/tutor-eval/compete.py --models ~/.cache/vocabsprig/models/candi
 python3 -I tools/tutor-eval/summarize.py DIR
 ```
 
+## Screening candidates in stages
+
+Rather than running every case on every model, `screen_cases.py` draws nested sets from the baseline's
+results on v2 and test (`cases/screen/`): 150 cases weighted towards what it got wrong, then 450, then 850.
+Candidates that are clearly worse drop out at each stage; only finalists run everything. The holdout takes
+no part. `--split compare --only cases/screen/stage1.txt` runs a stage; running the next stage into the
+same `--out` adds only the new cases. Every run also grades the judgement before the second look
+(`compare.py DIR:first`), so one run measures both configurations.
+
+```bash
+H=tools/tutor-eval/build/install/tutor-eval/bin/tutor-eval
+python3 -I tools/tutor-eval/measure.py DIR/memory.json -- $H --model M.litertlm --catalog tools/tutor-eval/candidates.json \
+  --split compare --only tools/tutor-eval/cases/screen/stage1.txt --backend gpu --second-look --out DIR
+python3 -I tools/tutor-eval/compare.py BASELINE_DIR CANDIDATE_DIR...
+```
+
+`measure.py` records peak GPU and resident memory. A candidate without a LiteRT-LM file can be screened
+for accuracy through a local Ollama (`--ollama qwen3-vl:8b-instruct --url http://127.0.0.1:11434`), which gets
+the same prompts, sampling, window and JSON schema; its speed and memory say nothing about the app.
+
+`wsd_lens.py` measured Glite LENS, a sense-embedding model, on the word-sense cases. Its weights are
+non-commercial, so it was an experiment only.
+
 `concurrency.py` measured how to share this machine's GPU (RTX 5080, 16 GB, about 3.5 GB used by the
 desktop; LiteRT-LM 0.21.0 on WebGPU; Qwen3.5 4B int4, on 40 cases of an earlier version of the harness, so
 read the rates as rough):

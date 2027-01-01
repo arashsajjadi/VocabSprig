@@ -5,11 +5,13 @@ import com.arashsajjadi.vocabsprig.tutor.ContextBuilder
 import com.arashsajjadi.vocabsprig.tutor.DeviceConditions
 import com.arashsajjadi.vocabsprig.tutor.ModelCatalog
 import com.arashsajjadi.vocabsprig.tutor.ModelLoader
+import com.arashsajjadi.vocabsprig.tutor.ModelSpec
 import com.arashsajjadi.vocabsprig.tutor.ModelStore
 import com.arashsajjadi.vocabsprig.tutor.OptimiseOutcome
 import com.arashsajjadi.vocabsprig.tutor.Optimiser
 import com.arashsajjadi.vocabsprig.tutor.PromptRegistry
 import com.arashsajjadi.vocabsprig.tutor.ResourceCoordinator
+import com.arashsajjadi.vocabsprig.tutor.TUNING_POLICY
 import com.arashsajjadi.vocabsprig.tutor.Tuning
 import com.arashsajjadi.vocabsprig.tutor.TutorService
 import com.arashsajjadi.vocabsprig.tutor.TutorStateStore
@@ -44,8 +46,11 @@ import java.time.temporal.ChronoUnit
 
 private val FLAGS = setOf("--report-only", "--shared-gpu", "--second-look", "--no-second-look")
 private const val USAGE = """tutor-eval --model FILE --out DIR [options]
+  --ollama TAG      judge with this model in a local Ollama instead of a LiteRT-LM file; accuracy only
+  --url URL         that Ollama (default: http://127.0.0.1:11434)
   --root DIR        repository root (default: current directory)
-  --split NAME      full (default), smoke, screen, dev, v2, test or holdout
+  --split NAME      full (default), smoke, screen, dev, v2, test, compare (v2 and test) or holdout
+  --only FILE       only the case IDs listed in FILE, one a line
   --catalog FILE    model files to accept, for candidates the app does not list
   --bucket A,B      only these kinds of case
   --limit N         at most N cases per task
@@ -84,23 +89,35 @@ fun main(args: Array<String>) {
     val eval = File(root, "tools/tutor-eval")
     val out = File(requireNotNull(options["--out"]) { USAGE }).apply { mkdirs() }
     val split = options["--split"] ?: "full"
-    val set = load(eval, split)
+    val cases = cases(eval, split, options["--only"]?.let(::File))
     val results = File(out, "results.jsonl")
     val runFile = File(out, "run.json")
 
     if (options["--report-only"] == null) {
-        runBlocking { evaluate(options, root, set, results, runFile) }
+        runBlocking { evaluate(options, root, cases, results, runFile) }
     }
     // Parallel workers finish in any order; the report lists cases in the set's order.
-    val order = set.cases.map { it.id }.withIndex().associate { it.value to it.index }
+    val order = cases.map { it.id }.withIndex().associate { it.value to it.index }
     val rows = results.readLines().filter { it.isNotBlank() }.map { json.decodeFromString(Result.serializer(), it) }
         .sortedBy { order[it.case] ?: Int.MAX_VALUE }
     val run = Json.parseToJsonElement(runFile.readText()).jsonObject
     val reviews = File(out, "reviews.jsonl").takeIf(File::isFile)?.readLines().orEmpty()
         .filter { it.isNotBlank() }.map { json.decodeFromString(Review.serializer(), it) }.associateBy { it.case }
     val report = File(out, "report.md")
-    report.writeText(Report.build(set, rows, header(run, split), reviews))
+    report.writeText(Report.build(cases, rows, header(run, split), reviews))
+    val scores = Report.scores(cases, rows, reviews)
+    File(out, "scored.jsonl").writeText(scores.joinToString("") { json.encodeToString(Score.serializer(), it) + "\n" })
     println("Report: $report")
+}
+
+/** The cases of a split, or only those listed in [only]. "compare" joins the two sets that compare models. */
+fun cases(eval: File, split: String, only: File? = null): List<Case> {
+    val all = if (split == "compare") load(eval, "v2").cases + load(eval, "test").cases else load(eval, split).cases
+    if (only == null) return all
+    val wanted = only.readLines().map { it.substringBefore('#').trim() }.filter(String::isNotEmpty).toSet()
+    val unknown = wanted - all.map { it.id }.toSet()
+    require(unknown.isEmpty()) { "Not in $split: ${unknown.take(5)}" }
+    return all.filter { it.id in wanted }
 }
 
 fun load(eval: File, split: String): CaseSet {
@@ -117,27 +134,34 @@ fun load(eval: File, split: String): CaseSet {
     }
 }
 
-private suspend fun evaluate(options: Map<String, String>, root: File, set: CaseSet, results: File, runFile: File) {
+private suspend fun evaluate(options: Map<String, String>, root: File, cases: List<Case>, results: File, runFile: File) {
     val assets = File(root, "android/app/src/main/assets/tutor")
     val prompts = PromptRegistry((options["--prompts"]?.let(::File) ?: File(assets, "prompts.json")).readText())
-    val catalog = ModelCatalog((options["--catalog"]?.let(::File) ?: File(assets, "models.json")).readText())
-    val model = File(requireNotNull(options["--model"]) { USAGE }).absoluteFile
-    val spec = requireNotNull(catalog.models.firstOrNull { it.bytes == model.length() }) { "Not a catalogued model file" }
-    println("Checking the model file…")
-    require(sha256(model) == spec.sha256) { "The file does not match ${spec.id}" }
-
-    // The app loads models only from its own store; link the file there instead of copying gigabytes.
     val work = File(results.parentFile, "work").apply { mkdirs() }
     val store = File(work, "models").apply { mkdirs() }
-    val linked = File(store, "${spec.sha256}.litertlm")
-    Files.deleteIfExists(linked.toPath())
-    Files.createSymbolicLink(linked.toPath(), model.toPath())
+    val ollama = options["--ollama"]?.let { Ollama(options["--url"] ?: "http://127.0.0.1:11434", it) }
+    val catalog: ModelCatalog
+    val spec: ModelSpec
+    if (ollama == null) {
+        catalog = ModelCatalog((options["--catalog"]?.let(::File) ?: File(assets, "models.json")).readText())
+        val model = File(requireNotNull(options["--model"]) { USAGE }).absoluteFile
+        spec = requireNotNull(catalog.models.firstOrNull { it.bytes == model.length() }) { "Not a catalogued model file" }
+        println("Checking the model file…")
+        require(sha256(model) == spec.sha256) { "The file does not match ${spec.id}" }
+        // The app loads models only from its own store; link the file there instead of copying gigabytes.
+        val linked = File(store, "${spec.sha256}.litertlm")
+        Files.deleteIfExists(linked.toPath())
+        Files.createSymbolicLink(linked.toPath(), model.toPath())
+    } else {
+        catalog = standIn(options.getValue("--ollama"), ollama, store)
+        spec = catalog.models.single()
+    }
 
     val parallel = options["--parallel"]?.toInt() ?: 1
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val coordinator = ResourceCoordinator(scope, idleMillis = 15 * 60_000L)
     val cache = File(work, "cache").apply { mkdirs() }
-    val opening = ModelLoader { file, settings -> openLiteRtModel(file.path, settings, cache.path) }
+    val opening = ollama?.loader ?: ModelLoader { file, settings -> openLiteRtModel(file.path, settings, cache.path) }
     // Parallel workers share one engine; a single worker loads and frees it as the app does.
     val engine = SharedLoader(opening)
     val recorder = Recorder(if (parallel > 1) engine else opening)
@@ -156,6 +180,7 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
 
     val threads = options["--threads"]?.toInt() ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 6)
     require(parallel >= 1) { USAGE }
+    require(ollama == null || options["--backend"] == "gpu") { "--ollama needs --backend gpu" }
     require(parallel == 1 || options["--backend"] in setOf("gpu", "cpu")) { "--parallel needs --backend gpu or cpu" }
     val shard = options["--shard"]?.let(Shard::parse) ?: Shard.ALL
     val sharedGpu = "--shared-gpu" in options || shard.of > 1
@@ -187,7 +212,7 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
                     tuning = Tuning(
                         spec.sha256, catalog.runtime, OS_BUILD, compute, threads.takeIf { compute == Compute.CPU },
                         medianMs = 0, coldMs = 0, measuredAt = System.currentTimeMillis(), complete = false,
-                        measurements = emptyList(),
+                        measurements = emptyList(), policy = TUNING_POLICY,
                     ),
                 )
             }
@@ -196,6 +221,11 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
     }
     val ready = service.status() as TutorStatus.Ready
     println("Using ${ready.settings}")
+    // The app falls back to the CPU when a saved setup is stale, which would silently change what is measured.
+    val asked = options["--backend"]
+    require(asked == null || asked == "auto" || ready.settings.compute.name.equals(asked, ignoreCase = true)) {
+        "The app chose ${ready.settings.compute}, not $asked"
+    }
 
     val facts = facts(File(root, "tools/tutor-eval/cases/facts.json"))
     val runner = Runner(service, recorder, facts)
@@ -208,7 +238,7 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
         "model" to JsonPrimitive(spec.id),
         "sha256" to JsonPrimitive(spec.sha256),
         "revision" to JsonPrimitive(spec.revision),
-        "runtime" to JsonPrimitive("${catalog.runtime} (desktop, litertlm-jvm)"),
+        "runtime" to JsonPrimitive(if (ollama == null) "${catalog.runtime} (desktop, litertlm-jvm)" else catalog.runtime),
         "prompts" to JsonPrimitive(prompts.version),
         "compute" to JsonPrimitive(ready.settings.compute.name),
         "threads" to (ready.settings.threads?.let(::JsonPrimitive) ?: JsonNull),
@@ -223,6 +253,8 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
         "sharedGpu" to JsonPrimitive(sharedGpu),
         "secondLook" to JsonPrimitive(secondLook),
         "started" to (previous?.get("started") ?: JsonPrimitive(started.toString())),
+        // Every load of the model so far, the first of a fresh directory without a compiled cache.
+        "loadMs" to JsonArray((previous?.get("loadMs") as? JsonArray).orEmpty() + recorder.loads.map { JsonPrimitive(it) }),
     )
     runFile.writeText(Json { prettyPrint = true }.encodeToString(JsonObject(run)))
 
@@ -230,7 +262,7 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
         .filter { it.isNotBlank() }.map { json.decodeFromString(Result.serializer(), it).case }.toSet()
     val limit = options["--limit"]?.toInt() ?: Int.MAX_VALUE
     val buckets = options["--bucket"]?.split(",")?.toSet() ?: BUCKETS.toSet()
-    val items = BUCKETS.filter { it in buckets }.flatMap { bucket -> set.cases.filter { it.bucket == bucket }.take(limit) }
+    val items = BUCKETS.filter { it in buckets }.flatMap { bucket -> cases.filter { it.bucket == bucket }.take(limit) }
     val pending = shard.take(items).filterNot { it.id in done }
 
     println("${pending.size} cases to run (${done.size} already done)")
@@ -271,6 +303,7 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
         }
     }
     run["finished"] = JsonPrimitive(Instant.now().truncatedTo(ChronoUnit.SECONDS).toString())
+    ollama?.unload()
     runFile.writeText(Json { prettyPrint = true }.encodeToString(JsonObject(run)))
     coordinator.release()
     engine.close()
@@ -307,6 +340,8 @@ private fun header(run: JsonObject, split: String): List<Pair<String, String>> {
             .takeIf { run["secondLook"]?.jsonPrimitive?.contentOrNull == "true" },
         "Processor" to text("compute") + (run["threads"]?.takeIf { it != JsonNull }?.let { ", $it threads" } ?: ""),
         optimiser.takeIf { it.isNotEmpty() }?.let { "Optimiser" to it },
+        (run["loadMs"] as? JsonArray)?.takeIf { it.isNotEmpty() }
+            ?.let { loads -> "Model loads" to loads.joinToString(", ") { "${it.jsonPrimitive.content} ms" } },
         "Machine" to text("machine"),
         run["parallel"]?.jsonPrimitive?.int?.takeIf { it > 1 }?.let {
             "Parallel" to "$it cases at once on one engine; times are not latency measurements"
@@ -317,6 +352,21 @@ private fun header(run: JsonObject, split: String): List<Pair<String, String>> {
         "Commit" to text("commit").take(10) + if (text("uncommitted") == "true") " (with uncommitted changes)" else "",
         "Run" to "${text("started")} to ${text("finished")}",
     )
+}
+
+/** A placeholder in the app's store for a model Ollama holds, so the app's own service can run it. */
+private fun standIn(tag: String, ollama: Ollama, store: File): ModelCatalog {
+    val (version, digest) = ollama.identity()
+    val bytes = "$tag $digest".toByteArray()
+    val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    File(store, "$sha.litertlm").writeBytes(bytes)
+    val spec = ModelSpec(
+        id = "ollama-" + tag.replace(':', '-'), name = tag, role = "high-end", fileName = tag,
+        bytes = bytes.size.toLong(), sha256 = sha, revision = digest, licence = "see the model's card",
+        source = "https://ollama.com/library/" + tag.substringBefore(':'), minimumRamMb = 12000,
+    )
+    val models = Json.encodeToString(ModelSpec.serializer(), spec)
+    return ModelCatalog("""{"version":1,"runtime":"Ollama $version","models":[$models]}""")
 }
 
 private fun sha256(file: File): String {
