@@ -99,6 +99,10 @@ object EvaluationParser {
     /** A correction may change about half the words; more than that is a rewrite, not a correction. */
     private const val MIN_ALLOWED_EDITS = 4
 
+    /** "'plant' was used instead of 'plant'": the same word, with the same capitals, quoted on both sides. */
+    private val SAME_FOR_SAME =
+        Regex("""['"‘“]([^'"‘’“”]{1,40})['"’”][^.!?'"‘’“”]{0,40}\b(?i:instead of)\s+['"‘“]\1['"’”]""")
+
     // Why a record is rejected, with what the retry asks for instead.
     private const val SHORT = "Keep every value short."
     private val advice = mapOf(
@@ -155,7 +159,11 @@ object EvaluationParser {
             .getOrElse { return Parsed.Invalid("not the expected record") }
         val evaluation = settle(record, attempt, targets, expected)
         problem(evaluation, attempt, targets, expected)?.let { return Parsed.Invalid(it) }
-        return Parsed.Valid(evaluation)
+        // The correction can be sound when the words about it are not; those are not shown.
+        val contradicted = evaluation.correctedSentence != null && SAME_FOR_SAME.containsMatchIn(evaluation.explanation)
+        return Parsed.Valid(
+            if (contradicted) evaluation.copy(explanation = "Compare the corrected sentence with yours.") else evaluation,
+        )
     }
 
     /**

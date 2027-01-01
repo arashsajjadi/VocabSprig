@@ -55,6 +55,29 @@ class EvaluationParserTest {
     }
 
     @Test
+    fun anExplanationThatSwapsAWordForItselfIsNotShown() {
+        val attempt = "Trees mitigates the heat in summer."
+        fun explained(explanation: String) = (
+            valid(
+                record(
+                    grammar = "incorrect", required = true, corrected = "Trees mitigate the heat in summer.",
+                    explanation = explanation,
+                ),
+                attempt,
+            ) as Parsed.Valid
+            ).evaluation.explanation
+        assertEquals(
+            "Compare the corrected sentence with yours.",
+            explained("The verb 'mitigate' was used instead of 'mitigate' to fit the subject."),
+        )
+        // Two different words, or the same word with other capitals, say something.
+        listOf(
+            "'mitigates' was used instead of 'mitigate'.",
+            "Write 'Trees' instead of 'trees' at the start.",
+        ).forEach { assertEquals(it, explained(it)) }
+    }
+
+    @Test
     fun contradictionsAreRejected() {
         invalid(record(required = true, corrected = "Trees mitigate summer heat."))
         invalid(record(grammar = "incorrect"))
