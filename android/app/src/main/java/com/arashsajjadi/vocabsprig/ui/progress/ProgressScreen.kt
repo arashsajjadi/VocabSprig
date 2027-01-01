@@ -147,8 +147,11 @@ fun ProgressScreen(
             }
         }
         PrimaryButton(text.actionLabel, onClick = { act(text.action) })
-        SectionTitle("Retained words")
-        TrendChart(report.trend)
+        // One day is not a trend; the line above already gives the number.
+        if (report.trend.size >= 2) {
+            SectionTitle("Retained words")
+            TrendChart(report.trend)
+        }
         if (!wide) NavRow("Details", { onDetails(range, choice) }, "Topics, skills, study time, sources and forecast")
         val habits = when {
             !state.habits -> "Hidden"

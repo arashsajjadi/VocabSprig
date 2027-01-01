@@ -161,7 +161,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             open("Check my level", title = "Level check")
 
             click("Progress")
-            await("Retained words")
+            await("Habits and milestones")
             check("progress")
             // Wide windows show the details beside the summary instead.
             if (exists(hasText("Details") and hasClickAction())) open("Details", title = "Details")

@@ -24,11 +24,13 @@ import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.reports.ReportChoice
 import com.arashsajjadi.vocabsprig.reports.ReportRange
 import com.arashsajjadi.vocabsprig.reports.ReportText
+import com.arashsajjadi.vocabsprig.reports.TrendPoint
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.ui.progress.MotivationScreen
 import com.arashsajjadi.vocabsprig.ui.progress.ProgressActions
 import com.arashsajjadi.vocabsprig.ui.progress.ProgressScreen
 import com.arashsajjadi.vocabsprig.ui.progress.ReportDetailsScreen
+import com.arashsajjadi.vocabsprig.ui.progress.TrendChart
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -191,18 +193,26 @@ class ProgressScreenTest {
     }
 
     @Test
-    fun aProfileNarrowsTheReportAndTheTrendIsPutInWords() {
+    fun aProfileNarrowsTheReportAndOneDayIsNotDrawnAsATrend() {
         teachThenWait()
         progress()
         await("3 reviews due")
-        val trend = runBlocking { graph.reports.report(graph.reports.load(), ReportRange.DEFAULT, ReportChoice()).trend }
-        compose.onNodeWithText(ReportText.trendSummary(trend)).assertExists()
+        compose.onNodeWithText("Retained words").assertDoesNotExist()
         val profile = runBlocking { graph.content.profiles().first() }
         compose.onNodeWithContentDescription("Profile: All profiles").performClick()
         compose.onNodeWithText(profile.title).performClick()
         compose.waitUntil(10_000) {
             compose.onAllNodesWithContentDescription("Profile: ${profile.title}").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun twoDaysAreDrawnAndCanBeReadAsATable() {
+        val points = listOf(TrendPoint(20_000, 1), TrendPoint(20_001, 3))
+        compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { TrendChart(points) } }
+        compose.onNodeWithText(ReportText.trendSummary(points)).assertExists()
+        compose.onNodeWithText("Show as table").performClick()
+        compose.onNodeWithText("3 retained").assertExists()
     }
 
     @Test
