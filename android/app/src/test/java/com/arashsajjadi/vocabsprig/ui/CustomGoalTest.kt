@@ -84,10 +84,10 @@ class CustomGoalTest {
         var chosen: Practice? = null
         compose.setContent {
             VocabSprigTheme(ThemeMode.LIGHT) {
-                LearnScreen(graph, { _, _ -> }, {}, { chosen = it }, {}, {}, {})
+                LearnScreen(graph, { _, _ -> }, {}, { chosen = it }, {}, {}, {}, {})
             }
         }
-        await("CLB 9 practice")
+        await("CLB 9 tasks")
         click("Speaking")
         assertEquals(Practice.Tagged(TaskTag.SPEAKING), chosen)
 

@@ -8,6 +8,7 @@ import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.SentencePractice
 import com.arashsajjadi.vocabsprig.learning.Skill
+import com.arashsajjadi.vocabsprig.session.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.tutor.Assessment
 import com.arashsajjadi.vocabsprig.tutor.Evaluation
 import com.arashsajjadi.vocabsprig.tutor.InputGuard
@@ -264,11 +265,19 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
         tutor.coordinator.closeWhenFree()
     }
 
+    /**
+     * A studied word worth using; else a starter word, whose meaning is shown with it; else any other studied one.
+     */
     private suspend fun choose(): String? {
         val now = graph.clock.nowMs()
         val practised = tutor.threads.practisedAt() + offered.associateWith { now }
-        return SentencePractice.order(graph.store.allSenseStates().values, practised, now)
+        val states = graph.store.allSenseStates()
+        SentencePractice.order(states.values, practised, now)
             .firstOrNull { graph.content.detail(it) != null }
+            ?.let { return it }
+        val studied = states.values.filter { it.instructedAtMs != null }.sortedByDescending { it.instructedAtMs }
+        val starter = graph.content.collectionSenseIds(STARTER_COLLECTION).filter { states[it]?.instructedAtMs == null }
+        return (starter + studied.map { it.senseId }).firstOrNull { it !in offered && graph.content.detail(it) != null }
     }
 
     /** Shows the word with any sentences saved for it before. */

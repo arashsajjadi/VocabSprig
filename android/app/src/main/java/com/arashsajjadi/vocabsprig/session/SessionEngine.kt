@@ -444,7 +444,7 @@ class SessionEngine(
         val canSpeak = capabilities().canSpeak
         val reason = when (practice) {
             Practice.Difficult -> Reason.PRACTISE_DIFFICULT
-            is Practice.OneSkill -> Reason.PRACTISE_SKILL
+            is Practice.OneSkill, Practice.BuildSentences -> Reason.PRACTISE_SKILL
             is Practice.Words -> Reason.PRACTISE_CHOSEN
             is Practice.ExamTask -> return examSteps(content.examTasks(practice.profileId)[practice.task].orEmpty())
             is Practice.Tagged -> return taggedSteps(practice.tag)
@@ -1254,6 +1254,7 @@ class SessionEngine(
         is Practice.Words -> "Extra practice"
         is Practice.ExamTask -> practice.task
         is Practice.Tagged -> "${practice.tag.title} practice"
+        Practice.BuildSentences -> "Sentence building"
         is Practice.OneSkill -> when (practice.skill) {
             Skill.LISTENING -> "Listening practice"
             Skill.SPELLING -> "Spelling practice"

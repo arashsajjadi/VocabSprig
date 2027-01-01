@@ -307,7 +307,8 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onPractise = { startSession(SessionRequest(practice = it)) },
                             onContinue = { nav.navigate(SessionRoute(it)) },
                             onPlacement = { nav.navigate(PlacementRoute) },
-                            onTutor = { nav.navigate(SentenceRoute()) },
+                            onSentences = { nav.navigate(SentenceRoute()) },
+                            onPronunciation = { nav.navigate(PronunciationRoute()) },
                         )
                     }
                     composable<LibraryRoute> {

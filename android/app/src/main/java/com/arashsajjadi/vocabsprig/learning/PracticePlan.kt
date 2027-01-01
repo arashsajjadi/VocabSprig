@@ -13,6 +13,9 @@ sealed interface Practice {
     /** One skill, on words already learned, weakest first. */
     data class OneSkill(val skill: Skill) : Practice
 
+    /** Putting the words of a sentence in order, on words already learned. */
+    data object BuildSentences : Practice
+
     /** Words the learner picked, studied or not; a word just read about can be practised straight away. */
     data class Words(val senses: Set<String>) : Practice
 
@@ -44,7 +47,8 @@ object PracticePlan {
     /** Untried words rank between weak and strong ones. */
     private const val UNTRIED = 0.5
 
-    fun wordLimit(practice: Practice): Int = if (practice is Practice.OneSkill) SKILL_WORDS else RECALL_WORDS
+    fun wordLimit(practice: Practice): Int =
+        if (practice is Practice.OneSkill || practice == Practice.BuildSentences) SKILL_WORDS else RECALL_WORDS
 
     /** The words the practice may use, the most useful first: chosen words, or else only words already learned. */
     fun words(states: Collection<SenseState>, practice: Practice): List<SenseState> {
@@ -55,12 +59,8 @@ object PracticePlan {
                     .thenByDescending { state -> state.recentResults.count { !it } }
                     .thenBy { it.senseId },
             )
-            is Practice.OneSkill -> learned.sortedWith(
-                compareBy<SenseState> { state ->
-                    state.skills[practice.skill]?.takeIf { it.attempts > 0 }?.let { it.successes.toDouble() / it.attempts }
-                        ?: UNTRIED
-                }.thenBy { it.skills[practice.skill]?.lastAtMs ?: 0 }.thenBy { it.senseId },
-            )
+            is Practice.OneSkill -> weakestFirst(learned, practice.skill)
+            Practice.BuildSentences -> weakestFirst(learned, Skill.USAGE)
             is Practice.Words -> {
                 val known = states.associateBy { it.senseId }
                 practice.senses.sorted().map { known[it] ?: SenseState(it) }
@@ -77,8 +77,15 @@ object PracticePlan {
     fun types(practice: Practice, available: Set<ExerciseType>, index: Int): List<ExerciseType> = when (practice) {
         is Practice.OneSkill -> SKILL_TYPES[practice.skill].orEmpty().filter { it in available }
             .let { usable -> if (usable.isEmpty()) emptyList() else listOf(usable[index % usable.size]) }
+        Practice.BuildSentences -> listOf(ExerciseType.SENTENCE_BUILDING).filter { it in available }
         else -> RECALL_TYPES.filter { it in available }
     }
+
+    private fun weakestFirst(states: List<SenseState>, skill: Skill): List<SenseState> = states.sortedWith(
+        compareBy<SenseState> { state ->
+            state.skills[skill]?.takeIf { it.attempts > 0 }?.let { it.successes.toDouble() / it.attempts } ?: UNTRIED
+        }.thenBy { it.skills[skill]?.lastAtMs ?: 0 }.thenBy { it.senseId },
+    )
 
     /** All the recognition steps first, then the recall steps, so words do not come back at once. */
     fun order(steps: List<PlannedStep>): List<PlannedStep> = steps.sortedBy { RECALL_TYPES.indexOf(it.type) }

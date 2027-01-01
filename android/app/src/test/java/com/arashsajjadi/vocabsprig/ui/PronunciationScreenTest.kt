@@ -99,7 +99,7 @@ class PronunciationScreenTest {
         click("Listen")
         said("mitigate")
         click("Slow")
-        await("Pronunciation scoring unavailable")
+        await("There is no automatic score")
 
         microphone(level = 0.3)
         click("Tap to speak")

@@ -17,8 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.SenseDetail
+import com.arashsajjadi.vocabsprig.learning.Practice
+import com.arashsajjadi.vocabsprig.learning.PracticePlan
+import com.arashsajjadi.vocabsprig.learning.Skill
+import com.arashsajjadi.vocabsprig.session.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.speech.PackKind
 import com.arashsajjadi.vocabsprig.speech.stressCue
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
@@ -32,15 +37,27 @@ import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 private class Loaded(val detail: SenseDetail?)
 
-/** U14: hear a word or a sentence, say it, and compare the two by ear. */
+/**
+ * U14: hear a word or a sentence, say it, and compare the two by ear. Without [senseId], words worth saying are
+ * offered one after another: those learned that were hardest to say, then starter words.
+ */
 @Composable
-fun PronunciationScreen(graph: AppGraph, senseId: String) {
-    val loaded by produceState<Loaded?>(null, senseId) { value = Loaded(graph.content.detail(senseId)) }
+fun PronunciationScreen(graph: AppGraph, senseId: String?) {
+    val words by produceState<List<String>?>(null, senseId) {
+        value = senseId?.let(::listOf) ?: wordsToSay(graph)
+    }
+    var index by rememberSaveable(senseId) { mutableStateOf(0) }
+    val word = words?.let { if (it.isEmpty()) null else it[index % it.size] }
+    val loaded by produceState<Loaded?>(null, word) { word?.let { value = Loaded(graph.content.detail(it)) } }
     val recorder: RecorderViewModel = viewModel { RecorderViewModel(graph) }
     val speak = rememberSpeak(graph)
     var sentence by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(senseId, sentence) { recorder.bind("$senseId:$sentence") }
+    LaunchedEffect(word, sentence) { recorder.bind("$word:$sentence") }
     val studyTime = rememberStudyTime(graph)
+    if (words?.isEmpty() == true) {
+        ScreenColumn { Secondary("There are no words to practise yet.") }
+        return
+    }
     val current = loaded ?: return LoadingState()
 
     ScreenColumn(Modifier.studying(studyTime)) {
@@ -75,8 +92,16 @@ fun PronunciationScreen(graph: AppGraph, senseId: String) {
             graph, recorder, maxSeconds = if (sentence) SENTENCE_SECONDS else WORD_SECONDS, model = target,
             onActive = studyTime::touch,
         )
-        Secondary("Pronunciation scoring unavailable. Compare by ear: stress first, then the sounds.")
+        Secondary("There is no automatic score. Compare by ear: the stress first, then the sounds.")
+        if (senseId == null && (words?.size ?: 0) > 1) LinkButton("Another word", { index++ })
     }
+}
+
+/** Learned words, hardest to say first, then the starter words. */
+private suspend fun wordsToSay(graph: AppGraph): List<String> {
+    val learned = PracticePlan.words(graph.store.allSenseStates().values, Practice.OneSkill(Skill.PRONUNCIATION))
+    val starter = graph.content.collectionSenseIds(STARTER_COLLECTION)
+    return (learned.map { it.senseId } + starter).distinct()
 }
 
 private const val WORD_SECONDS = 6

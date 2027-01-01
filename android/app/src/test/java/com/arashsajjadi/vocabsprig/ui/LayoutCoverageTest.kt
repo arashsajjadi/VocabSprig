@@ -157,7 +157,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             click("Learn")
             await("Check my level")
             check("learn")
-            open("Use a word in a sentence", title = "Sentence practice")
+            open("Sentence practice", title = "Sentence practice")
             open("Check my level", title = "Level check")
 
             click("Progress")

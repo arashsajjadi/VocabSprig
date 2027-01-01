@@ -53,7 +53,8 @@ class LearnScreenTest {
                     onPractise = { practices += it },
                     onContinue = { calls += "continue $it" },
                     onPlacement = { calls += "assessment" },
-                    onTutor = { calls += "writing" },
+                    onSentences = { calls += "sentences" },
+                    onPronunciation = { calls += "pronunciation" },
                 )
             }
         }
@@ -96,10 +97,11 @@ class LearnScreenTest {
     }
 
     @Test
-    fun itOffersTheLessonReviewPracticeAssessmentTasksTopicsAndWriting() {
+    fun itOffersTheLessonReviewPracticeAssessmentTasksAndTopics() {
         studiedBefore()
         val topics = runBlocking { graph.content.topics() }
-        val task = runBlocking { graph.content.examTasks("celpip-general").keys.first() }
+        val (skill, tasks) = runBlocking { graph.content.examTasksBySkill("celpip-general").first { it.second.size > 1 } }
+        val task = tasks.first()
         val collection = runBlocking { graph.content.collections().first() }
         show()
 
@@ -107,20 +109,25 @@ class LearnScreenTest {
         click("Smart review")
         click("Difficult words")
         click("Usage")
+        click("Build sentences")
+        click("Sentence practice")
+        click("Pronunciation practice")
+        // Tasks appear only after their skill is chosen.
+        compose.onNode(hasText(task)).assertDoesNotExist()
+        click(skill.title)
         click(task)
         click("Check my level")
         click(topics.first { it.title == "Environment" }.title)
         click(collection.title)
-        click("Use a word in a sentence")
 
         assertEquals(
-            listOf("lesson daily", "review", "assessment", "lesson ${topics.first { it.title == "Environment" }.id}",
-                "lesson ${collection.id}", "writing"),
+            listOf("lesson daily", "review", "sentences", "pronunciation", "assessment",
+                "lesson ${topics.first { it.title == "Environment" }.id}", "lesson ${collection.id}"),
             calls,
         )
         assertEquals(
             listOf(Practice.Difficult, Practice.OneSkill(com.arashsajjadi.vocabsprig.learning.Skill.USAGE),
-                Practice.ExamTask("celpip-general", task)),
+                Practice.BuildSentences, Practice.ExamTask("celpip-general", task)),
             practices,
         )
     }
@@ -132,7 +139,7 @@ class LearnScreenTest {
             graph.sessions.start(SessionRequest()) as StartResult.Started
         }
         show()
-        compose.waitUntil(30_000) { compose.onAllNodes(hasText("You have a session in progress")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodes(hasText("Your lesson is waiting")).fetchSemanticsNodes().isNotEmpty() }
         click("Resume")
         assertEquals(listOf("continue ${session.sessionId}"), calls)
     }

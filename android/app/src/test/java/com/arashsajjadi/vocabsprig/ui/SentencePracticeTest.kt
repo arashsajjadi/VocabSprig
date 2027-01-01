@@ -219,9 +219,11 @@ class SentencePracticeTest {
     }
 
     @Test
-    fun withNothingStudiedThereIsNothingToPractise() {
-        val vm = SentenceViewModel(graph, null)
-        await { !vm.ui.value.loading }
-        assertTrue(vm.ui.value.nothingReady)
+    fun beforeAnyStudyAStarterWordIsOfferedSoPracticeIsNeverADeadEnd() {
+        val vm = open(null)
+        await { vm.ui.value.word != null }
+        val starter = runBlocking { graph.content.collectionSenseIds("starter-flood") }
+        assertTrue(vm.ui.value.word!!.senseId in starter)
+        assertFalse(vm.ui.value.nothingReady)
     }
 }

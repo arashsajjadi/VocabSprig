@@ -7,6 +7,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.CollectionEntity
@@ -19,6 +22,7 @@ import com.arashsajjadi.vocabsprig.learning.TaskTag
 import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.LessonPreview
 import com.arashsajjadi.vocabsprig.session.SessionRequest
+import com.arashsajjadi.vocabsprig.speech.PackKind
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
@@ -29,19 +33,18 @@ import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
+import com.arashsajjadi.vocabsprig.ui.speech.SpeechOffer
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import com.arashsajjadi.vocabsprig.ui.today.lessonFacts
 
 private data class OpenSession(val id: String, val title: String)
 
-private data class ExamPractice(val profileId: String, val title: String, val tasks: Map<String, Int>)
-
-private data class CustomPractice(val title: String, val tags: List<Pair<TaskTag, Int>>)
+/** Exam practice written for a profile, or for a custom goal's kinds of task, grouped by skill. */
+private data class ExamPractice(val title: String, val bySkill: List<Pair<TaskTag, List<Pair<Practice, String>>>>)
 
 private data class LearnData(
     val topics: List<TopicEntity>,
     val exam: ExamPractice?,
-    val custom: CustomPractice?,
     val collections: List<CollectionEntity>,
     val open: OpenSession?,
     val next: LessonPreview?,
@@ -50,18 +53,18 @@ private data class LearnData(
     val learned: Boolean,
 )
 
+/** Skills that can be practised on their own; speaking is pronunciation practice. */
 private val SKILLS = listOf(
     Skill.LISTENING to "Listening",
     Skill.SPELLING to "Spelling",
     Skill.USAGE to "Usage",
     Skill.COLLOCATION to "Collocations",
     Skill.WORD_FORMATION to "Word forms",
-    Skill.PRONUNCIATION to "Speaking",
 )
 
 private val SPOKEN_SKILLS = setOf(Skill.LISTENING, Skill.SPELLING)
 
-/** U09: the current lesson first, then review, targeted practice, assessment and other ways in. */
+/** U09: the current lesson first, then review and practice, the goal's tasks, and other ways in. */
 @Composable
 fun LearnScreen(
     graph: AppGraph,
@@ -70,97 +73,107 @@ fun LearnScreen(
     onPractise: (Practice) -> Unit,
     onContinue: (sessionId: String) -> Unit,
     onPlacement: () -> Unit,
-    onTutor: () -> Unit,
+    onSentences: () -> Unit,
+    onPronunciation: () -> Unit,
 ) {
     val data by loadOnResume { load(graph) }
     val voice by graph.speaker.status.collectAsStateWithLifecycle()
     val spoken = rememberSpeak(graph) != null
     val learn = data ?: return LoadingState()
+    // One lesson or practice session at a time; the screens below need none.
+    val free = learn.open == null
+    var openSkill by rememberSaveable { mutableStateOf<String?>(null) }
 
     ScreenColumn {
         val open = learn.open
         if (open != null) {
             Panel {
-                Text("You have a session in progress", style = MaterialTheme.typography.titleMedium)
+                Text("Your lesson is waiting", style = MaterialTheme.typography.titleMedium)
                 Secondary(open.title)
             }
             PrimaryButton("Resume", onClick = { onContinue(open.id) })
-            Secondary("Finish it, or stop it for today, to start something else.")
-            return@ScreenColumn
-        }
-
-        DailyLesson(learn.next) { onStartLesson(null, null) }
-
-        SectionTitle("Review and practise")
-        if (learn.due > 0) {
-            NavRow("Smart review", onReview, detail = ReportText.count(learn.due, "word") + " due")
         } else {
-            Secondary("Smart review: nothing is due now.")
+            DailyLesson(learn.next) { onStartLesson(null, null) }
         }
-        if (learn.difficult > 0) {
+
+        SectionTitle("Practise")
+        if (free && learn.due > 0) {
+            NavRow("Smart review", onReview, detail = ReportText.count(learn.due, "word") + " due")
+        }
+        if (free && learn.difficult > 0) {
             NavRow(
                 "Difficult words", { onPractise(Practice.Difficult) },
-                detail = ReportText.count(learn.difficult, "word") + " you keep missing",
+                detail = ReportText.count(learn.difficult, "word") + " you often miss",
             )
-        } else {
-            Secondary("Difficult words: none yet. A word appears here after repeated misses.")
         }
-        if (learn.learned) {
-            Text("Practise one skill", style = MaterialTheme.typography.titleSmall)
+        NavRow("Sentence practice", onSentences, detail = "Write a sentence with a word and check it.")
+        if (free && learn.learned) {
+            NavRow("Build sentences", { onPractise(Practice.BuildSentences) }, detail = "Put the words in order.")
+        }
+        NavRow("Pronunciation practice", onPronunciation, detail = "Listen, say it and compare.")
+
+        if (free && learn.learned) {
+            Text("One skill", style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 SKILLS.filter { spoken || it.first !in SPOKEN_SKILLS }.forEach { (skill, title) ->
                     AssistChip(onClick = { onPractise(Practice.OneSkill(skill)) }, label = { Text(title) })
                 }
             }
-            if (!spoken && voice != VoiceStatus.STARTING) {
-                Secondary("Listening and spelling practice need an offline English voice on this phone.")
-            }
+            if (!spoken && voice != VoiceStatus.STARTING) SpeechOffer(graph, PackKind.VOICE)
             Secondary("Extra practice never moves a review date.")
-        } else {
-            Secondary("Skill practice opens after your first lesson.")
         }
+
+        if (!free) return@ScreenColumn
         NavRow("Check my level", onPlacement, detail = "Changes where new words start, not your history.")
 
         learn.exam?.let { exam ->
             SectionTitle("${exam.title} tasks")
-            exam.tasks.forEach { (task, items) ->
-                NavRow(task, { onPractise(Practice.ExamTask(exam.profileId, task)) }, detail = ReportText.count(items, "practice item"))
+            exam.bySkill.forEach { (skill, tasks) ->
+                // A skill with one activity starts it; one with several shows them first.
+                if (tasks.size == 1) {
+                    val (practice, title) = tasks.single()
+                    NavRow(skill.title, { onPractise(practice) }, detail = title)
+                    return@forEach
+                }
+                val expanded = openSkill == skill.id
+                NavRow(
+                    skill.title,
+                    { openSkill = if (expanded) null else skill.id },
+                    detail = ReportText.count(tasks.size, "task"),
+                    expanded = expanded,
+                )
+                if (expanded) {
+                    tasks.forEach { (practice, title) -> NavRow(title, { onPractise(practice) }) }
+                }
             }
             Secondary("Written for VocabSprig, not official test material. Practice does not count towards progress.")
         }
 
-        learn.custom?.let { custom ->
-            SectionTitle("${custom.title} practice")
-            custom.tags.forEach { (tag, items) ->
-                NavRow(tag.title, { onPractise(Practice.Tagged(tag)) }, detail = ReportText.count(items, "practice item"))
-            }
-            Secondary("Written for VocabSprig and not tied to any official exam. Practice does not count towards progress.")
-        }
-
-        SectionTitle("Choose a topic")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            learn.topics.forEach { topic ->
-                AssistChip(onClick = { onStartLesson(null, topic.id) }, label = { Text(topic.title) })
+        if (learn.topics.isNotEmpty()) {
+            SectionTitle("Learn a topic")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                learn.topics.forEach { topic ->
+                    AssistChip(onClick = { onStartLesson(null, topic.id) }, label = { Text(topic.title) })
+                }
             }
         }
-        SectionTitle("Collections")
-        learn.collections.forEach { collection ->
-            NavRow(collection.title, { onStartLesson(collection.id, null) }, detail = collection.description)
+        if (learn.collections.isNotEmpty()) {
+            SectionTitle("Collections")
+            learn.collections.forEach { collection ->
+                NavRow(collection.title, { onStartLesson(collection.id, null) }, detail = collection.description)
+            }
         }
-        SectionTitle("Writing")
-        NavRow("Use a word in a sentence", onTutor, detail = "A word you've studied, checked on this phone if you like.")
-        Secondary("Your goal decides which words come first. Change it in Settings.")
     }
 }
 
 @Composable
 private fun DailyLesson(next: LessonPreview?, onStart: () -> Unit) {
     if (next == null) {
-        Secondary("Daily lesson: nothing is due and this goal has no new words left.")
+        Secondary("Nothing is due, and this goal has no new words left.")
         return
     }
     Panel {
-        Secondary("Daily lesson")
+        Secondary("Today's lesson")
         Text(next.title, style = MaterialTheme.typography.titleMedium)
         next.task?.let { Secondary("You will work towards: $it") }
         Secondary(lessonFacts(next))
@@ -174,19 +187,8 @@ private suspend fun load(graph: AppGraph): LearnData {
     val states = graph.store.allSenseStates().values
     val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
     val goal = graph.store.activeGoal()
-    val profile = goal?.profileId?.let { graph.content.profile(it) }
-    val exam = profile?.let { entity ->
-        val tasks = graph.content.examTasks(entity.id).mapValues { it.value.size }
-        ExamPractice(entity.id, entity.title, tasks).takeIf { tasks.isNotEmpty() }
-    }
-    val tags = goal?.takeIf { it.profileId == CUSTOM_PROFILE }?.taskTags.orEmpty().mapNotNull(TaskTag::fromId)
-    val custom = tags.takeIf { it.isNotEmpty() }?.let {
-        val items = graph.content.taggedItems(it)
-        CustomPractice(goal?.examName?.ifBlank { null } ?: "Your goal", it.map { tag -> tag to items[tag].orEmpty().size })
-    }
     return LearnData(
-        exam = exam,
-        custom = custom,
+        exam = goal?.let { examPractice(graph, it.profileId, it.taskTags, it.examName) },
         topics = graph.content.topics().filter { it.id in topicsWithWords },
         collections = graph.content.collections(),
         open = open?.let { OpenSession(it.id, it.title) },
@@ -195,4 +197,19 @@ private suspend fun load(graph: AppGraph): LearnData {
         difficult = states.count { it.instructedAtMs != null && it.isDifficult },
         learned = states.any { it.instructedAtMs != null },
     )
+}
+
+private suspend fun examPractice(graph: AppGraph, profileId: String?, taskTags: List<String>, examName: String?): ExamPractice? {
+    if (profileId == CUSTOM_PROFILE) {
+        val tags = taskTags.mapNotNull(TaskTag::fromId)
+        val items = if (tags.isEmpty()) emptyMap() else graph.content.taggedItems(tags)
+        val rows = tags.filter { items[it].orEmpty().isNotEmpty() }
+            .map { it to listOf((Practice.Tagged(it) as Practice) to "${it.title} practice") }
+        return ExamPractice(examName?.ifBlank { null } ?: "Your goal", rows).takeIf { rows.isNotEmpty() }
+    }
+    val profile = profileId?.let { graph.content.profile(it) } ?: return null
+    val rows = graph.content.examTasksBySkill(profile.id).map { (skill, tasks) ->
+        skill to tasks.map { (Practice.ExamTask(profile.id, it) as Practice) to it }
+    }
+    return ExamPractice(profile.title, rows).takeIf { rows.isNotEmpty() }
 }

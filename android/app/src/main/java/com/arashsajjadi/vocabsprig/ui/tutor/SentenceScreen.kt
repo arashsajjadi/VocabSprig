@@ -79,7 +79,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
         ui.loading -> LoadingState("Getting a word ready")
         ui.nothingReady -> NoticeState(
             "Nothing to practise yet",
-            "Words appear here once you've studied them and recognised them again.",
+            "No other word is available to write about.",
             "Go to Today",
             onToday,
         )

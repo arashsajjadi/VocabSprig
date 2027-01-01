@@ -1,5 +1,8 @@
 package com.arashsajjadi.vocabsprig.ui.common
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
@@ -217,12 +220,19 @@ fun SwitchRow(
     }
 }
 
-/** A row that opens something, for settings and menus. */
+/** A row that opens something, for settings and menus; [expanded] is set when it opens in place instead. */
 @Composable
-fun NavRow(label: String, onClick: () -> Unit, detail: String? = null, @DrawableRes icon: Int? = null) {
+fun NavRow(
+    label: String,
+    onClick: () -> Unit,
+    detail: String? = null,
+    @DrawableRes icon: Int? = null,
+    expanded: Boolean? = null,
+) {
+    val state = expanded?.let { if (it) "Open" else "Closed" }
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick, role = Role.Button).heightIn(min = 48.dp)
-            .padding(vertical = Spacing.xs),
+            .padding(vertical = Spacing.xs).semantics { state?.let { stateDescription = it } },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
@@ -232,7 +242,12 @@ fun NavRow(label: String, onClick: () -> Unit, detail: String? = null, @Drawable
             if (detail != null) Secondary(detail)
         }
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+            when (expanded) {
+                null -> Icons.AutoMirrored.Filled.KeyboardArrowRight
+                true -> Icons.Filled.KeyboardArrowUp
+                false -> Icons.Filled.KeyboardArrowDown
+            },
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

@@ -285,6 +285,21 @@ class ContentRepository(
                 .filter { it.payload.task != null }.groupBy { it.payload.task!! },
         )
 
+    /** A profile's tasks under the skill each one uses, in the profile's order. */
+    suspend fun examTasksBySkill(profileId: String): List<Pair<TaskTag, List<String>>> {
+        val skills = mutableMapOf<String, TaskTag>()
+        dao().profileExercises(profileId).forEach { entity ->
+            val exercise = entity.toExercise() ?: return@forEach
+            val task = exercise.payload.task ?: return@forEach
+            val skill = TaskTag.of(exercise.type, entity.modality, exercise.payload.skill) ?: TaskTag.WORDS
+            skills.putIfAbsent(task, skill)
+        }
+        val ordered = inTaskOrder(profileId, skills)
+        return TaskTag.entries.mapNotNull { tag ->
+            ordered.filterValues { it == tag }.keys.toList().takeIf { it.isNotEmpty() }?.let { tag to it }
+        }
+    }
+
     /** Exam practice of every profile, grouped by the kind of task, for a custom goal. */
     suspend fun taggedItems(tags: Collection<TaskTag>): Map<TaskTag, List<Exercise>> {
         val wanted = tags.toSet()
