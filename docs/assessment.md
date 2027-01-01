@@ -118,6 +118,31 @@ What this shows:
 
 No run scheduled a review or marked a word as known or mastered.
 
+### What the questions look like now
+
+The same 120 made-up checks (three goals, 40 seeds each) were run on 0.1.0-alpha.2 and on the current code,
+answered by a learner who knows about half of the band 3 words and otherwise says “I don't know”. Shares are
+of questions asked.
+
+| Measure | alpha.2, first five | Now, first five | alpha.2, whole check | Now, whole check |
+|---|---|---|---|---|
+| Phrase or multiword answer | 16% | 0% | 14% | 0% |
+| No frequency band | 16% | 0% | 14% | 0% |
+| Band 1 | 4% | 0% | 6% | 0% |
+| Band 2 | 42% | 46% | 45% | 48% |
+| Band 3 | 34% | 50% | 29% | 46% |
+| Band 4 | 4% | 4% | 6% | 6% |
+| Noun | 43% | 54% | 43% | 52% |
+| Verb | 29% | 34% | 31% | 29% |
+| Adjective | 11% | 10% | 11% | 17% |
+| Adverb | 2% | 2% | 3% | 2% |
+| No register label | 89% | 92% | 87% | 91% |
+
+A choice word appeared twice within one check in 76% of the alpha.2 checks and in none now. A second check on
+the same profile asked none of the words answered in the first (0 of 489). Most meanings carry no register
+label, so register is left unknown and nothing is inferred from it. Whether each question has only one
+defensible answer can't be counted this way; it needs a human reviewer.
+
 ## Retention
 
 Lessons teach before they ask. What is retained is shown by answers given later without help:
