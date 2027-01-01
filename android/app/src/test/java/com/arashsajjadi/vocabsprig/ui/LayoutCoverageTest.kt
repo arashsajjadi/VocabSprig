@@ -102,7 +102,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             await("Set up later")
             check("routine")
             click("Set up later")
-            await("Continue")
+            rule.awaitPhoneCheck(TIMEOUT_MS)
             check("this phone")
             click("Continue")
 

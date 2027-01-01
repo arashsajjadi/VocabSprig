@@ -63,7 +63,7 @@ class OnboardingFlowTest {
             await("Save plan")
             rule.onNodeWithText("Save plan").performScrollTo().performClick()
             click("Set up later")
-            await("Your phone")
+            rule.awaitPhoneCheck(TIMEOUT_MS)
             click("Continue")
 
             await("Hello, Ada")

@@ -125,6 +125,7 @@ class FoldingPostureTest {
             click("Continue")
             click("Save plan")
             click("Set up later")
+            rule.awaitPhoneCheck(TIMEOUT_MS)
             click("Continue")
             rule.waitUntil("today", TIMEOUT_MS) { exists(hasText("Start the first lesson")) }
             bothWays("today")
