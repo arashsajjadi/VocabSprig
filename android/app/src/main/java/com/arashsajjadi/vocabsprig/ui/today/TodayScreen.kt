@@ -155,7 +155,7 @@ private fun NextLesson(
         if (!goal.studiesOn(today.today)) Secondary("Not one of your study days. Studying anyway is fine.")
     }
     PrimaryButton(if (today.beginner) "Start learning" else "Start", onClick = onStartLesson)
-    if (today.beginner) SecondaryButton("Check my level", onClick = onPlacement)
+    if (today.beginner) SecondaryButton("Find my starting point", onClick = onPlacement)
 }
 
 @Composable

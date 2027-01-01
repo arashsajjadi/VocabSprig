@@ -46,10 +46,10 @@ last two weeks has been below 60%, up to seven above 90%, and never more than th
 
 ## Checking rather than assuming
 
-Picking a word out of four is recognition, not knowledge. The optional level check asks only that kind of
-question. A word you pick correctly is neither mastered nor left out: on a later day you are asked to type
-it, with its meaning and first letter shown. If you cannot, it is taught at once. A word you say you know is
-checked the same way.
+Picking a word out of four is recognition, not knowledge. The optional starting-point check asks only that
+kind of question. A word you pick correctly is neither mastered nor left out: on a later day you are asked to
+type it, with its meaning and first letter shown. If you cannot, it is taught at once. A word you say you know
+is checked the same way. Recall with the first letter shown is counted apart from recall without help.
 
 ## Planning a lesson
 
@@ -85,10 +85,13 @@ sentence you have not seen. The results are reported apart from reviews, never c
 show as counts until there are at least 20. A retained word you miss is treated as forgotten and comes back;
 a word you knew before and now miss is taught like a new one.
 
-The optional starting-level check steps through frequency bands with "which word means this?" questions:
-two successes in a row move up a band and a miss moves down. It asks 12 to 24 questions, fewer if the level
-is clear early, and you can stop at any time. It is a quick estimate to choose where new words start; it is
-not a calibrated computerised adaptive test and not a test score.
+## The starting-point check
+
+The optional check asks "which word means this?" about single words you have not met, and steps through
+frequency bands: two correct answers in a row move up a band and a miss moves down. It asks 12 to 24
+questions, and you can stop at any time. Skips and answers you mark as guesses count neither way, and with
+fewer than six answers that do count, nothing changes. It chooses where new words start. It is not a
+calibrated test, a test score or a level of English.
 
 ## The research behind the design
 

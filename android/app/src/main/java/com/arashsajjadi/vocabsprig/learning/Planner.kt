@@ -215,23 +215,27 @@ object Planner {
     /**
      * Words picked out on an earlier day, or claimed as known, that still have to be recalled. Recognising a
      * word is not knowing it well enough to use it, so it is asked for again with its meaning and first letters.
+     * One recalled that way is asked once more, on a later day, without the letters.
      */
     fun verifications(input: PlanInput, count: Int): List<PlannedStep> {
         val waiting = input.candidates.filter { candidate ->
             val state = input.states[candidate.senseId] ?: return@filter false
             state.instructedAtMs == null && state.memory.isEmpty() && !seenWithin(state, input.nowMs) &&
+                (state.cuedRecallAtMs ?: Long.MIN_VALUE) < input.todayStartMs &&
                 (state.blindCheckPending ||
                     state.origin == Origin.UNKNOWN && (state.recognisedAtMs ?: Long.MAX_VALUE) < input.todayStartMs)
         }
         return ranked(input, waiting).take(count).map { candidate ->
-            val claimed = input.states.getValue(candidate.senseId).blindCheckPending
+            val state = input.states.getValue(candidate.senseId)
+            val claimed = state.blindCheckPending
+            val cued = state.cuedRecallAtMs == null
             PlannedStep(
                 StepKind.EXERCISE,
                 if (claimed) Reason.CHECK_YOUR_CLAIM else Reason.CHECK_WHAT_YOU_KNOW,
                 Purpose.DIAGNOSTIC,
                 senseId = candidate.senseId,
-                type = ExerciseType.CLOZE,
-                cue = true,
+                type = if (cued) ExerciseType.CLOZE else ExerciseType.DEFINITION_RECALL,
+                cue = cued,
             )
         }
     }

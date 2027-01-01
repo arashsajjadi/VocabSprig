@@ -126,7 +126,7 @@ class FoldingPostureTest {
             click("Save plan")
             rule.waitUntil("the first lesson", TIMEOUT_MS) { exists(hasText("Your first lesson")) }
             checkNotNull(activity).onBackPressedDispatcher.onBackPressed()
-            rule.waitUntil("today", TIMEOUT_MS) { exists(hasText("Check my level")) }
+            rule.waitUntil("today", TIMEOUT_MS) { exists(hasText("Find my starting point")) }
             bothWays("today")
             click("Start learning")
             walkToTypedQuestion()

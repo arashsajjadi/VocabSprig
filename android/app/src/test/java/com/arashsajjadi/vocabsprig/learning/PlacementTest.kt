@@ -1,6 +1,7 @@
 package com.arashsajjadi.vocabsprig.learning
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,50 +72,68 @@ class PlacementTest {
         assertTrue(Rasch.finished(Rasch.Estimate(0.0, 1.0), answered = 30, domainsCovered = 2, minItems = 12, maxItems = 30))
     }
 
+    private fun TierProbe.answer(outcome: ProbeOutcome, domain: String = "d") = record(outcome, receptive.band, domain)
+
     @Test
-    fun eachChannelClimbsAfterTwoSuccessesAndStepsDownAfterAFailure() {
-        var probe = TierProbe()
-        probe = probe.record(Channel.RECEPTIVE, AnswerResult.CORRECT, "a")
-        probe = probe.record(Channel.PRODUCTIVE, AnswerResult.CORRECT, "b")
-        assertEquals("one success in each channel moves neither", 3 to 3, probe.receptive.band to probe.productive.band)
-        probe = probe.record(Channel.RECEPTIVE, AnswerResult.CORRECT, "c")
-        assertEquals(4 to 3, probe.receptive.band to probe.productive.band)
-        probe = probe.record(Channel.PRODUCTIVE, AnswerResult.DONT_KNOW, "d")
-        assertEquals(4 to 2, probe.receptive.band to probe.productive.band)
-        val skipped = probe.record(Channel.RECEPTIVE, AnswerResult.SKIPPED, "d")
-        assertEquals(probe.history, skipped.history)
-        assertEquals(probe.answered + 1, skipped.answered)
-        val helped = probe.record(Channel.RECEPTIVE, AnswerResult.CORRECT, "e", assisted = true)
-        assertEquals("help shows nothing about the level", probe.receptive to probe.history, helped.receptive to helped.history)
-        assertEquals(probe.answered + 1, helped.answered)
+    fun theCheckClimbsAfterTwoSuccessesAndStepsDownAfterAMiss() {
+        var probe = TierProbe().answer(ProbeOutcome.CORRECT)
+        assertEquals("one success moves nothing", 3, probe.receptive.band)
+        probe = probe.answer(ProbeOutcome.CORRECT)
+        assertEquals(4, probe.receptive.band)
+        probe = probe.answer(ProbeOutcome.DONT_KNOW)
+        assertEquals("not knowing is a miss", 3, probe.receptive.band)
+        probe = probe.answer(ProbeOutcome.WRONG)
+        assertEquals(2, probe.receptive.band)
+        probe = probe.answer(ProbeOutcome.WRONG)
+        assertEquals("never below the easiest screened band", TierProbe.MIN_BAND, probe.receptive.band)
+        assertEquals(listOf(5, 2, 1), listOf(probe.scored, probe.correct, probe.unknown))
     }
 
     @Test
-    fun theProbeFinishesBetweenTwelveAndThirtyPrompts() {
-        repeat(20) { seed ->
-            val random = Random(seed)
-            val ability = 1 + random.nextInt(5)
+    fun skipsGuessesAndHelpAreCountedButAreNotEvidence() {
+        val before = TierProbe().answer(ProbeOutcome.CORRECT)
+        for (outcome in listOf(ProbeOutcome.SKIPPED, ProbeOutcome.GUESSED, ProbeOutcome.ASSISTED)) {
+            val after = before.answer(outcome, "other")
+            assertEquals(outcome.name, before.receptive to before.history, after.receptive to after.history)
+            assertEquals(before.domains, after.domains)
+            assertEquals(before.answered + 1, after.answered)
+        }
+        val all = before.answer(ProbeOutcome.SKIPPED).answer(ProbeOutcome.GUESSED).answer(ProbeOutcome.ASSISTED)
+        assertEquals(listOf(1, 1, 1), listOf(all.skipped, all.guessed, all.assisted))
+    }
+
+    @Test
+    fun tooLittleEvidenceSuggestsNoStartingPoint() {
+        assertNull("an immediate exit", TierProbe().suggestedBand())
+        var skipping = TierProbe()
+        while (!skipping.finished) skipping = skipping.answer(ProbeOutcome.SKIPPED)
+        assertEquals(TierProbe.MAX_PROMPTS, skipping.skipped)
+        assertNull("all skips", skipping.suggestedBand())
+        val lucky = (1..4).fold(TierProbe().answer(ProbeOutcome.CORRECT)) { probe, _ -> probe.answer(ProbeOutcome.SKIPPED) }
+        assertNull("one lucky answer", lucky.suggestedBand())
+        assertNull("five answers", TierProbe(history = List(5) { 5 to true }).suggestedBand())
+    }
+
+    @Test
+    fun theSuggestionIsTheHardestBandPassedElseTheEasiest() {
+        val probe = TierProbe(history = listOf(2 to true, 2 to true, 3 to true, 3 to true, 4 to true, 4 to true, 4 to false, 5 to true))
+        assertEquals("one answer in band 5 is not enough", 4, probe.suggestedBand())
+        val none = TierProbe(history = listOf(3 to false, 2 to false, 2 to false, 2 to true, 2 to false, 2 to false))
+        assertEquals(TierProbe.MIN_BAND, none.suggestedBand())
+    }
+
+    @Test
+    fun aConsistentLearnerFinishesWithinTheLimitsNearTheirBand() {
+        repeat(40) { seed ->
+            val ability = TierProbe.MIN_BAND + Random(seed).nextInt(TierProbe.MAX_BAND - TierProbe.MIN_BAND + 1)
             var probe = TierProbe()
             var i = 0
             while (!probe.finished) {
-                val channel = if (i % 2 == 0) Channel.RECEPTIVE else Channel.PRODUCTIVE
-                val knows = probe.tier(channel).band <= ability
-                probe = probe.record(
-                    channel,
-                    if (knows) AnswerResult.CORRECT else AnswerResult.INCORRECT,
-                    "domain${i % 8}",
-                )
-                i++
+                val outcome = if (probe.receptive.band <= ability) ProbeOutcome.CORRECT else ProbeOutcome.DONT_KNOW
+                probe = probe.answer(outcome, "domain${i++ % 8}")
             }
             assertTrue(probe.answered in TierProbe.MIN_PROMPTS..TierProbe.MAX_PROMPTS)
-            assertTrue("seed $seed: ${probe.estimatedBand()} vs $ability", abs(probe.estimatedBand() - ability) <= 1)
+            assertTrue("seed $seed: ${probe.suggestedBand()} vs $ability", abs(probe.suggestedBand()!! - ability) <= 1)
         }
-    }
-
-    @Test
-    fun oneLuckyAnswerDoesNotRaiseTheLevel() {
-        val probe = TierProbe(history = listOf(2 to true, 2 to true, 3 to true, 3 to true, 4 to true))
-        assertEquals(3, probe.estimatedBand())
-        assertEquals(1, TierProbe(history = listOf(2 to false, 1 to false)).estimatedBand())
     }
 }

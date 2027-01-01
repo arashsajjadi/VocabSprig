@@ -15,8 +15,9 @@ it.
 - The band belongs to the spelling, not to one meaning: a rare meaning of a common word gets the common band.
 
 The planner prefers words at or just above the learner's estimated band, and lets at most one word further
-above into a set of checks. Placement steps through the bands, and some goals leave out bands that are too
-easy or too hard for them. A goal or a collection can override frequency order.
+above into a set of checks. The starting-point check steps through bands 2 to 5 ([assessment.md](assessment.md)),
+and some goals leave out bands that are too easy or too hard for them. A goal or a collection can override
+frequency order.
 
 ## Why subtitles
 

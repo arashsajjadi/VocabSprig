@@ -388,7 +388,10 @@ object ReportEngine {
         val productions = history.productions.filter { production ->
             production.occurredAtUtcMs < end && (!view.filter.narrowsWords || production.senseIds.any(view::has))
         }
+        val guided = history.guided.filter { it.atMs < end && view.matches(it) }
+            .groupBy { it.senseId }.values.map { list -> list.maxBy { it.atMs }.correct }
         return VocabularyProfile(
+            guided = Tally(guided.count { it }, guided.size),
             bands = bands,
             tagged = tagged,
             reading = Tally.of(checks.filter { it.skill == Skill.READING }),

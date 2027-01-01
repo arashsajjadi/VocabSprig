@@ -46,6 +46,7 @@ import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.learning.TaskTag
+import com.arashsajjadi.vocabsprig.learning.ProbeOutcome
 import com.arashsajjadi.vocabsprig.learning.TierProbe
 import com.arashsajjadi.vocabsprig.learning.TopicAnswer
 import com.arashsajjadi.vocabsprig.learning.TopicStat
@@ -115,6 +116,8 @@ data class ItemState(
     val answeredAtMs: Long? = null,
     /** A synonym was typed, so the answer is asked for again. */
     val synonymTried: String? = null,
+    /** The learner marked the chosen answer as a guess. */
+    val guessed: Boolean = false,
     /** A listening passage was shown as text because no voice could read it. */
     val readAsText: Boolean = false,
     /** Placement progress, carried by the placement checkpoints. */
@@ -255,7 +258,7 @@ class SessionEngine(
     private suspend fun retired(sessionId: String): Boolean {
         val items = dao.items(sessionId)
         val blind = items.any {
-            it.status == PENDING && it.kind == StepKind.PROBE.name && decode(it.payload).step.type != ExerciseType.WORD_CHOICE
+            it.status == PENDING && it.kind == StepKind.PROBE.name && decode(it.payload).step.type !in RECOGNITION
         }
         if (!blind) return false
         val answered = items.mapNotNull { decode(it.payload).answeredAtMs }
@@ -507,16 +510,17 @@ class SessionEngine(
     /** A short adaptive check that finds a sensible starting level. It can be stopped at any point. */
     suspend fun startPlacement(): StartResult = lock.withLock {
         resumable()?.let { return StartResult.Started(it.id) }
-        val goal = store.activeGoal() ?: return StartResult.NoGoal
+        if (store.activeGoal() == null) return StartResult.NoGoal
         val now = clock.nowMs()
-        val first = placementProbe(goal, TierProbe(), now, emptySet()) ?: return StartResult.NothingToLearn
+        val probe = TierProbe(scoringVersion = TierProbe.SCORING_VERSION)
+        val first = placementProbe(probe, now, emptyList()) ?: return StartResult.NothingToLearn
         val session = SessionEntity(
             id = ids.next(), kind = PLACEMENT, startedAt = now, endedAt = null,
             studyDay = StudyDay.of(now, store.learner().zone), status = "active", seed = now,
-            title = "Level check", topicId = null, cursor = 0,
+            title = "Starting point", topicId = null, cursor = 0,
         )
         dao.saveSession(session)
-        append(session.id, 0, listOf(first, placementCheckpoint()), TierProbe())
+        append(session.id, 0, listOf(first, placementCheckpoint()), probe)
         StartResult.Started(session.id)
     }
 
@@ -623,7 +627,13 @@ class SessionEngine(
     }
 
     /** Grades a closed item. Misses are recorded at once; a correct answer waits for an optional rating. */
-    suspend fun answer(sessionId: String, response: Response, activeMs: Long, canListen: Boolean = true): Feedback? = lock.withLock {
+    suspend fun answer(
+        sessionId: String,
+        response: Response,
+        activeMs: Long,
+        canListen: Boolean = true,
+        guessed: Boolean = false,
+    ): Feedback? = lock.withLock {
         val (item, state) = current(sessionId) ?: return null
         val exercise = exerciseOf(state) ?: return null
         if (state.result != null) return feedback(exercise, state)
@@ -640,6 +650,7 @@ class SessionEngine(
             missed = grade.missed,
             activeMs = activeMs.coerceIn(0, MAX_ITEM_MS),
             answeredAtMs = clock.nowMs(),
+            guessed = guessed && response is Response.Choice,
             choice = (response as? Response.Choice)?.index,
             typed = (response as? Response.Typed)?.text,
             arranged = (response as? Response.Order)?.parts.orEmpty(),
@@ -655,7 +666,7 @@ class SessionEngine(
         if (grade.result != AnswerResult.CORRECT) next = record(item, next, exercise, null)
         save(item, next, ANSWERED)
         requeue(item, next, exercise)
-        if (next.step.cue && grade.result != AnswerResult.CORRECT) teachAfterCheck(item, exercise)
+        if (next.step.reason in VERIFICATIONS && grade.result != AnswerResult.CORRECT) teachAfterCheck(item, exercise)
         feedback(exercise, next)
     }
 
@@ -888,31 +899,32 @@ class SessionEngine(
 
     private fun placementCheckpoint() = PlannedStep(StepKind.CHECKPOINT, Reason.PLACEMENT, Purpose.DIAGNOSTIC)
 
-    /** One definition and four words at the current band, from a new topic if possible. */
-    private suspend fun placementProbe(goal: GoalSpec, tier: TierProbe, seed: Long, used: Set<String>): PlannedStep? {
-        val states = store.allSenseStates()
-        val byBand = content.candidates(goal)
-            .filter {
-                val state = states[it.senseId]
-                it.senseId !in used && (state == null ||
-                    state.instructedAtMs == null && state.origin == Origin.UNKNOWN && state.recognisedAtMs == null)
-            }
-            .groupBy { it.band ?: TierProbe.START_BAND }
+    /**
+     * The next check question (docs/assessment.md): drawn at random within the wanted frequency band from the
+     * catalogue's screening items, from a topic not yet asked while one is left. The goal plays no part. Words
+     * the learner has met or added, and words already shown as a choice in this check, are left out, as are
+     * their other meanings.
+     */
+    private suspend fun placementProbe(tier: TierProbe, seed: Long, items: List<SessionItemEntity>): PlannedStep? {
+        val shown = items.filter { it.kind == StepKind.PROBE.name }
+            .mapNotNull { item -> decode(item.payload).exerciseId?.let { content.exercise(it) } }
+            .flatMapTo(mutableSetOf()) { exercise -> exercise.payload.options.map { it.lowercase() } }
+        val met = store.allSenseStates().keys + content.ownSenseIds()
+        val excluded = content.senses(met.toList()).values.mapTo(mutableSetOf()) { it.lemma.lowercase() } + shown
+        val byBand = content.screeningItems().filter { it.lemma.lowercase() !in excluded }.groupBy { it.band }
         val wanted = tier.receptive.band
-        val bands = (0 until TierProbe.MAX_BAND).asSequence()
-            .flatMap { sequenceOf(wanted - it, wanted + it) }.distinct()
-            .filter { !byBand[it].isNullOrEmpty() }
-        for (band in bands) {
-            val pool = byBand.getValue(band)
-            val ordered = pool.filter { it.topic !in tier.domains }.ifEmpty { pool }
-                .shuffled(kotlin.random.Random(seed + tier.answered))
-            for (candidate in ordered.take(8)) {
-                val exercise = content.exercisesFor(candidate.senseId)
-                    .firstOrNull { it.type == ExerciseType.WORD_CHOICE } ?: continue
-                return PlannedStep(StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, candidate.senseId, exercise.type, exercise.id)
-            }
-        }
-        return null
+        val pool = (0 until TierProbe.MAX_BAND).asSequence()
+            .flatMap { sequenceOf(wanted - it, wanted + it) }
+            .firstNotNullOfOrNull { byBand[it] } ?: return null
+        val order = pool.filter { it.topic.orEmpty() !in tier.domains }.ifEmpty { pool }
+            .shuffled(kotlin.random.Random(seed + tier.answered))
+        // A choice seen before would be a clue, so a few draws are spent finding four words not yet shown.
+        val next = order.take(REDRAWS).firstOrNull { row ->
+            content.exercise(row.exerciseId)?.payload?.options?.none { it.lowercase() in shown } == true
+        } ?: order.first()
+        return PlannedStep(
+            StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, next.senseId, ExerciseType.SCREEN_CHOICE, next.exerciseId,
+        )
     }
 
     private suspend fun afterPlacementProbe(
@@ -925,19 +937,25 @@ class SessionEngine(
         val probe = items.lastOrNull { it.position < item.position && it.kind == StepKind.PROBE.name }
         if (probe != null) {
             val answered = decode(probe.payload)
-            val exercise = answered.exerciseId?.let { content.exercise(it) }
-            val channel = exercise?.channel
-            if (channel != null) {
-                val domain = probe.senseId?.let { content.detail(it)?.topics?.firstOrNull()?.id }.orEmpty()
-                tier = tier.record(channel, answered.result ?: AnswerResult.SKIPPED, domain, answered.hintUsed)
+            val sense = probe.senseId?.let { content.detail(it) }
+            if (sense != null) {
+                val outcome = when {
+                    answered.hintUsed -> ProbeOutcome.ASSISTED
+                    answered.result == AnswerResult.CORRECT && answered.guessed -> ProbeOutcome.GUESSED
+                    answered.result == AnswerResult.CORRECT -> ProbeOutcome.CORRECT
+                    answered.result == AnswerResult.INCORRECT -> ProbeOutcome.WRONG
+                    answered.result == AnswerResult.DONT_KNOW -> ProbeOutcome.DONT_KNOW
+                    else -> ProbeOutcome.SKIPPED
+                }
+                tier = tier.record(outcome, sense.sense.band ?: tier.receptive.band, sense.topics.firstOrNull()?.id.orEmpty())
             }
         }
+        val timeUp = items.sumOf { decode(it.payload).activeMs } >= TierProbe.MAX_ACTIVE_MS
+        val next = if (tier.finished || timeUp) null else placementProbe(tier, session.seed, items)
+        // Running out of unmet words ends the check early, and the result says so.
+        if (next == null && !tier.finished && !timeUp) tier = tier.copy(exhausted = true)
         dao.saveItems(listOf(item.copy(status = DONE, payload = encode(state.copy(tier = tier)))))
-        val goal = store.activeGoal() ?: return
-        if (tier.finished || items.sumOf { decode(it.payload).activeMs } >= TierProbe.MAX_ACTIVE_MS) return
-        val used = items.mapNotNullTo(mutableSetOf()) { it.senseId }
-        val next = placementProbe(goal, tier, session.seed, used) ?: return
-        append(session.id, items.size, listOf(next, placementCheckpoint()), tier)
+        if (next != null) append(session.id, items.size, listOf(next, placementCheckpoint()), tier)
     }
 
     private suspend fun append(
@@ -1132,6 +1150,8 @@ class SessionEngine(
                 responseMode = exercise.type.interaction.name.lowercase(),
                 attemptToken = token,
                 learnerRating = rating,
+                guessed = state.guessed,
+                cued = state.step.cue,
             ),
         )
         return state.copy(recorded = true)
@@ -1269,6 +1289,11 @@ class SessionEngine(
 
     private companion object {
         const val PLACEMENT = "placement"
+        const val REDRAWS = 30
+        /** One definition and four words: safe to ask before a word is taught. */
+        val RECOGNITION = setOf(ExerciseType.WORD_CHOICE, ExerciseType.SCREEN_CHOICE)
+        /** Recall of a word before it has been taught; a miss puts its lesson into the same session. */
+        val VERIFICATIONS = setOf(Reason.CHECK_WHAT_YOU_KNOW, Reason.CHECK_YOUR_CLAIM)
         const val STALE_SESSION_MS = 12L * 60 * 60 * 1000
         val PRODUCED = setOf(Interaction.WRITE, Interaction.SPEAK, Interaction.DIALOGUE)
         const val SOUND_PAIRS = 3

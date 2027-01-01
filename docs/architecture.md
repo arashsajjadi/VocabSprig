@@ -22,7 +22,7 @@ Dependency versions are locked and their checksums verified (`gradle/verificatio
 | `data/learner` | The learner database: an append-only event log and the tables rebuilt from it. |
 | `data/sources` | Word lists and `.lexpack` packages: parsing, validation, preview and installation. |
 | `learning` | Pure rules: projecting events into learner state, FSRS-6, placement, planning. |
-| `exercises` | The 28 exercise types and grading. |
+| `exercises` | The 29 exercise types and grading. |
 | `session` | Runs a lesson and records what happened. |
 | `reports`, `reminders` | Progress, milestones and notification timing. |
 | `speech` | System voice, optional sherpa-onnx voices and recognisers, recording. |
@@ -30,6 +30,9 @@ Dependency versions are locked and their checksums verified (`gradle/verificatio
 | `tutor` | Optional sentence checker on a Gemma model through LiteRT-LM: prompts, context, guards, tuning. |
 | `sync` | Encrypted files, Bluetooth exchange, merge rules, backup, restore and erase. |
 | `ui` | Screens; they read state and call the services above. |
+
+What the starting-point check and the weekly check measure, and what their results may be used for, is in
+[assessment.md](assessment.md).
 
 `AppGraph` builds the object graph; heavy objects are created on first use. Debug builds add a Diagnostics
 screen (`app/src/debug`) showing why each lesson item was chosen, the evidence behind each schedule change,

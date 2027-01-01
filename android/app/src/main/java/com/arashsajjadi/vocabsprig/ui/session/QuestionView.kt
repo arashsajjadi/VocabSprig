@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -64,6 +66,7 @@ import com.arashsajjadi.vocabsprig.exercises.Response
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Rating
 import com.arashsajjadi.vocabsprig.learning.Reason
+import com.arashsajjadi.vocabsprig.learning.TierProbe
 import com.arashsajjadi.vocabsprig.session.Feedback
 import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
@@ -126,7 +129,10 @@ fun QuestionView(
             Interaction.MATCH -> if (matches.size == exercise.payload.parts.size) Response.Matches(matches) else null
             else -> null
         }
-        fun check() = response()?.let { model.answer(it) } ?: Unit
+        // The starting-point check shows no result after a question, so it moves on rather than "checks".
+        val placement = item.state.step.reason == Reason.PLACEMENT
+        var guessed by rememberSaveable { mutableStateOf(false) }
+        fun check() = response()?.let { model.answer(it, guessed) } ?: Unit
 
         val audio = exercise.payload.audio
         // Showing the words of an audio-only item would give its answer away, so it can only be skipped.
@@ -136,8 +142,8 @@ fun QuestionView(
             cue = {
                 if (!typingOnShortWindow()) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        // The level check's title says why each word is here.
-                        if (item.state.step.reason == Reason.PLACEMENT) Spacer(Modifier.weight(1f))
+                        // The check's title says why each word is here.
+                        if (placement) Spacer(Modifier.weight(1f))
                         else Secondary(item.state.step.reason.label(), Modifier.weight(1f))
                         QuestionMenu(
                             graph, canSpeak,
@@ -162,7 +168,7 @@ fun QuestionView(
                         unheard -> Secondary("Audio isn't available, so skip this one. Skipping doesn't count against you.")
                         !exercise.type.usesAudio -> Secondary("Audio isn't available, so the text is shown: $audio")
                     }
-                } else if (item.state.step.reason == Reason.PLACEMENT && canSpeak) {
+                } else if (placement && canSpeak) {
                     // Placement offers the question by ear too; hearing it changes nothing that is measured.
                     val spoken = shownText ?: exercise.payload.prompt
                     AudioButtons(onPlay = { model.speak(spoken) }, onSlow = { model.speak(spoken, slow = true) })
@@ -225,6 +231,17 @@ fun QuestionView(
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
+                if (placement) {
+                    // Offered, never asked for: a lucky pick then counts neither way.
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(guessed, role = Role.Checkbox, onValueChange = { guessed = it }),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    ) {
+                        Checkbox(checked = guessed, onCheckedChange = null)
+                        Text("I guessed this one", Modifier.padding(vertical = Spacing.sm))
+                    }
+                }
                 val hint = exercise.payload.hint
                 if (item.state.hintUsed && synonym == null && hint != null) Secondary("Hint: $hint")
                 item.feedback?.let { Revealed { FeedbackSummary(it) } }
@@ -235,7 +252,13 @@ fun QuestionView(
                     feedback != null -> FeedbackActions(feedback, onProceed = { model.proceed(it) }, onRetry = { model.retry() })
                     unheard -> SecondaryButton("Skip", onClick = { model.skip() })
                     else -> {
-                        PrimaryButton("Check answer", onClick = ::check, enabled = response() != null)
+                        val label = when {
+                            !placement -> "Check answer"
+                            // Only the last possible question is known to be the last before it is answered.
+                            position >= TierProbe.MAX_PROMPTS -> "Finish"
+                            else -> "Next"
+                        }
+                        PrimaryButton(label, onClick = ::check, enabled = response() != null)
                         if (interaction == Interaction.CORRECTION) {
                             SecondaryButton("No change needed", onClick = { model.answer(Response.Unchanged) })
                         }

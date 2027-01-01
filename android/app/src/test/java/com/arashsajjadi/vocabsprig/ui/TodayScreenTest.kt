@@ -100,7 +100,7 @@ class TodayScreenTest {
         runBlocking { graph.store.setGoal(goal(graph.clock)) }
         show()
         click("Start learning")
-        click("Check my level")
+        click("Find my starting point")
         assertEquals(listOf("lesson", "assessment"), calls)
         // No totals of nothing before anything has been studied.
         compose.onNode(hasText("Today:", substring = true)).assertDoesNotExist()

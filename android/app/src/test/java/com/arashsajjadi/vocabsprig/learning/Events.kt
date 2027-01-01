@@ -52,6 +52,7 @@ class History(
         result: AnswerResult = if (correct) AnswerResult.CORRECT else AnswerResult.INCORRECT,
         skill: Skill? = null,
         answeredAt: Long? = null,
+        cued: Boolean = false,
     ): AnswerRecorded {
         val (id, s) = nextId()
         return AnswerRecorded(
@@ -60,6 +61,7 @@ class History(
             opportunityId = opportunity, attemptIndex = attempt, channel = channel, exercise = "E03",
             purpose = purpose, hintUsed = hint, independent = !hint, result = result, rating = rating,
             schedulerConfig = config, stemId = stem ?: "stem-$id", skill = skill, answeredAtUtcMs = answeredAt,
+            cued = true.takeIf { cued },
         ).also { events += it }
     }
 

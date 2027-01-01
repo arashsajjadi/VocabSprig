@@ -57,6 +57,8 @@ class History(
     val states: Map<String, SenseState>,
     val changes: List<Change>,
     val checks: List<Check>,
+    /** Recall with the first letters shown, counted apart from unaided recall. */
+    val guided: List<Check>,
     val tries: List<Try>,
     /** Words whose review was due at the start of each day with answers. */
     val plans: Map<Long, Set<String>>,
@@ -111,6 +113,7 @@ class History(
             val lastContact = HashMap<String, Long>()
             val changes = mutableListOf<Change>()
             val checks = mutableListOf<Check>()
+            val guided = mutableListOf<Check>()
             val tries = mutableListOf<Try>()
             val plans = HashMap<Long, Set<String>>()
             val productions = mutableListOf<ProductionRecorded>()
@@ -132,10 +135,12 @@ class History(
                         }
                         val supplemental = event.channel != null && event.opportunityId != null &&
                             event.opportunityId in (before?.memory?.get(event.channel)?.appliedOpportunities ?: emptySet())
-                        if (trusted && event.countsAsEvidence && !supplemental &&
+                        // A marked guess says too little either way, so it is no check result at all.
+                        if (trusted && event.countsAsEvidence && !supplemental && event.guessed != true &&
                             invalidated.none { it.questionId == event.questionId && it.revision == event.questionRevision }
                         ) {
-                            checks += Check(
+                            val list = if (event.cued == true) guided else checks
+                            list += Check(
                                 senseId = event.senseId,
                                 exercise = event.exercise,
                                 atMs = at,
@@ -188,6 +193,7 @@ class History(
                 states = states,
                 changes = changes,
                 checks = checks,
+                guided = guided,
                 tries = tries,
                 plans = plans,
                 intervals = Projector.mergeIntervals(

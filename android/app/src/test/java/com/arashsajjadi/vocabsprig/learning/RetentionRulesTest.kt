@@ -98,6 +98,23 @@ class RetentionRulesTest {
     }
 
     @Test
+    fun recallWithTheFirstLettersIsAskedAgainWithoutThem() {
+        val h = History()
+        h.claim(s, h.at(1))
+        h.answer(s, h.at(3), purpose = Purpose.DIAGNOSTIC, rating = null, cued = true)
+        val cued = h.project().sense(s)
+        assertEquals("the letters carry part of the answer", Origin.UNKNOWN, cued.origin)
+        assertTrue(cued.blindCheckPending)
+        assertEquals(h.at(3), cued.cuedRecallAtMs)
+        assertTrue("no scheduling from an untaught word", cued.memory.isEmpty())
+
+        h.answer(s, h.at(5), purpose = Purpose.DIAGNOSTIC, rating = null)
+        val unaided = h.project().sense(s)
+        assertEquals(Origin.PREVIOUSLY_KNOWN, unaided.origin)
+        assertFalse(unaided.blindCheckPending)
+    }
+
+    @Test
     fun aClaimConfirmedBlindBeforeTeachingOutweighsAnEarlierMiss() {
         val h = History()
         h.answer(s, h.at(1, 9), correct = false, purpose = Purpose.DIAGNOSTIC, rating = null)

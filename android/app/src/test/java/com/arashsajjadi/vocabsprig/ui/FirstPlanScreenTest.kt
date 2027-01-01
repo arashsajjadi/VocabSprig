@@ -71,7 +71,7 @@ class FirstPlanScreenTest {
         await("${preview.newWords} new words")
         await("about ${preview.minutes} min")
         click("Start learning")
-        click("Check my level")
+        click("Find my starting point")
         click("Change topic")
         assertEquals(listOf("start", "level", "topic"), calls)
     }

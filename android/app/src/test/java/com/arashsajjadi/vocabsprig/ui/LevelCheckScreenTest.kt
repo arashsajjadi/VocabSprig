@@ -15,6 +15,7 @@ import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.session.ItemView
+import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.exercises.Response
 import com.arashsajjadi.vocabsprig.session.StartResult
 import com.arashsajjadi.vocabsprig.ui.onboarding.PlacementScreen
@@ -22,13 +23,14 @@ import com.arashsajjadi.vocabsprig.ui.session.SessionEndScreen
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** U05: what the level check is before it starts, and what it reports afterwards. */
+/** U05: what the starting-point check is before it starts, and what it reports afterwards. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h2000dp")
 class LevelCheckScreenTest {
@@ -72,23 +74,46 @@ class LevelCheckScreenTest {
             VocabSprigTheme(ThemeMode.LIGHT) {
                 val id = finished
                 if (id == null) {
-                    PlacementScreen(onBegin = { calls += "begin" }, onSkip = { calls += "skip" })
+                    PlacementScreen(graph, onBegin = { calls += "begin" }, onResume = {}, onSkip = { calls += "skip" })
                 } else {
-                    SessionEndScreen(graph, id, onDone = { calls += "done" }, onMore = {}, onStartWith = { calls += "start" })
+                    SessionEndScreen(graph, id, onDone = { calls += "done" }, onMore = {}, onStartLearning = { calls += "start" })
                 }
             }
         }
-        await("A few minutes")
+        await("You see the result at the end")
         click("Begin")
         click("Start learning instead")
         assertEquals(listOf("begin", "skip"), calls)
 
         finished = finishedCheck()
-        await("Starting point")
-        await("Level ")
-        await("Gap: ")
-        await("Recognised ")
-        click("Start ")
+        await("Your starting point")
+        await("New words will start with ")
+        await(" right")
+        await("It is not a test score")
+        click("Start learning")
         assertEquals("start", calls.last())
+    }
+
+    @Test
+    fun aPausedLessonIsOnlyEndedWhenTheLearnerChoosesThat() {
+        val lesson = runBlocking {
+            val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
+            graph.store.setGoal(GoalSpec("g", 0, "general", GoalMetric.RETAINED, 100, 30, 127, today))
+            (graph.sessions.start(SessionRequest()) as StartResult.Started).sessionId
+        }
+        val calls = mutableListOf<String>()
+        compose.setContent {
+            VocabSprigTheme(ThemeMode.LIGHT) {
+                PlacementScreen(graph, onBegin = { calls += "begin" }, onResume = { calls += it }, onSkip = {})
+            }
+        }
+        await("A lesson is paused")
+        click("Resume lesson")
+        assertEquals(listOf(lesson), calls)
+        assertEquals(lesson, runBlocking { graph.sessions.openSession()?.id })
+
+        click("End lesson and start the check")
+        compose.waitUntil("the check begins", 30_000) { calls.last() == "begin" }
+        assertNull(runBlocking { graph.sessions.openSession() })
     }
 }

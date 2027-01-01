@@ -100,19 +100,19 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             check("plan")
             click("Save plan")
             await("Your first lesson")
-            await("Check my level")
+            await("Find my starting point")
             check("first lesson")
             back()
-            await("Check my level")
+            await("Find my starting point")
             check("today")
             click("Start learning")
             // The lesson opens on a card; the first questions follow the first cards.
-            rule.waitUntil("a card", TIMEOUT_MS) { exists(hasText("Practise")) }
+            rule.waitUntil("a card", TIMEOUT_MS) { exists(hasText("Next word")) || exists(hasText("Practise")) }
             check("card")
             repeat(3) {
                 if (!exists(hasText("I don't know"))) {
                     val shown = screenText()
-                    click("Practise")
+                    click(if (exists(hasText("Next word"))) "Next word" else "Practise")
                     rule.waitUntil("the next card or question", TIMEOUT_MS) { screenText() != shown }
                 }
             }
@@ -155,10 +155,10 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             check("goal profile")
 
             click("Learn")
-            await("Check my level")
+            await("Find my starting point")
             check("learn")
             open("Sentence practice", title = "Sentence practice")
-            open("Check my level", title = "Level check")
+            open("Find my starting point", title = "Starting point")
 
             click("Progress")
             await("Habits and milestones")

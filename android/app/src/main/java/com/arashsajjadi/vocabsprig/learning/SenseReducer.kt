@@ -126,6 +126,10 @@ object SenseReducer {
         if (exposed != null && event.evidenceAtMs - exposed in 0 until EXPOSURE_DEFERRAL_MS) return state
         // A claim confirmed blind before any teaching outweighs an earlier miss; it can only lower the count of new words.
         val confirmedClaim = state.blindCheckPending && state.origin == Origin.NEW
+        // The first letters carry part of the answer, so this settles nothing: the word is asked again without them.
+        if (correct && event.cued == true && (state.origin == Origin.UNKNOWN || confirmedClaim)) {
+            return state.copy(cuedRecallAtMs = event.evidenceAtMs)
+        }
         val recognised = state.recognisedAtMs != null
         val origin = when {
             // Recognised but not recalled: partly known, so neither new nor known.

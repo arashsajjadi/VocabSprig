@@ -93,8 +93,8 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
 
     private fun elapsed(): Long = SystemClock.elapsedRealtime() - shownAt
 
-    fun answer(response: Response) = act {
-        graph.sessions.answer(sessionId, response, elapsed(), canListen = _state.value.canSpeak)
+    fun answer(response: Response, guessed: Boolean = false) = act {
+        graph.sessions.answer(sessionId, response, elapsed(), canListen = _state.value.canSpeak, guessed = guessed)
     }
     fun proceed(rating: Rating? = null) = act {
         graph.speech.stop()

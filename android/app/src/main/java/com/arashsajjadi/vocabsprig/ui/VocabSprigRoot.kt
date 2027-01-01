@@ -265,7 +265,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                                         // Setup is over; nothing else is asked before the first lesson.
                                         graph.settings.update { it.copy(onboarded = true) }
                                         nav.navigate(TodayRoute) { popUpTo(0) }
-                                        nav.navigate(FirstPlanRoute())
+                                        nav.navigate(FirstPlanRoute)
                                     }
                                 }
                             })
@@ -285,17 +285,18 @@ fun VocabSprigRoot(graph: AppGraph) {
                     }
                     composable<PlacementRoute> {
                         PlacementScreen(
+                            graph,
                             onBegin = ::startPlacement,
+                            onResume = { nav.navigate(SessionRoute(it)) },
                             onSkip = {
                                 nav.popBackStack<PlacementRoute>(inclusive = true)
                                 startSession(SessionRequest())
                             },
                         )
                     }
-                    composable<FirstPlanRoute> { backStack ->
-                        val theme = backStack.toRoute<FirstPlanRoute>().theme
-                        // The curated first lesson, unless the level check pointed to a topic.
-                        val request = SessionRequest(theme = theme)
+                    composable<FirstPlanRoute> {
+                        // The curated first lesson.
+                        val request = SessionRequest()
                         FirstPlanScreen(
                             graph, request,
                             onStart = { startSession(request) },
@@ -430,9 +431,9 @@ fun VocabSprigRoot(graph: AppGraph) {
                                 backToToday()
                                 startSession(SessionRequest())
                             },
-                            onStartWith = { theme ->
+                            onStartLearning = {
                                 backToToday()
-                                startSession(SessionRequest(theme = theme))
+                                startSession(SessionRequest())
                             },
                         )
                     }
@@ -501,7 +502,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
     val title = tab?.label ?: syncTitle(destination) ?: when {
         destination.hasRoute(GoalRoute::class) -> "Goal"
         destination.hasRoute(PlanRoute::class) -> "Plan"
-        destination.hasRoute(PlacementRoute::class) -> "Level check"
+        destination.hasRoute(PlacementRoute::class) -> "Starting point"
         destination.hasRoute(FirstPlanRoute::class) -> "Lesson plan"
         destination.hasRoute(SenseRoute::class) -> "Word"
         destination.hasRoute(ProgressDetailsRoute::class) -> "Details"

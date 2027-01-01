@@ -39,6 +39,20 @@ class PlannerTest {
     )
 
     @Test
+    fun aWordRecalledWithItsFirstLettersIsAskedWithoutThemOnALaterDay() {
+        val recalled = { at: Long ->
+            SenseState("w", recognisedAtMs = todayStart - 3 * DAY, cuedRecallAtMs = at, lastEventAtMs = at)
+        }
+        val pool = listOf(candidate("w"))
+        val fresh = SenseState("w", recognisedAtMs = todayStart - 3 * DAY, lastEventAtMs = 1)
+        val first = Planner.verifications(input(listOf(fresh), pool), 5).single()
+        assertEquals(ExerciseType.CLOZE to true, first.type to first.cue)
+        assertEquals(emptyList<PlannedStep>(), Planner.verifications(input(listOf(recalled(todayStart + 1)), pool), 5))
+        val second = Planner.verifications(input(listOf(recalled(todayStart - DAY)), pool), 5).single()
+        assertEquals(ExerciseType.DEFINITION_RECALL to false, second.type to second.cue)
+    }
+
+    @Test
     fun aMissedCheckThatNoLessonFollowedIsTaughtBeforeNewWords() {
         val states = listOf(
             SenseState("missed", origin = Origin.NEW, lastEventAtMs = 1),

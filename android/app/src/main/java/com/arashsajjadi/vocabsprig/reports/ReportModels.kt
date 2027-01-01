@@ -213,6 +213,8 @@ data class VocabularyProfile(
     val written: Int,
     val spoken: Int,
     val tagged: List<TaggedEvidence> = emptyList(),
+    /** Words recalled when their first letters were shown, by each word's latest such answer. */
+    val guided: Tally = Tally(0, 0),
 )
 
 data class SourceRow(val title: String, val size: Int, val introduced: Int, val retained: Int)

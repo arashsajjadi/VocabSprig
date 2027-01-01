@@ -75,85 +75,100 @@ object Rasch {
     const val MIN_DOMAINS = 6
 }
 
-/** Where one channel of the probe stands: its band, run of successes and the bands last asked. */
+/** Where the probe stands: its band, run of successes and the bands last asked. */
 @Serializable
 data class Tier(val band: Int = TierProbe.START_BAND, val streak: Int = 0, val recent: List<Int> = emptyList())
 
+/** What one screening question showed. Only the first three are evidence. */
+enum class ProbeOutcome { CORRECT, WRONG, DONT_KNOW, GUESSED, SKIPPED, ASSISTED }
+
 /**
- * The uncalibrated probe. It asks only for recognition, one definition and four words, starting in the middle
- * band, moving up after two consecutive independent successes and down after a clear failure. Assisted or
- * skipped answers count as missing data. The productive track remains for histories recorded before.
+ * The starting-point check (docs/assessment.md). It asks only for recognition, one definition and four words,
+ * starting in the middle frequency band, moving up after two correct answers in a row and down after a miss.
+ * "I don't know" is a miss. A skip, a right answer marked as a guess and an aided answer are missing data:
+ * they are counted and reported, and change nothing else. The bands are uncalibrated, so the result is a
+ * place to start lessons, never a score or a proficiency level.
  */
 @Serializable
 data class TierProbe(
     val receptive: Tier = Tier(),
-    val productive: Tier = Tier(),
+    /** Questions shown and closed, however they were closed. */
     val answered: Int = 0,
-    val receptiveCorrect: Int = 0,
-    val receptiveTotal: Int = 0,
-    val productiveCorrect: Int = 0,
-    val productiveTotal: Int = 0,
-    val domains: Set<String> = emptySet(),
-    /** Wrong answers per topic, used to suggest where to start. */
-    val missed: Map<String, Int> = emptyMap(),
-    /** Band of each scored answer and whether it was correct, for the estimate. */
+    /** Band of each scored answer and whether it was correct. */
     val history: List<Pair<Int, Boolean>> = emptyList(),
+    /** Of the scored answers, how many were "I don't know". */
+    val unknown: Int = 0,
+    /** Right answers the learner marked as guesses. */
+    val guessed: Int = 0,
+    val skipped: Int = 0,
+    val assisted: Int = 0,
+    /** Topics of the scored answers. */
+    val domains: Set<String> = emptySet(),
+    /** No unmet word was left to ask, so the check is shorter than usual. */
+    val exhausted: Boolean = false,
+    /** Which rules produced this record; 1 for checks saved before the rules were versioned. */
+    val scoringVersion: Int = 1,
 ) {
+    /** Answers that count as evidence. */
+    val scored: Int get() = history.size
+    val correct: Int get() = history.count { it.second }
+
     val finished: Boolean get() = answered >= MAX_PROMPTS || (answered >= MIN_PROMPTS && domains.size >= Rasch.MIN_DOMAINS && settled)
 
-    /** The level is settled when each channel asked has had its last three bands the same or neighbours. */
+    /** The level is settled when its last three bands are the same or neighbours. */
     private val settled: Boolean
-        get() = listOf(receptive, productive).filter { it.recent.isNotEmpty() }.let { asked ->
-            asked.isNotEmpty() && asked.all { it.recent.size == RECENT && it.recent.max() - it.recent.min() <= 1 }
+        get() = receptive.recent.size == RECENT && receptive.recent.max() - receptive.recent.min() <= 1
+
+    /** Adds one closed question about a word of [band] and [domain]. */
+    fun record(outcome: ProbeOutcome, band: Int, domain: String): TierProbe {
+        val next = copy(answered = answered + 1)
+        return when (outcome) {
+            ProbeOutcome.SKIPPED -> next.copy(skipped = skipped + 1)
+            ProbeOutcome.GUESSED -> next.copy(guessed = guessed + 1)
+            ProbeOutcome.ASSISTED -> next.copy(assisted = assisted + 1)
+            ProbeOutcome.CORRECT -> next.scored(true, band, domain)
+            ProbeOutcome.WRONG -> next.scored(false, band, domain)
+            ProbeOutcome.DONT_KNOW -> next.scored(false, band, domain).copy(unknown = unknown + 1)
         }
+    }
 
-    fun tier(channel: Channel): Tier = if (channel == Channel.PRODUCTIVE) productive else receptive
-
-    fun record(channel: Channel, result: AnswerResult, domain: String, assisted: Boolean = false): TierProbe {
-        val counted = answered + 1
-        if (assisted || !result.isScored) return copy(answered = counted)
-        val correct = result == AnswerResult.CORRECT
-        val tier = tier(channel)
-        val streak = if (correct) tier.streak + 1 else 0
-        val band = when {
-            !correct -> (tier.band - 1).coerceAtLeast(MIN_BAND)
+    private fun scored(right: Boolean, band: Int, domain: String): TierProbe {
+        val tier = receptive
+        val streak = if (right) tier.streak + 1 else 0
+        val moved = when {
+            !right -> (tier.band - 1).coerceAtLeast(MIN_BAND)
             streak >= 2 -> (tier.band + 1).coerceAtMost(MAX_BAND)
             else -> tier.band
         }
-        val moved = Tier(band, if (band != tier.band) 0 else streak, (tier.recent + tier.band).takeLast(RECENT))
         return copy(
-            receptive = if (channel == Channel.PRODUCTIVE) receptive else moved,
-            productive = if (channel == Channel.PRODUCTIVE) moved else productive,
-            answered = counted,
-            receptiveCorrect = receptiveCorrect + if (channel == Channel.RECEPTIVE && correct) 1 else 0,
-            receptiveTotal = receptiveTotal + if (channel == Channel.RECEPTIVE) 1 else 0,
-            productiveCorrect = productiveCorrect + if (channel == Channel.PRODUCTIVE && correct) 1 else 0,
-            productiveTotal = productiveTotal + if (channel == Channel.PRODUCTIVE) 1 else 0,
+            receptive = Tier(moved, if (moved != tier.band) 0 else streak, (tier.recent + tier.band).takeLast(RECENT)),
+            history = history + (band to right),
             domains = domains + domain,
-            missed = if (correct || domain.isEmpty()) missed else missed + (domain to (missed[domain] ?: 0) + 1),
-            history = history + (tier.band to correct),
         )
     }
 
     /**
-     * Highest band with at least half of its answers, and no fewer than two, correct, so one lucky choice
-     * does not set the level. Failing that, the lowest band answered correctly; the start band without answers.
+     * The band to start lessons at: the highest with at least two answers, and half of them, correct, else the
+     * easiest band screened. Null with fewer than [MIN_SCORED] scored answers, which is too little to change
+     * anything: all skips, an early stop or one lucky pick leave the earlier setting alone.
      */
-    fun estimatedBand(): Int {
-        val byBand = history.groupBy({ it.first }, { it.second })
-        val passed = byBand.filter { (_, results) -> results.count { it }.let { it >= 2 && it * 2 >= results.size } }.keys
-        return passed.maxOrNull()
-            ?: history.filter { it.second }.minOfOrNull { it.first }
-            ?: if (history.isEmpty()) START_BAND else MIN_BAND
+    fun suggestedBand(): Int? {
+        if (history.size < MIN_SCORED) return null
+        val passed = history.groupBy({ it.first }, { it.second })
+            .filterValues { results -> results.count { it }.let { it >= 2 && it * 2 >= results.size } }
+        return passed.keys.maxOrNull() ?: MIN_BAND
     }
 
     companion object {
-        const val MIN_BAND = 1
+        const val SCORING_VERSION = 2
+        /** The most frequent band has no screening questions; see the dataset builder. */
+        const val MIN_BAND = 2
         const val MAX_BAND = 5
         const val START_BAND = 3
         const val MIN_PROMPTS = 12
         const val MAX_PROMPTS = 24
-        /** Placement also stops after this much answering time (section 07). */
+        const val MIN_SCORED = 6
+        /** The check also stops after this much answering time. */
         const val MAX_ACTIVE_MS = 10 * 60 * 1000L
         private const val RECENT = 3
     }

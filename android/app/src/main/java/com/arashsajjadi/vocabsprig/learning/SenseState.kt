@@ -58,6 +58,8 @@ data class SenseState(
      * checked by recall later and is neither mastered nor left out until then.
      */
     val recognisedAtMs: Long? = null,
+    /** Recalled with the first letters shown before any teaching; recall without them is still to be checked. */
+    val cuedRecallAtMs: Long? = null,
     /** A held-out audit missed a word known before teaching: it is taught like any gap, its origin unchanged. */
     val missedSinceKnown: Boolean = false,
     val seenStems: Set<String> = emptySet(),

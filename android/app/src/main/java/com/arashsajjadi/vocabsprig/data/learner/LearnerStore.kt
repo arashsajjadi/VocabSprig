@@ -65,6 +65,8 @@ data class AnswerInput(
     val attemptToken: String,
     val learnerRating: Rating? = null,
     val answeredAtMs: Long? = null,
+    val guessed: Boolean = false,
+    val cued: Boolean = false,
 )
 
 data class AnswerOutcome(val before: SenseState, val after: SenseState, val duplicate: Boolean)
@@ -199,6 +201,8 @@ class LearnerStore(
                     schedulerConfig = SchedulerConfig.idFor(goalRetention), stemId = input.stemId,
                     skill = input.skill, responseMode = input.responseMode, attemptToken = input.attemptToken,
                     answeredAtUtcMs = input.answeredAtMs?.takeIf { it < e.atMs },
+                    guessed = true.takeIf { input.guessed },
+                    cued = true.takeIf { input.cued },
                 )
                 draft.copy(
                     rating = ratingFor(input.result, draft.countsAsEvidence, input.learnerRating, draft.isHintedFailure),

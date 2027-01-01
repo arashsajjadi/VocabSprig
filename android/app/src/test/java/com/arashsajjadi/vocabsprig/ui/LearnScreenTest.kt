@@ -117,7 +117,7 @@ class LearnScreenTest {
         compose.onNode(hasText(task)).assertDoesNotExist()
         click(skill.title)
         click(task)
-        click("Check my level")
+        click("Find my starting point")
         click(topics.first { it.title == "Environment" }.title)
         click(collection.title)
 

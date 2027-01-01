@@ -125,8 +125,9 @@ fun LearnScreen(
             Secondary("Extra practice never moves a review date.")
         }
 
+        // Offered even with a paused lesson; the next screen says what happens to it.
+        NavRow("Find my starting point", onPlacement, detail = "A short check. Changes where new words start.")
         if (!free) return@ScreenColumn
-        NavRow("Check my level", onPlacement, detail = "Changes where new words start, not your history.")
 
         learn.exam?.let { exam ->
             SectionTitle("${exam.title} tasks")

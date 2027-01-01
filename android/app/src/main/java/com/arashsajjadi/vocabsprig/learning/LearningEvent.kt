@@ -150,6 +150,10 @@ data class AnswerRecorded(
     val attemptToken: String? = null,
     /** When the answer was given, if it was recorded later, such as after the optional rating. */
     val answeredAtUtcMs: Long? = null,
+    /** Set only when true, so earlier events keep their exact bytes. The learner marked the choice as a guess. */
+    val guessed: Boolean? = null,
+    /** Set only when true. The first letters of the word were shown: guided, not unaided, recall. */
+    val cued: Boolean? = null,
 ) : LearningEvent() {
     /** The time retention rules use. */
     val evidenceAtMs: Long get() = answeredAtUtcMs?.coerceAtMost(occurredAtUtcMs) ?: occurredAtUtcMs

@@ -20,7 +20,7 @@ import com.arashsajjadi.vocabsprig.ui.today.lessonFacts
 
 private data class Plan(val preview: LessonPreview?, val first: Boolean)
 
-/** What the next lesson holds, and the one obvious next step. The level check is offered, never required. */
+/** What the next lesson holds, and the one obvious next step. The starting-point check is offered, never required. */
 @Composable
 fun FirstPlanScreen(
     graph: AppGraph,
@@ -49,7 +49,7 @@ fun FirstPlanScreen(
         }
         Secondary("Each new word is explained first, then practised. Audio and writing are part of it; speaking is optional.")
         PrimaryButton("Start learning", onClick = onStart)
-        if (plan.first) SecondaryButton("Check my level", onClick = onCheckLevel)
+        if (plan.first) SecondaryButton("Find my starting point", onClick = onCheckLevel)
         LinkButton("Change topic", onClick = onChangeTopic)
     }
 }

@@ -25,6 +25,7 @@ import com.arashsajjadi.vocabsprig.learning.SenseReducer
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.learning.ProbeOutcome
 import com.arashsajjadi.vocabsprig.learning.TierProbe
 import com.arashsajjadi.vocabsprig.learning.TopicAnswer
 import com.arashsajjadi.vocabsprig.learning.TopicStat
@@ -265,10 +266,16 @@ internal class Simulation(
             val candidate = pool[random.nextInt(pool.size)]
             asked += candidate.senseId
             val step = PlannedStep(StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, candidate.senseId, ExerciseType.WORD_CHOICE)
-            val result = execute(step) ?: break
-            probe = probe.record(Channel.RECEPTIVE, result, candidate.topic)
+            val outcome = when (execute(step) ?: break) {
+                AnswerResult.CORRECT -> ProbeOutcome.CORRECT
+                AnswerResult.INCORRECT -> ProbeOutcome.WRONG
+                AnswerResult.DONT_KNOW -> ProbeOutcome.DONT_KNOW
+                else -> ProbeOutcome.SKIPPED
+            }
+            probe = probe.record(outcome, band, candidate.topic)
         }
-        estimatedBand = (probe.estimatedBand() + bandError).coerceIn(TierProbe.MIN_BAND, TierProbe.MAX_BAND)
+        val suggested = probe.suggestedBand() ?: TierProbe.START_BAND
+        estimatedBand = (suggested + bandError).coerceIn(TierProbe.MIN_BAND, TierProbe.MAX_BAND)
     }
 
     /** Carries out one step if the session's time allows; returns the result of a graded answer. */

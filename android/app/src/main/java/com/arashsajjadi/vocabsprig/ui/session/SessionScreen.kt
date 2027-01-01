@@ -111,7 +111,11 @@ fun SessionScreen(
                     LinearProgressIndicator(
                         progress = { (view.position - 1).toFloat() / view.total },
                         modifier = Modifier.fillMaxWidth().semantics {
-                            contentDescription = "Item ${view.position} of ${view.total}"
+                            contentDescription = if (view.kind == "placement") {
+                                "Question ${view.position} of up to ${view.total}"
+                            } else {
+                                "Item ${view.position} of ${view.total}"
+                            }
                         },
                         drawStopIndicator = {},
                     )
@@ -138,11 +142,11 @@ fun SessionScreen(
     if (confirmStop) {
         AppDialog(
             onDismissRequest = { confirmStop = false },
-            title = { Text("Stop for today?") },
+            title = { Text(if (view?.kind == "placement") "Stop the check?" else "Stop for today?") },
             text = {
                 Text(
-                    "Everything you have answered is saved, and unanswered items are not counted against you. " +
-                        "Pause to continue later from Today.",
+                    "Your answers so far are saved, and nothing unanswered counts against you. " +
+                        "Stop ends this now. Pause keeps it, to continue from Today.",
                 )
             },
             confirmButton = {

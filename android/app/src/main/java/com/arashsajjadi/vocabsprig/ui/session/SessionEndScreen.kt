@@ -20,36 +20,35 @@ import com.arashsajjadi.vocabsprig.ui.common.Secondary
 
 private sealed interface EndData {
     data class Lesson(val summary: SessionSummary) : EndData
-    data class Placement(val probe: TierProbe?, val topics: Map<String, String>) : EndData
+    data class Placement(val probe: TierProbe?) : EndData
 }
 
-/** U16: what happened, stated plainly. After a level check, what it suggests. */
+/** U16: what happened, stated plainly. After a starting-point check, where new words will start. */
 @Composable
 fun SessionEndScreen(
     graph: AppGraph,
     sessionId: String,
     onDone: () -> Unit,
     onMore: () -> Unit,
-    onStartWith: (theme: String?) -> Unit,
+    onStartLearning: () -> Unit,
 ) {
     val data by produceState<EndData?>(null, sessionId) {
         val kind = graph.learnerDatabase.dao().session(sessionId)?.kind
         value = if (kind == "placement") {
             val probe = graph.sessions.placementResult(sessionId)
             graph.sessions.finish(sessionId)
-            if (probe != null && probe.answered > 0) {
-                graph.settings.update {
-                    it.copy(estimatedBand = probe.estimatedBand(), placementCheckedAt = graph.clock.nowMs())
-                }
+            // Too little evidence (all skips, an early stop, one lucky pick) leaves the earlier setting alone.
+            probe?.suggestedBand()?.let { band ->
+                graph.settings.update { it.copy(estimatedBand = band, placementCheckedAt = graph.clock.nowMs()) }
             }
-            EndData.Placement(probe, graph.content.topics().associate { it.id to it.title })
+            EndData.Placement(probe)
         } else {
             graph.sessions.finish(sessionId)?.let { EndData.Lesson(it) }
         }
     }
     when (val end = data) {
         null -> LoadingState("Saving")
-        is EndData.Placement -> PlacementResult(end, onStartWith, onDone)
+        is EndData.Placement -> PlacementResult(end.probe, onStartLearning, onDone)
         is EndData.Lesson ->
             if (end.summary.kind == AUDIT_SESSION) AuditSummary(end.summary, onDone) else Summary(end.summary, onDone, onMore)
     }
@@ -71,27 +70,16 @@ private fun AuditSummary(summary: SessionSummary, onDone: () -> Unit) {
 }
 
 @Composable
-private fun PlacementResult(end: EndData.Placement, onStartWith: (String?) -> Unit, onDone: () -> Unit) {
-    val probe = end.probe
+private fun PlacementResult(probe: TierProbe?, onStartLearning: () -> Unit, onDone: () -> Unit) {
+    val summary = summarise(probe)
     ScreenColumn {
-        Heading("Starting point")
-        if (probe == null || probe.answered == 0) {
-            Text("No questions were answered, so the starting level is unchanged.")
-            PrimaryButton("Back to Today", onDone)
-            return@ScreenColumn
-        }
-        val summary = summarise(probe)
-        val theme = summary.themeId?.let { id -> end.topics[id]?.let { id to it } }
+        Heading("Your starting point")
         Panel {
-            Text("Level ${probe.estimatedBand()} of ${TierProbe.MAX_BAND}", style = MaterialTheme.typography.titleMedium)
-            summary.strength?.let { Text("Strength: $it") }
-            Text("Gap: ${summary.gap}")
-            Secondary("Recognised ${probe.receptiveCorrect} of ${probe.receptiveTotal}.")
-            Secondary(summary.uncertainty)
+            Text(summary.headline, style = MaterialTheme.typography.titleMedium)
+            summary.counts?.let { Text(it) }
+            summary.notes.forEach { Secondary(it) }
         }
-        theme?.let { (_, title) -> Text("Suggested first theme: $title, where you missed the most.") }
-        Secondary("Words you picked are checked again later by recall. The rest are taught as new.")
-        PrimaryButton(if (theme == null) "Start learning" else "Start with ${theme.second}", { onStartWith(theme?.first) })
+        PrimaryButton("Start learning", onStartLearning)
         LinkButton("Back to Today", onDone)
     }
 }

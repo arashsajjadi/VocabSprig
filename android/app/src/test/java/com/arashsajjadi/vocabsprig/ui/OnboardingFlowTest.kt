@@ -66,7 +66,7 @@ class OnboardingFlowTest {
             // The first lesson is one tap away, with the level check as the other choice.
             await("Your first lesson")
             await("Start learning")
-            await("Check my level")
+            await("Find my starting point")
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             await("Hello, Ada")
             await("IELTS Academic · day 1 of 60")
