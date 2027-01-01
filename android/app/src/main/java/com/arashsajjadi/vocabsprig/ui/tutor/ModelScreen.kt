@@ -11,6 +11,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -79,6 +80,7 @@ fun ModelScreen(graph: AppGraph, onTryIt: () -> Unit) {
             TierPanel(
                 row,
                 primary = suggest && row.recommended,
+                online = remember(row.state) { model.online() },
                 onDownload = { download(row.spec) },
                 onStop = { model.stop(row) },
                 onDiscard = { model.discard(row.spec) },
@@ -130,6 +132,7 @@ private val TierState.busy: Boolean
 private fun TierPanel(
     row: TierRow,
     primary: Boolean,
+    online: Boolean,
     onDownload: () -> Unit,
     onStop: () -> Unit,
     onDiscard: () -> Unit,
@@ -147,7 +150,7 @@ private fun TierPanel(
             }
         }
         Secondary("${formatSize(size)} download. ${row.tier.summary}")
-        status(row.state, size)?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        status(row.state, size, online)?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         when (val state = row.state) {
             is TierState.Downloading -> Bar(state.done, size)
             is TierState.Partial -> Bar(state.done, size)
@@ -193,12 +196,13 @@ private fun Bar(done: Long, total: Long) {
     )
 }
 
-private fun status(state: TierState, size: Long): String? = when (state) {
+private fun status(state: TierState, size: Long, online: Boolean): String? = when (state) {
     is TierState.Unsupported -> "Not supported on this device"
     is TierState.NoSpace -> "Not enough storage. It needs ${formatSize(state.needed)} free."
     TierState.NotDownloaded -> null
     is TierState.Partial -> "${formatSize(state.done)} of ${formatSize(size)} downloaded"
-    is TierState.Waiting -> "Waiting for a connection" +
+    // Queued work also shows as waiting, so the connection is only named when there is none.
+    is TierState.Waiting -> (if (online) "Starting the download" else "Waiting for a connection") +
         if (state.done > 0) ". ${formatSize(state.done)} of ${formatSize(size)} downloaded" else ""
     is TierState.Downloading ->
         "${formatSize(state.done)} of ${formatSize(size)} downloaded, ${formatSize((size - state.done).coerceAtLeast(0))} left"

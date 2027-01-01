@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.download
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -187,6 +188,13 @@ class Downloads(
     /** True on a network that may charge for data, such as mobile data. */
     fun metered(): Boolean =
         graph.app.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true
+
+    /** Whether a queued download can start now, rather than waiting for a connection. */
+    fun online(): Boolean {
+        val manager = graph.app.getSystemService(ConnectivityManager::class.java) ?: return false
+        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
 
     fun discard(id: String) {
         transfers.cancel(id)
