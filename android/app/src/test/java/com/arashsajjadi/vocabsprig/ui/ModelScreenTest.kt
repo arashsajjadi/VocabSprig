@@ -94,7 +94,7 @@ class ModelScreenTest {
     fun aTestShowsItsStageAndCanBeCancelled() {
         install()
         show()
-        click("Optimise this device")
+        click("Test on this phone")
         await("Testing on this phone")
         await("processor…")
         click("Cancel")
@@ -106,7 +106,7 @@ class ModelScreenTest {
         gate.complete(Unit)
         install()
         show()
-        click("Optimise this device")
+        click("Test on this phone")
         await("Last test")
         listOf("Chosen", "First load", "Typical answer", "of 3 correct", "Hello! Write me a sentence.", "Listen").forEach(::await)
         click("Use the main processor instead")
@@ -123,8 +123,19 @@ class ModelScreenTest {
         loader.failLoad = setOf(Compute.GPU)
         install()
         show()
-        click("Optimise this device")
+        click("Test on this phone")
         await("Graphics processor: didn't work on this phone")
         compose.onNode(hasText("this processor failed", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aMainProcessorThatFailedIsNotOfferedInstead() {
+        gate.complete(Unit)
+        loader.failLoad = setOf(Compute.CPU)
+        install()
+        show()
+        click("Test on this phone")
+        await("Main processor: didn't work on this phone")
+        compose.onNode(hasText("Use the main processor instead")).assertDoesNotExist()
     }
 }

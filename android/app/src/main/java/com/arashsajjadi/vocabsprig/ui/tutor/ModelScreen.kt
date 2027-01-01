@@ -113,7 +113,7 @@ fun ModelScreen(graph: AppGraph) {
                         compatibility?.let { " Add ${it.name} instead." }.orEmpty(),
                 )
             } else if (tuning == null) {
-                PrimaryButton("Optimise this device", { model.optimise(retest = false) }, enabled = !ui.busy)
+                PrimaryButton("Test on this phone", { model.optimise(retest = false) }, enabled = !ui.busy)
                 Secondary("Tries the graphics and main processors with short test sentences and keeps what works best.")
                 if (spec.highEnd) Secondary("${spec.name} is used only after it passes this test.")
                 if (ui.offerLonger) {
@@ -135,11 +135,12 @@ fun ModelScreen(graph: AppGraph) {
                 }
                 SecondaryButton("Test again", { model.optimise(retest = true) }, enabled = !ui.busy)
             }
+            // The main processor is offered only if it worked: a large model also needs it to have been tried.
+            val cpu = tuning?.measurements.orEmpty().filter { it.compute == Compute.CPU }
+            val cpuWorks = cpu.any { it.usable } || !spec.highEnd && cpu.isEmpty()
             if (ui.preferCpu) {
                 LinkButton("Let the app choose the processor", { model.useCpu(false) })
-            } else if (ui.compute == Compute.GPU &&
-                (!spec.highEnd || tuning?.measurements?.any { it.compute == Compute.CPU && it.usable } == true)
-            ) {
+            } else if (ui.compute == Compute.GPU && cpuWorks) {
                 LinkButton("Use the main processor instead", { model.useCpu(true) })
             }
             LinkButton("Remove model", { removing = installed.spec.id })
@@ -147,7 +148,9 @@ fun ModelScreen(graph: AppGraph) {
 
         SectionTitle(if (installed == null) "Add a model" else "Replace the model")
         Secondary("Download a file on any computer or phone, copy it here, then choose it. The app checks it is exact.")
-        ui.models.forEach { spec -> Accepted(spec, ui.totalMemoryMb, spec.id == ui.recommended) }
+        // The recommended model first, and those this phone can't run last.
+        ui.models.sortedWith(compareBy({ it.id != ui.recommended }, { !it.fits(ui.totalMemoryMb) }))
+            .forEach { spec -> Accepted(spec, ui.totalMemoryMb, spec.id == ui.recommended) }
         val context = LocalContext.current
         val free = remember(ui.installed) { context.filesDir.usableSpace }
         Secondary("${ModelViewModel.gigabytes(free)} free on this phone.")
