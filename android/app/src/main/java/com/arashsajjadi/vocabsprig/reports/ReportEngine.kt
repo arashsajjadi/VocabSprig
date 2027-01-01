@@ -215,8 +215,8 @@ object ReportEngine {
                 if (focus.due.isNotEmpty()) ReportAction.Practise(focus.due, focus.topicId, filter.channel)
                 else ReportAction.PracticeTopic(focus.topicId)
             is Focus.Due -> ReportAction.Practise(focus.prompts, null, filter.channel)
-            Focus.Sparse -> ReportAction.ShortCheck
-            Focus.Clear -> ReportAction.StartLesson
+            // Only lessons add delayed checks; the starting-point check would move where new words begin.
+            Focus.Sparse, Focus.Clear -> ReportAction.StartLesson
         }
     }
 

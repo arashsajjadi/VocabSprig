@@ -70,7 +70,7 @@ class ProgressScreenTest {
         practise = { request = it },
         resume = {},
         setGoal = {},
-        shortCheck = {},
+        findStartingPoint = {},
         message = { message = it },
     )
     private var token = 0
@@ -122,7 +122,7 @@ class ProgressScreenTest {
         progress()
         await("3 reviews due")
         compose.onNodeWithText("0 of 1,200 retained · no change since you started on 1 Mar").assertIsDisplayed()
-        compose.onNodeWithText("7-day recall · Insufficient evidence").assertIsDisplayed()
+        compose.onNodeWithText("Remembered after a week: nothing checked that long afterwards yet").assertIsDisplayed()
         compose.onNodeWithText("Practise those 3").performClick()
         compose.waitUntil(10_000) { request != null }
         assertEquals(words.toSet(), request!!.senses)
@@ -169,7 +169,8 @@ class ProgressScreenTest {
         compose.onNodeWithText("Done").performClick()
         await("Filters (1)")
         // Nothing was taught in housing, so there is nothing to diagnose there.
-        await("Take a short check")
+        // The way forward is a lesson, never a check that would move where new words start.
+        await("Start a lesson")
     }
 
     @Test
@@ -178,7 +179,7 @@ class ProgressScreenTest {
         compose.setContent {
             VocabSprigTheme(ThemeMode.LIGHT) { ReportDetailsScreen(graph, ReportRange.Days(30), ReportChoice(), actions) }
         }
-        await("Estimated vocabulary profile")
+        await("By how common the word is")
         compose.onNodeWithText("No CEFR level or exam score is estimated", substring = true).assertExists()
     }
 
@@ -199,10 +200,10 @@ class ProgressScreenTest {
         await("3 reviews due")
         compose.onNodeWithText("Retained words").assertDoesNotExist()
         val profile = runBlocking { graph.content.profiles().first() }
-        compose.onNodeWithContentDescription("Profile: All profiles").performClick()
+        compose.onNodeWithContentDescription("Goal: All goals").performClick()
         compose.onNodeWithText(profile.title).performClick()
         compose.waitUntil(10_000) {
-            compose.onAllNodesWithContentDescription("Profile: ${profile.title}").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithContentDescription("Goal: ${profile.title}").fetchSemanticsNodes().isNotEmpty()
         }
     }
 

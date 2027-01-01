@@ -44,7 +44,7 @@ class ProgressActions(
     val practise: (SessionRequest) -> Unit,
     val resume: (String) -> Unit,
     val setGoal: () -> Unit,
-    val shortCheck: () -> Unit,
+    val findStartingPoint: () -> Unit,
     val message: (String) -> Unit,
 )
 
@@ -95,7 +95,6 @@ fun ProgressScreen(
                     SessionRequest(reviewOnly = true, senses = shown.senseIds.toSet(), channel = shown.channel),
                 )
                 is ReportAction.PracticeTopic -> actions.practise(SessionRequest(theme = shown.topicId))
-                ReportAction.ShortCheck -> actions.shortCheck()
                 ReportAction.StartLesson -> actions.practise(SessionRequest())
                 is ReportAction.Resume -> actions.resume(shown.sessionId)
                 ReportAction.SetGoal -> actions.setGoal()

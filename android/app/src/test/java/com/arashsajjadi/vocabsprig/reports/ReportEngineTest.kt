@@ -52,9 +52,9 @@ class ReportEngineTest {
     @Test
     fun anEmptyHistoryReportsInsufficientEvidenceAndNoInventedNumbers() {
         val report = report(context(1))
-        assertEquals(listOf("0 retained · no change in 30 days", "7-day recall · Insufficient evidence",
+        assertEquals(listOf("0 retained · no change in 30 days", "Remembered after a week: nothing checked that long afterwards yet",
             "Too few checks yet to pick a weak area"), ReportText.summary(report).lines)
-        assertEquals(ReportAction.ShortCheck, report.action)
+        assertEquals(ReportAction.StartLesson, report.action)
         assertNull(report.headline.percent)
         assertNull(report.lapses.percent)
         assertTrue(report.trend.isEmpty())
@@ -127,7 +127,7 @@ class ReportEngineTest {
         assertEquals(Tally(2, 3), report(context(10)).headline)
         log.invalidate("q-c", log.at(10))
         assertEquals(Tally(2, 2), report(context(10)).headline)
-        assertEquals("7-day recall · 2 of 2 correct (100%)", ReportText.recallLine(report(context(10))))
+        assertEquals("Remembered after a week: 2 of 2 correct (100%)", ReportText.recallLine(report(context(10))))
     }
 
     @Test
@@ -164,10 +164,10 @@ class ReportEngineTest {
         log.answer("a", log.at(9), channel = Channel.RECEPTIVE)
         log.answer("a", log.at(17), correct = false)
         val report = report(context(18))
-        assertEquals("7-day recall · 0 of 1 correct (0%)", ReportText.recallLine(report))
+        assertEquals("Remembered after a week: 0 of 1 correct (0%)", ReportText.recallLine(report))
         assertEquals(Tally(1, 1), report.recognition.week)
         val filtered = report(context(18), filter = ReportFilter(channel = Channel.RECEPTIVE))
-        assertEquals("7-day recognition · 1 of 1 correct (100%)", ReportText.recallLine(filtered))
+        assertEquals("Recognised after a week: 1 of 1 correct (100%)", ReportText.recallLine(filtered))
     }
 
     @Test

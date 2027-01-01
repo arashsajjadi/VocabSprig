@@ -182,7 +182,6 @@ sealed interface ReportAction {
     /** Exactly the words due now. [senseIds] repeats a word that is due in two channels. */
     data class Practise(val senseIds: List<String>, val topicId: String?, val channel: Channel? = null) : ReportAction
     data class PracticeTopic(val topicId: String) : ReportAction
-    data object ShortCheck : ReportAction
     data object StartLesson : ReportAction
     data class Resume(val sessionId: String) : ReportAction
     data object SetGoal : ReportAction

@@ -358,7 +358,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             practise = ::startSession,
                             resume = { nav.navigate(SessionRoute(it)) },
                             setGoal = { nav.navigate(GoalRoute) },
-                            shortCheck = { nav.navigate(PlacementRoute) },
+                            findStartingPoint = { nav.navigate(PlacementRoute) },
                             message = ::message,
                         ),
                     )

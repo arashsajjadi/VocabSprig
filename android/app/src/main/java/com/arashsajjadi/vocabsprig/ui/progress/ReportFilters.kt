@@ -66,8 +66,8 @@ fun FilterBar(
         )
         val profiles = options?.profiles.orEmpty()
         Menu(
-            profiles.firstOrNull { it.id == choice.profileId }?.title ?: "All profiles", "Profile",
-            listOf("All profiles" to { onChoice(choice.copy(profileId = null)) }) +
+            profiles.firstOrNull { it.id == choice.profileId }?.title ?: "All goals", "Goal",
+            listOf("All goals" to { onChoice(choice.copy(profileId = null)) }) +
                 profiles.map { it.title to { onChoice(choice.copy(profileId = it.id)) } },
         )
         val extra = listOfNotNull(choice.collectionId, choice.topicId, choice.channel, choice.skill).size

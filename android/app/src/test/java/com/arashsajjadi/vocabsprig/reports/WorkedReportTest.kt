@@ -107,7 +107,7 @@ class WorkedReportTest {
         assertEquals(
             listOf(
                 "409 retained · up 89 in 30 days",
-                "7-day recall · 178 of 200 correct (89%)",
+                "Remembered after a week: 178 of 200 correct (89%)",
                 "Environment · 6 reviews due",
             ),
             summary.lines,

@@ -81,17 +81,17 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
     )
 
     SectionTitle("Reviews")
-    ValueRow("Lapse rate", rate(report.lapses, "missed"))
+    ValueRow("Missed at first review", rate(report.lapses, "missed"))
     ValueRow("Spot checks", ReportText.spotChecks(report.audit))
-    Secondary("Lapse rate counts first reviews of learned words. Spot checks are random weekly samples, reported apart from them.")
+    Secondary("Counts the first review of each learned word. Spot checks are random weekly samples, counted apart.")
     ValueRow("Due now", ReportText.number(report.due.size))
     ValueRow("Due in the next 7 days", ReportText.number(report.dueNextWeek))
 
     report.previous?.let { before ->
         SectionTitle("Compared with ${ReportText.date(before.fromDay)} to ${ReportText.date(before.toDay)}")
         ValueRow("Retained change then / now", "${signed(before.net)} / ${signed(report.movement.net)}")
-        ValueRow("7-day recall then", ReportText.tally(before.week))
-        ValueRow("7-day recall now", ReportText.tally(report.recall.week))
+        ValueRow("Remembered after a week, then", ReportText.tally(before.week))
+        ValueRow("Remembered after a week, now", ReportText.tally(report.recall.week))
         ValueRow("Study time then / now", "${ReportText.minutes(before.studyMillis)} / ${ReportText.minutes(report.studyMillis)}")
     }
 
@@ -100,7 +100,7 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
     ValueRow("Days with study", ReportText.number(report.activeDays))
     ValueRow(
         "New words retained per active hour",
-        if (report.studyMillis < EFFICIENCY_MIN_MS) "Insufficient evidence"
+        if (report.studyMillis < EFFICIENCY_MIN_MS) ReportText.NOT_ENOUGH
         else "%.1f".format(report.movement.newlyQualified * 3_600_000.0 / report.studyMillis),
     )
     Secondary("A period measure with delayed credit: words retained now were often taught earlier. Not a learning rate.")
@@ -109,7 +109,7 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
     if (report.topics.isEmpty()) Secondary("Nothing to show yet.")
     report.topics.forEach { topic ->
         Text(topic.title, style = MaterialTheme.typography.titleSmall)
-        ValueRow("7-day recall", ReportText.tally(topic.week))
+        ValueRow("Remembered after a week", ReportText.tally(topic.week))
         ValueRow("All delayed checks", ReportText.tally(topic.delayed))
         Secondary("${topic.retained} retained of ${topic.introduced} introduced · ${topic.due} due")
     }
@@ -118,7 +118,7 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
     val (measured, unmeasured) = Skill.entries.partition { (report.skills[it]?.total ?: 0) > 0 }
     measured.forEach { ValueRow(ReportText.skillName(it), ReportText.tally(report.skills.getValue(it))) }
     if (unmeasured.isNotEmpty()) {
-        Secondary("Insufficient evidence: ${unmeasured.joinToString { ReportText.skillName(it).lowercase() }}.")
+        Secondary("Not enough answers yet: ${unmeasured.joinToString { ReportText.skillName(it).lowercase() }}.")
     }
     Secondary("Scored first answers only. Writing and speaking tasks are practice and are not scored.")
     ValueRow("Writing tasks completed", ReportText.number(report.profile.written))
@@ -146,7 +146,7 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
 
 @Composable
 private fun Delayed(delays: Delays) {
-    if (delays == Delays()) return Secondary("Insufficient evidence")
+    if (delays == Delays()) return Secondary(ReportText.NOT_ENOUGH)
     ValueRow("Same day (under 24 hours, immediate)", ReportText.tally(delays.sameDay))
     ValueRow("1 to 6 days", ReportText.tally(delays.oneToSixDays))
     ValueRow("7 days (7 to under 14)", ReportText.tally(delays.week))
@@ -157,12 +157,15 @@ private fun Delayed(delays: Delays) {
 @Composable
 private fun VocabularyProfileSection(report: Report, actions: ProgressActions) {
     val profile = report.profile
-    SectionTitle("Estimated vocabulary profile")
-    if (profile.bands.isEmpty()) Secondary("Insufficient evidence")
+    SectionTitle("By how common the word is")
+    if (profile.bands.isEmpty() && profile.guided.total == 0) Secondary(ReportText.NOT_ENOUGH)
     profile.bands.forEach { band ->
         Text("Frequency band ${band.band} of 5", style = MaterialTheme.typography.titleSmall)
-        ValueRow("Independently recalled", "${band.recalled.correct} of ${band.recalled.total}")
-        ValueRow("Recognised", "${band.recognised.correct} of ${band.recognised.total}")
+        ValueRow("Recalled without help", "${band.recalled.correct} of ${band.recalled.total}")
+        ValueRow("Recognised among choices", "${band.recognised.correct} of ${band.recognised.total}")
+    }
+    if (profile.guided.total > 0) {
+        ValueRow("Recalled with first letters shown", "${profile.guided.correct} of ${profile.guided.total}")
     }
     profile.tagged.forEach { tag ->
         if (tag.recalled.total > 0) {
@@ -175,15 +178,17 @@ private fun VocabularyProfileSection(report: Report, actions: ProgressActions) {
     ValueRow("Vocabulary in reading context", ReportText.tally(profile.reading))
     ValueRow("Vocabulary in listening context", ReportText.tally(profile.listening))
     Secondary(
-        "Band 1 is the most frequent English. Each word counts once, with its latest first answer. " +
+        "Band 1 is the most frequent English. Each word counts once, with its latest first answer; marked guesses " +
+            "are left out. " +
             "No CEFR level or exam score is estimated for you: these tasks have not been calibrated against any exam.",
     )
-    LinkButton("Check more words", actions.shortCheck)
+    LinkButton("Find my starting point", actions.findStartingPoint)
+    Secondary("That check changes where new words start, not your history.")
 }
 
 private fun rate(tally: Tally, verb: String): String = tally.percent?.let {
     "${tally.correct} of ${tally.total} $verb ($it%)"
-} ?: "Insufficient evidence"
+} ?: ReportText.NOT_ENOUGH
 
 private fun signed(value: Int): String = when {
     value > 0 -> "+${ReportText.number(value)}"

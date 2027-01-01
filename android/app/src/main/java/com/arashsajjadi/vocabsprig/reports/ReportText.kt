@@ -49,7 +49,9 @@ object ReportText {
 
     fun tally(tally: Tally): String = tally.percent?.let {
         "${number(tally.correct)} of ${number(tally.total)} correct ($it%)"
-    } ?: "Insufficient evidence"
+    } ?: NOT_ENOUGH
+
+    const val NOT_ENOUGH = "Not enough answers yet"
 
     /** Spot checks are few, so a percentage appears only once there are enough of them. */
     fun spotChecks(tally: Tally): String = if (tally.total in 1 until MIN_FOR_SHARE) {
@@ -77,6 +79,7 @@ object ReportText {
             else -> "no change"
         }
         val line = "$head · $change ${period(report, window)}"
+        // Until a forecast exists, Details explains why; the headline stays plain.
         return goal?.let { outlookWords(it.outlook) }?.let { "$line · outlook: $it" } ?: line
     }
 
@@ -101,7 +104,7 @@ object ReportText {
         Outlook.NotApplicable -> null
         Outlook.Reached -> "target reached"
         Outlook.PastDeadline -> "past target date"
-        is Outlook.TooEarly -> "too early to forecast"
+        is Outlook.TooEarly -> null
         is Outlook.Projected -> when (outlook.status) {
             OutlookStatus.ON_TRACK -> "on track"
             OutlookStatus.POSSIBLE -> "could go either way"
@@ -134,13 +137,15 @@ object ReportText {
     fun recallLabel(report: Report): String {
         val skill = report.filter.skill
         return when {
-            skill != null -> "7-day ${skillName(skill).lowercase()}"
-            report.filter.channel == Channel.RECEPTIVE -> "7-day recognition"
-            else -> "7-day recall"
+            skill != null -> "${skillName(skill)} after a week"
+            report.filter.channel == Channel.RECEPTIVE -> "Recognised after a week"
+            else -> "Remembered after a week"
         }
     }
 
-    fun recallLine(report: Report): String = "${recallLabel(report)} · ${tally(report.headline)}"
+    /** What is still known of words last studied a week or more ago. */
+    fun recallLine(report: Report): String = "${recallLabel(report)}: " +
+        if (report.headline.total == 0) "nothing checked that long afterwards yet" else tally(report.headline)
 
     fun focusLine(report: Report): String = when (val focus = report.focus) {
         is Focus.Weak ->
@@ -156,7 +161,6 @@ object ReportText {
             if (action.senseIds.size == 1) "Practise that one" else "Practise those ${number(action.senseIds.size)}"
         is ReportAction.PracticeTopic ->
             "Start a lesson on ${report.topics.firstOrNull { it.topicId == action.topicId }?.title ?: "this topic"}"
-        ReportAction.ShortCheck -> "Take a short check"
         ReportAction.StartLesson -> "Start a lesson"
         is ReportAction.Resume -> "Continue your lesson"
         ReportAction.SetGoal -> "Set a goal"
