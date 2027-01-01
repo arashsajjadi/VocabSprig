@@ -140,7 +140,8 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             await("Practise this word")
             check("word")
             open("Practise saying it", title = "Say it")
-            back()
+            // Wide windows show the word beside the list, so there is nothing to go back from.
+            if (!exists(hasText("Goals"))) back()
             await("Goals")
             click("Goals")
             click("CELPIP General")
@@ -149,6 +150,12 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
                 runCatching { rule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(link) }.isSuccess
             }
             check("goal profile")
+
+            click("Learn")
+            await("Adaptive assessment")
+            check("learn")
+            open("Use a word in a sentence", title = "Sentence practice")
+            open("Adaptive assessment", title = "Level check")
 
             click("Progress")
             await("Retained words")
