@@ -134,7 +134,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
             when (ui.model) {
                 ModelState.MISSING -> Panel {
                     Text("Optional: have sentences checked", style = MaterialTheme.typography.titleMedium)
-                    Secondary("Lessons work fully without it. With an optional model, this phone can check your sentences.")
+                    Secondary("Lessons work fully without it. With an optional download, this phone can check your sentences.")
                     SecondaryButton("Set up the AI sentence checker", onSetUp)
                 }
                 ModelState.DOWNLOADING -> Panel {
@@ -195,7 +195,7 @@ private fun Result(checked: CheckedSentence, onFlag: (String, String) -> Unit) {
         Text(checked.feedback, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         if (!checked.judged) return@Panel
         Secondary("Judged by a model on this phone, which can be wrong. It never changes your review dates.")
-        LinkButton("Flag response", { onFlag(checked.id, checked.feedback) })
+        LinkButton("Hide this answer", { onFlag(checked.id, checked.feedback) })
     }
 }
 
@@ -239,7 +239,7 @@ private fun FlagDialog(text: String, onDismiss: () -> Unit, onFlag: (String) -> 
     var category by rememberSaveable { mutableStateOf(FLAG_CATEGORIES.first()) }
     AppDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Flag this response") },
+        title = { Text("Hide this answer") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Secondary("\u201C${text.take(160)}${if (text.length > 160) "…" else ""}\u201D")

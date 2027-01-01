@@ -106,9 +106,9 @@ fun ProgressScreen(
     if (state.untouched) {
         ScreenColumn {
             Panel {
-                Text("Your progress starts with a lesson", Modifier.semantics { heading() },
+                Text("Your progress starts with your first answers", Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium)
-                Secondary("Afterwards you'll see what lasted, what needs work and what to do next.")
+                Secondary("After lessons, you'll see what you still remember a week later and what needs work.")
             }
             // The invitation is always to a lesson, or back to the one that was left.
             when (val next = report.action) {

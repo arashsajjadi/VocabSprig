@@ -68,7 +68,7 @@ fun WelcomeScreen(onStart: () -> Unit, onRestore: () -> Unit, modifier: Modifier
             Spacer(Modifier.height(Spacing.md))
             PrimaryButton("Get started", onStart)
             Spacer(Modifier.height(Spacing.xs))
-            LinkButton("Restore or join a device", onRestore)
+            LinkButton("I already have progress", onRestore)
         }
     }
 }

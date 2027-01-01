@@ -108,7 +108,7 @@ fun LearnScreen(
                 detail = ReportText.count(learn.difficult, "word") + " you often miss",
             )
         }
-        NavRow("Sentence practice", onSentences, detail = "Write a sentence with a word and check it.")
+        NavRow("Sentence practice", onSentences, detail = "Write your own sentence with a word.")
         if (free && learn.learned) {
             NavRow("Build sentences", { onPractise(Practice.BuildSentences) }, detail = "Put the words in order.")
         }
@@ -126,7 +126,7 @@ fun LearnScreen(
         }
 
         // Offered even with a paused lesson; the next screen says what happens to it.
-        NavRow("Find my starting point", onPlacement, detail = "A short check. Changes where new words start.")
+        NavRow("Find my starting point", onPlacement, detail = "A short check that sets which new words come first.")
         if (!free) return@ScreenColumn
 
         learn.exam?.let { exam ->

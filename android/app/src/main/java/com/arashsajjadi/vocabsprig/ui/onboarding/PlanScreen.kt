@@ -243,12 +243,11 @@ fun PlanScreen(
             Panel {
                 if (assessment.feasible) {
                     Text("Your goal needs about ${assessment.newPerDayNeeded} new words per study day.")
-                    Secondary("$minutes minutes is enough for about ${assessment.newPerDayPossible}, reviews included.")
+                    val possible = ReportText.count(assessment.newPerDayPossible, "new word")
+                    Secondary("With reviews, $minutes minutes a day is enough for about $possible a day.")
                 } else {
-                    Text(
-                        "This does not fit: it needs ${assessment.newPerDayNeeded} new words a day, " +
-                            "and $minutes minutes allow about ${assessment.newPerDayPossible}.",
-                    )
+                    Text("This does not fit: it needs ${assessment.newPerDayNeeded} new words a day.")
+                    Text("With reviews, $minutes minutes a day is enough for about ${assessment.newPerDayPossible}.")
                     assessment.options.forEach { option ->
                         when (option) {
                             is Feasibility.Option.SmallerTarget ->

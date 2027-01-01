@@ -200,7 +200,9 @@ private fun status(state: TierState, size: Long, online: Boolean): String? = whe
     is TierState.Unsupported -> when (val reason = state.reason) {
         Unfit.Processor -> "This phone's processor can't run it."
         Unfit.LowMemoryDevice -> "Not offered: Android marks this phone as low on memory."
-        is Unfit.Memory -> "Needs about ${gigabytes(reason.neededMb.toLong())} of memory. This phone has ${gigabytes(reason.hasMb)}."
+        is Unfit.Memory ->
+            "Needs about ${gigabytes(reason.neededMb.toLong())} of memory (RAM, not storage). " +
+                "This phone has ${gigabytes(reason.hasMb)}."
         Unfit.NotReleased -> "Not offered yet: it hasn't been tried on a physical phone."
     }
     is TierState.NoSpace -> "Not enough storage. It needs ${formatSize(state.needed)} free."
@@ -214,7 +216,8 @@ private fun status(state: TierState, size: Long, online: Boolean): String? = whe
     } +
         if (state.done > 0) ". ${formatSize(state.done)} of ${formatSize(size)} downloaded" else ""
     is TierState.Downloading ->
-        "${formatSize(state.done)} of ${formatSize(size)} downloaded, ${formatSize((size - state.done).coerceAtLeast(0))} left"
+        "${formatSize(state.done)} of ${formatSize(size)} downloaded, ${formatSize((size - state.done).coerceAtLeast(0))} left. " +
+            "You can leave this screen."
     is TierState.Failed -> when (state.problem) {
         DownloadProblem.NETWORK -> "The download stopped. Check your connection."
         DownloadProblem.UNAVAILABLE -> "The publisher's file isn't available right now."

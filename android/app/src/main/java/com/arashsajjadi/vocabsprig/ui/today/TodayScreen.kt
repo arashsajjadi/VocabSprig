@@ -183,7 +183,7 @@ private fun Progress(today: TodayData, goal: GoalSpec, onEditGoal: () -> Unit) {
         Text(line, style = MaterialTheme.typography.bodyLarge)
         Bar(daily.introduced, daily.newWords)
         if (daily.newWords > daily.possible) {
-            Secondary("${goal.minutesPerDay} minutes a day fit about ${number(daily.possible)}.")
+            Secondary("With reviews, ${goal.minutesPerDay} minutes a day is enough for about ${number(daily.possible)}.")
             LinkButton("Adjust your plan", onClick = onEditGoal)
         }
     } else {

@@ -103,7 +103,7 @@ class DevicesAndRestoreFlowTest {
     fun aBackupIsRestoredFromTheWelcomeScreen() {
         val file = fileFromAnotherDevice(TransferKind.BACKUP)
         ActivityScenario.launch(MainActivity::class.java).use {
-            click("Restore or join a device")
+            click("I already have progress")
             click("Restore a backup")
             await("Choose a file")
             app.graph.sync.incoming.offer(file)
@@ -135,7 +135,7 @@ class DevicesAndRestoreFlowTest {
         val file = fileFromAnotherDevice(TransferKind.SYNC)
         runBlocking { app.graph.settings.update { it.copy(theme = ThemeMode.DARK, speechRate = 0.8f) } }
         ActivityScenario.launch(MainActivity::class.java).use {
-            click("Restore or join a device")
+            click("I already have progress")
             click("Import progress from another device")
             app.graph.sync.incoming.offer(file)
             await("This file needs the recovery key")

@@ -128,7 +128,7 @@ fun SessionScreen(
                 // What Skip did, said once, and how it differs from not knowing.
                 if (state.skipped) {
                     Text(
-                        "Skipped. It counts neither for nor against you.",
+                        "Skipped. It doesn't count.",
                         Modifier.padding(horizontal = Spacing.md).semantics { liveRegion = LiveRegionMode.Polite },
                         style = MaterialTheme.typography.bodySmall,
                     )

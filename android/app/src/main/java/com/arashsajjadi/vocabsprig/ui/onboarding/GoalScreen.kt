@@ -133,7 +133,7 @@ fun GoalScreen(
         VARIETIES.forEach { (tag, title) ->
             ChoiceRow(title, (dialect ?: saved.dialect) == tag, { onDialect(tag) })
         }
-        Secondary("Picks the reading voice when your device has one for that variety.")
+        Secondary("Sets the accent of the reading voice, if your phone has one.")
 
         OutlinedTextField(
             value = name,

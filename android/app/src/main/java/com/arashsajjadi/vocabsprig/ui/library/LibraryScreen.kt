@@ -260,7 +260,11 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                     item {
                         val count = ReportText.count(shown.size, "meaning")
                         Secondary(
-                            if (shown.isEmpty()) "No match. Try another filter or a shorter part of the word." else count,
+                            when {
+                                shown.isNotEmpty() -> count
+                                query.isBlank() -> "No words here yet. Try another filter."
+                                else -> "No match. Try another filter or a shorter part of the word."
+                            },
                             Modifier.padding(vertical = Spacing.xs),
                         )
                     }
