@@ -16,6 +16,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.security.MessageDigest
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TutorServiceTest {
@@ -126,6 +127,32 @@ class TutorServiceTest {
         loader.answer(record())
         service.forgetFailedLoad()
         assertTrue(service.assess(request("Trees mitigate heat."), target) is Assessment.Judged)
+    }
+
+    @Test
+    fun aModelThatNeedsNoTestIsUsedBeforeAHighEndOneUntilItsTestPasses() = runTest {
+        val large = "a much larger fake model".encodeToByteArray()
+        fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        fun entry(id: String, bytes: ByteArray, extra: String) = """{"id":"$id","name":"$id","role":"default",""" +
+            """"fileName":"$id.litertlm","bytes":${bytes.size},"sha256":"${sha(bytes)}","revision":"0000000000",""" +
+            """"licence":"Apache-2.0","source":"nowhere","minimumRamMb":1$extra}"""
+        val catalog = ModelCatalog(
+            """{"version":1,"runtime":"fake 1","models":[${entry("large", large, ",\"highEnd\":true")},""" +
+                """${entry("fake", FakeModelFiles.bytes, "")}]}""",
+        )
+        val store = ModelStore(File(folder.root, "both"), catalog) { Long.MAX_VALUE / 2 }
+        runBlocking { listOf(FakeModelFiles.bytes, large).forEach { store.install(ByteArrayInputStream(it), null) } }
+        val service = service(store = store)
+        assertEquals("fake", (service.status() as TutorStatus.Ready).model.spec.id)
+        state.update {
+            val measured = Measurement(Compute.GPU, medianMs = 10, correct = 3, total = 3)
+            it.copy(
+                tuning = Tuning(
+                    sha(large), "fake 1", "os-1", Compute.GPU, null, 10, 10, 0, true, listOf(measured), policy = TUNING_POLICY,
+                ),
+            )
+        }
+        assertEquals("large", (service.status() as TutorStatus.Ready).model.spec.id)
     }
 
     @Test

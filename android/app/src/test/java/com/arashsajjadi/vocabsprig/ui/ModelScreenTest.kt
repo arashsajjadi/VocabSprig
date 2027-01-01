@@ -1,6 +1,9 @@
 package com.arashsajjadi.vocabsprig.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.os.BatteryManager
+import android.os.Looper
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -16,9 +19,11 @@ import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import com.arashsajjadi.vocabsprig.tutor.record
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
+import com.arashsajjadi.vocabsprig.ui.tutor.ModelViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -82,12 +87,71 @@ class ModelScreenTest {
     @Test
     fun anEmptyPhoneShowsWhatCanBeAddedAndHow() {
         show()
-        await("Add a model")
-        await("Fake model")
-        await("Apache-2.0")
+        listOf("Add a model", "Choose the downloaded file", "Storage free", "Fake model", "Suits this phone", "No model",
+            "In use now").forEach(::await)
+        click("Details")
         await("SHA-256:")
-        await("free on this phone")
-        await("Install from file")
+        await("Apache-2.0")
+    }
+
+    @Test
+    fun downloadingOpensThePinnedFileInTheBrowser() {
+        show()
+        click("Download Fake model")
+        val opened = shadowOf(app).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, opened.action)
+        assertEquals("https://example.org/fake/resolve/0000000000/fake.litertlm?download=true", opened.dataString)
+        await("choose it")
+    }
+
+    @Test
+    fun aWorkingModelStaysUntilItsReplacementPassesTheTest() {
+        gate.complete(Unit)
+        val (model, second) = twoModels()
+        model.refresh()
+        until(model) { model.ui.value.current != null }
+        model.optimise(model.ui.value.current!!, retest = false)
+        until(model) { !model.ui.value.busy && model.ui.value.tuning != null }
+
+        add(model, second)
+        until(model) { !model.ui.value.busy && model.ui.value.waiting?.spec?.id == "second" }
+        assertEquals("fake", model.ui.value.current?.spec?.id)
+
+        model.optimise(model.ui.value.waiting!!, retest = false)
+        until(model) { !model.ui.value.busy && model.ui.value.current?.spec?.id == "second" && model.ui.value.waiting == null }
+        assertEquals(listOf("second"), graph.tutor.models.installed().map { it.spec.id })
+    }
+
+    @Test
+    fun aModelNeverTestedStaysWhileItsHighEndReplacementWaitsForItsTest() {
+        val (model, second) = twoModels(extra = ""","highEnd":true""")
+        add(model, second)
+        until(model) { !model.ui.value.busy && model.ui.value.waiting?.spec?.id == "second" }
+        assertEquals("fake", model.ui.value.current?.spec?.id)
+        assertEquals(setOf("fake", "second"), graph.tutor.models.installed().map { it.spec.id }.toSet())
+    }
+
+    /** The fake model installed, and a catalogue that also accepts a second one. */
+    private fun twoModels(extra: String = ""): Pair<ModelViewModel, ByteArray> {
+        val second = "a second fake model".encodeToByteArray()
+        graph.tutorFactory = { TutorModule(graph, loader, FakeModelFiles.withSecond(second, extra), supported = { true }) }
+        install()
+        return ModelViewModel(graph) to second
+    }
+
+    private fun add(model: ModelViewModel, bytes: ByteArray) {
+        val file = Uri.parse("content://downloads/second.litertlm")
+        shadowOf(app.contentResolver).registerInputStream(file, ByteArrayInputStream(bytes))
+        model.install(app.contentResolver, file)
+    }
+
+    private fun until(model: ModelViewModel, condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 30_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < deadline) { "timed out: ${model.ui.value}" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
     }
 
     @Test
@@ -114,7 +178,7 @@ class ModelScreenTest {
         click("Remove model")
         await("Remove Fake model?")
         compose.onNode(hasText("Remove") and hasClickAction()).performClick()
-        await("Add a model")
+        await("In use now")
     }
 
     @Test

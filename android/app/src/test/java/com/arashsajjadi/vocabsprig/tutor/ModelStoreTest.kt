@@ -35,7 +35,7 @@ class ModelStoreTest {
     }
 
     @Test
-    fun aNewModelReplacesTheOldOne() {
+    fun anInstalledModelStaysUntilItIsReplaced() {
         val other = "another fake model".encodeToByteArray()
         val sha = MessageDigest.getInstance("SHA-256").digest(other).joinToString("") { "%02x".format(it) }
         fun entry(id: String, length: Int, digest: String) = """{"id":"$id","name":"$id","role":"default",""" +
@@ -48,17 +48,19 @@ class ModelStoreTest {
         val store = ModelStore(File(folder.root, "models"), two) { Long.MAX_VALUE / 2 }
         install(store, bytes)
         install(store, other)
+        assertEquals(listOf("fake", "second"), store.installed().map { it.spec.id })
+        store.keepOnly(two.models[1])
         assertEquals(listOf("second"), store.installed().map { it.spec.id })
         assertEquals(listOf("$sha.litertlm"), leftovers())
     }
 
     @Test
-    fun theLargestModelThePhoneFitsIsRecommended() {
+    fun theMostAccurateModelSuggestedForThisMemoryIsRecommended() {
         fun entry(id: String, size: Int, ram: Int) = """{"id":"$id","name":"$id","role":"default",""" +
             """"fileName":"$id.litertlm","bytes":$size,"sha256":"${id.padEnd(64, '0')}","revision":"0000000000",""" +
             """"licence":"Apache-2.0","source":"nowhere","minimumRamMb":$ram}"""
         val two = ModelCatalog(
-            """{"version":1,"runtime":"fake 1","models":[${entry("small", 10, 5500)},${entry("large", 20, 7500)}]}""",
+            """{"version":1,"runtime":"fake 1","models":[${entry("large", 20, 7500)},${entry("small", 10, 5500)}]}""",
         )
         val store = ModelStore(File(folder.root, "models"), two) { Long.MAX_VALUE / 2 }
         assertEquals("large", store.recommended(12_000).id)
@@ -76,6 +78,8 @@ class ModelStoreTest {
         assertEquals(InstallResult.UnknownFile, install(store, bytes + 1, size = bytes.size + 1L))
         assertEquals(InstallResult.UnknownFile, install(store, bytes + 1, size = null))
         assertEquals(InstallResult.UnknownFile, install(store, bytes.copyOf(5), size = null))
+        // A download that stopped part-way.
+        assertEquals(InstallResult.UnknownFile, install(store, bytes.copyOf(5), size = 5L))
         assertTrue(store.installed().isEmpty())
         assertTrue(leftovers().isEmpty())
     }
@@ -107,7 +111,7 @@ class ModelStoreTest {
                 """"minimumRamMb":$ram,"highEnd":$highEnd}"""
         val two = ModelCatalog(
             """{"version":1,"runtime":"fake 1","models":[""" +
-                """${entry("fake", bytes.size, small.sha256, 1, false)},${entry("big", big.size, sha, 14500, true)}]}""",
+                """${entry("big", big.size, sha, 14500, true)},${entry("fake", bytes.size, small.sha256, 1, false)}]}""",
         )
         var memory = 8_000L
         val store = ModelStore(File(folder.root, "models"), two, totalMemoryMb = { memory }) { Long.MAX_VALUE / 2 }
@@ -118,11 +122,11 @@ class ModelStoreTest {
         assertEquals(listOf("fake"), store.installed().map { it.spec.id })
         assertEquals(listOf("${small.sha256}.litertlm"), leftovers())
         assertEquals("fake", store.recommended(memory).id)
-        assertEquals(16, two.models.last().memoryGb)
+        assertEquals(16, two.models.first().minimumGb)
 
         memory = 15_200L
         assertTrue(install(store, big) is InstallResult.Installed)
         assertEquals("big", store.recommended(memory).id)
-        assertEquals(listOf("$sha.litertlm"), leftovers())
+        assertEquals(setOf("$sha.litertlm", "${small.sha256}.litertlm"), leftovers().toSet())
     }
 }

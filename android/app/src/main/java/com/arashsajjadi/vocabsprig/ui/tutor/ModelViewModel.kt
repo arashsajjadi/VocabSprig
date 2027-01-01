@@ -31,11 +31,17 @@ data class ModelUi(
     val supported: Boolean = true,
     val models: List<ModelSpec> = emptyList(),
     val installed: List<InstalledModel> = emptyList(),
+    /** The installed model checks use, or the one waiting for its first test. */
+    val current: InstalledModel? = null,
+    /** Added while [current] works, and not yet tested; it replaces [current] once it passes. */
+    val waiting: InstalledModel? = null,
     val tuning: Tuning? = null,
     /** The compute the tutor will use now; null without a model. */
     val compute: Compute? = null,
     val preferCpu: Boolean = false,
     val totalMemoryMb: Long = 0,
+    val availableMemoryMb: Long = 0,
+    val freeBytes: Long = 0,
     /** The id of the model best suited to this phone's memory. */
     val recommended: String? = null,
     /** Bytes copied of the file being installed. */
@@ -44,8 +50,8 @@ data class ModelUi(
     /** The test running now. */
     val testing: String? = null,
     val message: String? = null,
-    /** The last test ran out of time before trying everything. */
-    val offerLonger: Boolean = false,
+    /** The id of the model whose last test ran out of time before trying everything. */
+    val offerLonger: String? = null,
 ) {
     val busy: Boolean get() = installing != null || testing != null
 }
@@ -62,20 +68,29 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
             val snapshot = withContext(Dispatchers.IO) {
                 val status = tutor.service.status()
                 val memory = tutor.conditions.totalMemoryMb()
+                val installed = tutor.models.installed()
+                val current = tutor.service.inUse()
                 ModelUi(
                     loading = false,
                     supported = status != TutorStatus.Unsupported,
                     models = tutor.catalog.models,
-                    installed = tutor.models.installed(),
-                    tuning = tutor.state.read().tuning,
+                    installed = installed,
+                    current = current,
+                    waiting = installed.firstOrNull { it.spec != current?.spec },
+                    tuning = tutor.state.read().tuning?.takeIf { it.modelSha == current?.spec?.sha256 },
                     compute = (status as? TutorStatus.Ready)?.settings?.compute,
                     preferCpu = tutor.state.read().preferCpu,
                     totalMemoryMb = memory,
+                    availableMemoryMb = tutor.conditions.availableMemoryMb(),
+                    freeBytes = tutor.models.freeSpace(),
                     recommended = tutor.models.recommended(memory).id,
                 )
             }
             _ui.update {
-                snapshot.copy(installing = it.installing, installSize = it.installSize, testing = it.testing, message = it.message)
+                snapshot.copy(
+                    installing = it.installing, installSize = it.installSize, testing = it.testing, message = it.message,
+                    offerLonger = it.offerLonger,
+                )
             }
         }
     }
@@ -94,13 +109,14 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
                     }
                 } ?: throw IOException("no data")
                 when (result) {
-                    is InstallResult.Installed -> "Installed ${result.model.spec.name}. Test it next."
+                    is InstallResult.Installed -> withContext(Dispatchers.IO) { added(result.model.spec) }
                     InstallResult.UnknownFile ->
-                        "This isn't one of the accepted model files: its size or checksum differs. Nothing was kept."
+                        "This isn't one of the accepted model files: its size or checksum differs, as when a download " +
+                            "hasn't finished. Nothing was kept."
                     is InstallResult.NotEnoughSpace ->
                         "Not enough space: ${gigabytes(result.needed)} is needed and ${gigabytes(result.free)} is free."
                     is InstallResult.TooLittleMemory -> "${result.model.name} needs a phone with " +
-                        "${result.model.memoryGb} GB of memory, so it wasn't added." + instead()
+                        "${result.model.minimumGb} GB of memory, so it wasn't added." + instead()
                 }
             } catch (cancelled: CancellationException) {
                 _ui.update { it.copy(installing = null, message = "Stopped. Nothing was kept.") }
@@ -113,30 +129,54 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
-    /** [retest] also retries a processor that crashed before; [extended] allows the test more time. */
-    fun optimise(retest: Boolean, extended: Boolean = false) {
-        val model = _ui.value.installed.firstOrNull() ?: return
+    /**
+     * Keeps a working model until [spec] passes its test: one that passed a test itself, or, if [spec] can't be
+     * used before its test, one that needs none. Any other is removed.
+     */
+    private fun added(spec: ModelSpec): String {
+        val tested = tutor.state.read().tuning?.modelSha
+        val others = tutor.models.installed().map { it.spec }.filter { it != spec }
+        val working = others.firstOrNull { it.sha256 == tested } ?: others.firstOrNull { spec.highEnd && !it.highEnd }
+        tutor.models.keepOnly(*listOfNotNull(spec, working).toTypedArray())
+        tutor.coordinator.closeWhenFree()
+        tutor.service.forgetFailedLoad()
+        return if (working == null) {
+            "Installed ${spec.name}. Test it next."
+        } else {
+            "Added ${spec.name}. ${working.name} is used until it passes the test."
+        }
+    }
+
+    /** [retest] also retries a setup that crashed before; [extended] allows the test more time. */
+    fun optimise(model: InstalledModel, retest: Boolean, extended: Boolean = false) {
         if (_ui.value.busy) return
         job = viewModelScope.launch {
-            _ui.update { it.copy(testing = "Starting", message = null, offerLonger = false) }
+            _ui.update { it.copy(testing = "Starting", message = null, offerLonger = null) }
             // A test may choose again, but a test that never happens keeps the learner's own choice.
             val preferred = tutor.state.read().preferCpu
             fun keepChoice() = tutor.state.update { it.copy(preferCpu = preferred) }
             val message = try {
                 if (retest) tutor.state.update { it.copy(preferCpu = false) }
                 val outcome = tutor.optimiser.run(model, retest, extended) { step -> _ui.update { it.copy(testing = step) } }
+                tutor.service.forgetFailedLoad()
                 when (outcome) {
-                    is OptimiseOutcome.Done -> if (outcome.tuning.greeting != null) {
-                        "Ready. The checker is set to use the ${processor(outcome.tuning.compute)}."
-                    } else {
-                        "The checker passed the test but wrote no greeting. Test it again, or use the main processor."
+                    is OptimiseOutcome.Done -> {
+                        withContext(Dispatchers.IO) { tutor.models.keepOnly(model.spec) }
+                        if (outcome.tuning.greeting != null) {
+                            "Ready. The checker is set to use the ${processor(outcome.tuning.compute)}."
+                        } else {
+                            "The checker passed the test but wrote no greeting. Test it again, or use the main processor."
+                        }
                     }
                     is OptimiseOutcome.Deferred -> outcome.reason.also { keepChoice() }
                     is OptimiseOutcome.NothingWorked -> {
                         keepChoice()
+                        val other = tutor.models.installed().firstOrNull { it.spec != model.spec }?.spec
                         if (outcome.measurements.any { it.failure == Optimiser.OUT_OF_TIME }) {
-                            _ui.update { it.copy(offerLonger = !extended) }
+                            _ui.update { it.copy(offerLonger = model.spec.id.takeUnless { extended }) }
                             "The test ran out of time on this phone."
+                        } else if (other != null) {
+                            "${model.spec.name} didn't pass the test on this phone, so ${other.name} is still used."
                         } else if (model.spec.highEnd) {
                             "${model.spec.name} didn't pass the test on this phone, so it isn't used." + instead()
                         } else {
@@ -153,7 +193,7 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
                 interrupted.message
             } catch (failure: Exception) {
                 keepChoice()
-                tutor.state.update { it.copy(tuning = null) }
+                tutor.state.update { it.copy(tuning = it.tuning?.takeIf { t -> t.modelSha != model.spec.sha256 }) }
                 "Testing failed. The checker stays on the main processor."
             }
             _ui.update { it.copy(testing = null, message = message) }
@@ -173,16 +213,22 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
-    fun remove(spec: ModelSpec) {
+    fun remove(specs: List<ModelSpec>) {
         viewModelScope.launch {
             tutor.coordinator.release()
+            val removed = specs.mapTo(mutableSetOf()) { it.sha256 }
             withContext(Dispatchers.IO) {
-                tutor.models.remove(spec)
-                tutor.state.update { s -> s.copy(tuning = s.tuning?.takeIf { it.modelSha != spec.sha256 }) }
+                specs.forEach(tutor.models::remove)
+                tutor.state.update { s -> s.copy(tuning = s.tuning?.takeIf { it.modelSha !in removed }) }
             }
-            _ui.update { it.copy(message = "Removed ${spec.name}.") }
+            tutor.service.forgetFailedLoad()
+            _ui.update { it.copy(message = "Removed ${specs.joinToString(" and ") { spec -> spec.name }}.") }
             refresh()
         }
+    }
+
+    fun say(message: String) {
+        _ui.update { it.copy(message = message) }
     }
 
     private fun instead() = tutor.catalog.compatibility?.let { " Add ${it.name} instead." }.orEmpty()

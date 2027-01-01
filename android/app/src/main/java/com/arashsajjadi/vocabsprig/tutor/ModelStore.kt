@@ -21,19 +21,35 @@ data class ModelSpec(
     val revision: String,
     val licence: String,
     val source: String,
+    /** The least total memory it is worth adding on; below this a high-end model can't be held at all. */
     val minimumRamMb: Int,
+    /** The total memory from which the app suggests it. */
+    val recommendedRamMb: Int = minimumRamMb,
     /** Whether a proposed correction is checked again before it is shown; on where measurement showed it helps. */
     val secondLook: Boolean = false,
-    /** Used only on a phone with [minimumRamMb] of memory, and only after it passes the test on that phone. */
+    /** Too large for many phones: refused below [minimumRamMb], and used only after it passes the test. */
     val highEnd: Boolean = false,
+    /** Percent of sentences judged right in our tests, measured on a computer with this exact file. */
+    val testedRight: Double? = null,
+    /** Percent of verdicts shown in those tests that were wrong. */
+    val testedWrong: Double? = null,
 ) {
     /** False only for a high-end model on a phone known to have too little memory. */
     fun fits(totalMemoryMb: Long): Boolean = !highEnd || totalMemoryMb <= 0 || totalMemoryMb >= minimumRamMb
 
-    /** The memory of the phones it suits, as they are sold: a 16 GB phone reports about 14,500 MB or more. */
-    val memoryGb: Int get() = (minimumRamMb + 2047) / 2048 * 2
+    /** The exact file at its publisher, so a download can't drift from what was tested. */
+    val downloadUrl: String get() = "$source/resolve/$revision/$fileName?download=true"
+
+    /** The memory of the phones it is suggested for, as they are sold: a 16 GB phone reports about 14,500 MB or more. */
+    val recommendedGb: Int get() = soldAs(recommendedRamMb)
+
+    /** The memory of the smallest phones it can be added on. */
+    val minimumGb: Int get() = soldAs(minimumRamMb)
+
+    private fun soldAs(memoryMb: Int) = (memoryMb + 2047) / 2048 * 2
 }
 
+/** The accepted model files, listed from the most accurate in our tests to the least. */
 @Serializable
 private data class ModelFile(val version: Int, val runtime: String, val models: List<ModelSpec>)
 
@@ -81,9 +97,12 @@ class ModelStore(
 
     fun fits(spec: ModelSpec): Boolean = spec.fits(totalMemoryMb())
 
-    /** The most accurate model the phone's memory fits; the smallest when none does. */
+    /** Storage free for model files, which is not memory. */
+    fun freeSpace(): Long = freeBytes()
+
+    /** The most accurate model suggested for this much memory; the smallest when none is. */
     fun recommended(totalMemoryMb: Long): ModelSpec =
-        catalog.models.filter { totalMemoryMb <= 0 || totalMemoryMb >= it.minimumRamMb }.maxByOrNull { it.bytes }
+        catalog.models.firstOrNull { totalMemoryMb <= 0 || totalMemoryMb >= it.recommendedRamMb }
             ?: catalog.models.minBy { it.bytes }
 
     fun installed(): List<InstalledModel> = catalog.models.mapNotNull { spec ->
@@ -91,7 +110,7 @@ class ModelStore(
     }
 
     /**
-     * Copies a model from [source] while checking it. [size] is the length the file picker reports, which
+     * Copies a model from [source] while checking it. Other installed models are kept; see [keepOnly]. [size] is the length the file picker reports, which
      * lets an unknown file be refused before several gigabytes are copied.
      */
     suspend fun install(source: InputStream, size: Long?, progress: (Long) -> Unit = {}): InstallResult =
@@ -131,8 +150,6 @@ class ModelStore(
                     ?: return@withContext InstallResult.UnknownFile
                 if (!fits(spec)) return@withContext InstallResult.TooLittleMemory(spec)
                 check(staging.renameTo(file(spec))) { "could not move the model into place" }
-                // One model at a time: the new one replaces any other.
-                catalog.models.filter { it.sha256 != spec.sha256 }.forEach { file(it).delete() }
                 InstallResult.Installed(InstalledModel(spec, file(spec)))
             } finally {
                 staging.delete()
@@ -141,6 +158,12 @@ class ModelStore(
 
     fun remove(spec: ModelSpec) {
         file(spec).delete()
+    }
+
+    /** Removes every model but [keep], once the one that stays is known to be the one to use. */
+    fun keepOnly(vararg keep: ModelSpec) {
+        val kept = keep.mapTo(mutableSetOf()) { it.sha256 }
+        catalog.models.filter { it.sha256 !in kept }.forEach { remove(it) }
     }
 
     private fun file(spec: ModelSpec) = File(directory, "${spec.sha256}.litertlm")
