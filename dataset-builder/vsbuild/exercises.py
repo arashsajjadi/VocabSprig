@@ -273,6 +273,12 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors, spellings: S
         payload["options"], payload["correct"] = _choice(rng, entry.practice.target, words)
     add("E06", "", "productive", "prac", payload)
 
+    # Later reviews meet the word in new sentences rather than the practice one again.
+    for index, sentence in enumerate(entry.review, 1):
+        payload = cloze(sentence)
+        payload["prompt"] = "Complete the sentence."
+        add("E06", f"-r{index}", "productive", f"review{index}", payload)
+
     for index, sentence in enumerate(entry.checks):
         payload = cloze(sentence)
         payload["prompt"] = f"Complete the sentence. It means: {entry.definition}"

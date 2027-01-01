@@ -49,6 +49,11 @@ def read_tsv(path: pathlib.Path) -> dict[str, list[str]]:
     return table
 
 
+def source_of(entry: content.Entry) -> str:
+    """Machine-written entries (expand/accept.py) keep their own provenance."""
+    return "vocabsprig.generated" if entry.origin.startswith("90-extended-") else "vocabsprig.original"
+
+
 def band_of(zipf: float | None) -> int | None:
     if zipf is None:
         return None
@@ -89,6 +94,7 @@ class Content:
             if line and not line.startswith("#")
         ]
         self.entries, self.errors = content.read_entries(content_dir / "entries")
+        self.errors += content.add_review(self.entries, content_dir / "review/sentences.jsonl")
         topic_ids = {t["id"] for t in self.topics}
         for entry in self.entries:
             content.validate(entry, topic_ids)
@@ -204,20 +210,20 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
             "id": sense.id, "lexemeId": lexemes[(lookup_key(entry.lemma), entry.pos)], "revision": sense.revision,
             "definition": entry.definition, "usageNote": entry.note, "register": entry.register,
             "frame": entry.frame, "cefr": None, "band": band, "quality": "eligible", "calibrated": 0,
-            "sourceId": "vocabsprig.original", "sortKey": sort_key,
+            "sourceId": source_of(entry), "sortKey": sort_key,
         })
         number = sense.id.rsplit(".", 1)[1]
         sentences = [("study", s) for s in entry.study] + [("practice", entry.practice)] + [
-            ("evaluation", s) for s in entry.checks]
+            ("evaluation", s) for s in entry.checks] + [("practice", s) for s in entry.review]
         for index, (role, sentence) in enumerate(sentences, 1):
             rows["example"].append({
                 "id": f"vs.x.{number}.{index}", "senseId": sense.id, "role": role, "text": sentence.text,
-                "answerStart": sentence.start, "answerEnd": sentence.end, "sourceId": "vocabsprig.original",
+                "answerStart": sentence.start, "answerEnd": sentence.end, "sourceId": source_of(entry),
             })
         for index, phrase in enumerate(entry.collocations, 1):
             rows["collocation"].append({
                 "id": f"vs.co.{number}.{index}", "senseId": sense.id,
-                "text": phrase.replace("{", "").replace("}", ""), "sourceId": "vocabsprig.original",
+                "text": phrase.replace("{", "").replace("}", ""), "sourceId": source_of(entry),
             })
         for position, topic in enumerate(entry.topics):
             rows["sense_topic"].append({"senseId": sense.id, "topicId": topic, "isPrimary": int(position == 0)})
@@ -248,7 +254,7 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
             other = matches[0] if len(matches) == 1 else None
             if other and other != sense_id:
                 rows["relation"].append(
-                    {"fromSense": sense_id, "toSense": other, "type": "synonym", "sourceId": "vocabsprig.original"})
+                    {"fromSense": sense_id, "toSense": other, "type": "synonym", "sourceId": source_of(entry)})
 
     profile_counts = {}
     for index, profile in enumerate(data.profiles):
@@ -355,6 +361,7 @@ def entry_hash(entry: content.Entry) -> str:
         "study": [s.text for s in entry.study], "practice": entry.practice.text,
         "checks": [s.text for s in entry.checks], "collocations": entry.collocations,
         "forms": entry.forms, "chunks": entry.chunks, "err": entry.error_pair,
+        **({"rev": [s.text for s in entry.review]} if entry.review else {}),
     })
 
 

@@ -18,7 +18,7 @@ REGISTERS = {"formal", "neutral", "informal", None}
 TAGS = {"everyday", "work", "public", "academic", "advanced", "formal"}
 ALLOWED_FIELDS = {
     "key", "w", "pos", "kind", "def", "note", "reg", "dia", "ex", "prac", "check", "col", "forms",
-    "var", "syn", "topics", "fn", "tags", "chunks", "orders", "family", "wf", "err", "frame", "colx",
+    "var", "syn", "topics", "fn", "tags", "chunks", "orders", "family", "wf", "err", "frame", "colx", "rev",
 }
 MAX_DEFINITION = 160
 MAX_SENTENCE = 180
@@ -64,6 +64,8 @@ class Entry:
     frame: str | None
     origin: str
     problems: list[str] = field(default_factory=list)
+    # Further gap sentences, so reviews are not always the same one.
+    review: list[Sentence] = field(default_factory=list)
 
     @property
     def surfaces(self) -> set[str]:
@@ -84,6 +86,25 @@ def read_entries(directory: pathlib.Path) -> tuple[list[Entry], list[str]]:
             except (ValueError, KeyError, TypeError) as problem:
                 errors.append(f"{where}: {problem}")
     return entries, errors
+
+
+def add_review(entries: list[Entry], path: pathlib.Path) -> list[str]:
+    """Attach the further gap sentences kept apart from the authored entries. Returns hard format errors."""
+    by_key = {e.key: e for e in entries}
+    errors: list[str] = []
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    for number, line in enumerate(lines, 1):
+        if not line.strip() or line.startswith("//"):
+            continue
+        try:
+            raw = json.loads(line, object_pairs_hook=_no_duplicates)
+            entry = by_key.get(raw["key"])
+            if entry is None or entry.review:
+                raise ValueError(f"no authored entry takes {raw['key']!r}")
+            entry.review = [Sentence(*marked(nfc(s))) for s in raw["rev"]]
+        except (ValueError, KeyError, TypeError) as problem:
+            errors.append(f"{path.name}:{number}: {problem}")
+    return errors
 
 
 def _no_duplicates(pairs: list[tuple[str, object]]) -> dict:
@@ -118,6 +139,7 @@ def parse_entry(raw: dict, where: str) -> Entry:
         study=[sentence(s) for s in raw["ex"]],
         practice=sentence(raw["prac"]),
         checks=[sentence(s) for s in raw["check"]],
+        review=[sentence(s) for s in raw.get("rev", [])],
         collocations=[nfc(c) for c in raw.get("col", [])],
         collocation_distractors=[nfc(c) for c in raw.get("colx", [])],
         forms=[nfc(f) for f in raw.get("forms", [])],
@@ -161,7 +183,9 @@ def validate(entry: Entry, topic_ids: set[str]) -> None:
         add("needs exactly two study sentences")
     if len(entry.checks) != 2:
         add("needs exactly two delayed-check sentences")
-    sentences = [*entry.study, entry.practice, *entry.checks]
+    if len(entry.review) > 3:
+        add("at most three review sentences")
+    sentences = [*entry.study, entry.practice, *entry.checks, *entry.review]
     for item in sentences:
         if not 15 <= len(item.text) <= MAX_SENTENCE:
             add(f"sentence length out of range: {item.text!r}")
@@ -224,7 +248,7 @@ def validate_set(entries: list[Entry]) -> list[str]:
         if entry.key in keys:
             errors.append(f"duplicate key {entry.key} at {entry.origin} and {keys[entry.key]}")
         keys[entry.key] = entry.origin
-        for sentence in [*entry.study, entry.practice, *entry.checks]:
+        for sentence in [*entry.study, entry.practice, *entry.checks, *entry.review]:
             seen = sentences.setdefault(lookup_key(sentence.text), entry.key)
             if seen != entry.key:
                 entry.problems.append(f"sentence already used by {seen}: {sentence.text!r}")

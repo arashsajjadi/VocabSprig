@@ -43,7 +43,7 @@ def _entry_record(entry: content.Entry, sense_id: str, lexeme_id: str, source: s
         "register": entry.register,
         "collocations": [c.replace("{", "").replace("}", "") for c in entry.collocations],
         "examples": [{"role": "study", "text": s.text} for s in entry.study]
-        + [{"role": "practice", "text": entry.practice.text}]
+        + [{"role": "practice", "text": s.text} for s in [entry.practice, *entry.review]]
         + [{"role": "evaluation", "text": s.text} for s in entry.checks],
         "provenance": [{"source": source, "field": field} for field in ("definition", "examples")],
         "quality": quality,
