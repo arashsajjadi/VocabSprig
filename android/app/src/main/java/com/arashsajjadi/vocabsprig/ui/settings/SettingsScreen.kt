@@ -100,6 +100,7 @@ fun SettingsScreen(
         }
         if (settings.neuralVoice != null) Secondary("Lessons use a voice you added. Change it under Voices and speech.")
         NavRow("Voices and speech", onSpeech, "Optional embedded voices and offline recognition")
+        Secondary("Your recordings stay in memory and are never saved or shared.")
         NavRow("Check your phone", onDevice, "Offline voice")
 
         SectionTitle("Sentence checker")
