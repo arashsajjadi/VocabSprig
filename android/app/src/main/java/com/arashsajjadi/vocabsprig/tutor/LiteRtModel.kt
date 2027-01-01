@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 /*
  * Plain LiteRT-LM code, shared by the app and the desktop evaluation so both run the same configuration.
@@ -110,9 +111,17 @@ private class LiteRtModel(private val engine: Engine) : LoadedModel {
     }.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)
 
     override fun close() {
-        // Closing the engine while native code still generates can crash the app.
-        if (running?.await(CLOSE_WAIT_MS, TimeUnit.MILLISECONDS) == false) return
-        engine.close()
+        // Closing the engine while native code still generates can crash the app, so a generation that will
+        // not stop in time is closed behind it once it does.
+        val generating = running
+        if (generating?.await(CLOSE_WAIT_MS, TimeUnit.MILLISECONDS) == false) {
+            thread(isDaemon = true) {
+                generating.await()
+                engine.close()
+            }
+        } else {
+            engine.close()
+        }
     }
 
     private companion object {

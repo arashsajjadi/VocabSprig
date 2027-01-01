@@ -124,7 +124,9 @@ class TutorOnDeviceTest {
 
         // Unloaded and reopened: the checked sentences come back from the database.
         tutor.coordinator.release()
-        await("the model to unload") { !tutor.coordinator.isLoaded }
+        val released = SystemClock.elapsedRealtime()
+        tutor.coordinator.close() // Returns once the native close has finished.
+        log("Model closed in ${SystemClock.elapsedRealtime() - released} ms")
         log("Memory after release: ${Debug.getPss() / 1024} MB PSS")
         val saved = tutor.threads.latest(imply)?.second.orEmpty()
         assertEquals(saved.map { it.text }, open(imply).ui.value.earlier.map { it.text })
