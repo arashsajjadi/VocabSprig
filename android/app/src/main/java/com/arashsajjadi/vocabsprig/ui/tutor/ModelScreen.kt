@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.tutor.Compute
 import com.arashsajjadi.vocabsprig.tutor.ModelSpec
+import com.arashsajjadi.vocabsprig.tutor.Optimiser
 import com.arashsajjadi.vocabsprig.tutor.Tuning
 import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.Heading
@@ -181,7 +182,12 @@ private fun Results(tuning: Tuning) {
         ValueRow("First load", seconds(tuning.coldMs))
         ValueRow("Typical answer", seconds(tuning.medianMs))
         tuning.measurements.forEach { m ->
-            val result = m.failure ?: "${m.correct} of ${m.total} correct, ${seconds(m.medianMs ?: 0)} typical"
+            // Other failures carry the runtime's own error text, which only the debug diagnostics show.
+            val result = when (val failure = m.failure) {
+                null -> "${m.correct} of ${m.total} correct, ${seconds(m.medianMs ?: 0)} typical"
+                Optimiser.OUT_OF_TIME, Optimiser.SKIPPED_AFTER_CRASH -> failure
+                else -> "didn't work on this phone"
+            }
             Secondary("${ModelViewModel.processor(m.compute).replaceFirstChar(Char::uppercase)}: $result")
         }
         if (!tuning.complete) Secondary("Testing stopped early, so not every option was tried.")

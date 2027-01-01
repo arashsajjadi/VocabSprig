@@ -116,4 +116,15 @@ class ModelScreenTest {
         compose.onNode(hasText("Remove") and hasClickAction()).performClick()
         await("Add a model")
     }
+
+    @Test
+    fun aProcessorThatFailsIsNamedWithoutTheRuntimesErrorText() {
+        gate.complete(Unit)
+        loader.failLoad = setOf(Compute.GPU)
+        install()
+        show()
+        click("Optimise this device")
+        await("Graphics processor: didn't work on this phone")
+        compose.onNode(hasText("this processor failed", substring = true)).assertDoesNotExist()
+    }
 }

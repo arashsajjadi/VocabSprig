@@ -78,7 +78,7 @@ class Optimiser(
 
         val deadline = elapsed() + if (extended) EXTENDED_BUDGET_MS else budgetMs
         val trials = skipped.mapTo(mutableListOf()) {
-            Trial(it, Measurement(it.compute, it.threads, failure = "skipped: the app closed while loading it before"))
+            Trial(it, Measurement(it.compute, it.threads, failure = SKIPPED_AFTER_CRASH))
         }
         var complete = skipped.isEmpty()
         for (candidate in candidates) {
@@ -231,6 +231,7 @@ class Optimiser(
     companion object {
         /** A measurement's failure when the time ran out first. */
         const val OUT_OF_TIME = "did not finish within the time budget"
+        const val SKIPPED_AFTER_CRASH = "skipped: the app closed while loading it before"
         private const val BUDGET_MS = 90_000L
         private const val EXTENDED_BUDGET_MS = 300_000L
         private const val EXTRA_RUNS = 2
