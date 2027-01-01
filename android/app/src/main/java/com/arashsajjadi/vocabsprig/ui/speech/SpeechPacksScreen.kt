@@ -28,7 +28,6 @@ import com.arashsajjadi.vocabsprig.speech.SpeechPack
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
 import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
-import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -52,7 +51,6 @@ fun SpeechPacksScreen(graph: AppGraph) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
 
     ScreenColumn {
-        Heading("Voices and speech")
         Secondary(
             "Optional. A speech pack is a set of files you download once from the sherpa-onnx project and add " +
                 "here; the app checks they are exact. Everything then runs on this phone.",
