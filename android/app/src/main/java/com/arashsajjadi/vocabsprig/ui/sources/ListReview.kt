@@ -53,6 +53,7 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
     var showRepeated by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<PreviewRow?>(null) }
     var changing by remember { mutableStateOf<PreviewRow?>(null) }
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -135,10 +136,19 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
                 onClick = model::addList,
                 enabled = words > 0 || preview.deferred > 0,
             )
-            LinkButton("Cancel", onClick = model::discard)
+            LinkButton("Cancel", onClick = { if (model.reviewChanged()) confirmDiscard = true else model.discard() })
         }
     }
 
+    if (confirmDiscard) {
+        AppDialog(
+            onDismissRequest = { confirmDiscard = false },
+            title = { Text("Discard this list?") },
+            text = { Text("Your choices are lost. Nothing has been added to your library.") },
+            confirmButton = { TextButton(onClick = { confirmDiscard = false; model.discard() }) { Text("Discard") } },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep reviewing") } },
+        )
+    }
     editing?.let { row ->
         EditRowDialog(row, onDismiss = { editing = null }) { edit ->
             editing = null

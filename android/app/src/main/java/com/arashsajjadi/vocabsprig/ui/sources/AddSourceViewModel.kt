@@ -105,6 +105,9 @@ class AddSourceViewModel(private val graph: AppGraph) : ViewModel() {
         job = viewModelScope.launch { staged.withLock { staging.discard() } }
     }
 
+    /** True once a meaning was chosen or a row corrected, which Cancel would throw away. */
+    fun reviewChanged(): Boolean = staging.current()?.let { it.choices.isNotEmpty() || it.edits.isNotEmpty() } == true
+
     fun setTitle(title: String) = revise { it.copy(title = title) }
 
     fun setOrder(originalOrder: Boolean) {

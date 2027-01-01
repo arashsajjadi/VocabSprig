@@ -68,6 +68,10 @@ class AddSourceFlowTest {
             rule.onNode(hasText("Edit")).performScrollTo().performClick()
             await("I checked this meaning")
             rule.onNodeWithText("Meaning").performTextInput("a made-up tool for a test")
+            rule.waitForIdle()
+            rule.runOnUiThread { it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() } }
+            await("Discard your changes?")
+            click("Keep editing")
             click("I checked this meaning")
             click("Save")
             await("2 words")
@@ -123,6 +127,27 @@ class AddSourceFlowTest {
             rule.runOnUiThread { it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() } }
             click("My sources")
             await("You have not added anything yet. The built-in curriculum is always here.")
+        }
+    }
+
+    @Test
+    fun cancellingAReviewWithChoicesInItAsksFirst() {
+        onboarded()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            click("Library")
+            click("Add a learning source")
+            click("Paste a list")
+            rule.onNodeWithText("Paste your list").performTextInput("address\n")
+            click("Preview")
+            await("Leave out")
+            rule.onNodeWithText("Leave out").performScrollTo().performClick()
+            click("Cancel")
+            await("Discard this list?")
+            click("Keep reviewing")
+            await("Choose a meaning (1)")
+            click("Cancel")
+            click("Discard")
+            await("Add a word list")
         }
     }
 

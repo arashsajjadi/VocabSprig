@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui.sources
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -44,6 +45,10 @@ fun EntryScreen(graph: AppGraph, entryId: String, onDone: () -> Unit) {
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    val edited = lemma != entry.lemma || pos != entry.pos.orEmpty() || gloss != entry.gloss.orEmpty() ||
+        example != entry.example.orEmpty() || check != entry.checkExample.orEmpty() || reviewed != entry.reviewed
+    BackHandler(enabled = edited) { confirmLeave = true }
 
     ScreenColumn {
         entry.source?.let { Secondary("From: $it") }
@@ -78,6 +83,15 @@ fun EntryScreen(graph: AppGraph, entryId: String, onDone: () -> Unit) {
         LinkButton("Delete this entry", onClick = { confirmDelete = true })
     }
 
+    if (confirmLeave) {
+        AppDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text("Discard your changes?") },
+            text = { Text("This entry has not been saved.") },
+            confirmButton = { TextButton(onClick = { confirmLeave = false; onDone() }) { Text("Discard") } },
+            dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text("Keep editing") } },
+        )
+    }
     if (confirmDelete) {
         AppDialog(
             onDismissRequest = { confirmDelete = false },
