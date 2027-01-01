@@ -39,7 +39,7 @@ import org.robolectric.shadows.ShadowSystemClock
 import java.io.ByteArrayInputStream
 import java.time.Duration
 
-/** Sentence feedback: download a tier, have it checked on this phone, try it, switch and remove. */
+/** The AI sentence checker: download a tier, have it checked on this phone, try it, switch and remove. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h4000dp")
 class ModelScreenTest {
@@ -93,7 +93,9 @@ class ModelScreenTest {
 
     private fun click(text: String) {
         await(text)
-        compose.onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
+        // A download button also names its size.
+        compose.onNode((hasText(text) or hasText("$text ·", substring = true)) and hasClickAction())
+            .performScrollTo().performClick()
         compose.waitForIdle()
     }
 
@@ -122,9 +124,9 @@ class ModelScreenTest {
     @Test
     fun anEmptyPhoneSeesThreeChoicesWithOneRecommended() {
         show()
-        listOf("Light", "Balanced", "High accuracy", "Recommended", "Not supported on this device").forEach(::await)
+        listOf("Light", "Balanced", "High accuracy", "Recommended", "Not offered yet", "Download Balanced ·").forEach(::await)
         assertEquals(1, compose.onAllNodes(hasText("Recommended")).fetchSemanticsNodes().size)
-        compose.onNode(hasText("Download High accuracy")).assertDoesNotExist()
+        compose.onNode(hasText("Download High accuracy", substring = true)).assertDoesNotExist()
     }
 
     @Test
@@ -140,7 +142,7 @@ class ModelScreenTest {
         click("Download Balanced")
 
         arrive("balanced", 1)
-        await("Sentence feedback is ready")
+        await("The AI sentence checker is ready")
         await("In use")
         click("Try it now")
         assertEquals(1, tried)
@@ -173,16 +175,16 @@ class ModelScreenTest {
         runBlocking { graph.tutor.models.install(ByteArrayInputStream(FakeModelFiles.tierBytes[0]), null) }
         show()
         click("Use Light")
-        await("Sentence feedback is ready")
+        await("The AI sentence checker is ready")
         passes = false
         click("Download Balanced")
         arrive("balanced", 1)
-        await("It didn't pass the check on this phone.")
+        await("It didn't pass the test on this phone.")
         await("In use")
         assertEquals("light", graph.tutor.service.inUse()?.spec?.id)
 
         passes = true
-        click("Check again")
+        click("Test again")
         await("Use Light")
         assertEquals("balanced", graph.tutor.service.inUse()?.spec?.id)
         // Switching back to one that passed needs no new check.
@@ -198,6 +200,6 @@ class ModelScreenTest {
         await("Download Light")
         assertEquals(listOf("balanced"), graph.tutor.models.installed().map { it.spec.id })
         assertEquals("balanced", graph.tutor.service.inUse()?.spec?.id)
-        await("Sentence feedback is ready")
+        await("The AI sentence checker is ready")
     }
 }

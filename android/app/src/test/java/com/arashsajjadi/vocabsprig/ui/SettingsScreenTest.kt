@@ -70,7 +70,7 @@ class SettingsScreenTest {
     @Test
     fun sixRowsLeadSomewhereOrSwitchSomething() {
         show()
-        listOf("My learning goal", "Sentence feedback", "Sync & backup", "About").forEach { click(it) }
+        listOf("My learning goal", "AI sentence checker", "Sync & backup", "About").forEach { click(it) }
         assertEquals(listOf("goal", "feedback", "sync", "about"), opened)
 
         // Dark mode follows the phone until it is switched here.

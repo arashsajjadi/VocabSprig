@@ -69,7 +69,7 @@ class TutorModule(
         val tier = Tier.of(spec) ?: return null
         return Download(
             id = Downloads.MODEL_PREFIX + spec.id,
-            name = "${tier.label} sentence feedback",
+            name = "${tier.label} sentence checker",
             files = listOf(RemoteFile(spec.downloadUrl, spec.bytes, spec.sha256)),
             // What the runtime builds from the model when it first loads it.
             extraBytes = spec.bytes / 4,

@@ -517,7 +517,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(CollectionRoute::class) -> "List"
         destination.hasRoute(EntryRoute::class) -> "Your entry"
         destination.hasRoute(SentenceRoute::class) -> "Sentence practice"
-        destination.hasRoute(TutorModelRoute::class) -> "Sentence feedback"
+        destination.hasRoute(TutorModelRoute::class) -> "AI sentence checker"
         destination.hasRoute(SpeechPacksRoute::class) -> "Speech downloads"
         destination.hasRoute(PronunciationRoute::class) -> "Pronunciation practice"
         else -> ""

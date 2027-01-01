@@ -317,7 +317,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
         )
         private val SETTINGS_PAGES = listOf(
             "My learning goal" to "Goal",
-            "Sentence feedback" to "Sentence feedback",
+            "AI sentence checker" to "AI sentence checker",
             "Sync & backup" to "Sync & backup",
             "About" to "About",
         )

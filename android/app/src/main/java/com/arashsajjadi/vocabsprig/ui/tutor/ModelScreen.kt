@@ -29,6 +29,7 @@ import com.arashsajjadi.vocabsprig.download.DownloadProblem
 import com.arashsajjadi.vocabsprig.tutor.ModelSpec
 import com.arashsajjadi.vocabsprig.tutor.TierRow
 import com.arashsajjadi.vocabsprig.tutor.TierState
+import com.arashsajjadi.vocabsprig.tutor.Unfit
 import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
@@ -39,8 +40,9 @@ import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.formatSize
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
+import java.util.Locale
 
-/** Sentence feedback: three optional models, one recommended, and a way to try it. */
+/** The AI sentence checker: three optional models, one recommended, and a way to try it. */
 @Composable
 fun ModelScreen(graph: AppGraph, onTryIt: () -> Unit) {
     val model: ModelViewModel = viewModel { ModelViewModel(graph) }
@@ -59,11 +61,11 @@ fun ModelScreen(graph: AppGraph, onTryIt: () -> Unit) {
     }
 
     ScreenColumn {
-        Secondary("A model on your phone checks sentences you write. Nothing you write leaves the phone.")
+        Secondary("An optional AI model checks sentences you write, on this phone. Nothing you write leaves it.")
         if (ui.ready) {
             Panel {
                 Text(
-                    "Sentence feedback is ready",
+                    "The AI sentence checker is ready",
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -163,7 +165,8 @@ private fun TierPanel(
         when (val state = row.state) {
             is TierState.Unsupported -> if (state.installed) LinkButton("Remove $name", onRemove)
             is TierState.NoSpace -> Unit
-            TierState.NotDownloaded -> action("Download $name", onDownload)
+            // The size is on the button, since one tap starts the download on Wi-Fi.
+            TierState.NotDownloaded -> action("Download $name · ${formatSize(size)}", onDownload)
             is TierState.Partial -> {
                 action("Resume $name", onDownload)
                 LinkButton("Delete partial download", onDiscard)
@@ -180,7 +183,7 @@ private fun TierPanel(
             }
             TierState.InUse -> LinkButton("Remove $name", onRemove)
             TierState.CheckFailed -> {
-                SecondaryButton("Check again", onCheckAgain)
+                SecondaryButton("Test again", onCheckAgain)
                 LinkButton("Remove $name", onRemove)
             }
         }
@@ -197,7 +200,12 @@ private fun Bar(done: Long, total: Long) {
 }
 
 private fun status(state: TierState, size: Long, online: Boolean): String? = when (state) {
-    is TierState.Unsupported -> "Not supported on this device"
+    is TierState.Unsupported -> when (val reason = state.reason) {
+        Unfit.Processor -> "This phone's processor can't run it."
+        Unfit.LowMemoryDevice -> "Not offered: Android marks this phone as low on memory."
+        is Unfit.Memory -> "Needs about ${gigabytes(reason.neededMb.toLong())} of memory. This phone has ${gigabytes(reason.hasMb)}."
+        Unfit.NotReleased -> "Not offered yet: it hasn't been tried on a physical phone."
+    }
     is TierState.NoSpace -> "Not enough storage. It needs ${formatSize(state.needed)} free."
     TierState.NotDownloaded -> null
     is TierState.Partial -> "${formatSize(state.done)} of ${formatSize(size)} downloaded"
@@ -218,10 +226,12 @@ private fun status(state: TierState, size: Long, online: Boolean): String? = whe
         DownloadProblem.OTHER -> "The download stopped."
     }
     TierState.Downloaded, TierState.Ready -> "Downloaded"
-    TierState.Checking -> "Checking it on your phone. This can take a few minutes."
+    TierState.Checking -> "Testing that it works on this phone. This can take a few minutes."
     TierState.InUse -> "In use"
-    TierState.CheckFailed -> "It didn't pass the check on this phone."
+    TierState.CheckFailed -> "It didn't pass the test on this phone."
 }
+
+private fun gigabytes(mb: Long): String = "%.1f GB".format(Locale.US, mb / 1024.0)
 
 @Composable
 private fun KeepScreenOn() {

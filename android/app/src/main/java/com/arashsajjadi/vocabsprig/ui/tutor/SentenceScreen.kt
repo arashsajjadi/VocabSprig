@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.ui.tutor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
@@ -34,7 +35,6 @@ import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
-import com.arashsajjadi.vocabsprig.ui.common.NoticeState
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
@@ -65,12 +65,12 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
     val studyTime = rememberStudyTime(graph)
     when {
         ui.loading -> LoadingState("Getting a word ready")
-        ui.nothingReady -> NoticeState(
-            "Nothing to practise yet",
-            "No other word is available to write about.",
-            "Go to Today",
-            onToday,
-        )
+        ui.nothingReady -> ScreenColumn {
+            Text("Nothing to practise yet", style = MaterialTheme.typography.titleMedium)
+            Secondary("No word is available to write about.")
+            PrimaryButton("Go to Today", onToday)
+            LinkButton(if (ui.model == ModelState.MISSING) "Set up the AI sentence checker" else "Manage the AI sentence checker", onSetUp)
+        }
         else -> ScreenColumn(Modifier.studying(studyTime)) {
             ui.word?.let { word ->
                 Text(word.lemma, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
@@ -80,6 +80,17 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                     Text(Feedback.objective(word), style = MaterialTheme.typography.bodyLarge)
                 } else {
                     Panel { Text(task) }
+                }
+            }
+            // Set up, change or manage is always reachable from the task itself.
+            if (ui.model == ModelState.READY) {
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ui.checker?.let { Secondary("AI sentence checker: $it") }
+                    LinkButton("Change model", onSetUp)
                 }
             }
             var draft by rememberSaveable(ui.word?.senseId, ui.prefill) { mutableStateOf(ui.prefill) }
@@ -124,26 +135,27 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                 ModelState.MISSING -> Panel {
                     Text("Optional: have sentences checked", style = MaterialTheme.typography.titleMedium)
                     Secondary("Lessons work fully without it. With an optional model, this phone can check your sentences.")
-                    SecondaryButton("Set up the checker", onSetUp)
+                    SecondaryButton("Set up the AI sentence checker", onSetUp)
                 }
                 ModelState.STOPPED -> Panel {
                     Text("The checker is off", style = MaterialTheme.typography.titleMedium)
-                    Secondary("The app closed while loading it on this phone. Lessons work fully without it.")
-                    SecondaryButton("Test it again", onSetUp)
+                    Secondary("The app closed while loading it on this phone. Test it again, or choose another option.")
+                    SecondaryButton("Manage the checker", onSetUp)
                 }
                 ModelState.TOO_LARGE -> Panel {
                     Text("The checker is off", style = MaterialTheme.typography.titleMedium)
                     Secondary("This phone doesn't have enough memory for the installed model. Lessons work fully without it.")
-                    SecondaryButton("Choose another model", onSetUp)
+                    SecondaryButton("Change model", onSetUp)
                 }
                 ModelState.UNTESTED -> Panel {
                     Text("Test the checker first", style = MaterialTheme.typography.titleMedium)
                     Secondary("This model is used only after it passes a short test on this phone.")
-                    SecondaryButton("Test it", onSetUp)
+                    SecondaryButton("Manage the checker", onSetUp)
                 }
-                ModelState.UNSUPPORTED -> Secondary(
-                    "This phone can't run the checker, which needs a 64-bit processor. Lessons work fully without it.",
-                )
+                ModelState.UNSUPPORTED -> {
+                    Secondary("This phone can't run the checker, which needs a 64-bit processor. Lessons work fully without it.")
+                    LinkButton("Manage the checker", onSetUp)
+                }
                 ModelState.READY, ModelState.CHECKING -> Unit
             }
             if (senseId == null) LinkButton("Another word", model::next)

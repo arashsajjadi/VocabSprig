@@ -284,6 +284,6 @@ class TutorService(
         const val SECOND_LOOK_MEANING = "Is the Selected word used in the given Meaning? Reply with the JSON record only."
         const val SECOND_LOOK = "Is the learner's text acceptable exactly as written? Reply with the JSON record only."
         val REMARK_MARKS = listOf(":", "\"", "\u201C")
-        const val NOT_STARTING = "Sentence feedback couldn't start. Check it again under Settings, Sentence feedback."
+        const val NOT_STARTING = "The sentence checker couldn't start. Test it again under Settings, AI sentence checker."
     }
 }

@@ -50,6 +50,8 @@ data class CheckedSentence(
 data class SentenceUi(
     val loading: Boolean = true,
     val model: ModelState = ModelState.CHECKING,
+    /** Which checker is in use and its state, once known. */
+    val checker: String? = null,
     val word: WordFacts? = null,
     /** The writing task the learner came from, instead of the word's own objective. */
     val task: String? = null,
@@ -100,7 +102,8 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
     fun refreshModel() {
         viewModelScope.launch {
             opened.join()
-            val state = when (withContext(Dispatchers.IO) { tutor.service.status() }) {
+            val status = withContext(Dispatchers.IO) { tutor.service.status() }
+            val state = when (status) {
                 is TutorStatus.Ready -> ModelState.READY
                 TutorStatus.NoModel -> ModelState.MISSING
                 TutorStatus.Stopped -> ModelState.STOPPED
@@ -108,7 +111,7 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
                 is TutorStatus.Untested -> ModelState.UNTESTED
                 TutorStatus.Unsupported -> ModelState.UNSUPPORTED
             }
-            _ui.update { it.copy(model = state, loading = false) }
+            _ui.update { it.copy(model = state, checker = checkerSummary(status), loading = false) }
             val attempt = handoff?.attempt
             // Words about self-harm get the reply for that at once, with or without a model.
             if (attempt != null && (state == ModelState.READY || InputGuard.needsSupport(attempt))) {
@@ -219,7 +222,11 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
             ?.let { return it }
         val studied = states.values.filter { it.instructedAtMs != null }.sortedByDescending { it.instructedAtMs }
         val starter = graph.content.collectionSenseIds(STARTER_COLLECTION).filter { states[it]?.instructedAtMs == null }
-        return (starter + studied.map { it.senseId }).firstOrNull { it !in offered && graph.content.detail(it) != null }
+        val usable = (starter + studied.map { it.senseId }).filter { graph.content.detail(it) != null }
+        // Once every word has been offered they come round again, so there is always one to write about.
+        return usable.firstOrNull { it !in offered }
+            ?: usable.randomOrNull()
+            ?: graph.content.collectionSenseIds(STARTER_COLLECTION).firstOrNull { graph.content.detail(it) != null }
     }
 
     /** Shows the word with any sentences saved for it before. */

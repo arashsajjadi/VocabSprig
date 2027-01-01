@@ -29,7 +29,7 @@ class TiersTest {
         assertEquals(listOf(Tier.LIGHT, Tier.BALANCED, Tier.HIGH_ACCURACY), rows.map { it.tier })
         assertEquals(TierState.NotDownloaded, rows[1].state)
         // Not tried on a physical phone, so it isn't offered, however much memory there is.
-        assertEquals(TierState.Unsupported(installed = false), rows[2].state)
+        assertEquals(TierState.Unsupported(installed = false, Unfit.NotReleased), rows[2].state)
         assertEquals(Tier.BALANCED, rows.recommendedTier())
     }
 
@@ -42,11 +42,20 @@ class TiersTest {
     }
 
     @Test
+    fun eachUnavailableChoiceSaysItsOwnReason() {
+        val none = tierRows(specs, PhoneFacts(false, 11_500, false), 1_000) { none }
+        assertEquals(List(3) { TierState.Unsupported(false, Unfit.Processor) }, none.map { it.state })
+        assertEquals(TierState.Unsupported(false, Unfit.LowMemoryDevice), rows(memory = 11_500, low = true)[0].state)
+        assertEquals(TierState.Unsupported(false, Unfit.Memory(7_000, 5_600)), rows(memory = 5_600)[1].state)
+    }
+
+    @Test
     fun missingRoomIsSaidSeparatelyFromAnUnsupportedPhone() {
         val rows = rows(memory = 7_500, free = 99)
         assertEquals(TierState.NoSpace(100), rows[0].state)
         assertEquals(TierState.NoSpace(100), rows[1].state)
-        assertEquals(TierState.Unsupported(installed = false), rows[2].state)
+        // Memory is the reason, not a test nobody ran.
+        assertEquals(TierState.Unsupported(installed = false, Unfit.Memory(10_500, 7_500)), rows[2].state)
         assertEquals(null, rows.recommendedTier())
     }
 

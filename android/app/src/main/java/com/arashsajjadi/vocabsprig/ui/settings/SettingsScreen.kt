@@ -12,7 +12,11 @@ import com.arashsajjadi.vocabsprig.data.ThemeMode
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.SwitchRow
+import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
+import com.arashsajjadi.vocabsprig.ui.tutor.checkerSummary
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Six rows. Everything else is asked where it is used. */
 @Composable
@@ -31,6 +35,8 @@ fun SettingsScreen(
         ThemeMode.DARK -> true
     }
 
+    val checker by loadOnResume { withContext(Dispatchers.IO) { checkerSummary(graph.tutor.service.status()) } }
+
     ScreenColumn {
         NavRow("My learning goal", onGoal, icon = R.drawable.ic_setting_goal)
         // Follows the phone until it is switched here.
@@ -40,7 +46,7 @@ fun SettingsScreen(
             icon = R.drawable.ic_setting_dark,
         )
         DailyReminder(graph)
-        NavRow("Sentence feedback", onSentenceFeedback, icon = R.drawable.ic_setting_feedback)
+        NavRow("AI sentence checker", onSentenceFeedback, detail = checker, icon = R.drawable.ic_setting_feedback)
         NavRow("Sync & backup", onSync, icon = R.drawable.ic_setting_sync)
         NavRow("About", onAbout, icon = R.drawable.ic_setting_about)
     }

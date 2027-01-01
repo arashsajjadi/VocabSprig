@@ -24,9 +24,19 @@ data class PhoneFacts(
     val lowMemoryDevice: Boolean,
 )
 
+/** Why a choice is not offered on this phone. Only a fact about the phone or the release, never an untried test. */
+sealed interface Unfit {
+    data object Processor : Unfit
+    /** Android says this phone is low on memory by design. */
+    data object LowMemoryDevice : Unfit
+    data class Memory(val neededMb: Int, val hasMb: Long) : Unfit
+    /** Not yet tried on a physical phone, so this release does not offer it. */
+    data object NotReleased : Unfit
+}
+
 sealed interface TierState {
-    /** This phone can't run it; [installed] files can still be removed. */
-    data class Unsupported(val installed: Boolean) : TierState
+    /** Not offered here; [installed] files can still be removed. */
+    data class Unsupported(val installed: Boolean, val reason: Unfit) : TierState
     data class NoSpace(val needed: Long) : TierState
     data object NotDownloaded : TierState
     data class Partial(val done: Long) : TierState
@@ -79,9 +89,15 @@ private val TierState.takeable: Boolean
     get() = this !is TierState.Unsupported && this !is TierState.NoSpace && this != TierState.CheckFailed
 
 private fun state(spec: ModelSpec, phone: PhoneFacts, freeBytes: Long, facts: ModelFacts): TierState {
-    val capable = phone.supportedProcessor && !phone.lowMemoryDevice &&
-        (phone.totalMemoryMb <= 0 || phone.totalMemoryMb >= spec.minimumRamMb) && (!spec.highEnd || facts.passed)
-    if (!capable) return TierState.Unsupported(facts.installed)
+    val unfit = when {
+        !phone.supportedProcessor -> Unfit.Processor
+        phone.lowMemoryDevice -> Unfit.LowMemoryDevice
+        phone.totalMemoryMb > 0 && phone.totalMemoryMb < spec.minimumRamMb ->
+            Unfit.Memory(spec.minimumRamMb, phone.totalMemoryMb)
+        spec.highEnd && !facts.passed -> Unfit.NotReleased
+        else -> null
+    }
+    if (unfit != null) return TierState.Unsupported(facts.installed, unfit)
     if (facts.installed) {
         return when {
             facts.checking -> TierState.Checking
