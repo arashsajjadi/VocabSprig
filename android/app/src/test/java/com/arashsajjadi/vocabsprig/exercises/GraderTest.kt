@@ -57,6 +57,16 @@ class GraderTest {
     }
 
     @Test
+    fun repeatedWordsInASentenceToOrderAreInterchangeable() {
+        val item = exercise(
+            ExerciseType.SENTENCE_BUILDING,
+            ExercisePayload(parts = listOf("the", "cat", "saw", "the", "dog"), orders = listOf(listOf(0, 1, 2, 3, 4))),
+        )
+        assertTrue(Grader.grade(item, Response.Order(listOf(3, 1, 2, 0, 4))).correct)
+        assertFalse(Grader.grade(item, Response.Order(listOf(0, 4, 2, 3, 1))).correct)
+    }
+
+    @Test
     fun errorCorrectionKnowsWhenNothingNeedsChanging() {
         val broken = exercise(ExerciseType.ERROR_CORRECTION, ExercisePayload(accepted = listOf("It is a viable option.")))
         assertFalse(Grader.grade(broken, Response.Unchanged).correct)

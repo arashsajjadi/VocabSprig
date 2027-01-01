@@ -84,6 +84,9 @@ class PlacementTest {
         val skipped = probe.record(Channel.RECEPTIVE, AnswerResult.SKIPPED, "d")
         assertEquals(probe.history, skipped.history)
         assertEquals(probe.answered + 1, skipped.answered)
+        val helped = probe.record(Channel.RECEPTIVE, AnswerResult.CORRECT, "e", assisted = true)
+        assertEquals("help shows nothing about the level", probe.receptive to probe.history, helped.receptive to helped.history)
+        assertEquals(probe.answered + 1, helped.answered)
     }
 
     @Test
