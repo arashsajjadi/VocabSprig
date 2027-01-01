@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -46,6 +48,14 @@ import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 /** True on short windows, where optional space is dropped first. */
 val LocalCompactHeight = compositionLocalOf { false }
+
+/** True while the keyboard is up on a short window, where only what typing needs stays on screen. */
+@Composable
+fun typingOnShortWindow(): Boolean {
+    val density = LocalDensity.current
+    val height = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    return WindowInsets.ime.getBottom(density) > 0 && height < 480.dp
+}
 
 /**
  * A lesson screen. The cue and the answer scroll while the main button stays at the bottom. A wide landscape

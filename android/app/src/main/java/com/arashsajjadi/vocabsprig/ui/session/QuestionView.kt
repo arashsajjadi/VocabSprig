@@ -120,16 +120,18 @@ fun QuestionView(
         SessionLayout(
             modifier = modifier,
             cue = {
-                // Wraps at large text rather than squeezing the label into a narrow column.
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Secondary(item.state.step.reason.label())
-                    TextButton(onClick = { explainOpen = !explainOpen }) { Text("Why this item?") }
+                if (!typingOnShortWindow()) {
+                    // Wraps at large text rather than squeezing the label into a narrow column.
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Secondary(item.state.step.reason.label())
+                        TextButton(onClick = { explainOpen = !explainOpen }) { Text("Why this item?") }
+                    }
+                    if (explainOpen) Secondary(item.state.step.reason.explain())
                 }
-                if (explainOpen) Secondary(item.state.step.reason.explain())
                 item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", answered, canSpeak, model) }
                 Text(exercise.payload.prompt, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 val shownText = exercise.payload.text?.takeIf {

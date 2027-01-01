@@ -98,7 +98,7 @@ fun ProductionView(
         SessionLayout(
             modifier = modifier,
             cue = {
-                Secondary(item.state.step.reason.label())
+                if (!typingOnShortWindow()) Secondary(item.state.step.reason.label())
                 Text(payload.title ?: exercise.type.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", reviewing, canSpeak, model) }
                 Text(payload.prompt, style = MaterialTheme.typography.bodyLarge)

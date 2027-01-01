@@ -3,11 +3,9 @@ package com.arashsajjadi.vocabsprig.ui.session
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -94,8 +92,7 @@ fun SessionScreen(
             // Short windows give the height to the question, and typing in one leaves no room for a bar at all.
             val density = LocalDensity.current
             val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
-            val typing = WindowInsets.ime.getBottom(density) > 0
-            if (!(typing && windowHeight < 480.dp)) Column {
+            if (!typingOnShortWindow()) Column {
                 val short = windowHeight < 700.dp
                 TopAppBar(
                     title = {
