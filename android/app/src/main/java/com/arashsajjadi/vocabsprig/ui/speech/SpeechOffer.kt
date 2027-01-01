@@ -100,7 +100,7 @@ fun SpeechOffer(graph: AppGraph, kind: PackKind) {
         }
     }
     if (metered) {
-        MeteredDialog(download.totalBytes, onDownload = {
+        MeteredDialog(download.totalBytes, graph.downloads.connected(), onDownload = {
             start()
             metered = false
         }, onDismiss = { metered = false })

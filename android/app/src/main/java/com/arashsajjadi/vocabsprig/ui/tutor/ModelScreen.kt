@@ -32,6 +32,7 @@ import com.arashsajjadi.vocabsprig.tutor.TierState
 import com.arashsajjadi.vocabsprig.tutor.Unfit
 import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
+import com.arashsajjadi.vocabsprig.ui.common.MeteredDialog
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -96,18 +97,10 @@ fun ModelScreen(graph: AppGraph, onTryIt: () -> Unit) {
 
     metered?.let { id ->
         val row = ui.rows.firstOrNull { it.spec.id == id } ?: return@let
-        AppDialog(
-            onDismissRequest = { metered = null },
-            title = { Text("Use mobile data?") },
-            text = { Text("This download is ${formatSize(row.spec.bytes)}. Waiting for Wi-Fi may save you money.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    model.download(row.spec)
-                    metered = null
-                }) { Text("Download") }
-            },
-            dismissButton = { TextButton(onClick = { metered = null }) { Text("Not now") } },
-        )
+        MeteredDialog(row.spec.bytes, model.connected(), onDownload = {
+            model.download(row.spec)
+            metered = null
+        }, onDismiss = { metered = null })
     }
     removing?.let { id ->
         val row = ui.rows.firstOrNull { it.spec.id == id } ?: return@let

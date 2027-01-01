@@ -162,6 +162,17 @@ class ModelScreenTest {
     }
 
     @Test
+    fun withNoNetworkItSaysSoAndStillAsks() {
+        shadowOf(app.getSystemService(ConnectivityManager::class.java)).setActiveNetworkInfo(null)
+        show()
+        click("Download Light")
+        await("You're offline")
+        await("even on mobile data")
+        confirm("Download when connected")
+        assertEquals(listOf("model:light"), transfers.started)
+    }
+
+    @Test
     fun aStoppedDownloadSaysWhyAndCanBeTriedAgain() {
         show()
         transfers.current.value = mapOf("model:light" to TransferState.Failed(DownloadProblem.UNAVAILABLE))

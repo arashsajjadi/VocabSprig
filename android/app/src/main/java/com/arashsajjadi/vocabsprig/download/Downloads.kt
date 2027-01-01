@@ -187,9 +187,16 @@ class Downloads(
         _finished.update { it + 1 }
     }
 
-    /** True on a network that may charge for data, such as mobile data. */
+    /**
+     * True when a download may cost money: on a network that charges for data, such as mobile data, or with none
+     * at all, since a queued download starts on whatever connects first.
+     */
     fun metered(): Boolean =
-        graph.app.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true
+        !connected() || graph.app.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true
+
+    /** False with no network at all. */
+    fun connected(): Boolean =
+        graph.app.getSystemService(ConnectivityManager::class.java)?.activeNetwork != null
 
     /** Whether a queued download can start now, rather than waiting for a connection. */
     fun online(): Boolean {

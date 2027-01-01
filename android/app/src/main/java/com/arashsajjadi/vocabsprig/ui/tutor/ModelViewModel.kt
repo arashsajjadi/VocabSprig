@@ -100,6 +100,8 @@ class ModelViewModel(private val graph: AppGraph) : ViewModel() {
     /** True on a network that may charge for data. */
     fun metered(): Boolean = downloads.metered()
 
+    fun connected(): Boolean = downloads.connected()
+
     fun online(): Boolean = downloads.online()
 
     private fun look() = looks.update { it + 1 }
