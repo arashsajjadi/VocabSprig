@@ -80,6 +80,11 @@ class SpeechPackStore(
     val catalog: SpeechCatalog,
     private val freeBytes: () -> Long = { directory.apply { mkdirs() }.usableSpace },
 ) {
+    init {
+        // Partial copies and extractions left by a closed app would keep space until the same pack returns.
+        directory.listFiles { file -> file.name.endsWith(".part") }?.forEach { it.deleteRecursively() }
+    }
+
     fun installed(): List<InstalledPack> = catalog.packs.mapNotNull(::installed)
 
     fun installed(pack: SpeechPack): InstalledPack? =

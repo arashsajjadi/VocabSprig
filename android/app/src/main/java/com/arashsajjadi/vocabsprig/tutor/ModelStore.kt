@@ -74,6 +74,11 @@ class ModelStore(
     private val totalMemoryMb: () -> Long = { 0 },
     private val freeBytes: () -> Long = { directory.apply { mkdirs() }.usableSpace },
 ) {
+    init {
+        // A copy the app was closed during would otherwise keep several gigabytes until the next install.
+        File(directory, STAGING).delete()
+    }
+
     fun fits(spec: ModelSpec): Boolean = spec.fits(totalMemoryMb())
 
     /** The most accurate model the phone's memory fits; the smallest when none does. */

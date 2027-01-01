@@ -128,4 +128,13 @@ class SpeechPacksTest {
             assertTrue(pack.kind == PackKind.RECOGNISER || pack.speakers.isNotEmpty())
         }
     }
+
+    @Test
+    fun partialFilesLeftByAClosedAppAreRemoved() {
+        val directory = File(folder.root, "speech")
+        File(directory, "voice-test.part").apply { mkdirs() }.resolve("model.onnx").writeText("half")
+        File(directory, "incoming.part").writeText("half")
+        store()
+        assertTrue(directory.list().orEmpty().isEmpty())
+    }
 }

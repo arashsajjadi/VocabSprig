@@ -89,6 +89,14 @@ class ModelStoreTest {
     }
 
     @Test
+    fun aCopyLeftByAClosedAppIsRemoved() {
+        val directory = File(folder.root, "models").apply { mkdirs() }
+        File(directory, "incoming.part").writeText("half a model")
+        store()
+        assertTrue(leftovers().isEmpty())
+    }
+
+    @Test
     fun aHighEndModelIsRefusedOnAPhoneWithoutItsMemoryAndTheInstalledOneStays() {
         val big = "a large fake model".encodeToByteArray()
         val sha = MessageDigest.getInstance("SHA-256").digest(big).joinToString("") { "%02x".format(it) }
