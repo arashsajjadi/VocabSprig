@@ -22,6 +22,7 @@ import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.reports.ReportText
+import com.arashsajjadi.vocabsprig.session.pendingDelayedChecks
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.NoticeState
@@ -49,6 +50,7 @@ private data class SenseData(
     val meanings: List<Sense>,
     val source: SourceEntity?,
     val history: List<AttemptEntity>,
+    val evidencePending: Boolean,
 )
 
 /** U18. Reading a meaning here is recorded, so a later blind check is not measuring a fresh memory of this page. */
@@ -72,6 +74,7 @@ fun SenseScreen(
             meanings = detail?.let { graph.content.otherMeanings(it.sense) }.orEmpty(),
             source = detail?.let { graph.content.sourceOf(it.sense) },
             history = graph.learnerDatabase.dao().recentAttempts(senseId, HISTORY),
+            evidencePending = senseId in pendingDelayedChecks(graph.store, graph.content, graph.clock.nowMs()),
         )
     }
     val speak = rememberSpeak(graph)
@@ -107,6 +110,9 @@ fun SenseScreen(
 
         SectionTitle("Your progress")
         Text(describe(state))
+        if (loaded.evidencePending) {
+            Secondary("Evidence pending: every check question for this word has been seen, so it can't be confirmed yet.")
+        }
         Evidence(state)
         SecondaryButton("Use it in a sentence", onClick = { onAskTutor(senseId) })
         if (senseId.startsWith(SourceIds.LOCAL_PREFIX)) SecondaryButton("Edit entry", onClick = { onEdit(senseId) })

@@ -62,7 +62,11 @@ object ReportEngine {
             window = window,
             movement = movement,
             words = words(history, context, view, retainedEnd, checks.filter { it.atMs < windowEnd }, due)
-                .copy(ownSentences = history.ownSentences.filter { view.has(it.first) && it.second < windowEnd }.distinctBy { it.first }.size),
+                .copy(
+                    ownSentences = history.ownSentences.filter { view.has(it.first) && it.second < windowEnd }
+                        .distinctBy { it.first }.size,
+                    pendingChecks = context.pendingChecks.count(view::has),
+                ),
             recall = recall,
             recognition = recognition,
             headline = delays(headlineChecks).week,

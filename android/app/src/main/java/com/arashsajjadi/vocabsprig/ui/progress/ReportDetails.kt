@@ -61,6 +61,10 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
     ValueRow("Recovered", ReportText.number(words.recovered))
     ValueRow("Difficult, needs a new approach", ReportText.number(words.difficult))
     ValueRow("Known before", ReportText.number(words.knownBefore))
+    if (words.pendingChecks > 0) {
+        ValueRow("Evidence pending", ReportText.number(words.pendingChecks))
+        Secondary("Every check question for these has been seen, so they can't be confirmed as retained yet.")
+    }
     if (words.untested > 0) ValueRow("In your goal, not checked yet", ReportText.number(words.untested))
     if (words.retainedDue > 0) ValueRow("Retained, review due now", ReportText.number(words.retainedDue))
     ValueRow("Recalled at least once", ReportText.number(words.productiveUse))

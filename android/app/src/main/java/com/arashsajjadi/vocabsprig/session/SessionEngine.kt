@@ -821,27 +821,13 @@ class SessionEngine(
             originalOrder = content.inOwnOrder(goal, request.collectionId),
             // The same until a session is added, so a previewed lesson starts as it was shown.
             seed = today * 1_000 + dao.recentSessions(1_000).size,
-            delayedExhausted = delayedExhausted(now),
+            delayedExhausted = pendingDelayedChecks(store, content, now),
         )
     }
 
     private suspend fun usableMaterials(senses: Set<String>, profileId: String): List<Material> {
         val disputed = store.invalidations().mapTo(HashSet()) { it.questionId }
         return content.materials(senses, profileId).filter { material -> material.exerciseIds.none { it in disputed } }
-    }
-
-    /** Words owed a week-later check for which every unseen typed prompt is used up. */
-    private suspend fun delayedExhausted(now: Long): Set<String> {
-        val disputed = store.invalidations()
-        return store.allSenseStates().values.filter { state ->
-            val instructed = state.instructedAtMs ?: return@filter false
-            !state.delayedFreshSuccess && now - instructed >= SenseReducer.DELAY_MS &&
-                content.exercisesFor(state.senseId).none {
-                    it.family !in state.seenStems && QuestionKey(it.id, it.revision) !in disputed &&
-                        (it.type == ExerciseType.DELAYED_RECALL ||
-                            it.type in DELAYED_SUBSTITUTES && it.partition != "assessment")
-                }
-        }.mapTo(mutableSetOf()) { it.senseId }
     }
 
     private suspend fun durations(): Durations = Durations(
@@ -1279,7 +1265,6 @@ class SessionEngine(
         const val RECENT_MS = 14L * 24 * 60 * 60 * 1000
         const val ENOUGH_RECALLS = 10
         val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
-        val DELAYED_SUBSTITUTES = setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
         const val PENDING = "pending"
         const val MAX_RELEARN = 2
         const val ANSWERED = "answered"

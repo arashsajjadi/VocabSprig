@@ -8,6 +8,7 @@ import com.arashsajjadi.vocabsprig.data.learner.MilestoneEntity
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.session.pendingDelayedChecks
 import com.arashsajjadi.vocabsprig.session.PRACTICE_SESSION
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -86,6 +87,7 @@ class ReportService(
                 SessionWindow(it.id, it.startedAt, it.endedAt?.takeIf { !active } ?: now, active)
             },
             openSessionId = open?.id,
+            pendingChecks = pendingDelayedChecks(store, content, now),
         )
     }
 

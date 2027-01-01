@@ -83,6 +83,8 @@ data class ReportContext(
     val openSessionId: String? = null,
     /** Words with a history whose content is no longer installed; they cannot be practised. */
     val unavailable: Set<String> = emptySet(),
+    /** Words whose week-later check waits for a question not seen before. */
+    val pendingChecks: Set<String> = emptySet(),
 )
 
 /** A count of first answers. A report never turns a zero total into a percentage. */
@@ -151,6 +153,8 @@ data class WordCounts(
     val receptiveUse: Int,
     /** Words used correctly in at least one of the learner's own checked sentences. */
     val ownSentences: Int = 0,
+    /** Words whose week-later check waits for a question not seen before. */
+    val pendingChecks: Int = 0,
 )
 
 data class DuePrompt(val senseId: String, val channel: Channel?, val topicId: String?)
