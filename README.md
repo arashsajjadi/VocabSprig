@@ -9,6 +9,7 @@ Created by Arash Sajjadi. Original concept, product direction and project owners
 
 > Status: `0.1.0-alpha.2`. An alpha: not on any app store and not yet tested on a physical phone. What passed
 > and what did not is in the [acceptance ledger](docs/ACCEPTANCE.md) and [known limitations](docs/limitations.md).
+> Changes on `main` since that release are listed under **Unreleased** in the [changelog](CHANGELOG.md).
 
 ## What it does
 

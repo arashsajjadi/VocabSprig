@@ -7,8 +7,9 @@
 - 4,754 of the 6,325 meanings are machine-written and accepted by a second model and rules. In an
   AI-assisted sample of 60, about 3% of definitions were loose or wrong, and a few collocations and topic
   labels were odd. See [VOCABULARY.md](VOCABULARY.md#writing-and-accepting-entries).
-- No psychometric calibration: difficulty bands follow word frequency, the starting check is an estimate,
-  and nothing predicts an exam score.
+- No psychometric calibration: difficulty bands follow word frequency, and nothing predicts an exam score or
+  a CEFR level. The starting-point check was written for this app and has not been validated with learners;
+  see [assessment.md](assessment.md).
 - A plan can leave out one planned absence at a time. Days away are study days removed, not a pause in the
   review dates.
 - The daily number of new words a plan allows is a simulated estimate, including the month of reviews that
@@ -66,6 +67,8 @@
 
 - No physical Android device was used: results come from emulators and a desktop.
 - TalkBack and other screen readers have not been tried by a person.
+- No learner has been observed using the app. Walkthroughs were carried out by AI on an emulator, which is
+  not usability research.
 - GitHub releases are signed with the owner's key. No Google Play upload key or Play App Signing exists yet.
 - A public Google Play release with the tutor is blocked by the
   [AI flagging rule](store/checklist.md#open-decision-ai-flagging).

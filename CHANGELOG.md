@@ -2,6 +2,27 @@
 
 Versions follow [SemVer](https://semver.org/). Dates are ISO 8601.
 
+## Unreleased
+
+Not in any download yet.
+
+- **Find my starting point** is always in Learn, even with a lesson paused, and never ends that lesson
+  without asking. Each question gives a meaning and four single words of a similar kind, from a set that
+  lessons don't use. The result shows at the end. "I don't know", Skip and "I guessed this one" are kept
+  apart, and skipping or stopping early suggests nothing. The check changes only where new words start.
+- A word you said you know, and then recalled with its first letter shown, is asked once more without it on
+  a later day before it is left out.
+- Settings calls sentence feedback **AI sentence checker** and shows whether it is ready. Sentence practice
+  always has a way to set it up, change it or manage it, and says why a model size isn't available.
+- Progress counts recall, choosing among words and recall with first letters separately, says when there are
+  not enough answers yet, and no longer offers the starting-point check as if it measured what you kept.
+- "I don't know" no longer looks like a mistake, Skip says that it counts neither way, and the buttons on a
+  word card say what they do. Today reports a paused lesson that an update could not continue.
+- Time away from the app no longer counts as time spent answering.
+- Voice downloads say whether a size is the download or the space used on the phone.
+- Content: 5,224 questions for the starting-point check (133,351 exercises of 29 types).
+- After updating, don't go back to an older version: it can't read the new history.
+
 ## 0.1.0-alpha.2 (2027-01-01)
 
 A pre-release on GitHub. It installs over 0.1.0-alpha.1 and keeps your progress.
