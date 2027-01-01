@@ -12,6 +12,7 @@ import com.arashsajjadi.vocabsprig.VocabSprigApp
 import com.arashsajjadi.vocabsprig.data.ThemeMode
 import com.arashsajjadi.vocabsprig.data.learner.AnswerInput
 import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
+import com.arashsajjadi.vocabsprig.data.learner.SessionEntity
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
@@ -130,6 +131,22 @@ class LearnScreenTest {
                 Practice.BuildSentences, Practice.ExamTask("celpip-general", task)),
             practices,
         )
+    }
+
+    @Test
+    fun aFinishedDayIsNotOfferedAsTodaysLessonAgain() {
+        runBlocking {
+            graph.store.setGoal(goal(graph.clock))
+            val now = graph.clock.nowMs()
+            graph.learnerDatabase.dao().saveSession(
+                SessionEntity("done", "lesson", now, now, graph.store.today(), "completed", 1, "Lesson", null, 0),
+            )
+        }
+        show()
+        click("Study a little more")
+        compose.onNode(hasText("Today's work is done", substring = true)).assertExists()
+        compose.onNode(hasText("Today's lesson")).assertDoesNotExist()
+        assertEquals(listOf("lesson daily"), calls)
     }
 
     @Test

@@ -29,12 +29,14 @@ import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
+import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
 import com.arashsajjadi.vocabsprig.ui.speech.SpeechOffer
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import com.arashsajjadi.vocabsprig.ui.today.lessonFacts
+import com.arashsajjadi.vocabsprig.ui.today.todayData
 
 private data class OpenSession(val id: String, val title: String)
 
@@ -47,6 +49,7 @@ private data class LearnData(
     val collections: List<CollectionEntity>,
     val open: OpenSession?,
     val next: LessonPreview?,
+    val dayDone: Boolean,
     val due: Int,
     val difficult: Int,
     val learned: Boolean,
@@ -92,7 +95,7 @@ fun LearnScreen(
             }
             PrimaryButton("Resume", onClick = { onContinue(open.id) })
         } else {
-            DailyLesson(learn.next) { onStartLesson(null, null) }
+            DailyLesson(learn.next, learn.dayDone) { onStartLesson(null, null) }
         }
 
         SectionTitle("Practise")
@@ -166,18 +169,23 @@ fun LearnScreen(
 }
 
 @Composable
-private fun DailyLesson(next: LessonPreview?, onStart: () -> Unit) {
+private fun DailyLesson(next: LessonPreview?, dayDone: Boolean, onStart: () -> Unit) {
     if (next == null) {
         Secondary("Nothing is due, and this goal has no new words left.")
         return
     }
     Panel {
-        Secondary("Today's lesson")
+        // The same rule as Today, so the two never disagree about whether anything is left to do.
+        Secondary(if (dayDone) "Today's work is done. An extra lesson, if you like:" else "Today's lesson")
         Text(next.title, style = MaterialTheme.typography.titleMedium)
         next.task?.let { Secondary("You will work towards: $it") }
         Secondary(lessonFacts(next))
     }
-    PrimaryButton("Start lesson", onClick = onStart)
+    if (dayDone) {
+        SecondaryButton("Study a little more", onClick = onStart)
+    } else {
+        PrimaryButton("Start lesson", onClick = onStart)
+    }
 }
 
 private suspend fun load(graph: AppGraph): LearnData {
@@ -191,6 +199,7 @@ private suspend fun load(graph: AppGraph): LearnData {
         collections = graph.content.collections(),
         open = open?.let { OpenSession(it.id, it.title) },
         next = if (open == null) graph.sessions.preview(SessionRequest()) else null,
+        dayDone = open == null && todayData(graph).finishedToday,
         due = graph.sessions.reviewsWaiting(),
         difficult = states.count { it.instructedAtMs != null && it.isDifficult },
         learned = states.any { it.instructedAtMs != null },

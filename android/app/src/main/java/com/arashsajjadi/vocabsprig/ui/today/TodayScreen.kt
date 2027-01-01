@@ -30,10 +30,10 @@ import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 
-private data class OpenWork(val sessionId: String, val title: String, val placement: Boolean)
+internal data class OpenWork(val sessionId: String, val title: String, val placement: Boolean)
 
 /** What the plan asks of today and what has been done of it. */
-private data class Daily(
+internal data class Daily(
     /** New words the plan needs each study day, or 0 without a numeric target and date. */
     val newWords: Int,
     /** New words the daily time allows. */
@@ -42,7 +42,7 @@ private data class Daily(
     val minutes: Int,
 )
 
-private data class TodayData(
+internal data class TodayData(
     val name: String?,
     val goal: GoalSpec?,
     val goalTitle: String,
@@ -72,7 +72,7 @@ fun TodayScreen(
     onEditGoal: () -> Unit,
     onBrowse: () -> Unit,
 ) {
-    val data by loadOnResume { load(graph) }
+    val data by loadOnResume { todayData(graph) }
     // Marks the first frame with real content, which startup measurements wait for.
     ReportDrawnWhen { data != null }
     val today = data ?: return LoadingState()
@@ -204,7 +204,7 @@ internal fun lessonFacts(next: LessonPreview): String = listOfNotNull(
     "about ${next.minutes} min",
 ).joinToString(" · ")
 
-private suspend fun load(graph: AppGraph): TodayData {
+internal suspend fun todayData(graph: AppGraph): TodayData {
     val goal = graph.store.activeGoal()
     val states = graph.store.allSenseStates()
     val now = graph.clock.nowMs()
