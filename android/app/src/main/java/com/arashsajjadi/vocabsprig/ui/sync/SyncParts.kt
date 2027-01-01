@@ -93,11 +93,12 @@ internal fun ConfirmDialog(
 
 /** Shows the recovery key, with what it protects and what losing it means. */
 @Composable
-internal fun RecoveryKeyDialog(code: String, onDismiss: () -> Unit) {
+internal fun RecoveryKeyDialog(code: String, onDismiss: () -> Unit, title: String = "Your recovery key") {
     val context = LocalContext.current
+    var copied by remember(code) { mutableStateOf(false) }
     AppDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Your recovery key") },
+        title = { Text(title) },
         text = {
             androidx.compose.foundation.layout.Column {
                 // Lines break between groups, never inside one, so it can be copied down by hand.
@@ -114,7 +115,10 @@ internal fun RecoveryKeyDialog(code: String, onDismiss: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
-        dismissButton = { TextButton(onClick = { copySecret(context, code) }) { Text("Copy") } },
+        // Android 13 and later announce a copy themselves; the button says it everywhere.
+        dismissButton = {
+            TextButton(onClick = { copySecret(context, code); copied = true }) { Text(if (copied) "Copied" else "Copy") }
+        },
     )
 }
 

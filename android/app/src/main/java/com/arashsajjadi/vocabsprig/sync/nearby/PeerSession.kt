@@ -62,6 +62,8 @@ data class PeerResult(
     val sent: Int,
     /** The other device reported that it saved what was sent. */
     val delivered: Boolean,
+    /** This device took over the other's recovery key, so a copy of its old one no longer opens new files. */
+    val keyReplaced: Boolean = false,
 )
 
 class PeerDeclinedException(val byPeer: Boolean) : IOException(
@@ -162,7 +164,7 @@ class PeerSession(
         if (!frames.receive(Frame.DECISION, Decision.serializer()).accept) throw PeerDeclinedException(byPeer = true)
         watchdog.allow(idleTimeoutMs)
         trust(theirs.originId, peerName, fingerprint)
-        agreeOnKey(frames, mine, theirs)
+        val keyReplaced = agreeOnKey(frames, mine, theirs)
 
         val peerHas = runCatching { Holdings.fromWire(theirs.received) }.getOrElse { throw TransferException.Damaged(it) }
         val options = ExportOptions(theirs.originId, peerHas, includeConversations)
@@ -179,7 +181,7 @@ class PeerSession(
             delivered = receipt(frames, theirs.originId)
         }
         channel.close()
-        return PeerResult(peerName, received, sent, delivered)
+        return PeerResult(peerName, received, sent, delivered, keyReplaced)
     }
 
     private suspend fun hello(trusted: Boolean): Hello {
@@ -221,8 +223,8 @@ class PeerSession(
      * Both devices end up with one primary key: a replacement over the key it replaced, otherwise the one
      * belonging to the history being joined.
      */
-    private fun agreeOnKey(frames: Frames, mine: Hello, theirs: Hello) {
-        if (mine.keyId == theirs.keyId) return
+    private fun agreeOnKey(frames: Frames, mine: Hello, theirs: Hello): Boolean {
+        if (mine.keyId == theirs.keyId) return false
         val mineWins = when {
             mine.keyGeneration != theirs.keyGeneration -> mine.keyGeneration > theirs.keyGeneration
             (mine.events > 0) == (theirs.events > 0) -> mine.keyId < theirs.keyId
@@ -235,6 +237,7 @@ class PeerSession(
             if (bytes.size != RecoveryKey.SIZE) throw TransferException.Damaged()
             keys.add(RecoveryKey.fromBytes(bytes), makePrimary = true, generation = theirs.keyGeneration)
         }
+        return !mineWins
     }
 
     private suspend fun send(frames: Frames, work: File, options: ExportOptions, onStep: (PeerStep) -> Unit): Int {

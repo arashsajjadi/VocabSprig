@@ -54,6 +54,7 @@ fun DevicesScreen(graph: AppGraph, onNearby: () -> Unit, onImport: () -> Unit) {
     val scope = rememberCoroutineScope()
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var keyCode by remember { mutableStateOf<String?>(null) }
+    var keyIsNew by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<PeerOverview?>(null) }
     var sharing by rememberSaveable { mutableStateOf(false) }
     var includeChats by rememberSaveable { mutableStateOf(false) }
@@ -70,7 +71,7 @@ fun DevicesScreen(graph: AppGraph, onNearby: () -> Unit, onImport: () -> Unit) {
 
     ScreenColumn {
         message?.let { Panel { Text(it) } }
-        Attention(graph, devices, ::act)
+        Attention(graph, devices, ::act) { message = it }
 
         SectionTitle("Sync")
         PrimaryButton("Connect a device nearby", onNearby)
@@ -88,7 +89,10 @@ fun DevicesScreen(graph: AppGraph, onNearby: () -> Unit, onImport: () -> Unit) {
             onMessage = { message = it },
         )
         NavRow("Show recovery key", {
-            act { keyCode = withContext(Dispatchers.IO) { graph.sync.keys.primaryOrCreate().code() } }
+            act {
+                keyIsNew = false
+                keyCode = withContext(Dispatchers.IO) { graph.sync.keys.primaryOrCreate().code() }
+            }
         }, "Needed to open your files on another device")
 
         SectionTitle("Restore")
@@ -113,7 +117,10 @@ fun DevicesScreen(graph: AppGraph, onNearby: () -> Unit, onImport: () -> Unit) {
         }
     }
 
-    keyCode?.let { RecoveryKeyDialog(it) { keyCode = null } }
+    keyCode?.let {
+        val title = if (keyIsNew) "Your new recovery key" else "Your recovery key"
+        RecoveryKeyDialog(it, { keyCode = null }, title)
+    }
     if (undoing) {
         ConfirmDialog(
             "Undo the last restore?",
@@ -135,7 +142,14 @@ fun DevicesScreen(graph: AppGraph, onNearby: () -> Unit, onImport: () -> Unit) {
             removing = null
             act {
                 graph.sync.engine.revoke(peer.originId)
-                if (newKey) withContext(Dispatchers.IO) { graph.sync.keys.rotate() }
+                if (newKey) {
+                    // Shown at once: files made from now on open only with it.
+                    keyIsNew = true
+                    keyCode = withContext(Dispatchers.IO) {
+                        graph.sync.keys.rotate()
+                        graph.sync.keys.primaryOrCreate().code()
+                    }
+                }
                 message = "Removed ${peer.alias}. Also remove this device there, under Sync & backup."
             }
         }
@@ -146,7 +160,12 @@ private data class Devices(val sync: SyncOverview, val profileTitles: Map<String
 
 /** Things only the learner can settle. */
 @Composable
-private fun Attention(graph: AppGraph, devices: Devices, act: (suspend () -> Unit) -> Unit) {
+private fun Attention(
+    graph: AppGraph,
+    devices: Devices,
+    act: (suspend () -> Unit) -> Unit,
+    onMessage: (String) -> Unit,
+) {
     val overview = devices.sync
     if (overview.goalChoices.size > 1) {
         Panel {
@@ -177,7 +196,12 @@ private fun Attention(graph: AppGraph, devices: Devices, act: (suspend () -> Uni
         Panel {
             Text(ReportText.count(overview.doubtfulTimes, "record has", "records have") + " a time that can't be right.")
             Secondary("Check the date and time on your devices. These records are kept but don't move your schedule.")
-            LinkButton("Check again", { act { graph.store.rebuild() } })
+            LinkButton("Check again", {
+                act {
+                    graph.store.rebuild()
+                    onMessage("Checked again.")
+                }
+            })
         }
     }
 }

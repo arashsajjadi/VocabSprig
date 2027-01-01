@@ -73,10 +73,18 @@ class NearbyViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     fun cancel() {
+        // Once both sides have confirmed, records may already be saved on one of them.
+        val underway = state.value.phase is NearbyPhase.Working
         job?.cancel()
         job = null
         answer = null
-        phase(NearbyPhase.Idle)
+        phase(
+            if (underway) {
+                NearbyPhase.Failed("Stopped. Some records may already be saved on one device. Sync again to finish.")
+            } else {
+                NearbyPhase.Idle
+            },
+        )
     }
 
     private fun start(role: Role, initial: NearbyPhase, open: suspend () -> PeerConnection) {

@@ -216,7 +216,9 @@ private fun ReviewBackup(preview: BackupPreview, onRestore: (keepDeletions: Bool
         )
     }
     if (preview.removedPackages.isNotEmpty()) {
-        Secondary("Word packs installed here but not in the backup: " + preview.removedPackages.joinToString())
+        Secondary(
+            "Restoring removes these word packs, which aren't in the backup: " + preview.removedPackages.joinToString(),
+        )
     }
     if (preview.unknownWords > 0) {
         Secondary(ReportText.count(preview.unknownWords, "word needs", "words need") + " a word pack or app version this device doesn't have.")

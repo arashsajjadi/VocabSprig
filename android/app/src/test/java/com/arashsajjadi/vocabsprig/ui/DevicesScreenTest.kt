@@ -18,6 +18,7 @@ import com.arashsajjadi.vocabsprig.ui.sync.DevicesScreen
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -111,5 +112,21 @@ class DevicesScreenTest {
         await("Kitchen phone")
         assertEquals("Kitchen phone", runBlocking { graph.sync.engine.overview().deviceName })
         assertNull(opened.firstOrNull())
+    }
+
+    @Test
+    fun aNewRecoveryKeyIsShownAsSoonAsItIsMade() {
+        show()
+        val old = graph.sync.keys.primaryOrCreate().code()
+        click("Remove")
+        await("Remove Study tablet?")
+        compose.onNodeWithText("Also make a new recovery key").performClick()
+        val buttons = compose.onAllNodes(hasText("Remove") and hasClickAction())
+        buttons[buttons.fetchSemanticsNodes().lastIndex].performClick()
+        await("Your new recovery key")
+        val new = graph.sync.keys.primaryOrCreate().code()
+        assertNotEquals(old, new)
+        compose.onNodeWithText("Copy").performClick()
+        await("Copied")
     }
 }

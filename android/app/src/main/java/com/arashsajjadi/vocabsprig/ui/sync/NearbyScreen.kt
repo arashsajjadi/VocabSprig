@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.ui.sync
 
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -14,6 +15,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -28,6 +32,7 @@ import com.arashsajjadi.vocabsprig.sync.nearby.PairingRequest
 import com.arashsajjadi.vocabsprig.sync.nearby.PeerResult
 import com.arashsajjadi.vocabsprig.sync.nearby.PeerStep
 import com.arashsajjadi.vocabsprig.ui.common.AppDialog
+import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -43,7 +48,12 @@ fun NearbyScreen(graph: AppGraph, onDone: () -> Unit) {
     val model: NearbyViewModel = viewModel { NearbyViewModel(graph) }
     val state by model.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.refresh() }
+    // After two refusals Android stops asking, so the way to the app's settings is offered.
+    var refused by rememberSaveable { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        refused = !granted
+        model.refresh()
+    }
     val enable = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { model.refresh() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.refresh() }
     BackHandler(enabled = state.phase is NearbyPhase.Done) { onDone() }
@@ -65,6 +75,13 @@ fun NearbyScreen(graph: AppGraph, onDone: () -> Unit) {
                     state.needsPermission -> {
                         Secondary("VocabSprig needs the Nearby devices permission to connect. It never scans.")
                         PrimaryButton("Allow nearby devices", { model.permission?.let(permission::launch) })
+                        if (refused) {
+                            Secondary("If nothing happens, allow Nearby devices in the app's settings.")
+                            LinkButton("Open app settings", {
+                                val app = Uri.fromParts("package", context.packageName, null)
+                                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+                            })
+                        }
                     }
                     !state.bluetoothOn -> PrimaryButton(
                         "Turn on Bluetooth", { enable.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
@@ -167,6 +184,12 @@ private fun Outcome(result: PeerResult, onDone: () -> Unit) {
             Secondary(ReportText.count(received.unknownWords, "word needs", "words need") + " a word pack this device doesn't have.")
         }
         if (received.goalChoices > 1) Secondary("Your devices had different goals. Choose one under Sync & backup.")
+        if (result.keyReplaced) {
+            Secondary(
+                "This device now uses ${result.peerName}'s recovery key. If you wrote down the old one, write this " +
+                    "one down too: Sync & backup, Show recovery key.",
+            )
+        }
     }
     PrimaryButton("Done", onDone)
 }

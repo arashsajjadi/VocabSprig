@@ -140,7 +140,10 @@ class PeerSessionTest {
         phone.keys.primaryOrCreate()
         val new = phone.keys.rotate()
 
-        meet(tablet, phone).let { (a, b) -> a.getOrThrow(); b.getOrThrow() }
+        meet(tablet, phone).let { (a, b) ->
+            assertTrue("the tablet is told its key changed", a.getOrThrow().keyReplaced)
+            assertFalse(b.getOrThrow().keyReplaced)
+        }
 
         assertEquals(new, tablet.keys.primary())
         assertEquals(new, phone.keys.primary())
