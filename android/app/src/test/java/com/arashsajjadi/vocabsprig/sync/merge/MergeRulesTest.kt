@@ -1,5 +1,9 @@
 package com.arashsajjadi.vocabsprig.sync.merge
 
+import org.junit.Assert.assertNotNull
+import com.arashsajjadi.vocabsprig.learning.GoalMetric
+import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.GoalSet
 import com.arashsajjadi.vocabsprig.learning.DataErased
 import com.arashsajjadi.vocabsprig.learning.EventCodec
 import com.arashsajjadi.vocabsprig.learning.History
@@ -106,6 +110,18 @@ class MergeRulesTest {
         assertEquals(bad.size, result.rejected.size)
         assertEquals(listOf<LearningEvent>(good), result.fresh)
         assertNull(MergeRules.problem(good))
+    }
+
+    @Test
+    fun aPlannedAbsenceNeedsBothDaysAndASaneLength() {
+        fun goal(from: Long?, to: Long?) = GoalSet(
+            1, "goal-event", "learner-1", "origin-a", 1, 1_000, "UTC", 0,
+            GoalSpec("g", 1, "general", GoalMetric.RETAINED, 100, 30, 127, 0, awayFromDay = from, awayToDay = to),
+        )
+        assertNull(MergeRules.problem(goal(null, null)))
+        assertNull(MergeRules.problem(goal(10, 20)))
+        assertNotNull(MergeRules.problem(goal(10, null)))
+        assertNotNull(MergeRules.problem(goal(0, 100_000)))
     }
 
     @Test

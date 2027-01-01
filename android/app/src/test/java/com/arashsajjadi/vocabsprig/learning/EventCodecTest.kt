@@ -1,6 +1,8 @@
 package com.arashsajjadi.vocabsprig.learning
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.LocalDate
@@ -58,6 +60,16 @@ class EventCodecTest {
             "\"scoring_version\": 1", "\"scoring_version\": 1, \"schema\": 1",
         )
         assertEquals(EventCodec.digest(EventCodec.decode(fixture)), EventCodec.digest(EventCodec.decode(reordered)))
+    }
+
+    @Test
+    fun aGoalWithoutAPlannedAbsenceIsWrittenAsEarlierVersionsWroteIt() {
+        val goal = GoalSpec("g", 0, "celpip-general", GoalMetric.RETAINED, 100, 20, 127, 100)
+        assertFalse(EventCodec.json.encodeToString(GoalSpec.serializer(), goal).contains("away"))
+        val absent = goal.copy(awayFromDay = 110, awayToDay = 112)
+        val text = EventCodec.json.encodeToString(GoalSpec.serializer(), absent)
+        assertTrue("away_from_day" in text && "away_to_day" in text)
+        assertEquals(absent, EventCodec.json.decodeFromString(GoalSpec.serializer(), text))
     }
 
     @Test

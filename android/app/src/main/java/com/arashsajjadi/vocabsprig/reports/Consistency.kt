@@ -38,12 +38,20 @@ object Consistency {
         return false
     }
 
-    fun week(today: Long, daysMask: Int, qualified: Set<Long>, firstDay: Long?): List<Pair<Long, DayState>> {
+    private fun planned(day: Long, daysMask: Int, away: LongRange) = Feasibility.isStudyDay(day, daysMask) && day !in away
+
+    fun week(
+        today: Long,
+        daysMask: Int,
+        qualified: Set<Long>,
+        firstDay: Long?,
+        away: LongRange = LongRange.EMPTY,
+    ): List<Pair<Long, DayState>> {
         val monday = Weeks.mondayOf(today)
         return (monday until monday + 7).map { day ->
             day to when {
                 day in qualified -> DayState.DONE
-                !Feasibility.isStudyDay(day, daysMask) -> DayState.REST
+                !planned(day, daysMask, away) -> DayState.REST
                 day >= today -> DayState.AHEAD
                 firstDay == null || day < firstDay -> DayState.BEFORE_START
                 else -> DayState.MISSED
@@ -55,13 +63,19 @@ object Consistency {
      * Planned days completed in a row. Rest days are ignored and a single missed planned day is forgiven;
      * two missed planned days in a row start a new run. Today is not missed until it is over.
      */
-    fun currentRun(today: Long, daysMask: Int, qualified: Set<Long>, firstDay: Long?): Int {
+    fun currentRun(
+        today: Long,
+        daysMask: Int,
+        qualified: Set<Long>,
+        firstDay: Long?,
+        away: LongRange = LongRange.EMPTY,
+    ): Int {
         val start = firstDay ?: return 0
         var day = if (today in qualified) today else today - 1
         var run = 0
         var missed = 0
         while (day >= start) {
-            if (Feasibility.isStudyDay(day, daysMask)) {
+            if (planned(day, daysMask, away)) {
                 if (day in qualified) {
                     run++
                     missed = 0
@@ -75,13 +89,19 @@ object Consistency {
     }
 
     /** The best run ever reached, so a later break never erases it. */
-    fun longestRun(today: Long, daysMask: Int, qualified: Set<Long>, firstDay: Long?): Int {
+    fun longestRun(
+        today: Long,
+        daysMask: Int,
+        qualified: Set<Long>,
+        firstDay: Long?,
+        away: LongRange = LongRange.EMPTY,
+    ): Int {
         val start = firstDay ?: return 0
         var best = 0
         var run = 0
         var missed = 0
         for (day in start..today) {
-            if (!Feasibility.isStudyDay(day, daysMask)) continue
+            if (!planned(day, daysMask, away)) continue
             if (day in qualified) {
                 run++
                 missed = 0
@@ -94,9 +114,9 @@ object Consistency {
     }
 
     /** Planned days missed since the last counted day, when that is at least two. */
-    fun missedSinceLast(today: Long, daysMask: Int, qualified: Set<Long>): Int {
+    fun missedSinceLast(today: Long, daysMask: Int, qualified: Set<Long>, away: LongRange = LongRange.EMPTY): Int {
         val last = qualified.filter { it <= today }.maxOrNull() ?: return 0
-        val missed = Feasibility.studyDays(last + 1, today - 1, daysMask)
+        val missed = Feasibility.studyDays(last + 1, today - 1, daysMask, away)
         return if (missed >= 2) missed else 0
     }
 }

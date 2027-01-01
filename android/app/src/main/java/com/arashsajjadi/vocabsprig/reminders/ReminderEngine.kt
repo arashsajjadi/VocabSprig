@@ -99,6 +99,7 @@ class ReminderEngine(
             firstMinute = own.firstMinute,
             secondMinute = own.secondMinute,
             daysMask = own.daysMask ?: store.activeGoal()?.daysMask ?: ALL_DAYS,
+            away = store.activeGoal()?.away ?: LongRange.EMPTY,
             usualMinute = usual,
             snoozeUntilMs = own.snoozeUntilMs,
             postedAtMs = own.postedAtMs,

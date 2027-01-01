@@ -19,6 +19,8 @@ data class ReminderSchedule(
     val secondMinute: Int,
     /** Reminder weekdays, Monday bit 0. */
     val daysMask: Int,
+    /** Days of a planned absence, when nothing is sent. */
+    val away: LongRange = LongRange.EMPTY,
     /** Usual start of study, only when the learner asked for reminders around it. */
     val usualMinute: Int? = null,
     val snoozeUntilMs: Long? = null,
@@ -130,6 +132,7 @@ object ReminderPolicy {
             val slot = slots(nowMs, zone, schedule, -1..0).lastOrNull { it <= nowMs }
             if (slot == null || nowMs - slot > FRESH_MS) return Decision.Skip("too late for the last reminder time")
             if (!Feasibility.isStudyDay(StudyDay.of(slot, zone), schedule.daysMask)) return Decision.Skip("rest day")
+            if (StudyDay.of(slot, zone) in schedule.away) return Decision.Skip("away")
             val today = StudyDay.of(nowMs, zone)
             val posted = schedule.postedAtMs.filter { StudyDay.of(it, zone) == today }
             if (posted.size >= schedule.perDay) return Decision.Skip("daily limit reached")

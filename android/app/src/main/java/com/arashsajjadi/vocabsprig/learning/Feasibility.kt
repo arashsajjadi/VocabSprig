@@ -58,7 +58,7 @@ object Feasibility {
         }
         val delay = if (goal.metric == GoalMetric.RETAINED) DELAY_DAYS else 0
         val start = maxOf(today, goal.startDay)
-        val days = studyDays(start, deadline - delay, goal.daysMask)
+        val days = studyDays(start, deadline - delay, goal.daysMask, goal.away)
         val backlog = if (days == 0) 0 else overdueReviews * ExerciseType.DEFINITION_RECALL.seconds / days
         val possible = (daily - backlog).coerceAtLeast(0) / each
         val needed = if (days == 0) remaining else ceil(remaining.toDouble() / days).toInt()
@@ -69,7 +69,7 @@ object Feasibility {
         val daysNeeded = if (possible == 0) null else ceil(remaining.toDouble() / possible).toInt()
         val options = buildList {
             if (reachable > 0) add(Option.SmallerTarget(floor(reachable / 10.0).toInt() * 10))
-            daysNeeded?.let { add(Option.LaterDeadline(endOfStudyDays(start, it, goal.daysMask) + delay)) }
+            daysNeeded?.let { add(Option.LaterDeadline(endOfStudyDays(start, it, goal.daysMask, goal.away) + delay)) }
             if (days > 0) add(Option.MoreMinutes(ceil((needed * each + backlog) / 60.0).toInt()))
             add(Option.OpenPractice)
         }.filterNot { it is Option.SmallerTarget && it.target == 0 }
@@ -80,16 +80,17 @@ object Feasibility {
     fun isStudyDay(day: Long, daysMask: Int): Boolean =
         daysMask and (1 shl (LocalDate.ofEpochDay(day).dayOfWeek.value - 1)) != 0
 
-    fun studyDays(from: Long, to: Long, daysMask: Int): Int =
-        if (to < from) 0 else (from..to).count { isStudyDay(it, daysMask) }
+    /** Chosen weekdays from [from] to [to], without the days the learner will be [away]. */
+    fun studyDays(from: Long, to: Long, daysMask: Int, away: LongRange = LongRange.EMPTY): Int =
+        if (to < from) 0 else (from..to).count { isStudyDay(it, daysMask) && it !in away }
 
-    private fun endOfStudyDays(from: Long, count: Int, daysMask: Int): Long {
+    private fun endOfStudyDays(from: Long, count: Int, daysMask: Int, away: LongRange): Long {
         if (daysMask and 0x7F == 0) return from + count
         var day = from - 1
         var left = count
         while (left > 0) {
             day += 1
-            if (isStudyDay(day, daysMask)) left -= 1
+            if (isStudyDay(day, daysMask) && day !in away) left -= 1
         }
         return day
     }

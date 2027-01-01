@@ -152,7 +152,7 @@ private fun NextLesson(
         Text(next.title, style = MaterialTheme.typography.titleMedium)
         if (today.beginner) next.scenario?.let { Secondary(it) }
         Secondary(lessonFacts(next))
-        if (!Feasibility.isStudyDay(today.today, goal.daysMask)) Secondary("Not one of your study days. Studying anyway is fine.")
+        if (!goal.studiesOn(today.today)) Secondary("Not one of your study days. Studying anyway is fine.")
     }
     PrimaryButton(if (today.beginner) "Start learning" else "Start", onClick = onStartLesson)
     if (today.beginner) SecondaryButton("Check my level", onClick = onPlacement)

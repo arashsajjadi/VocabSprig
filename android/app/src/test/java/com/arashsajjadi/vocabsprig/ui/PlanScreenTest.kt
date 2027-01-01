@@ -7,6 +7,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.arashsajjadi.vocabsprig.AppGraph
@@ -57,5 +59,16 @@ class PlanScreenTest {
         field("Days").performTextReplacement("0")
         compose.onNode(hasText("Enter a number of days from 1 to 3,650.")).assertExists()
         save().assertIsNotEnabled()
+    }
+    @Test
+    fun daysAwayCanBeAddedUnderMoreOptions() {
+        compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { PlanScreen(graph, "ielts-academic", null, null, null, onSaved = {}) } }
+        compose.waitUntil(60_000) { exists("Your plan") }
+        compose.onNode(hasText("More options") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasText("Add days away") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasText("Set") and hasClickAction()).assertIsNotEnabled()
+        compose.onNode(hasText("Cancel") and hasClickAction()).performClick()
+        compose.waitForIdle()
+        compose.onNode(hasText("Set")).assertDoesNotExist()
     }
 }

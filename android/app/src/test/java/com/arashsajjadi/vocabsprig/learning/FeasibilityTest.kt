@@ -34,6 +34,19 @@ class FeasibilityTest {
     }
 
     @Test
+    fun aPlannedAbsenceIsLeftOutOfTheRemainingDays() {
+        val away = goal(target = 150).copy(awayFromDay = day1 + 7, awayToDay = day1 + 13)
+        val result = Feasibility.assess(away, 150, day1)
+        assertEquals(16, result.introductionDays)
+        assertEquals(10, result.newPerDayNeeded)
+        val later = result.options.filterIsInstance<Feasibility.Option.LaterDeadline>().single()
+        // 22 study days at 7 a day, plus the week away, plus the week before the last check.
+        assertEquals(day1 + 21 + 7 + 7, later.deadlineDay)
+        assertFalse(away.studiesOn(day1 + 7))
+        assertTrue(away.studiesOn(day1 + 14))
+    }
+
+    @Test
     fun aMissedWeekRaisesTheDailyNeedInsteadOfPretendingNothingHappened() {
         val start = Feasibility.assess(goal(target = 150), 150, day1)
         val later = Feasibility.assess(goal(target = 150), 150, day1 + 7)

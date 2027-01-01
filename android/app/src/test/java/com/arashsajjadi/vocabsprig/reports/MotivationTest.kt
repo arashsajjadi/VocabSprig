@@ -191,4 +191,12 @@ class MotivationTest {
         val later = MotivationEngine.build(history(), context, emptyList(), emptySet(), true)!!
         assertEquals(1, later.challenge!!.progress)
     }
+    @Test
+    fun daysAwayAreRestDaysAndNeverBreakARun() {
+        val qualified = setOf(100L, 101L, 106L)
+        assertEquals(1, Consistency.currentRun(106, 127, qualified, 100))
+        assertEquals(3, Consistency.currentRun(106, 127, qualified, 100, away = 102L..105L))
+        assertEquals(3, Consistency.longestRun(106, 127, qualified, 100, away = 102L..105L))
+        assertEquals(0, Consistency.missedSinceLast(106, 127, setOf(101L), away = 102L..105L))
+    }
 }

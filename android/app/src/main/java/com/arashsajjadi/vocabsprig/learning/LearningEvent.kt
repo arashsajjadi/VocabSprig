@@ -86,7 +86,16 @@ data class GoalSpec(
     /** For a custom goal: the learner's own name for it and the task kinds they need, by [TaskTag.id]. */
     val examName: String = "",
     val taskTags: List<String> = emptyList(),
-)
+    /** First and last day of a planned absence; both or neither. Left out of exports when unset. */
+    val awayFromDay: Long? = null,
+    val awayToDay: Long? = null,
+) {
+    val away: LongRange
+        get() = if (awayFromDay != null && awayToDay != null) awayFromDay..awayToDay else LongRange.EMPTY
+
+    /** Whether the learner plans to study on [day]. */
+    fun studiesOn(day: Long): Boolean = Feasibility.isStudyDay(day, daysMask) && day !in away
+}
 
 /**
  * One authoritative learner action. Events are append-only; every projection can be rebuilt from them.

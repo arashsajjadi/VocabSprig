@@ -30,6 +30,7 @@ import com.arashsajjadi.vocabsprig.learning.SchedulerConfig
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.reports.ReportText
+import com.arashsajjadi.vocabsprig.ui.common.DateRangeDialog
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
@@ -113,6 +114,9 @@ fun PlanScreen(
     }
     var minutes by rememberSaveable { mutableIntStateOf(goal?.minutesPerDay ?: DEFAULT_MINUTES) }
     var mask by rememberSaveable { mutableIntStateOf(goal?.daysMask ?: 0x7F) }
+    var awayFrom by rememberSaveable { mutableStateOf(goal?.awayFromDay) }
+    var awayTo by rememberSaveable { mutableStateOf(goal?.awayToDay) }
+    var pickingAway by rememberSaveable { mutableStateOf(false) }
     var collection by rememberSaveable { mutableStateOf(goal?.collectionIds?.firstOrNull()) }
     var retention by rememberSaveable { mutableDoubleStateOf(goal?.retention ?: SchedulerConfig.DEFAULT_RETENTION) }
     var more by rememberSaveable { mutableStateOf(false) }
@@ -142,6 +146,8 @@ fun PlanScreen(
         retention = retention,
         examName = if (profileId == CUSTOM_PROFILE) (chosenExamName ?: goal?.examName.orEmpty()).trim() else "",
         taskTags = if (profileId == CUSTOM_PROFILE) chosenTaskTags ?: goal?.taskTags.orEmpty() else emptyList(),
+        awayFromDay = awayFrom,
+        awayToDay = awayTo,
     )
     val words = draft.collectionIds.takeIf { it.isNotEmpty() }?.flatMapTo(mutableSetOf()) { plan.collectionWords[it].orEmpty() }
     val done = GoalCount.done(plan.states, draft, plan.zone, words)
@@ -152,6 +158,19 @@ fun PlanScreen(
     val valid = mask and 0x7F != 0 && (!numeric || targetCount != null) &&
         (metric == GoalMetric.OPEN_PRACTICE || dayCount != null) &&
         (metric != GoalMetric.COLLECTION_COVERAGE || collection != null)
+
+    if (pickingAway) {
+        DateRangeDialog(
+            initial = draft.away.takeUnless { it.isEmpty() },
+            selectable = { it >= plan.today },
+            confirm = "Set",
+            onDismiss = { pickingAway = false },
+        ) {
+            awayFrom = it.first
+            awayTo = it.last
+            pickingAway = false
+        }
+    }
 
     ScreenColumn {
         Heading("Your plan")
@@ -164,8 +183,7 @@ fun PlanScreen(
         if (metric != GoalMetric.OPEN_PRACTICE) {
             NumberField("Days", days, { days = it })
             dayCount?.let {
-                val end = LocalDate.ofEpochDay(plan.today + it - 1)
-                Secondary("Ends ${end.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))}")
+                Secondary("Ends ${shortDate(plan.today + it - 1)}")
             }
         }
         SectionTitle("Minutes a day")
@@ -199,6 +217,19 @@ fun PlanScreen(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 DAY_NAMES.forEachIndexed { index, name ->
                     FilterChip(mask and (1 shl index) != 0, { mask = mask xor (1 shl index) }, { Text(name) })
+                }
+            }
+
+            SectionTitle("Days away")
+            Secondary("A trip or a busy spell you already know about. The plan leaves these days out.")
+            val away = draft.away
+            if (away.isEmpty()) {
+                LinkButton("Add days away", onClick = { pickingAway = true })
+            } else {
+                Text("${shortDate(away.first)} to ${shortDate(away.last)}")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    LinkButton("Change days away", onClick = { pickingAway = true })
+                    LinkButton("Remove days away", onClick = { awayFrom = null; awayTo = null })
                 }
             }
 
@@ -256,6 +287,9 @@ fun PlanScreen(
         })
     }
 }
+
+private fun shortDate(day: Long): String =
+    LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 
 @Composable
 private fun NumberField(label: String, value: String, onChange: (String) -> Unit) {

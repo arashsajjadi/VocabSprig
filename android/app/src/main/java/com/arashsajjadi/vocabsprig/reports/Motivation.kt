@@ -1,7 +1,6 @@
 package com.arashsajjadi.vocabsprig.reports
 
 import com.arashsajjadi.vocabsprig.learning.Channel
-import com.arashsajjadi.vocabsprig.learning.Feasibility
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.Projector
@@ -153,11 +152,12 @@ object MotivationEngine {
         val zone = history.zone
         val today = StudyDay.of(context.nowMs, zone)
         val daysMask = context.goal?.daysMask ?: 0x7F
+        val away = context.goal?.away ?: LongRange.EMPTY
         val qualified = Consistency.qualifyingDays(history, completedSessionDays)
         val firstDay = history.firstEventAtMs?.let { StudyDay.of(it, zone) }
-        val week = Consistency.week(today, daysMask, qualified, firstDay)
+        val week = Consistency.week(today, daysMask, qualified, firstDay, away)
         // Days before the learner began were never planned for them.
-        val planned = week.filter { Feasibility.isStudyDay(it.first, daysMask) && it.second != DayState.BEFORE_START }
+        val planned = week.filter { it.second != DayState.REST && it.second != DayState.BEFORE_START }
         val everRetained = history.states.values.count { history.isGain(it.senseId) && it.firstRetainedAtMs != null }
         val goalTarget = context.goal?.takeIf { it.metric == GoalMetric.RETAINED }?.target
         val improved = improvements(history, context.topicOf)
@@ -166,9 +166,9 @@ object MotivationEngine {
             today = today,
             doneThisWeek = planned.count { it.second == DayState.DONE },
             plannedThisWeek = planned.size,
-            run = Consistency.currentRun(today, daysMask, qualified, firstDay),
-            longestRun = Consistency.longestRun(today, daysMask, qualified, firstDay),
-            missedDays = Consistency.missedSinceLast(today, daysMask, qualified),
+            run = Consistency.currentRun(today, daysMask, qualified, firstDay, away),
+            longestRun = Consistency.longestRun(today, daysMask, qualified, firstDay, away),
+            missedDays = Consistency.missedSinceLast(today, daysMask, qualified, away),
             dueNow = ReportEngine.duePrompts(history, context).size,
             everRetained = everRetained,
             retainedNow = history.retainedBefore(context.nowMs + 1).size,

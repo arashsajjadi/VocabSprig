@@ -9,17 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,11 +32,11 @@ import com.arashsajjadi.vocabsprig.reports.Option
 import com.arashsajjadi.vocabsprig.reports.ReportChoice
 import com.arashsajjadi.vocabsprig.reports.ReportRange
 import com.arashsajjadi.vocabsprig.reports.ReportText
+import com.arashsajjadi.vocabsprig.ui.common.DateRangeDialog
 import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
-private const val DAY_MS = 24L * 60 * 60 * 1000
 
 /** Narrow enough for the three buttons to share a phone's width. */
 private val PADDING = PaddingValues(horizontal = 14.dp)
@@ -172,32 +167,10 @@ private fun FilterDialog(choice: ReportChoice, onChoice: (ReportChoice) -> Unit,
 }
 
 /** Both dates are included, and only days up to today can be picked. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CustomRangeDialog(current: ReportRange, today: Long, onDismiss: () -> Unit, onPick: (ReportRange) -> Unit) {
     val custom = current as? ReportRange.Custom
-    val state = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = custom?.let { it.fromDay * DAY_MS },
-        initialSelectedEndDateMillis = custom?.let { it.toDay * DAY_MS },
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= today * DAY_MS
-        },
-    )
-    val start = state.selectedStartDateMillis
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                enabled = start != null,
-                onClick = {
-                    val from = Math.floorDiv(start!!, DAY_MS)
-                    val to = state.selectedEndDateMillis?.let { Math.floorDiv(it, DAY_MS) } ?: from
-                    onPick(ReportRange.Custom(from, to))
-                },
-            ) { Text("Show") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    ) {
-        DateRangePicker(state, Modifier.weight(1f))
+    DateRangeDialog(custom?.let { it.fromDay..it.toDay }, { it <= today }, "Show", onDismiss) {
+        onPick(ReportRange.Custom(it.first, it.last))
     }
 }

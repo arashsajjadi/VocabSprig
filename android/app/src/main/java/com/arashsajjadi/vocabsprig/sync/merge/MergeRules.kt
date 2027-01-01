@@ -41,6 +41,7 @@ object MergeRules {
 
     private const val MAX_TIME = 253_402_300_799_999 // The end of year 9999; anything past breaks date math.
     private const val MAX_DAY_MS = 24L * 60 * 60 * 1000
+    private const val MAX_AWAY_DAYS = 3650
     private val ID = Regex("[A-Za-z0-9._:/@-]{1,128}")
 
     /**
@@ -110,7 +111,9 @@ object MergeRules {
         is ItemInvalidated -> event.questionId.length <= 200 && event.reason.length <= 200
         is GoalSet -> event.supersedes.size <= 1000 && event.goal.goalId.length <= 128 &&
             event.goal.profileId.length <= 128 && event.goal.collectionIds.size <= 1000 &&
-            event.goal.dialect.length <= 32 && event.goal.target >= 0 && event.goal.minutesPerDay in 0..24 * 60
+            event.goal.dialect.length <= 32 && event.goal.target >= 0 && event.goal.minutesPerDay in 0..24 * 60 &&
+            (event.goal.awayFromDay == null) == (event.goal.awayToDay == null) &&
+            event.goal.away.let { it.isEmpty() || it.last - it.first <= MAX_AWAY_DAYS }
         is StudyInterval -> event.startUtcMs in 0..MAX_TIME && event.endUtcMs in event.startUtcMs..MAX_TIME &&
             event.endUtcMs - event.startUtcMs <= MAX_DAY_MS
         is ProductionRecorded -> event.senseIds.size <= 200 && event.questionId.length <= 200 &&

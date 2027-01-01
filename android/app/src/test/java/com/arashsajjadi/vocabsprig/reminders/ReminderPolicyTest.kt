@@ -87,6 +87,9 @@ class ReminderPolicyTest {
         assertEquals("today's study is done", reason(decide(at(2, 18), situation = waiting.copy(studiedToday = true))))
         // Sunday the 7th is a rest day with a Monday to Friday plan.
         assertEquals("rest day", reason(decide(at(7, 18), schedule.copy(daysMask = 0x1F))))
+        val day = java.time.LocalDate.of(2027, 3, 7).toEpochDay()
+        assertTrue(decide(at(7, 18), schedule.copy(away = day + 1..day + 3)) is Decision.Post)
+        assertEquals("away", reason(decide(at(7, 18), schedule.copy(away = day..day))))
         assertEquals("another device sends reminders", reason(decide(at(2, 18), schedule.copy(primaryDevice = false))))
         assertNull(ReminderPolicy.next(at(2, 9), zone, schedule.copy(primaryDevice = false)))
         assertNull(ReminderPolicy.next(at(2, 9), zone, schedule.copy(enabled = false)))

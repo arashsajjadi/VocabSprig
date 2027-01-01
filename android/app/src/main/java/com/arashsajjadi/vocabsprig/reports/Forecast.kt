@@ -79,10 +79,10 @@ object Forecast {
         }
 
         val observedFrom = maxOf(from, evidence.firstDay ?: from)
-        val planned = Feasibility.studyDays(observedFrom, today, goal.daysMask)
+        val planned = Feasibility.studyDays(observedFrom, today, goal.daysMask, goal.away)
         val share = if (planned == 0) 1.0 else (active.toDouble() / planned).coerceAtMost(1.0)
         val cutoff = if (retaining) deadline - DELAY_DAYS else deadline
-        val futureDays = Feasibility.studyDays(today + 1, cutoff, goal.daysMask)
+        val futureDays = Feasibility.studyDays(today + 1, cutoff, goal.daysMask, goal.away)
         var perDay = introduced.toDouble() / active
         // In the first month the reviews of earlier words do not yet take their share of each day, so the early
         // rate of new words is capped at what that time affords once reviews are counted.
