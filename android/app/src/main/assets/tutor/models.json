@@ -13,6 +13,8 @@
       "licence": "Apache-2.0",
       "source": "https://huggingface.co/litert-community/gemma-4-12B-it-litert-lm",
       "minimumRamMb": 10500,
+      "testedRight": 91.65,
+      "testedWrong": 4.47,
       "recommendedRamMb": 14500,
       "secondLook": true,
       "highEnd": true
@@ -28,6 +30,8 @@
       "licence": "Apache-2.0",
       "source": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm",
       "minimumRamMb": 7000,
+      "testedRight": 85.77,
+      "testedWrong": 8.79,
       "secondLook": true
     },
     {
@@ -40,7 +44,9 @@
       "revision": "c6a1202a829ddd234650c1adaebfa7215c935c8b",
       "licence": "Apache-2.0",
       "source": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm",
-      "minimumRamMb": 5200
+      "minimumRamMb": 5200,
+      "testedRight": 65.84,
+      "testedWrong": 16.5
     }
   ]
 }
