@@ -47,3 +47,8 @@ The checker, recogniser and voice models share one `ResourceCoordinator`: one he
 time, nothing is loaded at start-up, and it is released when idle, in the background or when memory is low.
 The app asks Android which features the device has and offers each optional pack only as far as it can run;
 lessons never depend on them.
+
+A checker model is downloaded in the browser and imported; only a file matching a pinned SHA-256 is kept. A test
+on the phone picks the processor and whether speculative decoding helps, and a model already in use stays until
+its replacement passes that test. A model that fails to load is not tried again until it is tested, and the
+runtime's cache for a model is deleted with it, and after the app closes while loading it.

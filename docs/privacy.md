@@ -41,7 +41,7 @@ Android also lists *run at startup* and *prevent sleep*, which the reminder sche
   record counts; learning records are sent only after that, and a new device only after you have compared and
   confirmed the numbers on both screens. See [SYNC.md](SYNC.md).
 - **Backups:** a file you save yourself; checked sentences are included only if you choose.
-- **Links:** the About screen opens web pages in your browser only when you tap them.
+- **Links:** About and the model download buttons open web pages in your browser only when you tap them.
 - **Models and voices:** you download them from their publishers in your browser, under the publishers' own
   terms, and import the files. The app checks each file against a pinned checksum.
 

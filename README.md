@@ -7,26 +7,70 @@ need, produce language of your own, find out exactly what to improve, and check 
 
 Created by Arash Sajjadi. Original concept, product direction and project ownership by Arash Sajjadi.
 
-> Status: `0.1.0-alpha.1`, under active development. What works and what does not is recorded in
-> [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+> Status: `0.1.0-alpha.1`. An alpha: not on any app store and not yet tested on a physical phone. What passed
+> and what did not is in the [acceptance ledger](docs/ACCEPTANCE.md) and [known limitations](docs/limitations.md).
 
-## Privacy in one paragraph
+## What it does
+
+- 6,325 word meanings with 121,893 exercises of 27 types, with goals for CELPIP, IELTS, TOEFL, the Duolingo
+  English Test, PTE, Cambridge B2–C2, the Oxford Test of English, general English or a custom goal with your
+  own exam name and task kinds. 1,570 meanings were written for the app; 4,755 more are machine-written
+  for Open English WordNet meanings and accepted by a second model and automated rules,
+  [not reviewed by a person](docs/VOCABULARY.md#writing-and-accepting-entries).
+- A short adaptive check, FSRS-6 spaced review, a delayed check a week after first learning, and progress
+  reports that show only what was measured.
+- Your own words from pasted text, TXT or CSV, and `.lexpack` word packages.
+- Speaking: record and compare, shadowing and minimal pairs, with the phone's offline voice or optional voice
+  packs and recognisers. Pronunciation is not scored.
+- Optional sentence checker: Gemma 4 running on the phone through LiteRT-LM checks your sentence against what
+  you are practising, and says when it isn't sure. Choose E4B (suggested; 8 GB of memory), E2B (lightest, 6 GB),
+  12B (most accurate, 12 GB or more, not yet tried on a physical phone) or no model. Without one, everything
+  else works and no sentence is marked right or wrong. Its quality is still provisional.
+- Progress moves between your devices over Bluetooth or in encrypted files; backup, restore and erase.
+
+## Privacy
 
 The app declares no `INTERNET` permission. There are no accounts, ads, analytics, subscriptions or cloud
-services. Learning history stays on your devices; moving it between devices is something you start yourself.
+services. Learning history stays on your devices; moving it is something you start yourself. See
+[privacy](docs/privacy.md).
 
-## Build
+## Install a test build
 
-Requirements: JDK 17, Python 3.10 or newer, and the Android SDK with `platforms;android-37.2` and
-`build-tools;36.0.0` (`ANDROID_HOME` set). Gradle 9.8.1 comes with the wrapper.
+1. Build the debug APK (below) and install it with `adb install`, or copy it to the phone and allow your file
+   manager to install it.
+2. Set a goal and start. Everything needed to study is inside the app.
+3. Optional, in Settings: a voice and speech packs (from about 20 MB), and a sentence-checker model (12B
+   6.9 GB, E4B 3.5 GB, E2B 2.5 GB, from its publisher under its terms). The download button opens the exact
+   file in your browser; then choose it in the app. The app checks every byte, tests the model on your phone to
+   pick the processor and settings, and keeps a model you already use until the new one passes.
+
+## Build and test
+
+Requirements: JDK 17, Python 3.10 or newer whose SQLite has FTS4, and the Android SDK with
+`platforms;android-37.2` and `build-tools;36.0.0` (`ANDROID_HOME` set). Gradle 9.8.1 comes with the wrapper.
+Dependency versions are locked and their checksums verified.
 
 ```bash
+python3 -m unittest discover -s dataset-builder/tests   # content builder
 cd android
-./gradlew :app:testDebugUnitTest   # unit tests
-./gradlew :app:assembleDebug       # installable debug APK (com.arashsajjadi.vocabsprig.debug)
+./gradlew :app:testDebugUnitTest :app:lintDebug           # logic, screens and layout; lint
+./gradlew :app:assembleDebug                              # installable APK (com.arashsajjadi.vocabsprig.debug)
+./gradlew :app:assembleRelease :app:bundleRelease         # unsigned release APK and app bundle
+./gradlew :app:smokeApi36DebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.arashsajjadi.vocabsprig.SmokeTest   # on an emulator
 ```
 
-The APK appears in `android/app/build/outputs/apk/debug/`.
+APKs appear in `android/app/build/outputs/apk/`. Device measurements and benchmarks are described in
+[benchmarks](docs/benchmarks.md).
+
+## Documents
+
+[Architecture](docs/architecture.md) · [learning rules](docs/learning.md) · [content and rights](docs/CONTENT.md) ·
+[word packages](docs/LEXPACK.md) · [sync and backup formats](docs/SYNC.md) · [privacy](docs/privacy.md) ·
+[accessibility](docs/accessibility.md) · [performance](docs/performance.md) ·
+[test results](docs/test-results.md) · [release](docs/RELEASE.md) · [store checklist](docs/store/checklist.md) ·
+[changelog](CHANGELOG.md) · [contributing](CONTRIBUTING.md) · [security](SECURITY.md) ·
+[third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Licence
 
