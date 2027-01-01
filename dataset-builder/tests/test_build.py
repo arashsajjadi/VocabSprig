@@ -45,6 +45,22 @@ class BuiltContent(unittest.TestCase):
         value = self.rows("SELECT value FROM meta WHERE key = 'profile_links:celpip-general'")[0][0]
         self.assertEqual(["https://www.celpip.ca/score-comparison-chart/"], [x["url"] for x in json.loads(value)])
 
+    def test_only_sources_cleared_for_bundling_reach_the_catalogue(self):
+        cleared = {"Apache-2.0", "BSD-2-Clause", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-4.0", "SCOWL permissive licence",
+                   "Apache-2.0; meanings chosen from Open English WordNet 2025 (CC BY 4.0)"}
+        registry = json.loads((ROOT / "sources/registry.json").read_text())["sources"]
+        sources = {s["id"]: s for s in registry}
+        for source in registry:
+            if source["classification"] == "bundle":
+                self.assertIn(source["license"], cleared, source["id"])
+        used = set()
+        for table, column in (("sense", "sourceId"), ("example", "sourceId"), ("collocation", "sourceId"),
+                              ("relation", "sourceId"), ("collection", "sourceId"),
+                              ("difficulty_evidence", "sourceId"), ("lexeme", "pronunciationSource")):
+            used |= {row[0] for row in self.rows(f"SELECT DISTINCT {column} FROM {table}")} - {None}
+        self.assertIn("vocabsprig.original", used)
+        self.assertEqual({"bundle"}, {sources[source]["classification"] for source in used}, used)
+
     def test_build_is_deterministic(self):
         self.assertEqual(self.report["contentDigest"], self.second_digest)
 
