@@ -124,6 +124,20 @@ class LearnerStoreTest {
     }
 
     @Test
+    fun wordsTaughtBeforeAnyCheckEarnTheSameMilestonesAsAReplay() = runBlocking {
+        val words = (1..10).map { "w$it" }
+        words.forEach { store.introduce(it, 1) }
+        for ((day, purpose) in listOf(2 to Purpose.LEARNING, 4 to Purpose.SCHEDULED_REVIEW, 9 to Purpose.DELAYED_CHECK)) {
+            calendar.at(day)
+            words.forEach { store.recordAnswer(input("$it-$day").copy(senseId = it, purpose = purpose)) }
+        }
+        val earned = db.dao().milestones().map { it.key }
+        assertEquals(listOf("retained.10"), earned)
+        store.rebuild()
+        assertEquals(earned, db.dao().milestones().map { it.key })
+    }
+
+    @Test
     fun goalRevisionsReplaceEachOtherWithoutConflict() = runBlocking {
         val goal = GoalSpec("g", 0, "celpip-general", GoalMetric.RETAINED, 1200, 60, 127, 0, deadlineDay = 29)
         store.setGoal(goal)

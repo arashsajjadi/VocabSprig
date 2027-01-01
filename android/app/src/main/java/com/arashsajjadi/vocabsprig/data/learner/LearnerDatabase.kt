@@ -83,8 +83,8 @@ interface LearnerDao {
     @Query("SELECT MAX(occurredAt) FROM event WHERE originId = :originId AND occurredAt <= :upTo")
     suspend fun latestEventAtFrom(originId: String, upTo: Long): Long?
 
-    /** Senses that have ever met retention after a documented gap; milestones count these once. */
-    @Query("SELECT COUNT(*) FROM sense_state WHERE origin = 'NEW' AND firstRetainedAt IS NOT NULL")
+    /** Words not already known that have ever met retention; milestones count these once, as a replay does. */
+    @Query("SELECT COUNT(*) FROM sense_state WHERE origin != 'PREVIOUSLY_KNOWN' AND firstRetainedAt IS NOT NULL")
     suspend fun everNewlyRetained(): Int
 
     @Query("SELECT COUNT(*) FROM sense_state WHERE recoveredAt IS NOT NULL")

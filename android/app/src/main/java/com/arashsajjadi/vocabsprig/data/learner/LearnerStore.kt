@@ -471,9 +471,9 @@ class LearnerStore(
         if (after.isRetainedHere && !before.isRetainedHere) {
             val count = dao.everNewlyRetained()
             val target = activeGoal()?.takeIf { it.metric == GoalMetric.RETAINED }?.target
-            if (count in Projector.MILESTONE_STEPS || count == target) {
-                reached += MilestoneEntity("retained.$count", atMs, seen = false)
-            }
+            // Every step up to the count, so one skipped by an earlier version is recorded too.
+            val steps = Projector.MILESTONE_STEPS.filter { it <= count } + listOfNotNull(target?.takeIf { it == count })
+            reached += steps.distinct().map { MilestoneEntity("retained.$it", atMs, seen = false) }
         }
         if (after.recoveredAtMs != null && before.recoveredAtMs == null && dao.everRecovered() == RECOVERY_STEP) {
             reached += MilestoneEntity("recovered.$RECOVERY_STEP", atMs, seen = false)
