@@ -13,7 +13,7 @@ cold start to the first frame, median (max).
 |---|---:|---:|
 | Right after installing, before Android compiles the app (10 starts) | 215 ms (234) | 315 ms (340) |
 | Compiled from the baseline profile (15 starts) | 216 ms (237) | 217 ms (234) |
-| Universal APK | 149.7 MB | 150.1 MB |
+| Universal APK, signed | 149.7 MB | 150.2 MB |
 
 The slower first starts disappear once Android compiles the app, which it does on its own when idle. The
 baseline profile has not been regenerated for the new screens.
