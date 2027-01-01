@@ -2,11 +2,13 @@ package com.arashsajjadi.vocabsprig.ui.tutor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -47,6 +49,14 @@ import com.arashsajjadi.vocabsprig.ui.common.studying
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 private val FLAG_CATEGORIES = listOf("Wrong or misleading", "Offensive or unsafe", "Not helpful", "Something else")
+
+/** Follow-ups one tap away, as label and the question asked. "Explain it more simply" drew wrong answers. */
+private val QUICK_QUESTIONS = listOf(
+    "Why?" to "Why?",
+    "Simpler" to "Explain the feedback in simpler words.",
+    "Different example" to "Give me a different example sentence with this word.",
+    "Test me" to "Give me one short task that makes me use this word again.",
+)
 
 /** U15: one sentence with a studied word, checked on this phone. */
 @Composable
@@ -189,6 +199,11 @@ private fun Result(
         if (checked.asked >= SentenceViewModel.MAX_FOLLOW_UPS) {
             Secondary("For anything else, change your sentence and check it again.")
         } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                QUICK_QUESTIONS.forEach { (label, quick) ->
+                    AssistChip(onClick = { onAsk(quick) }, label = { Text(label) }, enabled = !busy)
+                }
+            }
             var question by rememberSaveable(checked.id, checked.asked) { mutableStateOf("") }
             OutlinedTextField(
                 value = question,
