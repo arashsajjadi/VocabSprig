@@ -28,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -55,10 +56,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.arashsajjadi.vocabsprig.data.learner.SessionEntity
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.diagnostics.Diagnostics
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.LocalHinge
 import com.arashsajjadi.vocabsprig.ui.common.awayFromHinge
 import com.arashsajjadi.vocabsprig.learning.Practice
@@ -149,9 +152,11 @@ fun VocabSprigRoot(graph: AppGraph) {
         scope.launch { snackbar.showSnackbar(text) }
     }
 
-    fun startSession(request: SessionRequest) {
+    var pausedStart by remember { mutableStateOf<Pair<SessionEntity, SessionRequest>?>(null) }
+
+    fun startNow(request: SessionRequest, replacing: Boolean = false) {
         scope.launch {
-            when (val result = graph.sessions.start(request)) {
+            when (val result = graph.sessions.start(request, replacing)) {
                 is StartResult.Started -> nav.navigate(SessionRoute(result.sessionId))
                 StartResult.NothingToLearn -> message(
                     when {
@@ -163,6 +168,29 @@ fun VocabSprigRoot(graph: AppGraph) {
                 StartResult.NoGoal -> nav.navigate(GoalRoute)
             }
         }
+    }
+
+    /** Asking for something else never reopens a paused lesson in its place, or ends it, without saying so. */
+    fun startSession(request: SessionRequest) {
+        scope.launch {
+            // "The next lesson" is the paused one; anything asked for by name needs the learner's choice.
+            val paused = if (request == SessionRequest()) null else graph.sessions.openSession()
+            if (paused == null) startNow(request) else pausedStart = paused to request
+        }
+    }
+
+    pausedStart?.let { (paused, request) ->
+        AppDialog(
+            onDismissRequest = { pausedStart = null },
+            title = { Text(if (paused.kind == "placement") "Your check is paused" else "A lesson is paused") },
+            text = { Text("${paused.title}. Resume it, or end it and start the new one. Your answers are kept.") },
+            confirmButton = {
+                TextButton(onClick = { pausedStart = null; startNow(request, replacing = true) }) { Text("End it and start") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pausedStart = null; nav.navigate(SessionRoute(paused.id)) }) { Text("Resume") }
+            },
+        )
     }
 
     fun checkWriting(handoff: TutorHandoff) {

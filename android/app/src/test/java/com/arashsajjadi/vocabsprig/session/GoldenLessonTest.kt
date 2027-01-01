@@ -1105,6 +1105,27 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun aPausedLessonIsReplacedOnlyWhenSomethingCanStartInItsPlace() = runBlocking<Unit> {
+        goal()
+        val engine = engine()
+        val paused = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val probe = untilQuestion(engine, paused)
+        engine.answer(paused, correct(probe.exercise), 5_000)
+        engine.interrupt(paused)
+        // Nothing has been taught, so there are no difficult words to practise and the paused lesson stays.
+        val nothing = SessionRequest(practice = Practice.Difficult)
+        assertEquals(StartResult.NothingToLearn, engine.start(nothing, replacing = true))
+        assertEquals("interrupted", db.dao().session(paused)!!.status)
+        // Without the choice to replace it, the paused one is continued.
+        assertEquals(StartResult.Started(paused), engine.start(SessionRequest(reviewOnly = true)))
+
+        val next = engine.start(SessionRequest(collectionId = "starter-flood"), replacing = true) as StartResult.Started
+        assertNotEquals(paused, next.sessionId)
+        assertEquals("abandoned", db.dao().session(paused)!!.status)
+        assertEquals("the saved correct answer is kept", 1, db.dao().attemptsBetween(0, Long.MAX_VALUE).size)
+    }
+
+    @Test
     fun aLessonLeftOpenFromAnEarlierDayIsClosedBeforeANewOneStarts() = runBlocking<Unit> {
         goal()
         val engine = engine()

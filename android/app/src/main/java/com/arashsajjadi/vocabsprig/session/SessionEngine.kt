@@ -272,13 +272,19 @@ class SessionEngine(
         return true
     }
 
-    suspend fun start(asked: SessionRequest): StartResult = lock.withLock {
+    /**
+     * Continues the paused session if there is one. With [replacing], starts what was asked instead, and ends the
+     * paused session only once there is something to put in its place.
+     */
+    suspend fun start(asked: SessionRequest, replacing: Boolean = false): StartResult = lock.withLock {
         val request = resolve(asked)
-        resumable()?.let { return StartResult.Started(it.id) }
+        val open = resumable()
+        if (open != null && !replacing) return StartResult.Started(open.id)
         val goal = store.activeGoal() ?: return StartResult.NoGoal
         val input = planInput(goal, request)
         val opening = opening(goal, input, request)
         if (opening.steps.isEmpty()) return StartResult.NothingToLearn
+        open?.let { close(it.id, clock.nowMs()) }
 
         val now = clock.nowMs()
         val session = SessionEntity(
@@ -1273,9 +1279,11 @@ class SessionEngine(
     private suspend fun title(request: SessionRequest, theme: String?, steps: List<PlannedStep>): String {
         request.practice?.let { return practiceTitle(it) }
         if (request.audit) return "Weekly check"
+        // With nothing new from the chosen topic or list, this is a review and is called one.
+        if (steps.all { it.kind == StepKind.EXERCISE }) return "Review"
         request.collectionId?.let { id -> content.collections().firstOrNull { it.id == id }?.let { return it.title } }
         theme?.let { id -> content.topics().firstOrNull { it.id == id }?.let { return it.title } }
-        return if (steps.all { it.kind == StepKind.EXERCISE }) "Review" else "Lesson"
+        return "Lesson"
     }
 
     private fun practiceTitle(practice: Practice): String = when (practice) {
