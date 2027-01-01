@@ -40,6 +40,7 @@ fun SettingsScreen(
     onNotices: () -> Unit,
     onDevices: () -> Unit,
     onData: () -> Unit,
+    onDocument: (String) -> Unit,
     onDiagnostics: (() -> Unit)? = null,
 ) {
     val settings by graph.settings.flow.collectAsStateWithLifecycle(Settings())
@@ -116,6 +117,8 @@ fun SettingsScreen(
 
         SectionTitle("About")
         NavRow("About VocabSprig", onAbout)
+        NavRow("Privacy", { onDocument("privacy.md") }, "What is stored on this phone, and what is never sent")
+        NavRow("Accessibility", { onDocument("accessibility.md") }, "What the app does and how it was checked")
         NavRow("Third-party notices", onNotices)
         onDiagnostics?.let { NavRow("Diagnostics", it, "Debug build only") }
         Secondary("Your learning history stays on this phone.")

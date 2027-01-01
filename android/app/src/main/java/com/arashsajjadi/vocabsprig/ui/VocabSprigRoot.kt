@@ -454,6 +454,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             onSpeech = { nav.navigate(SpeechPacksRoute) },
                             onAbout = { nav.navigate(AboutRoute) },
                             onNotices = { nav.navigate(NoticesRoute) },
+                            onDocument = { nav.navigate(DocumentRoute(it)) },
                             onDevices = { nav.navigate(DevicesRoute) },
                             onData = { nav.navigate(DataRoute) },
                             onDiagnostics = if (Diagnostics.AVAILABLE) ({ nav.navigate(DiagnosticsRoute) }) else null,
