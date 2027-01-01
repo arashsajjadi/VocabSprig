@@ -110,6 +110,23 @@ class AddSourceFlowTest {
     }
 
     @Test
+    fun aReviewCanBeCancelledWithNothingAdded() {
+        onboarded()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            click("Library")
+            click("Add a learning source")
+            click("Paste a list")
+            rule.onNodeWithText("Paste your list").performTextInput("mitigate\n")
+            click("Preview")
+            click("Cancel")
+            await("Add a word list")
+            rule.runOnUiThread { it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() } }
+            click("My sources")
+            await("You have not added anything yet. The built-in curriculum is always here.")
+        }
+    }
+
+    @Test
     fun aReferenceWordWithPunctuationInItsIdOpensFromSearch() {
         onboarded()
         runBlocking {
