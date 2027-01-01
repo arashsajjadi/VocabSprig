@@ -314,6 +314,17 @@ private fun QuestionMenu(graph: AppGraph, canSpeak: Boolean, onExplain: () -> Un
                     },
                 )
             }
+            // A speed saved by an earlier version has no other control; "Play slowly" covers a slower replay.
+            val rate = settings?.speechRate
+            if (canSpeak && rate != null && rate != 1f) {
+                DropdownMenuItem(
+                    text = { Text("Normal speech speed") },
+                    onClick = {
+                        open = false
+                        scope.launch { graph.settings.update { it.copy(speechRate = 1f) } }
+                    },
+                )
+            }
             DropdownMenuItem(text = { Text("Report a problem") }, onClick = { open = false; onReport() })
         }
     }

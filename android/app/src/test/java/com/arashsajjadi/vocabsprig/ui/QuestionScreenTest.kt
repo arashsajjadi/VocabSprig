@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -137,6 +138,24 @@ class QuestionScreenTest {
         settle("the session ends") { finished }
         assertEquals(listOf("CORRECT", "CORRECT", "CORRECT", "SKIPPED", "SKIPPED"), attempts().map { it.result })
         assertEquals("skipped", runBlocking { graph.learnerDatabase.dao().items(id) }.last().status)
+    }
+
+    @Test
+    @Config(shadows = [WorkingTextToSpeech::class])
+    fun aSpeechSpeedSavedEarlierCanBeSetBackToNormal() {
+        addOfflineVoice()
+        runBlocking { graph.settings.update { it.copy(speechRate = 0.75f, autoPlayAudio = false) } }
+        val id = session("vs.q.000001.e02")
+        compose.setContent {
+            VocabSprigTheme(ThemeMode.LIGHT) {
+                SessionScreen(graph, id, onFinished = {}, onExit = {}, onCheckWriting = {}, onPronounce = {}, onAskTutor = {})
+            }
+        }
+
+        await("What does “mitigate” mean here?")
+        compose.onNodeWithContentDescription("Question options").performClick()
+        click("Normal speech speed")
+        settle("the speed is saved") { runBlocking { graph.settings.current().speechRate } == 1f }
     }
 
     @Test

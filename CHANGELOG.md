@@ -23,7 +23,8 @@ A pre-release on GitHub. It installs over 0.1.0-alpha.1 and keeps your progress.
 - Today and Learn always show the same lesson, counts and "done for today". Reviews are counted in words
   everywhere.
 - Settings has six rows. Colours and text sizes are easier to read, and system bar icons stay visible when
-  the app's theme differs from the phone's.
+  the app's theme differs from the phone's. The speech speed slider is gone, since every audio control can
+  play slowly; a speed saved before can be set back to normal from a question's options.
 - Progress invites a first lesson until there is something to show, counts words you used correctly in your
   own sentences, and says when a week-later check has no unused question left. Milestones are now awarded for
   words learned without a pretest.
