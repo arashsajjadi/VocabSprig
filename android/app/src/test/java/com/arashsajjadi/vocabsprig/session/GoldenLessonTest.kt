@@ -181,6 +181,20 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun thePlanShownBeforeStartingIsTheLessonThatRuns() = runBlocking {
+        store.setGoal(
+            GoalSpec("g", 0, "celpip-general", GoalMetric.RETAINED, 600, 20, 127, StudyDay.of(calendar.now, zone)),
+        )
+        val engine = engine()
+        // Today, the first-lesson screen and Learn all ask for "the next lesson".
+        val preview = engine.preview(SessionRequest())!!
+        assertEquals(preview, engine.preview(SessionRequest()))
+        val id = (engine.start(SessionRequest()) as StartResult.Started).sessionId
+        val taught = play(engine, id).filter { it.startsWith("study:") }.distinct()
+        assertEquals(preview.newWords, taught.size)
+    }
+
+    @Test
     fun retriesAndSkipsAreNotEvidence() = runBlocking {
         goal()
         val engine = engine()

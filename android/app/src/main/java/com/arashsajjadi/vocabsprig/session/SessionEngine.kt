@@ -224,15 +224,17 @@ class SessionEngine(
     suspend fun openSession(): SessionEntity? = lock.withLock { resumable() }
 
     /**
-     * The next lesson as every screen describes and starts it, so Today, Learn and the lesson itself always
-     * agree on its words and its length.
+     * What "the next lesson" means, wherever it is previewed or started, so every screen agrees on its words
+     * and length: until anything is known about the learner, the curated first lesson.
      */
-    suspend fun nextRequest(): SessionRequest {
-        val goal = store.activeGoal() ?: return SessionRequest()
-        val untaught = store.allSenseStates().values.none { it.instructedAtMs != null }
-        val starter = untaught && goal.collectionIds.isEmpty() &&
-            content.collections().any { it.id == STARTER_COLLECTION }
-        return SessionRequest(collectionId = STARTER_COLLECTION.takeIf { starter })
+    private suspend fun resolve(request: SessionRequest): SessionRequest {
+        if (request != SessionRequest()) return request
+        val goal = store.activeGoal() ?: return request
+        val unknown = store.allSenseStates().values.none {
+            it.instructedAtMs != null || it.recognisedAtMs != null || LessonRules.isGap(it)
+        }
+        val starter = unknown && goal.collectionIds.isEmpty() && content.collections().any { it.id == STARTER_COLLECTION }
+        return if (starter) SessionRequest(collectionId = STARTER_COLLECTION) else request
     }
 
     /** The unfinished session to continue. One left over from an earlier day is closed first. */
@@ -261,7 +263,8 @@ class SessionEngine(
         return true
     }
 
-    suspend fun start(request: SessionRequest): StartResult = lock.withLock {
+    suspend fun start(asked: SessionRequest): StartResult = lock.withLock {
+        val request = resolve(asked)
         resumable()?.let { return StartResult.Started(it.id) }
         val goal = store.activeGoal() ?: return StartResult.NoGoal
         val input = planInput(goal, request)
@@ -292,8 +295,9 @@ class SessionEngine(
     }
 
     /** Describes a lesson before it starts. Nothing is saved, and starting it gives exactly this plan. */
-    suspend fun preview(request: SessionRequest): LessonPreview? = lock.withLock {
+    suspend fun preview(asked: SessionRequest): LessonPreview? = lock.withLock {
         val goal = store.activeGoal() ?: return null
+        val request = resolve(asked)
         val input = planInput(goal, request)
         val opening = opening(goal, input, request)
         if (opening.steps.isEmpty()) return null
