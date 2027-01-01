@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.CollectionEntity
 import com.arashsajjadi.vocabsprig.data.content.ProfileEntity
+import com.arashsajjadi.vocabsprig.data.content.ProfileLink
 import com.arashsajjadi.vocabsprig.data.content.Sense
 import com.arashsajjadi.vocabsprig.data.content.TopicEntity
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
@@ -227,6 +229,9 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                             FilterChip(true, { collection = null; profile = null }, { Text("In ${scoped.joinToString()}  ✕") })
                         }
                     }
+                    data.profiles.firstOrNull { it.first.id == profile }?.first?.let { chosen ->
+                        item(key = "profile-source") { ProfileSource(graph, chosen) }
+                    }
                     val filtering = status != StatusFilter.ALL || topic != null || source != null || activeTask != null ||
                         collection != null || profile != null
                     if (filtering) {
@@ -267,6 +272,23 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                         tab = LibraryTab.VOCABULARY.ordinal
                     })
                 }
+            }
+        }
+    }
+}
+
+/** Where a profile's description comes from and what practice can't tell, with the provider's own pages. */
+@Composable
+private fun ProfileSource(graph: AppGraph, profile: ProfileEntity) {
+    val uri = LocalUriHandler.current
+    val links by produceState(emptyList<ProfileLink>(), profile.id) { value = graph.content.profileLinks(profile.id) }
+    val pages = listOfNotNull(profile.sourceUrl?.let { ProfileLink("Provider's page", it) }) + links
+    Column {
+        Secondary("${profile.description} ${profile.limitations}")
+        if (pages.isNotEmpty()) {
+            Secondary("From ${profile.provider}, checked ${profile.checkedDate}. The pages open in your browser.")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                pages.forEach { page -> LinkButton(page.title, { runCatching { uri.openUri(page.url) } }) }
             }
         }
     }

@@ -115,6 +115,9 @@ class Content:
                 self.errors.append(f"{where}: {raw['word']} is listed as a non-word")
         for where, raw in self.tasks:
             self.errors += materials.check_task(where, raw, topic_ids, profile_ids, keys)
+        for profile in self.profiles:
+            if any(not (x.get("title") and str(x.get("url", "")).startswith("https://")) for x in profile.get("links", [])):
+                self.errors.append(f"profiles.json: {profile['id']} has a link without a title and an https address")
         for collection in self.collections:
             self.errors += [f"{collection['id']}: unknown item {k}" for k in collection["items"] if k not in keys]
 
@@ -305,6 +308,9 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
         database.insert(db, table, table_rows)
     database.insert(db, "meta", [{"key": "content_version", "value": CONTENT_VERSION},
                                  {"key": "sense_count", "value": str(len(eligible))}])
+    # Further pages a provider publishes; kept here so that adding one needs no schema change.
+    database.insert(db, "meta", [{"key": f"profile_links:{p['id']}", "value": json.dumps(p["links"])}
+                                 for p in data.profiles if p.get("links")])
     digest = database.digest(db)
     database.insert(db, "meta", [{"key": "content_digest", "value": digest}])
     database.finish(db)

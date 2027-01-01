@@ -1,5 +1,5 @@
 [
- {"id":"celpip-general","title":"CELPIP General","provider":"Paragon Testing Enterprises","variant":"General","version":"2026","checked":"2026-12-31","url":"https://www.celpip.ca/test-format-scoring/","dialect":"en-CA","family":"celpip",
+ {"id":"celpip-general","title":"CELPIP General","provider":"Paragon Testing Enterprises","variant":"General","version":"2026","checked":"2026-12-31","url":"https://www.celpip.ca/test-format-scoring/","links":[{"title":"CELPIP score comparison chart","url":"https://www.celpip.ca/score-comparison-chart/"}],"dialect":"en-CA","family":"celpip",
   "description":"Everyday Canadian life and work: housing, public services, complaints, problem solving and recommendations.",
   "limitations":"Original practice only. CELPIP scores cannot be predicted from vocabulary practice.",
   "tasks":["W1 email","W2 survey response","S1 giving advice","S2 personal experience","S3 describing a scene","S4 predictions","S5 comparing and persuading","S6 difficult situation","S7 opinions","S8 unusual situation"],

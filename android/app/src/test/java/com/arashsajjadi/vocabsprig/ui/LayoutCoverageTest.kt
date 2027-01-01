@@ -141,6 +141,14 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             check("word")
             open("Practise saying it", title = "Say it")
             back()
+            await("Goals")
+            click("Goals")
+            click("CELPIP General")
+            rule.waitUntil("the goal's source is listed", TIMEOUT_MS) {
+                val link = hasText("CELPIP score comparison chart")
+                runCatching { rule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(link) }.isSuccess
+            }
+            check("goal profile")
 
             click("Progress")
             await("Retained words")

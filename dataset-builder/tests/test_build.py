@@ -41,6 +41,10 @@ class BuiltContent(unittest.TestCase):
     def rows(self, query: str, *args):
         return self.db.execute(query, args).fetchall()
 
+    def test_profile_links_are_packaged(self):
+        value = self.rows("SELECT value FROM meta WHERE key = 'profile_links:celpip-general'")[0][0]
+        self.assertEqual(["https://www.celpip.ca/score-comparison-chart/"], [x["url"] for x in json.loads(value)])
+
     def test_build_is_deterministic(self):
         self.assertEqual(self.report["contentDigest"], self.second_digest)
 

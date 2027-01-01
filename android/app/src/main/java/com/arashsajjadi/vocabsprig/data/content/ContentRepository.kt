@@ -17,9 +17,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+
+/** A page the profile's provider publishes besides its test description. */
+@Serializable
+data class ProfileLink(val title: String, val url: String)
 
 /** One meaning, from the packaged catalogue or the learner's own overlay. */
 data class Sense(
@@ -137,6 +142,9 @@ class ContentRepository(
     suspend fun profiles(): List<ProfileEntity> = dao().profiles()
 
     suspend fun profile(id: String): ProfileEntity? = dao().profile(id)
+
+    suspend fun profileLinks(profileId: String): List<ProfileLink> = dao().meta("profile_links:$profileId")
+        ?.let { Json.decodeFromString(ListSerializer(ProfileLink.serializer()), it) }.orEmpty()
 
     suspend fun sources(): List<SourceEntity> = dao().sources()
 
