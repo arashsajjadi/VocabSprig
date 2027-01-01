@@ -49,9 +49,10 @@ Raw numbers, including one-flag-per-utterance settings, are in [`results/`](resu
 
 ## Decision
 
-**The app does not score pronunciation.** It says "Pronunciation scoring unavailable" and offers listening,
-recording and comparing, shadowing, minimal-pair discrimination and transcript practice instead. Recorded on
-2026-12-31 for these reasons:
+**The app does not score pronunciation.** It says there is no automatic score and asks the learner to compare
+by ear, and offers listening (also slowly), recording and replaying, shadowing, minimal-pair discrimination,
+stress guidance and transcript practice instead. A transcript is never presented as a judgement of how
+something was said. Recorded on 2026-12-31 for these reasons:
 
 1. The only rated data here covers one first language, in the corpus's own recording conditions: no other
    accents, noise or phone microphones. Results must not be generalised from one group of learners.
