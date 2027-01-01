@@ -48,6 +48,20 @@ class ContentInstallTest {
     }
 
     @Test
+    fun aBrokenUpdateKeepsTheWorkingCatalogueAndAGoodOneReplacesIt() = runBlocking {
+        val count = open().run { dao().senseCount().also { close() } }
+        // An update whose asset can't be read leaves the installed catalogue in use.
+        val kept = ContentInstaller.open(context, assetPath = "content/missing.db", version = "broken")
+        assertEquals(count, kept.dao().senseCount())
+        kept.close()
+        val updated = ContentInstaller.open(context, version = "next")
+        assertEquals(count, updated.dao().senseCount())
+        updated.close()
+        val files = context.databaseList().filter { it.startsWith("content-") && it.endsWith(".db") }
+        assertEquals(listOf("content-next.db"), files)
+    }
+
+    @Test
     fun everyPackagedExerciseDecodesWithAKnownType() = runBlocking {
         val db = open()
         val cursor = db.openHelper.readableDatabase.query("SELECT type, payload FROM exercise")
