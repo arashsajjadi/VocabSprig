@@ -20,6 +20,8 @@ Not in any download yet.
   which suit your goal are taught first.
 - Plainer wording for the daily estimate, empty library filters, the progress page before any answer, memory
   against storage, a running download and "Hide this answer".
+- What was kept as "checked sentences" is now "practice sentences": a sentence only compared with an example
+  was never checked.
 - Starting a download with no connection says you're offline and that it may use mobile data once connected.
 - Progress counts recall, choosing among words and recall with first letters separately, says when there are
   not enough answers yet, and no longer offers the starting-point check as if it measured what you kept.
