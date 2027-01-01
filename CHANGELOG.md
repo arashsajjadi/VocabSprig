@@ -13,7 +13,9 @@ Not in any download yet.
 - A word you said you know, and then recalled with its first letter shown, is asked once more without it on
   a later day before it is left out.
 - Settings calls sentence feedback **AI sentence checker** and shows whether it is ready. Sentence practice
-  always has a way to set it up, change it or manage it, and says why a model size isn't available.
+  always has a way to set it up, change it or manage it, and says why a model size isn't available. A phone
+  that can't run any size is no longer invited to set one up.
+- Starting a download with no connection says you're offline and that it may use mobile data once connected.
 - Progress counts recall, choosing among words and recall with first letters separately, says when there are
   not enough answers yet, and no longer offers the starting-point check as if it measured what you kept.
 - "I don't know" no longer looks like a mistake, Skip says that it counts neither way, and the buttons on a
