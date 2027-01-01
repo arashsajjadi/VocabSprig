@@ -77,18 +77,35 @@ The 2.x releases of sherpa-onnx do not include eSpeak NG or any other GPL text-t
 Apache Commons Compress, IO, Codec and Lang (© The Apache Software Foundation), Apache License 2.0, unpack
 downloaded speech files. Their NOTICE files are included in the app.
 
-## Models and voices you add
+## Models and voices the app can download
 
-These are not part of the app. The learner downloads them from their publishers and adds them from a file;
-the app checks each file's exact size and SHA-256.
+None of these are part of the app or of its APK. When the learner asks for one, the app downloads it straight
+from its publisher (or takes a file the learner chose) and checks its exact size and SHA-256 before using it.
+Each stays under its publisher's licence; the pinned versions are in
+[`tutor/models.json`](android/app/src/main/assets/tutor/models.json) and
+[`speech/packs.json`](android/app/src/main/assets/speech/packs.json).
 
-| File | Publisher and licence |
-|---|---|
-| Gemma 4 12B, E4B or E2B (tutor) | Google, converted by the LiteRT community; Apache-2.0 |
-| Kristin voice (Piper) | sherpa-onnx release; public domain, trained on public-domain LibriVox recordings (brycebeattie.com/files/tts) |
-| Kokoro voices 0.19 | sherpa-onnx release; Apache-2.0 |
-| Moonshine tiny and base English recognisers | Moonshine AI, sherpa-onnx release; MIT |
-| Whisper base.en recogniser | OpenAI, sherpa-onnx release; MIT |
+Sentence feedback, Gemma 4 by Google, converted to LiteRT-LM by the LiteRT community on Hugging Face,
+[Apache-2.0](https://ai.google.dev/gemma/docs/gemma_4_license) (checked against each repository on
+1 January 2027):
+
+| Model in the app | File and revision | Source |
+|---|---|---|
+| Light: Gemma 4 E2B | `gemma-4-E2B-it.litertlm`, `c6a1202` | [litert-community/gemma-4-E2B-it-litert-lm](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) |
+| Balanced: Gemma 4 E4B | `gemma-4-E4B-it.litertlm`, `b36a480` | [litert-community/gemma-4-E4B-it-litert-lm](https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm) |
+| High accuracy (not offered yet): Gemma 4 12B | `gemma-4-12B-it.litertlm`, `df3ff55` | [litert-community/gemma-4-12B-it-litert-lm](https://huggingface.co/litert-community/gemma-4-12B-it-litert-lm) |
+
+Voices and recognisers, from the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) model releases:
+
+| Pack | Publisher | Licence |
+|---|---|---|
+| Light voice: Piper `en_US-kristin-medium` (int8) | [Piper](https://github.com/rhasspy/piper); recordings from LibriVox volunteers | Public domain ([brycebeattie.com/files/tts](https://brycebeattie.com/files/tts/)) |
+| Natural voices: Kokoro int8 English 0.19 | [hexgrad Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 |
+| Recognisers: Moonshine tiny and base English, quantised, 27 February 2026 | [Moonshine AI](https://github.com/moonshine-ai/moonshine) | MIT |
+| Recogniser: Whisper `base.en` | [OpenAI](https://github.com/openai/whisper) | MIT |
+
+With thanks to Google, the LiteRT community, the sherpa-onnx, Piper, Kokoro, Moonshine and Whisper authors,
+and the LibriVox readers.
 
 ## Data
 
