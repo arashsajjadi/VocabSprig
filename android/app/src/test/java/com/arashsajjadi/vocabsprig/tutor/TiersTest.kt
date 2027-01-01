@@ -3,6 +3,8 @@ package com.arashsajjadi.vocabsprig.tutor
 import com.arashsajjadi.vocabsprig.download.DownloadProblem
 import com.arashsajjadi.vocabsprig.download.TransferState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Three choices, one recommendation, and only what this phone can take. */
@@ -39,6 +41,14 @@ class TiersTest {
         assertEquals(null, rows(memory = 3_800).recommendedTier())
         assertEquals(null, rows(memory = 11_500, low = true).recommendedTier())
         assertEquals(null, tierRows(specs, PhoneFacts(false, 11_500, false), 1_000) { none }.recommendedTier())
+    }
+
+    @Test
+    fun aPhoneThatNoSizeFitsIsNotInvitedToSetOneUp() {
+        assertTrue(offersAny(specs, PhoneFacts(true, 5_600, false)))
+        assertFalse(offersAny(specs, PhoneFacts(true, 3_800, false)))
+        assertFalse(offersAny(specs, PhoneFacts(true, 11_500, true)))
+        assertFalse(offersAny(specs, PhoneFacts(false, 11_500, false)))
     }
 
     @Test

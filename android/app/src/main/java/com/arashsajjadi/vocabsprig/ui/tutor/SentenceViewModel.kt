@@ -109,7 +109,7 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
                 TutorStatus.Stopped -> ModelState.STOPPED
                 is TutorStatus.TooLittleMemory -> ModelState.TOO_LARGE
                 is TutorStatus.Untested -> ModelState.UNTESTED
-                TutorStatus.Unsupported -> ModelState.UNSUPPORTED
+                TutorStatus.Unsupported, TutorStatus.NoneFits -> ModelState.UNSUPPORTED
             }
             _ui.update { it.copy(model = state, checker = checkerSummary(status), loading = false) }
             val attempt = handoff?.attempt

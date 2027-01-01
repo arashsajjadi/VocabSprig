@@ -11,7 +11,7 @@ fun checkerSummary(status: TutorStatus): String = when (status) {
     is TutorStatus.TooLittleMemory -> "Choose a smaller option"
     TutorStatus.Stopped -> "Off until tested again"
     TutorStatus.NoModel -> "Choose a model"
-    TutorStatus.Unsupported -> "Not available on this phone"
+    TutorStatus.Unsupported, TutorStatus.NoneFits -> "Not available on this phone"
 }
 
 private fun named(spec: ModelSpec, state: String): String = listOfNotNull(Tier.of(spec)?.label, state).joinToString(" · ")

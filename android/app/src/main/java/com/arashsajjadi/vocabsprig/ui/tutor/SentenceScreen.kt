@@ -153,7 +153,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                     SecondaryButton("Manage the checker", onSetUp)
                 }
                 ModelState.UNSUPPORTED -> {
-                    Secondary("This phone can't run the checker, which needs a 64-bit processor. Lessons work fully without it.")
+                    Secondary("This phone can't run the AI sentence checker. Lessons work fully without it.")
                     LinkButton("Manage the checker", onSetUp)
                 }
                 ModelState.READY, ModelState.CHECKING -> Unit

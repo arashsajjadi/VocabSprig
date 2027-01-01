@@ -10,6 +10,9 @@ sealed interface TutorStatus {
     /** No accepted model file is installed. */
     data object NoModel : TutorStatus
 
+    /** None is installed, and no size this release offers fits this phone. */
+    data object NoneFits : TutorStatus
+
     /** The installed model needs more memory than this phone has. */
     data class TooLittleMemory(val model: ModelSpec) : TutorStatus
 
@@ -51,6 +54,8 @@ class TutorService(
     private val secondLook: Boolean? = null,
     /** Why no check should start now, such as a hot phone; see [DeviceConditions.checkDeferReason]. */
     private val deferReason: (loadingBytes: Long?) -> String? = { null },
+    /** Whether any size can be set up here; see [offersAny]. */
+    private val offered: () -> Boolean = { true },
 ) {
     private var recovered = false
 
@@ -71,7 +76,7 @@ class TutorService(
             state.recover()?.let { models.clearRuntimeCache(it.modelSha) }
         }
         val saved = state.read()
-        val model = inUse() ?: return TutorStatus.NoModel
+        val model = inUse() ?: return if (offered()) TutorStatus.NoModel else TutorStatus.NoneFits
         val tuning = tuningFor(model.spec.sha256, saved)
         val tuned = model.takeIf { tuning != null }
         if (!models.fits(model.spec)) return TutorStatus.TooLittleMemory(model.spec)

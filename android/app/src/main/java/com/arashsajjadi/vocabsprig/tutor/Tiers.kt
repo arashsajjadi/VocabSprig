@@ -88,15 +88,22 @@ fun tierRows(specs: List<ModelSpec>, phone: PhoneFacts, freeBytes: Long, facts: 
 private val TierState.takeable: Boolean
     get() = this !is TierState.Unsupported && this !is TierState.NoSpace && this != TierState.CheckFailed
 
+/** Why [spec] is not offered on this phone, or null when it is. */
+private fun unfit(spec: ModelSpec, phone: PhoneFacts, passed: Boolean): Unfit? = when {
+    !phone.supportedProcessor -> Unfit.Processor
+    phone.lowMemoryDevice -> Unfit.LowMemoryDevice
+    phone.totalMemoryMb > 0 && phone.totalMemoryMb < spec.minimumRamMb ->
+        Unfit.Memory(spec.minimumRamMb, phone.totalMemoryMb)
+    spec.highEnd && !passed -> Unfit.NotReleased
+    else -> null
+}
+
+/** Whether this release has any size to offer this phone. */
+fun offersAny(specs: List<ModelSpec>, phone: PhoneFacts): Boolean =
+    specs.any { unfit(it, phone, passed = false) == null }
+
 private fun state(spec: ModelSpec, phone: PhoneFacts, freeBytes: Long, facts: ModelFacts): TierState {
-    val unfit = when {
-        !phone.supportedProcessor -> Unfit.Processor
-        phone.lowMemoryDevice -> Unfit.LowMemoryDevice
-        phone.totalMemoryMb > 0 && phone.totalMemoryMb < spec.minimumRamMb ->
-            Unfit.Memory(spec.minimumRamMb, phone.totalMemoryMb)
-        spec.highEnd && !facts.passed -> Unfit.NotReleased
-        else -> null
-    }
+    val unfit = unfit(spec, phone, facts.passed)
     if (unfit != null) return TierState.Unsupported(facts.installed, unfit)
     if (facts.installed) {
         return when {

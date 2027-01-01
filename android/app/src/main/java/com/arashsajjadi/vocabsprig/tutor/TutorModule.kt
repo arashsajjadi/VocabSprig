@@ -53,6 +53,10 @@ class TutorModule(
         TutorService(
             models, loader, coordinator, prompts, context, state, osBuild, supported,
             deferReason = { conditions.checkDeferReason(it) },
+            offered = {
+                val phone = PhoneFacts(deviceSupported, conditions.totalMemoryMb(), conditions.lowMemoryDevice())
+                offersAny(catalog.models, phone)
+            },
         )
     }
     val conditions: DeviceConditions by lazy { AndroidConditions(app) }
