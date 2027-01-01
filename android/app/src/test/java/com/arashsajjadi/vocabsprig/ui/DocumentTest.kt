@@ -21,12 +21,16 @@ class DocumentTest {
             | Choice | Source |
             |---|---|
             | Spacing | Kim (2022) |
+
+            > Quoted terms
+            >
+            > and conditions.
             """.trimIndent(),
         )
         assertEquals(
             listOf(
                 Block("Title", heading = true), Block("One bold link in a wrapped code line."), Block("• a point, stressed"),
-                Block("Spacing\nKim (2022)"),
+                Block("Spacing\nKim (2022)"), Block("Quoted terms"), Block("and conditions."),
             ),
             blocks,
         )
@@ -34,9 +38,12 @@ class DocumentTest {
 
     @Test
     fun everyBundledDocumentReadsWithoutMarks() {
-        listOf("CHANGELOG.md", "docs/accessibility.md", "docs/learning.md", "docs/privacy.md").forEach { path ->
+        listOf("CHANGELOG.md", "THIRD_PARTY_NOTICES.md", "docs/accessibility.md", "docs/learning.md", "docs/privacy.md").forEach { path ->
             val blocks = readable(File("../../$path").readText())
-            assertEquals(path, emptyList<Block>(), blocks.filter { "](" in it.text || "**" in it.text || it.text.startsWith("|") })
+            val marked = blocks.filter { block ->
+                "](" in block.text || "**" in block.text || listOf("|", "#", ">").any { block.text.startsWith(it) }
+            }
+            assertEquals(path, emptyList<Block>(), marked)
         }
     }
 }

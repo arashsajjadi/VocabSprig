@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -40,13 +37,13 @@ fun NoticesScreen() {
 @Composable
 private fun Notices(file: String?, onOpen: (String?) -> Unit) {
     val assets = LocalContext.current.assets
-    val loaded by produceState<Pair<List<String>, List<String>>?>(null) {
+    val loaded by produceState<Pair<List<Block>, List<String>>?>(null) {
         value = withContext(Dispatchers.IO) {
             val text = assets.open(file?.let { "$LIBRARIES/$it" } ?: MAIN).bufferedReader().use { it.readText() }
-            chunks(text) to (if (file == null) assets.list(LIBRARIES).orEmpty().sorted() else emptyList())
+            if (file == null) readable(text) to assets.list(LIBRARIES).orEmpty().sorted() else asWritten(text) to emptyList()
         }
     }
-    val (text, libraries) = loaded ?: return LoadingState()
+    val (blocks, libraries) = loaded ?: return LoadingState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.md)) {
         if (file != null) {
             item {
@@ -54,7 +51,7 @@ private fun Notices(file: String?, onOpen: (String?) -> Unit) {
                 SectionTitle(file.removeSuffix(".txt"))
             }
         }
-        items(text) { chunk -> SelectionContainer { Text(chunk, style = MaterialTheme.typography.bodyMedium) } }
+        textBlocks(blocks)
         if (libraries.isNotEmpty()) {
             item { SectionTitle("Full notices from libraries") }
             items(libraries) { name -> NavRow(name.removeSuffix(".txt"), onClick = { onOpen(name) }) }
@@ -62,6 +59,6 @@ private fun Notices(file: String?, onOpen: (String?) -> Unit) {
     }
 }
 
-/** Paragraphs, with very long ones split, so that only what is on screen is laid out. */
-private fun chunks(text: String): List<String> =
-    text.split("\n\n").flatMap { paragraph -> paragraph.lines().chunked(40).map { it.joinToString("\n") + "\n" } }
+/** A licence file as written, with very long paragraphs split, so that only what is on screen is laid out. */
+private fun asWritten(text: String): List<Block> =
+    text.split("\n\n").flatMap { paragraph -> paragraph.lines().chunked(40).map { Block(it.joinToString("\n")) } }

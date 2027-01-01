@@ -1,9 +1,11 @@
 package com.arashsajjadi.vocabsprig.ui.about
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
@@ -28,17 +30,18 @@ fun DocumentScreen(file: String) {
         value = withContext(Dispatchers.IO) { readable(assets.open("docs/$file").bufferedReader().use { it.readText() }) }
     }
     val loaded = blocks ?: return LoadingState()
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.md),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        items(loaded) { block ->
-            if (block.heading) {
-                SectionTitle(block.text)
-            } else {
-                SelectionContainer { Text(block.text, style = MaterialTheme.typography.bodyMedium) }
-            }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = screenMargin(), vertical = Spacing.md)) {
+        textBlocks(loaded)
+    }
+}
+
+/** Headings, and paragraphs that can be selected and copied. */
+internal fun LazyListScope.textBlocks(blocks: List<Block>) = items(blocks) { block ->
+    Box(Modifier.padding(bottom = Spacing.sm)) {
+        if (block.heading) {
+            SectionTitle(block.text)
+        } else {
+            SelectionContainer { Text(block.text, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }
@@ -55,7 +58,8 @@ internal fun readable(markdown: String): List<Block> {
         paragraph.clear()
     }
     for (line in markdown.lines()) {
-        val text = line.trim()
+        // A quoted line reads like any other, and an empty one still ends the paragraph.
+        val text = line.trim().removePrefix(">").trim()
         if (!text.startsWith("|")) tableRows = 0
         when {
             text.isEmpty() -> flush()
