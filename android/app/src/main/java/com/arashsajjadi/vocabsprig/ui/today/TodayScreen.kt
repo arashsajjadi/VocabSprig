@@ -163,9 +163,9 @@ private fun Progress(today: TodayData, goal: GoalSpec, onEditGoal: () -> Unit) {
     val daily = today.daily
     val number = ReportText::number
     if (daily.newWords > 0) {
-        // Past the day's share, "5 of 2" would read as an error.
+        // The goal's daily figure is a minimum, not the size of a lesson, which is usually larger.
         val line = if (daily.introduced < daily.newWords) {
-            "Today: ${number(daily.introduced)} of ${number(daily.newWords)} new words"
+            "New today: ${number(daily.introduced)} · your goal needs ${number(daily.newWords)} a day"
         } else {
             "Today: ${ReportText.count(daily.introduced, "new word")}, plan met"
         }
