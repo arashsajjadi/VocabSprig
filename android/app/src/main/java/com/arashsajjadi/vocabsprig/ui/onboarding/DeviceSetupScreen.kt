@@ -99,14 +99,16 @@ fun DeviceSetupScreen(graph: AppGraph, onTutor: () -> Unit, onSpeech: () -> Unit
                 TutorStatus.Stopped -> Secondary("Off after the app closed while loading it. Test it again to use it.")
                 is TutorStatus.TooLittleMemory -> Secondary("The installed model needs more memory than this phone has.")
                 is TutorStatus.Untested -> Secondary("A model is installed. Test it once to use it.")
-                TutorStatus.Unsupported -> Secondary("This phone can't run it.")
+                TutorStatus.Unsupported -> Secondary("This phone can't run it. Everything else works without it.")
             }
-            Secondary(
-                "Your practice sentences can be checked on this phone if you add a model file" +
-                    (modelSize?.let { " of about ${ModelViewModel.gigabytes(it)}" } ?: "") +
-                    ". You can also do this later in Settings.",
-            )
-            SecondaryButton("Set up the checker", onTutor)
+            if (checker != TutorStatus.Unsupported) {
+                Secondary(
+                    "Your practice sentences can be checked on this phone if you add a model file" +
+                        (modelSize?.let { " of about ${ModelViewModel.gigabytes(it)}" } ?: "") +
+                        ". You can also do this later in Settings.",
+                )
+                SecondaryButton("Set up the checker", onTutor)
+            }
         }
         Panel {
             Text("Storage", style = MaterialTheme.typography.titleMedium)
