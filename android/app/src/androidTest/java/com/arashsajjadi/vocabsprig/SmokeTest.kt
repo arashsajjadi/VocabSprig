@@ -57,13 +57,9 @@ class SmokeTest {
             click("IELTS Academic")
             click("Continue")
             click("Save plan")
-            click("Set up later")
-            click("Continue")
         }
 
         click(awaitAny(START))
-        // The first lesson shows its plan before it starts.
-        if (awaitAny(listOf("Start lesson") + ADVANCE) == "Start lesson") click("Start lesson")
 
         repeat(STEPS) { click(awaitAny(ADVANCE)) }
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
@@ -88,7 +84,7 @@ class SmokeTest {
     private companion object {
         const val TIMEOUT_MS = 30_000L
         const val STEPS = 8
-        val START = listOf("Start the first lesson", "Continue learning", "Start lesson")
-        val ADVANCE = listOf("Continue", "I don't know", "Show the meaning", "I already know this", "Skip")
+        val START = listOf("Start learning", "Start lesson", "Continue")
+        val ADVANCE = listOf("Continue", "Practise", "I don't know", "Show the meaning", "Skip")
     }
 }
