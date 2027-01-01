@@ -155,9 +155,11 @@ fun SessionScreen(
             onDismissRequest = { confirmStop = false },
             title = { Text(if (view?.kind == "placement") "Stop the check?" else "Stop for today?") },
             text = {
+                // Stop closes the session, which drops unsubmitted writing; Pause keeps it until another day.
                 Text(
                     "Your answers so far are saved, and nothing unanswered counts against you. " +
-                        "Stop ends this now. Pause keeps it, to continue from Today.",
+                        "Stop ends this now. Pause keeps it for later today." +
+                        if (view?.item is ItemView.Production) " Stop also discards writing you haven't finished." else "",
                 )
             },
             confirmButton = {

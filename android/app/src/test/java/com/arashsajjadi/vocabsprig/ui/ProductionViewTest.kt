@@ -26,6 +26,7 @@ import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -87,5 +88,37 @@ class ProductionViewTest {
         click("Check my writing")
         assertEquals(answer, handoff?.attempt)
         assertEquals(item.exercise.payload.prompt, handoff?.task)
+    }
+
+    @Test
+    fun skippingAsksFirstOnceSomethingIsTyped() {
+        val session = runBlocking {
+            val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
+            graph.store.setGoal(GoalSpec("g", 0, "general", GoalMetric.RETAINED, 100, 30, 127, today))
+            (graph.sessions.start(SessionRequest(practice = Practice.Tagged(TaskTag.WRITING))) as StartResult.Started)
+                .sessionId
+        }
+        val item = runBlocking { graph.sessions.view(session)!!.item } as ItemView.Production
+        fun current() = runBlocking { graph.sessions.view(session)?.item as? ItemView.Production }?.token
+        compose.setContent {
+            VocabSprigTheme(ThemeMode.LIGHT) { SessionScreen(graph, session, {}, {}, {}, {}, {}) }
+        }
+        await(item.exercise.payload.prompt)
+        compose.onNode(hasSetTextAction() and hasText("Your answer")).performTextInput("Trees give shade.")
+
+        click("Skip")
+        await("Skip this task?")
+        click("Keep writing")
+        compose.onNode(hasSetTextAction() and hasText("Trees give shade.")).assertExists()
+        assertEquals(item.token, current())
+
+        click("Skip")
+        click("Skip task")
+        // Waited for on screen: asking the engine from this thread while it is skipping would block both.
+        compose.waitUntil("the task is gone", 30_000) {
+            compose.onAllNodes(hasText(item.exercise.payload.prompt)).fetchSemanticsNodes().isEmpty()
+        }
+        compose.waitForIdle()
+        assertNotEquals(item.token, current())
     }
 }

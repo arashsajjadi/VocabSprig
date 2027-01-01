@@ -504,7 +504,7 @@ private fun FeedbackActions(feedback: Feedback, onProceed: (Rating?) -> Unit, on
 }
 
 @Composable
-internal fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String?) -> Unit) {
+internal fun ReportDialog(onDismiss: () -> Unit, warning: String? = null, onSubmit: (String, String?) -> Unit) {
     var note by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("wrong_answer") }
     AppDialog(
@@ -522,6 +522,7 @@ internal fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String?) -> 
                 }
                 OutlinedTextField(note, { note = it }, label = { Text("Note (optional)") }, modifier = Modifier.fillMaxWidth())
                 Secondary("Reported questions stop counting. Nothing is sent anywhere, except to your own devices when you sync.")
+                warning?.let { Text(it) }
             }
         },
         confirmButton = { TextButton(onClick = { onSubmit(category, note.ifBlank { null }) }) { Text("Report") } },

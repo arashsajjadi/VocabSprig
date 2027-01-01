@@ -11,6 +11,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.session.WritingDraft
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -75,10 +77,15 @@ fun ProductionView(
         var draft by rememberSaveable(replies.size) {
             mutableStateOf(kept?.takeIf { it.replies.size == replies.size }?.reply.orEmpty())
         }
-        var typing by rememberSaveable { mutableStateOf(kept != null) }
+        // A spoken exchange saves empty replies, which must not turn it into a typed one on resuming.
+        var typing by rememberSaveable {
+            mutableStateOf(kept != null && (kept.replies + kept.text + kept.reply).any { it.isNotBlank() })
+        }
+        var confirmSkip by rememberSaveable { mutableStateOf(false) }
         var reportOpen by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(text, replies, draft) { model.saveDraft(item.token, WritingDraft(text, replies, draft)) }
         val speaking = spoken && !typing
+        val unsent = (replies + text + draft).any { it.isNotBlank() }
         // One recording for each spoken reply; the last one stays for listening back during the review.
         val turn = if (dialogue) minOf(replies.size, (payload.turns ?: 1) - 1) else 0
         LaunchedEffect(turn) { recorder.bind("$position:${exercise.id}:$turn") }
@@ -210,9 +217,19 @@ fun ProductionView(
                     )
                 }
             },
-            extra = { if (!reviewing) LinkButton("Skip", { model.skip() }) },
+            extra = { if (!reviewing) LinkButton("Skip", { if (unsent) confirmSkip = true else model.skip() }) },
         )
-        if (reportOpen) ReportDialog(onDismiss = { reportOpen = false }) { category, note ->
+        if (confirmSkip) {
+            AppDialog(
+                onDismissRequest = { confirmSkip = false },
+                title = { Text("Skip this task?") },
+                text = { Text("What you typed is discarded.") },
+                confirmButton = { TextButton(onClick = { confirmSkip = false; model.skip() }) { Text("Skip task") } },
+                dismissButton = { TextButton(onClick = { confirmSkip = false }) { Text("Keep writing") } },
+            )
+        }
+        val lost = "What you typed is discarded.".takeIf { unsent }
+        if (reportOpen) ReportDialog(onDismiss = { reportOpen = false }, warning = lost) { category, note ->
             reportOpen = false
             recorder.discard()
             model.report(category, note)
