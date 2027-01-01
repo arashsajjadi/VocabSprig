@@ -18,8 +18,11 @@ import com.arashsajjadi.vocabsprig.data.ThemeMode
 import com.arashsajjadi.vocabsprig.exercises.ChartKind
 import com.arashsajjadi.vocabsprig.exercises.Exercise
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
+import com.arashsajjadi.vocabsprig.ui.session.PassageTable
+import com.arashsajjadi.vocabsprig.ui.session.PassageText
 import com.arashsajjadi.vocabsprig.ui.session.ScenePictures
 import com.arashsajjadi.vocabsprig.ui.session.TaskChart
+import com.arashsajjadi.vocabsprig.ui.session.passageParts
 import com.arashsajjadi.vocabsprig.ui.session.sceneResource
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import kotlinx.coroutines.runBlocking
@@ -80,5 +83,18 @@ class TaskVisualsTest {
         val process = charts.single { it.kind == ChartKind.PROCESS }
         compose.onNodeWithText("1. ${process.labels.first()}").assertExists()
         assertTrue(compose.onAllNodes(hasText("Hydro: 41%")).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun theDiagramInAReadingTaskIsDrawnAsATableThatNamesItsColumns() {
+        val passage = runBlocking { graph.content.passage("vs.p.000076")!! }
+        val parts = passageParts(passage.text)
+        val table = parts.filterIsInstance<PassageTable>().single()
+        assertEquals(listOf("Centre", "Northside", "Riverfront", "City Hall"), table.rows.first())
+        assertTrue(parts.first() is String && parts.last() is String)
+        compose.setContent {
+            VocabSprigTheme(ThemeMode.LIGHT) { Column(Modifier.verticalScroll(rememberScrollState())) { PassageText(passage.text) } }
+        }
+        compose.onNodeWithContentDescription("Pool: Northside No, Riverfront Yes, City Hall Yes").assertExists()
     }
 }

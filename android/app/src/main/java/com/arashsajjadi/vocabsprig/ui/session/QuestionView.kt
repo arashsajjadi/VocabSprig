@@ -254,10 +254,10 @@ internal fun PassageBlock(
         Text(title, style = MaterialTheme.typography.titleMedium)
         if (listening && canSpeak) {
             AudioButtons(onPlay = { model.speak(text) }, onSlow = { model.speak(text, slow = true) })
-            if (answered) Text(text, style = MaterialTheme.typography.bodyLarge) else Secondary("Listen, then answer. The transcript appears afterwards.")
+            if (answered) PassageText(text) else Secondary("Listen, then answer. The transcript appears afterwards.")
         } else {
             if (listening) Secondary("Audio isn't available, so this is shown as text.")
-            Text(text, style = MaterialTheme.typography.bodyLarge)
+            PassageText(text)
         }
     }
 }
