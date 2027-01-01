@@ -58,7 +58,8 @@
             </intent-filter>
         </receiver>
 
-        <!-- Receives a progress or backup file from the share sheet. Some senders only say "octet-stream". -->
+        <!-- Receives a progress or backup file from the share sheet or "Open with". Some senders only say
+             "octet-stream". -->
         <activity
             android:name=".sync.share.IncomingFileActivity"
             android:excludeFromRecents="true"
@@ -68,6 +69,14 @@
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.vocabsprig.lexsync" />
+                <data android:mimeType="application/vnd.vocabsprig.lexbackup" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
                 <data android:mimeType="application/vnd.vocabsprig.lexsync" />
                 <data android:mimeType="application/vnd.vocabsprig.lexbackup" />
                 <data android:mimeType="application/octet-stream" />

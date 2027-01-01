@@ -85,4 +85,16 @@ class ShareAndReceiveTest {
         assertEquals(MainActivity::class.java.name, next.component!!.className)
         assertTrue(next.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
     }
+
+    @Test
+    fun aFileManagerCanOpenAFileWithTheApp() {
+        val opened = Uri.parse("content://files.app/downloads/phone.lexsync")
+        val view = Intent(Intent.ACTION_VIEW).addCategory(Intent.CATEGORY_DEFAULT)
+            .setDataAndType(opened, "application/octet-stream").setPackage(app.packageName)
+        val target = app.packageManager.resolveActivity(view, 0)!!
+        assertEquals(IncomingFileActivity::class.java.name, target.activityInfo.name)
+
+        Robolectric.buildActivity(IncomingFileActivity::class.java, view).create()
+        assertEquals(opened, app.graph.sync.incoming.take())
+    }
 }

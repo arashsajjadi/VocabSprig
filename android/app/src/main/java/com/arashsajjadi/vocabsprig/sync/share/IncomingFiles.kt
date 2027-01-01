@@ -25,8 +25,9 @@ class IncomingFiles {
 }
 
 /**
- * The share target. It accepts only content URIs, hands the address to the app together with the read grant
- * and closes; the file is checked by its contents, so the sender's name and type are never trusted.
+ * The share and "Open with" target. It accepts only content URIs, hands the address to the app together with
+ * the read grant and closes; the file is checked by its contents, so the sender's name and type are never
+ * trusted.
  */
 class IncomingFileActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,6 +47,7 @@ class IncomingFileActivity : Activity() {
 
     @Suppress("DEPRECATION") // The typed getter needs Android 13.
     private fun sharedUri(intent: Intent): Uri? = when {
+        intent.action == Intent.ACTION_VIEW -> intent.data
         intent.action != Intent.ACTION_SEND -> null
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
             intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
