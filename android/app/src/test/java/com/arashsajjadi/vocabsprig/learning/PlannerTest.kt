@@ -153,6 +153,46 @@ class PlannerTest {
         assertEquals("work", Planner.chooseTheme(pool, emptyMap(), enough, selection = 4))
     }
 
+    @Test
+    fun aWeakAreaComesFirstAndEqualKnowledgeGoesToTheLessTaughtTopic() {
+        val pool = (1..6).map { candidate("e$it", topic = "env") } + (1..6).map { candidate("t$it", topic = "tech") }
+        val strongTech = mapOf("env" to TopicStat(10, 3, introduced = 4), "tech" to TopicStat(10, 9, introduced = 2))
+        val strongEnv = mapOf("env" to TopicStat(10, 9, introduced = 2), "tech" to TopicStat(10, 3, introduced = 4))
+        assertEquals("env", Planner.chooseTheme(pool, emptyMap(), strongTech, selection = 0))
+        assertEquals("tech", Planner.chooseTheme(pool, emptyMap(), strongEnv, selection = 0))
+        val equal = mapOf("env" to TopicStat(10, 8, introduced = 9), "tech" to TopicStat(10, 8, introduced = 2))
+        assertEquals("tech", Planner.chooseTheme(pool, emptyMap(), equal, selection = 0))
+    }
+
+    @Test
+    fun aNewExamChangesWhatComesNextButKeepsEveryReview() {
+        val states = listOf(instructed("mitigate", 3, due = 0))
+        // The new goal's words don't include the taught one and rank "allocate" first.
+        val pool = listOf(candidate("drainage", relevance = 1), candidate("allocate", relevance = 4, order = 1))
+        assertEquals(listOf("mitigate"), Planner.recovery(input(states, pool), 600).map { it.senseId })
+        assertEquals(listOf("allocate", "drainage"), Planner.probeCandidates(input(states, pool), 5).map { it.senseId })
+    }
+
+    @Test
+    fun recognisingAWordWellLeavesItsRecallDue() {
+        val memory = { due: Long -> ChannelMemory(30.0, 3.0, today - 3, todayStart - 3 * DAY, 3, today + due, 6, 0, "e") }
+        val state = instructed("viable", 30, due = null)
+            .copy(memory = mapOf(Channel.RECEPTIVE to memory(40), Channel.PRODUCTIVE to memory(0)), delayedFreshSuccess = true)
+        val steps = Planner.recovery(input(listOf(state)), 600)
+        assertEquals(1, steps.size)
+        assertTrue(steps.single().type in setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL))
+    }
+
+    @Test
+    fun aThinSupplyGivesWhatThereIsWithoutRepeats() {
+        val pool = listOf(candidate("a", topic = "work"), candidate("b", topic = "work", order = 1))
+        assertEquals(listOf("a", "b"), Planner.probeCandidates(input(candidates = pool), 8).map { it.senseId })
+        assertEquals("work", Planner.chooseTheme(pool, emptyMap(), emptyMap(), selection = 0))
+        val known = pool.map { SenseState(it.senseId, origin = Origin.PREVIOUSLY_KNOWN, lastEventAtMs = 1) }
+        assertTrue(Planner.probeCandidates(input(known, pool), 8).isEmpty())
+        assertEquals(null, Planner.chooseTheme(pool, known.associateBy { it.senseId }, emptyMap(), selection = 0))
+    }
+
     /**
      * A06 comparison on matched synthetic learners: each already knows common words more often than rare
      * ones. Checking before teaching should waste far fewer introductions than teaching in fixed or
