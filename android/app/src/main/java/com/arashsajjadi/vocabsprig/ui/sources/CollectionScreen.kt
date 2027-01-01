@@ -39,6 +39,8 @@ import com.arashsajjadi.vocabsprig.data.sources.Candidate
 import com.arashsajjadi.vocabsprig.data.sources.Choice
 import com.arashsajjadi.vocabsprig.data.sources.SourceCollection
 import com.arashsajjadi.vocabsprig.data.sources.SourceIds
+import com.arashsajjadi.vocabsprig.data.sources.Terms
+import com.arashsajjadi.vocabsprig.data.sources.WordLists
 import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.Heading
@@ -231,23 +233,29 @@ private fun WordRow(sense: Sense, onOpen: () -> Unit, onEdit: (() -> Unit)?, onR
 @Composable
 private fun AddWordDialog(graph: AppGraph, onDismiss: () -> Unit, onSense: (String) -> Unit, onOwn: (String) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<Sense>>(emptyList()) }
+    // Null until the search for what is typed has run.
+    var results by remember { mutableStateOf<List<Sense>?>(null) }
     LaunchedEffect(query) {
-        if (query.isBlank()) {
-            results = emptyList()
-        } else {
+        results = null
+        if (query.isNotBlank()) {
             delay(150)
             results = graph.content.search(query).take(MAX_RESULTS)
         }
     }
+    // The same rules that a pasted list is held to; a word that breaks one can't be added.
+    val problem = query.takeIf { it.isNotBlank() }?.let { WordLists.problem(Terms.clean(it), null) }
     AppDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add a word") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 OutlinedTextField(query, { query = it.take(200) }, label = { Text("Word or phrase") }, singleLine = true)
+                problem?.let { Secondary("This word $it.") }
+                if (problem == null && results?.isEmpty() == true) {
+                    Secondary("No match in the library. You can add it as your own word.")
+                }
                 LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                    items(results, key = { it.id }) { sense ->
+                    items(results.orEmpty(), key = { it.id }) { sense ->
                         Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { onSense(sense.id) }.heightIn(min = 48.dp)) {
                             Text(listOfNotNull(sense.lemma, sense.pos?.let { "($it)" }).joinToString(" "))
                             sense.definition?.let { Secondary(it) }
@@ -257,7 +265,9 @@ private fun AddWordDialog(graph: AppGraph, onDismiss: () -> Unit, onSense: (Stri
             }
         },
         confirmButton = {
-            TextButton(onClick = { onOwn(query) }, enabled = query.isNotBlank()) { Text("Add as my own word") }
+            TextButton(onClick = { onOwn(query) }, enabled = query.isNotBlank() && problem == null) {
+                Text("Add as my own word")
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
