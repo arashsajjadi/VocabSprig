@@ -215,9 +215,13 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             problems += "$screen: $problem"
         }
 
-        // Controls: large enough and not on top of each other. Ones partly scrolled away are skipped.
+        // Controls: named for screen readers, large enough and not on top of each other. Ones partly
+        // scrolled away are skipped.
         val controls = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.fullyShown() }
         controls.forEach { node ->
+            if (SemanticsProperties.Text !in node.config && SemanticsProperties.ContentDescription !in node.config) {
+                report("control without a spoken name at ${node.boundsInRoot}")
+            }
             val touch = node.touchBoundsInRoot
             if (touch.width < minimum || touch.height < minimum) {
                 report("small control ${node.label()} ${(touch.width / density).toInt()}×${(touch.height / density).toInt()} dp")
