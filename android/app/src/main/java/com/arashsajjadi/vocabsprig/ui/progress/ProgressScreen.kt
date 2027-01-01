@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.learning.Channel
+import com.arashsajjadi.vocabsprig.learning.Origin
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.reports.FilterOptions
 import com.arashsajjadi.vocabsprig.reports.Report
@@ -33,6 +34,7 @@ import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
+import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import kotlinx.coroutines.launch
@@ -46,7 +48,7 @@ class ProgressActions(
     val message: (String) -> Unit,
 )
 
-private data class Loaded(val report: Report, val newMilestone: String?, val habits: Boolean)
+private data class Loaded(val report: Report, val newMilestone: String?, val habits: Boolean, val untouched: Boolean)
 
 /** U20: what changed, how much lasted, where the gap is, and one thing to do about it. */
 @Composable
@@ -70,7 +72,9 @@ fun ProgressScreen(
     val loaded by loadOnResume(rangeCode, choice, refresh) {
         val report = graph.reports.report(graph.reports.load(), range, choice)
         val habits = graph.settings.current().rewardsEnabled
-        Loaded(report, if (habits) graph.reports.unseenMilestone() else null, habits)
+        val untouched = graph.store.allSenseStates().values
+            .none { it.instructedAtMs != null || it.origin == Origin.PREVIOUSLY_KNOWN }
+        Loaded(report, if (habits) graph.reports.unseenMilestone() else null, habits, untouched)
     }
     val state = loaded ?: return LoadingState()
     val report = state.report
@@ -97,6 +101,24 @@ fun ProgressScreen(
                 ReportAction.SetGoal -> actions.setGoal()
             }
         }
+    }
+
+    // Before anything is learned there is nothing to report, only a lesson to take.
+    if (state.untouched) {
+        ScreenColumn {
+            Panel {
+                Text("Your progress starts with a lesson", Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium)
+                Secondary("Afterwards you'll see what lasted, what needs work and what to do next.")
+            }
+            // The invitation is always to a lesson, or back to the one that was left.
+            when (val next = report.action) {
+                is ReportAction.Resume -> PrimaryButton("Continue your lesson", onClick = { actions.resume(next.sessionId) })
+                ReportAction.SetGoal -> PrimaryButton("Set a goal", onClick = actions.setGoal)
+                else -> PrimaryButton("Start a lesson", onClick = { actions.practise(SessionRequest()) })
+            }
+        }
+        return
     }
 
     val summary: @Composable () -> Unit = {

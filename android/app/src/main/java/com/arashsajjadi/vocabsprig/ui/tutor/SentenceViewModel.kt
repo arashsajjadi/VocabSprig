@@ -6,6 +6,7 @@ import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.learner.AnswerInput
 import com.arashsajjadi.vocabsprig.learning.AnswerResult
 import com.arashsajjadi.vocabsprig.learning.Purpose
+import com.arashsajjadi.vocabsprig.learning.SENTENCE_CHECK
 import com.arashsajjadi.vocabsprig.learning.SentencePractice
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.session.STARTER_COLLECTION
@@ -246,7 +247,7 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
         graph.store.recordAnswer(
             AnswerInput(
                 senseId = word.senseId, senseRevision = graph.content.sense(word.senseId)?.revision ?: 1,
-                questionId = questionId, questionRevision = EVIDENCE_REVISION, exercise = "sentence_check",
+                questionId = questionId, questionRevision = EVIDENCE_REVISION, exercise = SENTENCE_CHECK,
                 channel = null, skill = Skill.USAGE, purpose = Purpose.PRACTICE,
                 result = if (used) AnswerResult.CORRECT else AnswerResult.INCORRECT,
                 hintUsed = false, attemptIndex = attempt, independent = true,

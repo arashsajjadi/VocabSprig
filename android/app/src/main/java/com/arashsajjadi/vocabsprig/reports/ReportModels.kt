@@ -149,6 +149,8 @@ data class WordCounts(
     /** Distinct words recalled or recognised at least once on a first try. */
     val productiveUse: Int,
     val receptiveUse: Int,
+    /** Words used correctly in at least one of the learner's own checked sentences. */
+    val ownSentences: Int = 0,
 )
 
 data class DuePrompt(val senseId: String, val channel: Channel?, val topicId: String?)

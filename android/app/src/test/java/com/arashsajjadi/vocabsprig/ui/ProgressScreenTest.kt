@@ -128,6 +128,20 @@ class ProgressScreenTest {
     }
 
     @Test
+    fun beforeAnythingIsLearnedThereIsOneInvitation() {
+        runBlocking {
+            graph.store.setGoal(
+                GoalSpec("g", 0, "celpip-general", GoalMetric.RETAINED, 1200, 30, 127, StudyDay.of(calendar.now, zone)),
+            )
+        }
+        progress()
+        await("Your progress starts with a lesson")
+        assertEquals(0, compose.onAllNodesWithText("Retained words").fetchSemanticsNodes().size)
+        compose.onNodeWithText("Start a lesson").performClick()
+        compose.waitUntil(10_000) { request != null }
+    }
+
+    @Test
     fun aChangedQueueRefreshesTheCountInsteadOfStarting() {
         val words = teachThenWait()
         progress()

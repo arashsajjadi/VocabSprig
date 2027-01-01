@@ -17,6 +17,8 @@ import com.arashsajjadi.vocabsprig.learning.SenseIntroduced
 import com.arashsajjadi.vocabsprig.learning.SenseReducer
 import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.Skill
+import com.arashsajjadi.vocabsprig.learning.AnswerResult
+import com.arashsajjadi.vocabsprig.learning.SENTENCE_CHECK
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.learning.StudyInterval
 import java.time.ZoneId
@@ -62,6 +64,8 @@ class History(
     val intervals: List<Pair<Long, Long>>,
     /** Open writing and speaking tasks, which are never scored. */
     val productions: List<ProductionRecorded>,
+    /** Each time a word was used correctly in the learner's own checked sentence, with when; never scored. */
+    val ownSentences: List<Pair<String, Long>>,
     val firstEventAtMs: Long?,
     /** Installations that contributed events. */
     val origins: Set<String>,
@@ -110,6 +114,7 @@ class History(
             val tries = mutableListOf<Try>()
             val plans = HashMap<Long, Set<String>>()
             val productions = mutableListOf<ProductionRecorded>()
+            val ownSentences = mutableListOf<Pair<String, Long>>()
             var first: Long? = null
 
             for (event in ordered) {
@@ -138,12 +143,17 @@ class History(
                                 purpose = event.purpose,
                                 channel = event.channel,
                                 skill = event.skill,
-                                correct = event.result == com.arashsajjadi.vocabsprig.learning.AnswerResult.CORRECT,
+                                correct = event.result == AnswerResult.CORRECT,
                                 gapMs = senseId?.let { lastContact[it] }?.let { (at - it).coerceAtLeast(0) },
                                 afterInstruction = before?.instructedAtMs != null,
                                 afterAcquisition = before?.acquiredAtMs != null,
                                 activeMs = event.activeMs,
                             )
+                        }
+                        if (trusted && senseId != null && event.exercise == SENTENCE_CHECK && event.result == AnswerResult.CORRECT &&
+                            invalidated.none { it.questionId == event.questionId && it.revision == event.questionRevision }
+                        ) {
+                            ownSentences += senseId to at
                         }
                         if (senseId != null && event.result.isScored) lastContact[senseId] = at
                     }
@@ -184,6 +194,7 @@ class History(
                     ordered.filterIsInstance<StudyInterval>().map { it.startUtcMs to it.endUtcMs },
                 ),
                 productions = productions,
+                ownSentences = ownSentences,
                 firstEventAtMs = first,
                 origins = ordered.mapTo(mutableSetOf()) { it.originId },
             )

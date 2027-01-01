@@ -64,6 +64,7 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
     if (words.untested > 0) ValueRow("In your goal, not checked yet", ReportText.number(words.untested))
     if (words.retainedDue > 0) ValueRow("Retained, review due now", ReportText.number(words.retainedDue))
     ValueRow("Recalled at least once", ReportText.number(words.productiveUse))
+    if (words.ownSentences > 0) ValueRow("Used correctly in your own sentence", ReportText.number(words.ownSentences))
     ValueRow("Recognised at least once", ReportText.number(words.receptiveUse))
 
     SectionTitle("Delayed recall")

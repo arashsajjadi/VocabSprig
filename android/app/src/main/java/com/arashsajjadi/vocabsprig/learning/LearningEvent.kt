@@ -158,6 +158,9 @@ data class AnswerRecorded(
         get() = independent && !hintUsed && attemptIndex == 1 && result.isScored && purpose != Purpose.PRACTICE
 }
 
+/** The exercise name of an answer that judged a learner's own sentence. */
+const val SENTENCE_CHECK = "sentence_check"
+
 @Serializable
 @SerialName("sense_introduced")
 data class SenseIntroduced(

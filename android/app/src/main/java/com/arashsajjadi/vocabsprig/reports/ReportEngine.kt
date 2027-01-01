@@ -61,7 +61,8 @@ object ReportEngine {
             historyStartDay = history.firstEventAtMs?.let { StudyDay.of(it, zone) },
             window = window,
             movement = movement,
-            words = words(history, context, view, retainedEnd, checks.filter { it.atMs < windowEnd }, due),
+            words = words(history, context, view, retainedEnd, checks.filter { it.atMs < windowEnd }, due)
+                .copy(ownSentences = history.ownSentences.filter { view.has(it.first) && it.second < windowEnd }.distinctBy { it.first }.size),
             recall = recall,
             recognition = recognition,
             headline = delays(headlineChecks).week,
