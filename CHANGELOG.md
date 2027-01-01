@@ -9,12 +9,17 @@ Not in any download yet.
 - **Find my starting point** is always in Learn, even with a lesson paused, and never ends that lesson
   without asking. Each question gives a meaning and four single words of a similar kind, from a set that
   lessons don't use. The result shows at the end. "I don't know", Skip and "I guessed this one" are kept
-  apart, and skipping or stopping early suggests nothing. The check changes only where new words start.
+  apart, and skipping or stopping early suggests nothing. The check changes only which new words come first.
 - A word you said you know, and then recalled with its first letter shown, is asked once more without it on
   a later day before it is left out.
 - Settings calls sentence feedback **AI sentence checker** and shows whether it is ready. Sentence practice
   always has a way to set it up, change it or manage it, and says why a model size isn't available. A phone
-  that can't run any size is no longer invited to set one up.
+  that can't run any size is no longer invited to set one up. While a model downloads, both say so.
+- An explanation that says a word was used instead of itself is not shown; the corrected sentence still is.
+- The result of the starting-point check says how many answers a suggestion needs, and that missed words
+  which suit your goal are taught first.
+- Plainer wording for the daily estimate, empty library filters, the progress page before any answer, memory
+  against storage, a running download and "Hide this answer".
 - Starting a download with no connection says you're offline and that it may use mobile data once connected.
 - Progress counts recall, choosing among words and recall with first letters separately, says when there are
   not enough answers yet, and no longer offers the starting-point check as if it measured what you kept.
