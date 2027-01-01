@@ -83,9 +83,8 @@ fun TodayScreen(
             PrimaryButton("Set a goal", onEditGoal)
             return@ScreenColumn
         }
-        today.name?.let {
-            Text("Hello, $it", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-        }
+        val greeting = today.name?.let { "Hello, $it" } ?: "Hello"
+        Text(greeting, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         Secondary(goalLine(today.goalTitle, goal, today.today))
         if (!today.beginner) Progress(today, goal, onEditGoal)
 
