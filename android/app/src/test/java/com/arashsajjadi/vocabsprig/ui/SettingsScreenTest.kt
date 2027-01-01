@@ -1,5 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui
 
+import android.Manifest
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
@@ -45,6 +46,7 @@ class SettingsScreenTest {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         runBlocking { graph.settings.update { Settings() } }
         addOfflineVoice()
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun settle(what: String, condition: () -> Boolean) = compose.waitUntil(what, 30_000) {
@@ -93,6 +95,11 @@ class SettingsScreenTest {
         settle("autoplay is off") { !settings().autoPlayAudio }
         click("Keep checked sentences", isToggleable())
         settle("sentences are not kept") { !settings().tutorHistory }
+
+        click("Remind me when study is waiting", isToggleable())
+        settle("reminders are on") { settings().remindersEnabled }
+        click("One a day", isSelectable())
+        settle("one reminder a day is kept") { settings().remindersPerDay == 1 }
 
         click("English (Canada) · ca-test", isSelectable())
         settle("the voice is chosen") { settings().voiceName == "en-ca-test" }
