@@ -39,6 +39,8 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     private val actions = Mutex()
     private var shownAt = SystemClock.elapsedRealtime()
     private var shownKey: String? = null
+    /** When the app left the screen, so that time away is not counted as time on the item. */
+    private var awayAt: Long? = null
 
     // Foreground study time: segments end on leaving the screen or after 90 s without interaction.
     val studyTime = studyTimer(graph)
@@ -74,6 +76,7 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
         if (key == shownKey) return
         shownKey = key
         shownAt = SystemClock.elapsedRealtime()
+        if (awayAt != null) awayAt = shownAt
         if (!graph.settings.current().autoPlayAudio) return
         when (item) {
             is ItemView.Question -> if (item.feedback == null) item.exercise.payload.audio?.let { speak(it, word = item.sense) }
@@ -128,9 +131,14 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
 
     fun interaction() = studyTime.touch()
 
-    fun onForeground() = interaction()
+    fun onForeground() {
+        awayAt?.let { shownAt += SystemClock.elapsedRealtime() - it }
+        awayAt = null
+        interaction()
+    }
 
     fun onBackground() {
+        if (awayAt == null) awayAt = SystemClock.elapsedRealtime()
         graph.speaker.stop()
         studyTime.pause()
     }
