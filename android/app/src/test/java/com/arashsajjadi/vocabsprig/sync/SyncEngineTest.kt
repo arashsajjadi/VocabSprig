@@ -14,6 +14,10 @@ import com.arashsajjadi.vocabsprig.learning.PersonalEntrySaved
 import com.arashsajjadi.vocabsprig.sync.merge.Erasures
 import com.arashsajjadi.vocabsprig.sync.merge.Holdings
 import com.arashsajjadi.vocabsprig.sync.merge.MergeRules
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -251,6 +255,34 @@ class SyncEngineTest {
         assertEquals(1, reply.added)
         assertEquals(9, tablet.engine.holdings().contiguous(origin))
         assertConverged(phone, tablet)
+    }
+
+    @Test
+    fun answersGivenWhileAnExchangeIsMergedAreKept() = runBlocking {
+        val (phone, tablet) = pair()
+        words(1..40).forEach { phone.answer(it) }
+        val staged = tablet.open(phone.file())
+        tablet.clock.now = maxOf(tablet.clock.now, staged.manifest.createdAt) + 60_000
+        val here = words(41..50)
+        val during = mutableListOf<Job>()
+        tablet.store.merge(staged.events, join = {
+            // The merge holds the write lock now, so these arrive while it is running.
+            here.forEach { during += launch(Dispatchers.Default) { tablet.answer(it) } }
+            Thread.sleep(200)
+            assertTrue("an answer did not wait for the merge", during.none { it.isCompleted })
+            Join.Same
+        })
+        during.joinAll()
+
+        val answered = tablet.store.events().filterIsInstance<AnswerRecorded>().map { it.senseId }
+        assertEquals((words(1..40) + here).sorted(), answered.sorted())
+        suspend fun projection() = tablet.store.allSenseStates() to tablet.db.dao().allMemory().toSet()
+        val live = projection()
+        val replayed = tablet.canonical() // Rebuilds from the events first.
+        assertEquals("the live projection differs from a replay", live, projection())
+        phone.receive(tablet.file())
+        val other = phone.canonical()
+        for ((key, value) in replayed) assertEquals(key, value, other[key])
     }
 
     @Test
