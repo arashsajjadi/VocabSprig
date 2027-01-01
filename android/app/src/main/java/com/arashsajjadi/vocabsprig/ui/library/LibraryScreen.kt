@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -235,7 +237,11 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                     )
                     if (scoped.isNotEmpty()) {
                         item {
-                            FilterChip(true, { collection = null; profile = null }, { Text("In ${scoped.joinToString()}  ✕") })
+                            val scope = scoped.joinToString()
+                            FilterChip(
+                                true, { collection = null; profile = null }, { Text("In $scope  ✕") },
+                                Modifier.semantics { contentDescription = "Showing words in $scope only. Show all words" },
+                            )
                         }
                     }
                     data.profiles.firstOrNull { it.first.id == profile }?.first?.let { chosen ->

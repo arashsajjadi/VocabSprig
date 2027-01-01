@@ -107,7 +107,9 @@ fun SessionScreen(
                     },
                     expandedHeight = if (short) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                     actions = {
-                        IconButton(onClick = { confirmStop = true }) { Icon(Icons.Default.Close, "Stop for today") }
+                        IconButton(onClick = { confirmStop = true }) {
+                            Icon(Icons.Default.Close, if (view?.kind == "placement") "Stop the check" else "Stop for today")
+                        }
                     },
                 )
                 if (view != null && view.total > 0) {

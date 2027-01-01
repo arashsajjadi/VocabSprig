@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
@@ -83,7 +86,7 @@ fun StudyCard(
                 SecondaryButton(
                     if (item.saved) "Saved ✓" else "Save",
                     onClick = { model.save(sense.id, !item.saved) },
-                    modifier = half,
+                    modifier = half.semantics { toggleableState = ToggleableState(item.saved) },
                 )
                 val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 2 || sense.usageNote != null ||
                     detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
