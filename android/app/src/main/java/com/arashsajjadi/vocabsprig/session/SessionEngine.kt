@@ -467,10 +467,12 @@ class SessionEngine(
                 }
             }
         }
+        // Sound pairs train the ear before the learner speaks, and need no learned words.
+        if (practice == Practice.OneSkill(Skill.PRONUNCIATION) && canSpeak) {
+            return soundPairs(reason, input.seed) + PracticePlan.order(steps)
+        }
         if (steps.isEmpty() || practice !is Practice.OneSkill) return PracticePlan.order(steps)
         return when (practice.skill) {
-            // Sound pairs train the ear before the learner speaks.
-            Skill.PRONUNCIATION -> if (canSpeak) soundPairs(reason, input.seed) + steps else steps
             // A talk or announcement with some of the same words, summarised at the end.
             Skill.LISTENING -> steps + listOfNotNull(summary(reason, steps.mapNotNullTo(mutableSetOf()) { it.senseId }))
             else -> steps

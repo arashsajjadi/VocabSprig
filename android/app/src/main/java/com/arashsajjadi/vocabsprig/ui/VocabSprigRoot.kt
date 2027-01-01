@@ -55,6 +55,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.diagnostics.Diagnostics
@@ -412,7 +413,12 @@ fun VocabSprigRoot(graph: AppGraph) {
                         ModelScreen(graph, onTryIt = { nav.navigate(SentenceRoute()) })
                     }
                     composable<SpeechPacksRoute> { SpeechPacksScreen(graph) }
-                    composable<PronunciationRoute> { PronunciationScreen(graph, it.toRoute<PronunciationRoute>().senseId) }
+                    composable<PronunciationRoute> {
+                        PronunciationScreen(
+                            graph, it.toRoute<PronunciationRoute>().senseId,
+                            onSounds = { startSession(SessionRequest(practice = Practice.OneSkill(Skill.PRONUNCIATION))) },
+                        )
+                    }
                     composable<SessionEndRoute> {
                         SessionEndScreen(
                             graph, it.toRoute<SessionEndRoute>().sessionId,

@@ -524,6 +524,14 @@ class GoldenLessonTest {
     }
 
     @Test
+    fun soundPairsNeedNoLearnedWords() = runBlocking {
+        goal()
+        val engine = engine()
+        val session = engine.start(SessionRequest(practice = Practice.OneSkill(Skill.PRONUNCIATION))) as StartResult.Started
+        assertEquals(List(3) { "EXERCISE:E20" }, play(engine, session.sessionId))
+    }
+
+    @Test
     fun skillPracticeReachesSpeakingSummaryAndParaphraseTasks() = runBlocking {
         goal()
         val engine = engine()

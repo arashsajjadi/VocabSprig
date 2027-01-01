@@ -25,6 +25,7 @@ import com.arashsajjadi.vocabsprig.speech.PackKind
 import com.arashsajjadi.vocabsprig.speech.stressCue
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
+import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
@@ -39,13 +40,16 @@ private class Loaded(val detail: SenseDetail?)
 
 /**
  * U14: hear a word or a sentence, say it, and compare the two by ear. Without [senseId], words worth saying are
- * offered one after another: those learned that were hardest to say, then starter words.
+ * offered one after another: those learned that were hardest to say, then starter words, and [onSounds] leads
+ * on to sound pairs, repeating and shadowing.
  */
 @Composable
-fun PronunciationScreen(graph: AppGraph, senseId: String?) {
+fun PronunciationScreen(graph: AppGraph, senseId: String?, onSounds: () -> Unit = {}) {
     val words by produceState<List<String>?>(null, senseId) {
         value = senseId?.let(::listOf) ?: wordsToSay(graph)
     }
+    // Another open session would be resumed instead, so the way on is hidden until it is finished.
+    val free by produceState(false) { value = graph.sessions.openSession() == null }
     var index by rememberSaveable(senseId) { mutableStateOf(0) }
     val word = words?.let { if (it.isEmpty()) null else it[index % it.size] }
     val loaded by produceState<Loaded?>(null, word) { word?.let { value = Loaded(graph.content.detail(it)) } }
@@ -79,7 +83,10 @@ fun PronunciationScreen(graph: AppGraph, senseId: String?) {
             }
         }
         val target = if (sentence && example != null) example else sense.lemma
-        if (sentence && example != null) Panel { Text(example, style = MaterialTheme.typography.bodyLarge) }
+        if (sentence && example != null) {
+            Panel { Text(example, style = MaterialTheme.typography.bodyLarge) }
+            Secondary("To shadow it, press Listen and speak along, a moment behind the voice.")
+        }
         if (speak != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 SecondaryButton("Listen", { speak(target, sense) }, Modifier.weight(1f))
@@ -93,7 +100,10 @@ fun PronunciationScreen(graph: AppGraph, senseId: String?) {
             onActive = studyTime::touch,
         )
         Secondary("There is no automatic score. Compare by ear: the stress first, then the sounds.")
-        if (senseId == null && (words?.size ?: 0) > 1) LinkButton("Another word", { index++ })
+        if (senseId == null) {
+            if ((words?.size ?: 0) > 1) LinkButton("Another word", { index++ })
+            if (speak != null && free) NavRow("Sound pairs and shadowing", onSounds, detail = "Tell close sounds apart, then speak along.")
+        }
     }
 }
 
