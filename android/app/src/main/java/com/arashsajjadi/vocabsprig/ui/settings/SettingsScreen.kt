@@ -107,7 +107,7 @@ fun SettingsScreen(
         NavRow("Checker model", onTutorModel, "Add, test or remove the optional on-device model")
         SwitchRow(
             "Keep checked sentences", settings.tutorHistory, { on -> update { it.copy(tutorHistory = on) } },
-            detail = "Off: your sentences and feedback are forgotten when you leave.",
+            detail = "When off, your sentences and feedback are forgotten when you leave.",
         )
 
         SectionTitle("Your day")

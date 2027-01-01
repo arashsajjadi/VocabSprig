@@ -75,7 +75,7 @@ fun ReminderOptIn(graph: AppGraph) {
                 context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             if (needsPermission) permission.launch(Manifest.permission.POST_NOTIFICATIONS) else set(on)
         },
-        detail = "Off until you turn it on. At most two a day, never in quiet hours.",
+        detail = "At most two a day, never in quiet hours.",
     )
     val blocked = settings.remindersEnabled && canPost == false
     if (blocked || (denied && !settings.remindersEnabled)) {
