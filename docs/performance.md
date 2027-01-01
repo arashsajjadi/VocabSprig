@@ -4,6 +4,20 @@ Every figure here comes from **Android emulators on a desktop host** (x86_64, 6 
 stated), not from a phone. Treat them as relative figures and upper bounds for obvious problems, not as phone
 performance. No physical Android device has been measured yet. Protocols: [benchmarks.md](benchmarks.md).
 
+## 0.1.0-alpha.2 against alpha.1
+
+Release builds with the debug signing key on the same API 36 emulator (16 KB pages, 6 virtual CPUs, 6 GB),
+cold start to the first frame, median (max).
+
+| | alpha.1 | alpha.2 |
+|---|---:|---:|
+| Right after installing, before Android compiles the app (10 starts) | 215 ms (234) | 315 ms (340) |
+| Compiled from the baseline profile (15 starts) | 216 ms (237) | 217 ms (234) |
+| Universal APK | 149.7 MB | 150.1 MB |
+
+The slower first starts disappear once Android compiles the app, which it does on its own when idle. The
+baseline profile has not been regenerated for the new screens.
+
 ## Cold start and scrolling
 
 Release code (R8) with the debug signing key, API 35 emulator, `android/benchmark`.
@@ -27,12 +41,12 @@ captured system trace was empty ("no such table: slice").
 
 | Operation | Median | P95 | Budget (p95) |
 |---|---|---|---|
-| Search as you type (304 queries) | 1.5 ms | 6.1 ms | < 150 ms |
-| Grade an answer and record it (233 answers) | 1.4 ms | 6.2 ms | < 100 ms |
+| Search as you type (1,207 queries) | 1.5 ms | 3.8 ms | < 150 ms |
+| Grade an answer and record it (224 answers) | 1.1 ms | 1.6 ms | < 100 ms |
 
 | Operation | Time |
 |---|---|
-| Replay a history of 30,297 events (what a merge does) | 1.5 s |
+| Replay a history of 30,322 events (what a merge does) | 2.0 s |
 | Append 30,000 answers one batch (a test-only bulk path; source imports are far smaller) | 20.6 s |
 
 Memory (PSS) with the catalogue open: 241 MB, debug build.
@@ -46,15 +60,17 @@ graphics processor: creating the engine on one failed, and the app's device test
 | | E2B | E4B |
 |---|---:|---:|
 | Model file | 2.5 GB | 3.5 GB |
-| Import and verify | 4.9 s | 6.9 s |
+| Verify an installed file | 4.9 s | 6.9 s |
 | Load, first time (again, with the runtime's cache) | 1.8 s (0.2 s) | 2.1 s (0.3 s) |
 | Median check in the device test | 6.8 s | 16 to 18 s |
 | First words in the device test | 3.4 s | 10.3 s |
 | Correct sentence in practice | 7 s | 16 to 17 s |
 | Sentence that gets a correction or no verdict | 7 to 16 s | 35 to 45 s |
-| Follow-up question (first words) | 2.8 s (1.7 s) | 8.0 s (5.8 s) |
 | Memory with the model loaded (PSS) | 1.6 GB | 3.1 GB |
 | Memory after release (PSS) | 286 MB | 320 MB |
+
+These timings come from 0.1.0-alpha.1. A run of the same test with E2B for alpha.2 (6 GB of memory) checked
+sentences in 6.7 to 7.5 s, used 1.6 GB with the model loaded and 314 MB after releasing it.
 
 A sentence without the practised word is answered at once, without the model. E4B asks the model a second time
 before showing a correction, which makes those checks slower. Speculative decoding made E2B 5% faster, less than
@@ -100,7 +116,7 @@ checking.
 
 ## Size
 
-The universal release APK (unsigned) is 150 MB: native libraries for three processor types (x86_64 59 MB,
+The universal release APK is 150 MB: native libraries for three processor types (x86_64 59 MB,
 arm64-v8a 50 MB, armeabi-v7a 18 MB), the content catalogue (17 MB compressed, 94 MB unpacked) and about 4 MB of
 code and resources. The app bundle is 80 MB; Play delivers one processor type from it, about 72 MB for arm64.
 Sentence-checker models and speech packs are separate, optional downloads.
