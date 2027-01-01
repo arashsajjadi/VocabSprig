@@ -199,6 +199,7 @@ class ProgressScreenTest {
         }
         await("By topic")
         listOf("Delayed recall", "Study time", "By skill", "Goal outlook").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onNodeWithText("New words retained per active hour").assertExists()
         compose.onNodeWithText("Environment").assertExists()
         compose.onNodeWithText("3 retained of", substring = true).assertDoesNotExist()
         compose.onNodeWithText("0 retained of 3 introduced", substring = true).assertExists()
