@@ -1,5 +1,9 @@
 package com.arashsajjadi.vocabsprig.sync.erase
 
+import android.app.Application
+import android.content.pm.ApplicationInfo
+import androidx.test.core.app.ApplicationProvider
+import com.arashsajjadi.vocabsprig.R
 import com.arashsajjadi.vocabsprig.data.learner.ConversationEntity
 import com.arashsajjadi.vocabsprig.data.learner.FlagEntity
 import com.arashsajjadi.vocabsprig.data.learner.Join
@@ -17,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.xmlpull.v1.XmlPullParser
 
 @RunWith(RobolectricTestRunner::class)
 class DataControlsTest {
@@ -43,6 +48,29 @@ class DataControlsTest {
         device.db.dao().saveConversation(ConversationEntity("chat", null, "Tutor", 1, 2))
         device.db.dao().saveMessage(MessageEntity("m1", "chat", "tutor", "reply", 1, null, null, true, false))
         device.db.dao().insertFlag(FlagEntity("f1", "ai_response", "m1", 1, "other", "a note", 1))
+    }
+
+    /** Learner data stays on the device: no cloud backup and nothing in device-to-device transfer. */
+    @Test
+    fun androidNeverBacksUpOrTransfersTheData() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        assertEquals(0, app.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
+        val rules = app.resources.getXml(R.xml.data_extraction_rules)
+        var section = ""
+        val excluded = mutableMapOf<String, MutableSet<String>>()
+        var event = rules.next()
+        while (event != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.START_TAG) {
+                if (rules.name == "exclude") {
+                    excluded.getOrPut(section) { mutableSetOf() } += rules.getAttributeValue(null, "domain")
+                } else if (rules.name != "data-extraction-rules") {
+                    section = rules.name
+                }
+            }
+            event = rules.next()
+        }
+        val everything = setOf("root", "file", "database", "sharedpref", "external")
+        assertEquals(mapOf("cloud-backup" to everything, "device-transfer" to everything), excluded)
     }
 
     @Test
