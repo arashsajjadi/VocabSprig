@@ -306,6 +306,27 @@ class ReportEngineTest {
     }
 
     @Test
+    fun aPlanPastItsDateIsSummedUpFromWhatHappenedSinceItStarted() {
+        retain("before", 1) // Retained before the plan began.
+        retain("a", 20)
+        retain("b", 21)
+        val known = EventLog(origin = "device-k", zone = zone.id).also { prepared += it }
+        known.answer("k", known.at(20, 9), purpose = Purpose.DIAGNOSTIC)
+        val goal = GoalSpec(
+            "g", 1, "general", GoalMetric.RETAINED, 10, 30, 127,
+            startDay = StudyDay.of(log.at(15), zone), deadlineDay = StudyDay.of(log.at(40), zone),
+        )
+        assertNull(report(context(40, goal)).planEnd)
+
+        val end = report(context(41, goal)).planEnd!!
+        assertEquals(2, end.newDurable)
+        assertEquals(2, end.netSinceStart)
+        assertEquals(1, end.previouslyKnown)
+        assertEquals(0, end.unresolved)
+        assertEquals(report(context(41, goal)).due.size, end.dueNow)
+    }
+
+    @Test
     fun theReplayAgreesWithTheProjectionThatSchedulesReviews() {
         val regina = EventLog(origin = "phone", zone = "America/Regina")
         regina.answer("a", regina.at(1, 9), correct = false, purpose = Purpose.DIAGNOSTIC)
