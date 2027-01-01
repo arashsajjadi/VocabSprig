@@ -102,9 +102,12 @@ class ModelStore(
     /** Storage free for model files, which is not memory. */
     fun freeSpace(): Long = freeBytes()
 
-    /** The most accurate model suggested for this much memory; the smallest when none is. */
+    /**
+     * The most accurate model suggested for this much memory, else the smallest. A high-end model, not yet run on
+     * a physical phone, is offered but never suggested.
+     */
     fun recommended(totalMemoryMb: Long): ModelSpec =
-        catalog.models.firstOrNull { totalMemoryMb <= 0 || totalMemoryMb >= it.recommendedRamMb }
+        catalog.models.firstOrNull { !it.highEnd && (totalMemoryMb <= 0 || totalMemoryMb >= it.recommendedRamMb) }
             ?: catalog.models.minBy { it.bytes }
 
     fun installed(): List<InstalledModel> = catalog.models.mapNotNull { spec ->

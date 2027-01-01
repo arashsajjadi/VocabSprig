@@ -298,6 +298,7 @@ private fun suits(spec: ModelSpec, totalMemoryMb: Long): String = when {
     totalMemoryMb in 1 until spec.recommendedRamMb ->
         "This phone's memory may be too little for it" +
             if (spec.highEnd) ", so it is used only if it passes a test here." else "."
+    spec.highEnd -> "Not yet tried on a physical phone, so it is used only if it passes a test here."
     else -> "Suits this phone's memory."
 }
 

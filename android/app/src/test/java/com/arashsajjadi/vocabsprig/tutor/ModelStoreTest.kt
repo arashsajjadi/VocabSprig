@@ -140,7 +140,8 @@ class ModelStoreTest {
 
         memory = 15_200L
         assertTrue(install(store, big) is InstallResult.Installed)
-        assertEquals("big", store.recommended(memory).id)
+        // Offered, but not suggested until it has run on physical phones.
+        assertEquals("fake", store.recommended(memory).id)
         assertEquals(setOf("$sha.litertlm", "${small.sha256}.litertlm"), leftovers().toSet())
     }
 }
