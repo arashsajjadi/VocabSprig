@@ -166,7 +166,7 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
             if (senseId == null) LinkButton("Another word", model::next)
             Earlier(ui.earlier, onDelete = model::forget)
             SwitchRow(
-                "Keep checked sentences", ui.history, model::keepHistory,
+                "Keep my sentences", ui.history, model::keepHistory,
                 detail = "When off, new ones are forgotten when you leave. " +
                     "Delete saved ones under Settings, About, Delete data.",
             )

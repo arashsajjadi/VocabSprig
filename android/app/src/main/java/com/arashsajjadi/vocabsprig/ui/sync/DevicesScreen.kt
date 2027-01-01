@@ -81,7 +81,7 @@ fun DevicesScreen(graph: AppGraph, onNearby: () -> Unit, onImport: () -> Unit) {
 
         SectionTitle("Back up")
         Secondary("Your history, your own words and settings, encrypted with your recovery key.")
-        SwitchRow("Include checked sentences", includeChats, { includeChats = it })
+        SwitchRow("Include practice sentences", includeChats, { includeChats = it })
         ExportControls(
             graph, TransferKind.BACKUP, suggestedTitle = "VocabSprig backup ${LocalDate.now()}",
             shareLabel = "Share backup",
@@ -267,7 +267,7 @@ private fun RemoveDialog(peer: PeerOverview, onDismiss: () -> Unit, onRemove: (n
 private fun ShareProgress(graph: AppGraph, onMessage: (String) -> Unit) {
     var includeChats by rememberSaveable { mutableStateOf(false) }
     Panel {
-        SwitchRow("Include checked sentences", includeChats, { includeChats = it })
+        SwitchRow("Include practice sentences", includeChats, { includeChats = it })
         ExportControls(
             graph, TransferKind.SYNC, suggestedTitle = "VocabSprig progress", shareLabel = "Share",
             write = { output ->

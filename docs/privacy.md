@@ -50,7 +50,7 @@ data is sent. Every file is checked against a pinned checksum before it is used,
   only your devices have. When two devices connect, they first exchange their names, random identifiers and
   record counts; learning records are sent only after that, and a new device only after you have compared and
   confirmed the numbers on both screens. See [SYNC.md](SYNC.md).
-- **Backups:** a file you save yourself; checked sentences are included only if you choose.
+- **Backups:** a file you save yourself; sentences you wrote in practice are included only if you choose.
 - **Links:** About opens web pages in your browser only when you tap them.
 
 ## Contact

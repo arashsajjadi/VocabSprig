@@ -120,7 +120,7 @@ private fun ReviewSync(preview: ImportPreview, onImport: (combine: Boolean) -> U
         ValueRow("Records", preview.events.toString())
         ValueRow("New here", preview.newEvents.toString())
         ValueRow("New words", preview.newWords.toString())
-        if (preview.conversations > 0) ValueRow("Words with checked sentences", preview.conversations.toString())
+        if (preview.conversations > 0) ValueRow("Words with practice sentences", preview.conversations.toString())
     }
     if (preview.ownFile) Secondary("This device made this file.")
     if (preview.newEvents == 0 && preview.relation != Relation.SEPARATE) {
@@ -204,7 +204,7 @@ private fun ReviewBackup(preview: BackupPreview, onRestore: (keepDeletions: Bool
         ValueRow("Words", preview.words.toString())
         ValueRow("Records", preview.events.toString())
         preview.lastEventAt?.let { ValueRow("Latest study", dateTime(it)) }
-        ValueRow("Words with checked sentences", preview.conversations?.toString() ?: "Not included")
+        ValueRow("Words with practice sentences", preview.conversations?.toString() ?: "Not included")
     }
     if (preview.localEvents > 0) Secondary("Restoring replaces this device's learning data with the backup.")
     if (preview.differentHistory) Secondary("This backup is from a different history than the one on this device.")

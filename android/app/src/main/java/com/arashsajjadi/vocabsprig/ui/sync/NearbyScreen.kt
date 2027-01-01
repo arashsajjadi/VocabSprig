@@ -87,7 +87,7 @@ fun NearbyScreen(graph: AppGraph, onDone: () -> Unit) {
                         "Turn on Bluetooth", { enable.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
                     )
                     else -> {
-                        SwitchRow("Include checked sentences", state.includeConversations, model::includeConversations)
+                        SwitchRow("Include practice sentences", state.includeConversations, model::includeConversations)
                         PrimaryButton("Wait for the other device", model::listen)
                         SectionTitle("Or choose a paired device")
                         if (state.devices.isEmpty()) Secondary("No paired devices yet.")

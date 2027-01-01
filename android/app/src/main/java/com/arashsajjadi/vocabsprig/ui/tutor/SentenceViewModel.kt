@@ -137,7 +137,7 @@ class SentenceViewModel(private val graph: AppGraph, private val senseId: String
         }
     }
 
-    /** Whether checked sentences are kept on this phone. */
+    /** Whether practice sentences are kept on this phone. */
     fun keepHistory(on: Boolean) {
         _ui.update { it.copy(history = on) }
         viewModelScope.launch { graph.settings.update { it.copy(tutorHistory = on) } }
