@@ -215,7 +215,7 @@ private suspend fun load(graph: AppGraph): TodayData {
     return TodayData(
         name = dao.learner()?.displayName,
         goal = goal,
-        goalTitle = goal?.let { graph.content.profile(it.profileId)?.title }.orEmpty(),
+        goalTitle = goal?.let { it.examName.ifBlank { null } ?: graph.content.profile(it.profileId)?.title }.orEmpty(),
         open = open?.let { OpenWork(it.id, it.title, it.kind == "placement") },
         due = due,
         retained = states.values.count { it.lifecycle == Lifecycle.RETAINED },

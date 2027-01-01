@@ -44,6 +44,7 @@ import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.learning.TaskTag
 import com.arashsajjadi.vocabsprig.learning.TierProbe
 import com.arashsajjadi.vocabsprig.learning.TopicAnswer
 import com.arashsajjadi.vocabsprig.learning.TopicStat
@@ -379,10 +380,10 @@ class SessionEngine(
             .mapNotNull { exercise -> exercise.channel?.let { it to exercise.id } }
             .toMap()
 
-    /** The items written for one exam task, in order. Without a voice, audio-only items are left out. */
-    private suspend fun examSteps(practice: Practice.ExamTask): List<PlannedStep> {
+    /** Written exam practice as it is. Without a voice, audio-only items are left out. */
+    private suspend fun examSteps(items: List<Exercise>): List<PlannedStep> {
         val canSpeak = capabilities().canSpeak
-        return content.examTasks(practice.profileId)[practice.task].orEmpty()
+        return items
             .filter { canSpeak || it.type !in AUDIO_REQUIRED }
             .take(EXAM_ITEMS)
             .map { exercise ->
@@ -392,13 +393,20 @@ class SessionEngine(
             }
     }
 
+    /** A custom goal draws on every exam, so each day brings a different mix. */
+    private suspend fun taggedSteps(tag: TaskTag): List<PlannedStep> {
+        val items = content.taggedItems(listOf(tag))[tag].orEmpty()
+        return examSteps(items.shuffled(kotlin.random.Random(store.today())))
+    }
+
     private suspend fun practiceSteps(input: PlanInput, practice: Practice): List<PlannedStep> {
         val canSpeak = capabilities().canSpeak
         val reason = when (practice) {
             Practice.Difficult -> Reason.PRACTISE_DIFFICULT
             is Practice.OneSkill -> Reason.PRACTISE_SKILL
             is Practice.Words -> Reason.PRACTISE_CHOSEN
-            is Practice.ExamTask -> return examSteps(practice)
+            is Practice.ExamTask -> return examSteps(content.examTasks(practice.profileId)[practice.task].orEmpty())
+            is Practice.Tagged -> return taggedSteps(practice.tag)
         }
         val steps = mutableListOf<PlannedStep>()
         var taken = 0
@@ -1189,6 +1197,7 @@ class SessionEngine(
         Practice.Difficult -> "Difficult words"
         is Practice.Words -> "Extra practice"
         is Practice.ExamTask -> practice.task
+        is Practice.Tagged -> "${practice.tag.title} practice"
         is Practice.OneSkill -> when (practice.skill) {
             Skill.LISTENING -> "Listening practice"
             Skill.SPELLING -> "Spelling practice"

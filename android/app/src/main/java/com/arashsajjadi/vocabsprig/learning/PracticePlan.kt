@@ -18,6 +18,9 @@ sealed interface Practice {
 
     /** The practice written for one task of an exam profile. */
     data class ExamTask(val profileId: String, val task: String) : Practice
+
+    /** Exam practice of one kind, from every profile, for a custom goal. */
+    data class Tagged(val tag: TaskTag) : Practice
 }
 
 object PracticePlan {
@@ -63,7 +66,7 @@ object PracticePlan {
                 practice.senses.sorted().map { known[it] ?: SenseState(it) }
             }
             // Exam practice uses its own items, not words.
-            is Practice.ExamTask -> emptyList()
+            is Practice.ExamTask, is Practice.Tagged -> emptyList()
         }
     }
 

@@ -144,6 +144,8 @@ fun VocabSprigRoot(graph: AppGraph) {
     val scope = rememberCoroutineScope()
     var profile by rememberSaveable { mutableStateOf<String?>(null) }
     var dialect by rememberSaveable { mutableStateOf<String?>(null) }
+    var examName by rememberSaveable { mutableStateOf<String?>(null) }
+    var taskTags by rememberSaveable { mutableStateOf<List<String>?>(null) }
 
     fun message(text: String) {
         scope.launch { snackbar.showSnackbar(text) }
@@ -246,6 +248,8 @@ fun VocabSprigRoot(graph: AppGraph) {
                     composable<GoalRoute> {
                         GoalScreen(
                             graph, profile, onSelect = { profile = it }, dialect, onDialect = { dialect = it },
+                            examName, onExamName = { examName = it },
+                            taskTags, onTaskTags = { taskTags = ArrayList(it) },
                             onContinue = { nav.navigate(PlanRoute) },
                         )
                     }
@@ -255,7 +259,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                         if (current == null) {
                             LoadingState()
                         } else {
-                            PlanScreen(graph, current, dialect, onSaved = {
+                            PlanScreen(graph, current, dialect, examName, taskTags, onSaved = {
                                 scope.launch {
                                     if (graph.settings.current().onboarded) {
                                         nav.popBackStack(TodayRoute, inclusive = false)
@@ -439,6 +443,8 @@ fun VocabSprigRoot(graph: AppGraph) {
                                 scope.launch {
                                     profile = graph.store.activeGoal()?.profileId
                                     dialect = null
+                                    examName = null
+                                    taskTags = null
                                     nav.navigate(GoalRoute)
                                 }
                             },

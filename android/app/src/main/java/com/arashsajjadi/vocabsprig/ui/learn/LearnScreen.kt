@@ -11,9 +11,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.content.CollectionEntity
 import com.arashsajjadi.vocabsprig.data.content.TopicEntity
+import com.arashsajjadi.vocabsprig.learning.CUSTOM_PROFILE
 import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.learning.TaskTag
 import com.arashsajjadi.vocabsprig.session.LessonPreview
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
@@ -34,9 +36,12 @@ private data class OpenSession(val id: String, val title: String)
 
 private data class ExamPractice(val profileId: String, val title: String, val tasks: Map<String, Int>)
 
+private data class CustomPractice(val title: String, val tags: List<Pair<TaskTag, Int>>)
+
 private data class LearnData(
     val topics: List<TopicEntity>,
     val exam: ExamPractice?,
+    val custom: CustomPractice?,
     val collections: List<CollectionEntity>,
     val open: OpenSession?,
     val next: LessonPreview?,
@@ -124,6 +129,14 @@ fun LearnScreen(
             Secondary("Written for VocabSprig, not official test material. Practice does not count towards progress.")
         }
 
+        learn.custom?.let { custom ->
+            SectionTitle("${custom.title} practice")
+            custom.tags.forEach { (tag, items) ->
+                NavRow(tag.title, { onPractise(Practice.Tagged(tag)) }, detail = "$items practice ${plural(items, "item")}")
+            }
+            Secondary("Written for VocabSprig and not tied to any official exam. Practice does not count towards progress.")
+        }
+
         SectionTitle("Choose a topic")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             learn.topics.forEach { topic ->
@@ -160,13 +173,20 @@ private suspend fun load(graph: AppGraph): LearnData {
     val open = graph.sessions.openSession()
     val states = graph.store.allSenseStates().values
     val today = StudyDay.of(graph.clock.nowMs(), graph.clock.zone())
-    val profile = graph.store.activeGoal()?.profileId?.let { graph.content.profile(it) }
+    val goal = graph.store.activeGoal()
+    val profile = goal?.profileId?.let { graph.content.profile(it) }
     val exam = profile?.let { entity ->
         val tasks = graph.content.examTasks(entity.id).mapValues { it.value.size }
         ExamPractice(entity.id, entity.title, tasks).takeIf { tasks.isNotEmpty() }
     }
+    val tags = goal?.takeIf { it.profileId == CUSTOM_PROFILE }?.taskTags.orEmpty().mapNotNull(TaskTag::fromId)
+    val custom = tags.takeIf { it.isNotEmpty() }?.let {
+        val items = graph.content.taggedItems(it)
+        CustomPractice(goal?.examName?.ifBlank { null } ?: "Your goal", it.map { tag -> tag to items[tag].orEmpty().size })
+    }
     return LearnData(
         exam = exam,
+        custom = custom,
         topics = graph.content.topics().filter { it.id in topicsWithWords },
         collections = graph.content.collections(),
         open = open?.let { OpenSession(it.id, it.title) },

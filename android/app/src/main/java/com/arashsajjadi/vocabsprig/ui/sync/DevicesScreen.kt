@@ -126,7 +126,7 @@ private fun Attention(graph: AppGraph, devices: Devices, act: (suspend () -> Uni
             Secondary("The most recent is in use until you choose. Your history is kept either way.")
             overview.goalChoices.asReversed().forEach { goal ->
                 SecondaryButton(
-                    describe(goal, devices.profileTitles[goal.profileId].orEmpty()),
+                    describe(goal, goal.examName.ifBlank { devices.profileTitles[goal.profileId].orEmpty() }),
                     { act { graph.store.setGoal(goal) } },
                 )
             }

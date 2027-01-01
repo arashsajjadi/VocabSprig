@@ -13,6 +13,7 @@ import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.Material
 import com.arashsajjadi.vocabsprig.learning.SenseCandidate
+import com.arashsajjadi.vocabsprig.learning.TaskTag
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -283,6 +284,16 @@ class ContentRepository(
             dao().profileExercises(profileId).mapNotNull { it.toExercise() }
                 .filter { it.payload.task != null }.groupBy { it.payload.task!! },
         )
+
+    /** Exam practice of every profile, grouped by the kind of task, for a custom goal. */
+    suspend fun taggedItems(tags: Collection<TaskTag>): Map<TaskTag, List<Exercise>> {
+        val wanted = tags.toSet()
+        return dao().allProfileExercises().mapNotNull { entity ->
+            val exercise = entity.toExercise() ?: return@mapNotNull null
+            val tag = TaskTag.of(exercise.type, entity.modality, exercise.payload.skill)
+            tag?.takeIf { it in wanted }?.let { it to exercise }
+        }.groupBy({ it.first }, { it.second })
+    }
 
     private suspend fun <T> inTaskOrder(profileId: String, byTask: Map<String, T>): Map<String, T> {
         val order = dao().profile(profileId)?.tasks?.let(::strings).orEmpty()

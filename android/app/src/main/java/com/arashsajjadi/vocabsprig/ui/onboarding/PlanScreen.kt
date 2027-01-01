@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.IdSource
+import com.arashsajjadi.vocabsprig.learning.CUSTOM_PROFILE
 import com.arashsajjadi.vocabsprig.learning.Feasibility
 import com.arashsajjadi.vocabsprig.learning.GoalCount
 import com.arashsajjadi.vocabsprig.learning.GoalMetric
@@ -73,7 +74,14 @@ private data class PlanData(
 
 /** U03: target, time and source, with an honest feasibility check before anything is promised. */
 @Composable
-fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSaved: () -> Unit) {
+fun PlanScreen(
+    graph: AppGraph,
+    profileId: String,
+    chosenDialect: String?,
+    chosenExamName: String?,
+    chosenTaskTags: List<String>?,
+    onSaved: () -> Unit,
+) {
     val data by produceState<PlanData?>(null, profileId) {
         val collections = graph.content.collections()
         val states = graph.store.allSenseStates().values
@@ -129,6 +137,8 @@ fun PlanScreen(graph: AppGraph, profileId: String, chosenDialect: String?, onSav
         collectionIds = listOfNotNull(collection),
         dialect = chosenDialect ?: goal?.dialect ?: "en-CA",
         retention = retention,
+        examName = if (profileId == CUSTOM_PROFILE) (chosenExamName ?: goal?.examName.orEmpty()).trim() else "",
+        taskTags = if (profileId == CUSTOM_PROFILE) chosenTaskTags ?: goal?.taskTags.orEmpty() else emptyList(),
     )
     val words = draft.collectionIds.takeIf { it.isNotEmpty() }?.flatMapTo(mutableSetOf()) { plan.collectionWords[it].orEmpty() }
     val done = GoalCount.done(plan.states, draft, plan.zone, words)

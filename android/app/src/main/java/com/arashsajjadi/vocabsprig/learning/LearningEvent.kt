@@ -83,6 +83,9 @@ data class GoalSpec(
     val dialect: String = "en-CA",
     val retention: Double = 0.9,
     val originalOrder: Boolean = false,
+    /** For a custom goal: the learner's own name for it and the task kinds they need, by [TaskTag.id]. */
+    val examName: String = "",
+    val taskTags: List<String> = emptyList(),
 )
 
 /**
