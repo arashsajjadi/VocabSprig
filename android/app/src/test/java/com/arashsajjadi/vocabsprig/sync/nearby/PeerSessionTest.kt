@@ -220,6 +220,21 @@ class PeerSessionTest {
     }
 
     @Test
+    fun aConnectionLostMidTransferAppliesNothing() = runBlocking {
+        val phone = endpoint("phone")
+        val tablet = endpoint("tablet")
+        phone.device.studied(2, "a", "b")
+        tablet.device.clock.at(10)
+
+        val (from, to) = meet(phone, tablet) { step, socket -> if (step == PeerStep.RECEIVING) socket.close() }
+        assertTrue(from.isFailure && to.isFailure)
+        assertTrue("nothing half-saved", tablet.device.store.events().isEmpty())
+
+        meet(phone, tablet).let { (a, b) -> a.getOrThrow(); b.getOrThrow() }
+        assertEquals(phone.device.canonical()["events"], tablet.device.canonical()["events"])
+    }
+
+    @Test
     fun cancellingEndsAWaitingSession() = runBlocking {
         val phone = endpoint("phone")
         val (client, server) = sockets()
