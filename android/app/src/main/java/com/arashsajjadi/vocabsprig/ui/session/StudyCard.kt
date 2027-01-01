@@ -4,6 +4,7 @@ import com.arashsajjadi.vocabsprig.data.content.Sense
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
@@ -77,14 +80,16 @@ fun StudyCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
+                // Side by side when both labels fit at this text size, otherwise one under the other.
+                val half = Modifier.weight(1f).widthIn(min = HALF_ROW * LocalDensity.current.fontScale)
                 SecondaryButton(
                     if (item.saved) "Saved ✓" else "Save",
                     onClick = { model.save(sense.id, !item.saved) },
-                    modifier = Modifier.weight(1f),
+                    modifier = half,
                 )
                 val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 1 || sense.usageNote != null ||
                     detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
-                if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = Modifier.weight(1f))
+                if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = half)
             }
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 LinkButton("Practise saying it", onClick = { onPronounce(sense.id) })
@@ -103,6 +108,9 @@ fun StudyCard(
         },
     )
 }
+
+/** The narrowest button that shows "More examples" well at the normal text size. */
+private val HALF_ROW = 144.dp
 
 @Composable
 private fun Example(text: String, sense: Sense, canSpeak: Boolean, model: SessionViewModel) {
