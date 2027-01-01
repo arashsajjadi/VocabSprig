@@ -10,6 +10,7 @@ in [performance.md](performance.md) and the tool READMEs.
 | Can pronunciation be scored? | [pron-eval](../tools/pron-eval/README.md) |
 | Are the tutor's answers good enough? | [tutor-eval](../tools/tutor-eval/README.md) |
 | Do speech packs install and run on this device? | `SpeechOnDeviceTest` |
+| Does the phone's own offline voice produce audio? | `SystemVoiceOnDeviceTest` |
 | Does the tutor model load, answer, cancel and release on this device? | `TutorOnDeviceTest` |
 | Search, answer feedback and history replay time | `PerformanceOnDeviceTest` |
 | Cold start and scrolling frames | `android/benchmark` |
