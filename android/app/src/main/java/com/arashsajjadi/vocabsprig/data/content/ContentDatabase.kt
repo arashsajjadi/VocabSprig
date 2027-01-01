@@ -53,9 +53,6 @@ interface ContentDao {
     @Query("SELECT value FROM meta WHERE `key` = :key")
     suspend fun meta(key: String): String?
 
-    @Query("SELECT * FROM meta")
-    suspend fun allMeta(): List<MetaEntity>
-
     @Query("$SENSE_SELECT WHERE s.id = :id")
     suspend fun sense(id: String): SenseRow?
 
@@ -119,9 +116,6 @@ interface ContentDao {
     )
     suspend fun candidates(profileId: String): List<CandidateRow>
 
-    @Query("SELECT COUNT(*) FROM profile_item WHERE profileId = :profileId")
-    suspend fun profileSize(profileId: String): Int
-
     @Query("SELECT * FROM collection ORDER BY title")
     suspend fun collections(): List<CollectionEntity>
 
@@ -136,9 +130,6 @@ interface ContentDao {
 
     @Query("SELECT * FROM exercise WHERE type = :type AND (profileId = :profileId OR profileId IS NULL) ORDER BY id")
     suspend fun tasks(type: String, profileId: String): List<ExerciseEntity>
-
-    @Query("SELECT * FROM exercise WHERE passageId = :passageId ORDER BY id")
-    suspend fun exercisesForPassage(passageId: String): List<ExerciseEntity>
 
     @Query("SELECT * FROM exercise WHERE id = :id")
     suspend fun exercise(id: String): ExerciseEntity?
@@ -158,9 +149,6 @@ interface ContentDao {
 
     @Query("SELECT * FROM passage ORDER BY id")
     suspend fun allPassages(): List<PassageEntity>
-
-    @Query("SELECT * FROM passage WHERE kind = :kind ORDER BY id")
-    suspend fun passages(kind: String): List<PassageEntity>
 
     @Query("SELECT * FROM passage WHERE id = :id")
     suspend fun passage(id: String): PassageEntity?

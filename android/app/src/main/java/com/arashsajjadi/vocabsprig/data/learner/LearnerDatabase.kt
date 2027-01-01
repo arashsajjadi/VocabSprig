@@ -17,9 +17,6 @@ interface LearnerDao {
     @Query("SELECT * FROM learner LIMIT 1")
     suspend fun learner(): LearnerEntity?
 
-    @Query("SELECT * FROM learner LIMIT 1")
-    fun learnerFlow(): Flow<LearnerEntity?>
-
     @Insert
     suspend fun insertLearner(learner: LearnerEntity)
 
@@ -71,9 +68,6 @@ interface LearnerDao {
     @Query("SELECT DISTINCT senseId FROM event WHERE senseId IS NOT NULL")
     suspend fun eventSenseIds(): List<String>
 
-    @Query("SELECT json FROM event WHERE senseId = :senseId")
-    suspend fun eventJsonForSense(senseId: String): List<String>
-
     @Query("SELECT json FROM event WHERE type IN (:types)")
     suspend fun eventJsonOfTypes(types: List<String>): List<String>
 
@@ -120,9 +114,6 @@ interface LearnerDao {
     @Query("SELECT * FROM attempt WHERE senseId = :senseId ORDER BY occurredAt DESC LIMIT :limit")
     suspend fun recentAttempts(senseId: String, limit: Int): List<AttemptEntity>
 
-    @Query("SELECT questionId FROM attempt WHERE senseId = :senseId")
-    suspend fun seenQuestions(senseId: String): List<String>
-
     /** Recent unhinted answer times on this device; another device may be faster or slower. */
     @Query(
         "SELECT attempt.exercise, attempt.activeMs FROM attempt " +
@@ -143,9 +134,6 @@ interface LearnerDao {
     @Query("SELECT * FROM sense_state")
     suspend fun senseStates(): List<SenseStateEntity>
 
-    @Query("SELECT COUNT(*) FROM sense_state WHERE lifecycle = 'RETAINED' AND origin = 'NEW'")
-    fun newlyRetainedCount(): Flow<Int>
-
     @Query("DELETE FROM sense_state")
     suspend fun clearSenseStates()
 
@@ -157,9 +145,6 @@ interface LearnerDao {
 
     @Upsert
     suspend fun saveMemory(memory: List<MemoryEntity>)
-
-    @Query("SELECT * FROM memory WHERE dueDay <= :day ORDER BY dueDay, senseId")
-    suspend fun dueMemory(day: Long): List<MemoryEntity>
 
     @Query("SELECT * FROM memory")
     suspend fun allMemory(): List<MemoryEntity>
@@ -199,12 +184,6 @@ interface LearnerDao {
     @Query("SELECT * FROM session WHERE status IN ('active', 'interrupted') ORDER BY startedAt DESC LIMIT 1")
     suspend fun openSession(): SessionEntity?
 
-    @Query("SELECT * FROM session WHERE status IN ('active', 'interrupted') ORDER BY startedAt DESC LIMIT 1")
-    fun openSessionFlow(): Flow<SessionEntity?>
-
-    @Query("SELECT * FROM session WHERE studyDay = :day")
-    suspend fun sessionsOn(day: Long): List<SessionEntity>
-
     @Query("SELECT * FROM session ORDER BY startedAt DESC LIMIT :limit")
     suspend fun recentSessions(limit: Int): List<SessionEntity>
 
@@ -213,9 +192,6 @@ interface LearnerDao {
 
     @Query("SELECT * FROM session_item WHERE sessionId = :sessionId ORDER BY position")
     suspend fun items(sessionId: String): List<SessionItemEntity>
-
-    @Query("DELETE FROM session_item WHERE sessionId = :sessionId AND position >= :from")
-    suspend fun deleteItemsFrom(sessionId: String, from: Int)
 
     @Upsert
     suspend fun saveDraft(draft: DraftEntity)
@@ -368,9 +344,6 @@ interface LearnerDao {
     suspend fun allReceipts(): List<SyncReceiptEntity>
 
     // Overlay rows and tutor history of one learner, for exchange and deletion
-
-    @Query("DELETE FROM overlay_sense WHERE id IN (:ids)")
-    suspend fun deleteOverlaySenses(ids: List<String>)
 
     @Query("SELECT * FROM conversation WHERE id = :id")
     suspend fun conversation(id: String): ConversationEntity?
