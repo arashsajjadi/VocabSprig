@@ -73,6 +73,12 @@ android {
     testOptions {
         // Robolectric tests open the real packaged content through Room.
         unitTests.isIncludeAndroidResources = true
+        // Robolectric unpacks the whole content database into memory, and keeps each test's copy of it on
+        // disk until the test process ends.
+        unitTests.all {
+            it.maxHeapSize = "2g"
+            it.setForkEvery(25L)
+        }
         // The emulator CI runs the smoke test on.
         managedDevices {
             localDevices {
