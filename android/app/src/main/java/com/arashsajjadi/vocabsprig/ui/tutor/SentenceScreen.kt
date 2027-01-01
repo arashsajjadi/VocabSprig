@@ -44,6 +44,7 @@ import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
+import com.arashsajjadi.vocabsprig.ui.common.SwitchRow
 import com.arashsajjadi.vocabsprig.ui.common.rememberStudyTime
 import com.arashsajjadi.vocabsprig.ui.common.studying
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
@@ -168,6 +169,10 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
             }
             if (senseId == null) LinkButton("Another word", model::next)
             Earlier(ui.earlier, onDelete = model::forget)
+            SwitchRow(
+                "Keep checked sentences", ui.history, model::keepHistory,
+                detail = "When off, your sentences and feedback are forgotten when you leave.",
+            )
         }
     }
 

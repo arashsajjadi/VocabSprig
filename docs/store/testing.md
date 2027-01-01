@@ -8,8 +8,8 @@ No account, login or network is needed.
 4. **Progress**: see what the lesson changed.
 5. **Settings**: themes, reminders, voices, the optional checker model, devices, backup and erase.
 
-Optional packs (not needed for review): voices and recognisers under **Settings → Voices and speech**, and a
-sentence-checker model (2.5 to 6.9 GB) under **Settings → Checker model**, where **No model** leaves everything else
+Optional packs (not needed for review): voices and recognisers under **Settings → About → Speech downloads**, and a
+sentence-checker model (2.5 to 6.9 GB) under **Settings → Sentence feedback**, where **No model** leaves everything else
 working. Each screen names the files and where their publishers offer them; the app checks each file before using
 it.
 

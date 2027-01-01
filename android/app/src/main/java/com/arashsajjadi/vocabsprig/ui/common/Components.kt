@@ -1,5 +1,9 @@
 package com.arashsajjadi.vocabsprig.ui.common
 
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -187,7 +191,14 @@ fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit, detail: St
 }
 
 @Composable
-fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, detail: String? = null, enabled: Boolean = true) {
+fun SwitchRow(
+    label: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    detail: String? = null,
+    enabled: Boolean = true,
+    @DrawableRes icon: Int? = null,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -197,6 +208,7 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, deta
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
+        icon?.let { RowIcon(it) }
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             if (detail != null) Secondary(detail)
@@ -207,14 +219,29 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, deta
 
 /** A row that opens something, for settings and menus. */
 @Composable
-fun NavRow(label: String, onClick: () -> Unit, detail: String? = null) {
-    Column(
+fun NavRow(label: String, onClick: () -> Unit, detail: String? = null, @DrawableRes icon: Int? = null) {
+    Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick, role = Role.Button).heightIn(min = 48.dp)
             .padding(vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        if (detail != null) Secondary(detail)
+        icon?.let { RowIcon(it) }
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (detail != null) Secondary(detail)
+        }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
+}
+
+/** Decorative: the label beside it says what the row is. */
+@Composable
+private fun RowIcon(@DrawableRes icon: Int) {
+    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
 }
 
 /** Label and value on one line; a value too long for the rest of the line moves to its own. */

@@ -169,9 +169,13 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             click("Today")
             rule.waitUntil("the settings button", TIMEOUT_MS) { exists(hasContentDescription("Settings")) }
             rule.onAllNodes(hasContentDescription("Settings") and hasClickAction()).onFirst().performClick()
-            await("About VocabSprig")
+            await("Sync & backup")
             check("settings")
             for ((row, title) in SETTINGS_PAGES) open(row, title)
+            click("About")
+            await("Third-party notices")
+            open("Third-party notices", title = "Third-party notices")
+            open("Delete data", title = "Delete data")
         }
         assertTrue("$name:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
@@ -312,13 +316,10 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate,
         )
         private val SETTINGS_PAGES = listOf(
-            "Goal and plan" to "Goal",
-            "Devices and sync" to "Devices and sync",
-            "Backup and erase" to "Backup and erase",
-            "Voices and speech" to "Voices and speech",
-            "Checker model" to "Sentence checker",
-            "About VocabSprig" to "About",
-            "Third-party notices" to "Third-party notices",
+            "My learning goal" to "Goal",
+            "Sentence feedback" to "Sentence feedback",
+            "Sync & backup" to "Sync & backup",
+            "About" to "About",
         )
 
         @JvmStatic

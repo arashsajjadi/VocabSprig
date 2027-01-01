@@ -12,7 +12,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.ui.GoalRoute
-import com.arashsajjadi.vocabsprig.ui.SettingsRoute
 import com.arashsajjadi.vocabsprig.ui.TodayRoute
 import com.arashsajjadi.vocabsprig.ui.WelcomeRoute
 import kotlinx.coroutines.CoroutineScope
@@ -38,29 +37,23 @@ fun SyncEffects(graph: AppGraph, nav: NavHostController, entry: NavBackStackEntr
 
 /** The titles of these screens, or null for any other. */
 fun syncTitle(destination: NavDestination): String? = when {
-    destination.hasRoute(DevicesRoute::class) -> "Devices and sync"
+    destination.hasRoute(DevicesRoute::class) -> "Sync & backup"
     destination.hasRoute(NearbyRoute::class) -> "Sync nearby"
     destination.hasRoute(ImportRoute::class) -> "Import"
-    destination.hasRoute(DataRoute::class) -> "Backup and erase"
+    destination.hasRoute(DataRoute::class) -> "Delete data"
     destination.hasRoute(JoinRoute::class) -> "Restore or join"
     else -> null
 }
 
 fun NavGraphBuilder.syncDestinations(graph: AppGraph, nav: NavHostController, scope: CoroutineScope) {
     composable<DevicesRoute> {
-        DevicesScreen(
-            graph,
-            onNearby = { nav.navigate(NearbyRoute) },
-            onImport = { nav.navigate(ImportRoute) },
-            onBackup = { nav.navigate(DataRoute) },
-            onReminders = { if (!nav.popBackStack(SettingsRoute, inclusive = false)) nav.navigate(SettingsRoute) },
-        )
+        DevicesScreen(graph, onNearby = { nav.navigate(NearbyRoute) }, onImport = { nav.navigate(ImportRoute) })
     }
     composable<NearbyRoute> { NearbyScreen(graph) { scope.launch { finish(graph, nav) } } }
     composable<ImportRoute> {
         ImportScreen(graph, onDone = { scope.launch { finish(graph, nav) } }, onClose = { nav.popBackStack() })
     }
-    composable<DataRoute> { DataScreen(graph) { nav.navigate(ImportRoute) } }
+    composable<DataRoute> { DataScreen(graph) }
     composable<JoinRoute> { JoinScreen(onImport = { nav.navigate(ImportRoute) }, onNearby = { nav.navigate(NearbyRoute) }) }
 }
 

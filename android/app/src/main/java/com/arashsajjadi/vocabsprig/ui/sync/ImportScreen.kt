@@ -98,7 +98,7 @@ fun ImportScreen(graph: AppGraph, onDone: () -> Unit, onClose: () -> Unit) {
 private fun AskForKey(step: ImportStep.NeedsKey, onUnlock: (String) -> Unit, onCancel: () -> Unit) {
     var typed by rememberSaveable { mutableStateOf("") }
     Text("This file needs the recovery key of the device that made it.")
-    Secondary("On that device, open Devices and sync, then Show recovery key. Without the key the file can't be opened.")
+    Secondary("On that device, open Sync & backup, then Show recovery key. Without the key the file can't be opened.")
     OutlinedTextField(
         value = typed,
         onValueChange = { typed = it.take(60) },
@@ -172,7 +172,7 @@ private fun Imported(graph: AppGraph, result: ImportResult, model: ImportViewMod
         if (result.newWords > 0) Secondary(ReportText.count(result.newWords, "new word") + " added.")
         if (result.joined) Secondary("Reminders stay on ${result.alias}. You can turn them on here in Settings.")
         if (result.conflicts > 0) Secondary(ReportText.count(result.conflicts, "record") + " set aside for review.")
-        if (result.goalChoices > 1) Secondary("Your devices had different goals. Choose one under Devices and sync.")
+        if (result.goalChoices > 1) Secondary("Your devices had different goals. Choose one under Sync & backup.")
         if (result.peerId != null) {
             Secondary("That was one way. To give ${result.alias} your progress too, send updates back.")
         }

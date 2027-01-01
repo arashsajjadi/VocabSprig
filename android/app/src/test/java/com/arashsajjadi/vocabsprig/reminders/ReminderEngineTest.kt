@@ -1,15 +1,11 @@
 package com.arashsajjadi.vocabsprig.reminders
 
 import android.Manifest
-import android.app.AppOpsManager
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Process
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkInfo
@@ -37,7 +33,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.shadows.ShadowUsageStatsManager
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -74,10 +69,10 @@ class ReminderEngineTest {
         words = content.database().dao().allSenseTopics().map { it.senseId }.distinct()
         val reports = ReportService(store, content, db.dao(), calendar)
         engine = ReminderEngine(
-            settings, prefs, store, db.dao(), reports, ReminderNotifier(app), ScreenActivity(app),
+            settings, prefs, store, db.dao(), reports, ReminderNotifier(app),
             ReminderScheduler(app), calendar,
         )
-        settings.update { Settings(remindersEnabled = true) }
+        settings.update { Settings(remindersEnabled = true, remindersPerDay = 2) }
         prefs.update { ReminderPrefs() }
     }
 
@@ -185,37 +180,6 @@ class ReminderEngineTest {
         assertTrue(repeated.snoozed)
         assertEquals(1, prefs.current().postedAtMs.size)
         assertNull(prefs.current().snoozeUntilMs)
-    }
-
-    @Test
-    fun theScreenEstimateIsDerivedOnlyWithAccessAndRemovedWhenItIsWithdrawn() = runBlocking {
-        val usage = shadowOf(app.getSystemService(UsageStatsManager::class.java))
-        for (day in 17..19) {
-            listOf(19 to UsageEvents.Event.SCREEN_INTERACTIVE, 20 to UsageEvents.Event.SCREEN_NON_INTERACTIVE)
-                .forEach { (hour, type) ->
-                    calendar.at(day, hour)
-                    usage.addEvent(
-                        ShadowUsageStatsManager.EventBuilder.buildEvent().setTimeStamp(calendar.now)
-                            .setPackage("another.app").setEventType(type).build(),
-                    )
-                }
-        }
-        calendar.at(20, 12)
-        val ops = shadowOf(app.getSystemService(AppOpsManager::class.java))
-        ops.setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName, AppOpsManager.MODE_DEFAULT)
-        settings.update { it.copy(screenTimeEstimate = true) }
-        engine.refresh()
-        assertNull("no access yet", prefs.current().activeHours)
-
-        ops.setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName, AppOpsManager.MODE_ALLOWED)
-        engine.refresh()
-        assertEquals(1 shl 19, prefs.current().activeHours)
-        assertEquals(19 * 60, engine.times().first())
-
-        ops.setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName, AppOpsManager.MODE_ERRORED)
-        engine.refresh()
-        assertNull(prefs.current().activeHours)
-        assertNull(prefs.current().activeHoursDay)
     }
 
     @Test

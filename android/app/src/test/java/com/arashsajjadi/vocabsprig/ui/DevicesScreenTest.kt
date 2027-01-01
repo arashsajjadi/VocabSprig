@@ -55,8 +55,6 @@ class DevicesScreenTest {
                     graph,
                     onNearby = { opened += "nearby" },
                     onImport = { opened += "import" },
-                    onBackup = { opened += "backup" },
-                    onReminders = { opened += "reminders" },
                 )
             }
         }
@@ -80,9 +78,8 @@ class DevicesScreenTest {
         show()
         compose.onNodeWithText("Paired").assertExists()
         compose.onNodeWithText("Exchanged by file").assertExists()
-        listOf("Pair device", "Sync nearby", "Import progress", "Backup and erase", "Reminders on this device")
-            .forEach { click(it) }
-        assertEquals(listOf("nearby", "nearby", "import", "backup", "reminders"), opened)
+        listOf("Connect a device nearby", "Import a file", "Restore from a backup").forEach { click(it) }
+        assertEquals(listOf("nearby", "import", "import"), opened)
         click("Show recovery key")
         await("Your recovery key")
     }

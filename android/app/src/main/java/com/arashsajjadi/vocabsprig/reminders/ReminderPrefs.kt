@@ -24,9 +24,6 @@ data class ReminderPrefs(
     val snoozeUntilMs: Long? = null,
     val postedAtMs: List<Long> = emptyList(),
     val lastShownMs: Long? = null,
-    /** Derived from screen events only; removed when the estimate is off or access is withdrawn. */
-    val activeHours: Int? = null,
-    val activeHoursDay: Long? = null,
     val lastDecision: String? = null,
 )
 
@@ -52,8 +49,6 @@ class ReminderPrefsStore(private val context: Context) {
             snoozeUntilMs = p[SNOOZE],
             postedAtMs = p[POSTED]?.split(',')?.mapNotNull { it.toLongOrNull() }.orEmpty(),
             lastShownMs = p[SHOWN],
-            activeHours = p[ACTIVE_HOURS],
-            activeHoursDay = p[ACTIVE_DAY],
             lastDecision = p[LAST],
         )
     }
@@ -67,8 +62,9 @@ class ReminderPrefsStore(private val context: Context) {
         s.snoozeUntilMs?.let { p[SNOOZE] = it } ?: p.remove(SNOOZE)
         p[POSTED] = s.postedAtMs.takeLast(KEPT_POSTS).joinToString(",")
         s.lastShownMs?.let { p[SHOWN] = it } ?: p.remove(SHOWN)
-        s.activeHours?.let { p[ACTIVE_HOURS] = it } ?: p.remove(ACTIVE_HOURS)
-        s.activeHoursDay?.let { p[ACTIVE_DAY] = it } ?: p.remove(ACTIVE_DAY)
+        // Version 0.1.0-alpha.1 could keep a screen routine estimate; it is removed.
+        p.remove(ACTIVE_HOURS)
+        p.remove(ACTIVE_DAY)
         s.lastDecision?.let { p[LAST] = it } ?: p.remove(LAST)
     }
 

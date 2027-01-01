@@ -15,7 +15,6 @@ import com.arashsajjadi.vocabsprig.reminders.ReminderEngine
 import com.arashsajjadi.vocabsprig.reminders.ReminderNotifier
 import com.arashsajjadi.vocabsprig.reminders.ReminderPrefsStore
 import com.arashsajjadi.vocabsprig.reminders.ReminderScheduler
-import com.arashsajjadi.vocabsprig.reminders.ScreenActivity
 import com.arashsajjadi.vocabsprig.reports.ReportService
 import com.arashsajjadi.vocabsprig.session.Capabilities
 import com.arashsajjadi.vocabsprig.session.SessionEngine
@@ -52,11 +51,10 @@ class AppGraph(application: Application, val clock: AppClock = DeviceClock) {
     }
     val reports by lazy { ReportService(store, content, learnerDatabase.dao(), clock) }
     val reminderPrefs by lazy { ReminderPrefsStore(application) }
-    val screenActivity by lazy { ScreenActivity(application) }
     val reminders by lazy {
         ReminderEngine(
             settings, reminderPrefs, store, learnerDatabase.dao(), reports,
-            ReminderNotifier(application), screenActivity, ReminderScheduler(application), clock,
+            ReminderNotifier(application), ReminderScheduler(application), clock,
             appVisible = { appVisible },
         )
     }

@@ -29,7 +29,6 @@ class ReminderEngine(
     private val dao: LearnerDao,
     private val reports: ReportService,
     private val notifier: ReminderNotifier,
-    private val screen: ScreenActivity,
     private val scheduler: ReminderScheduler,
     private val clock: AppClock,
     private val appVisible: () -> Boolean = { false },
@@ -39,7 +38,6 @@ class ReminderEngine(
     /** After the app opens or a setting changes: forget what is showing and plan the next evaluation. */
     suspend fun refresh() = lock.withLock {
         val current = settings.current()
-        updateScreenEstimate(current)
         scheduler.replace(ReminderPolicy.next(clock.nowMs(), clock.zone(), schedule(current)), clock.nowMs())
     }
 
@@ -49,7 +47,6 @@ class ReminderEngine(
     /** The scheduled evaluation. It posts at most one reminder and plans the next. */
     suspend fun run(): Decision = lock.withLock {
         val current = settings.current()
-        updateScreenEstimate(current)
         val schedule = schedule(current)
         val now = clock.nowMs()
         val zone = clock.zone()
@@ -103,7 +100,6 @@ class ReminderEngine(
             secondMinute = own.secondMinute,
             daysMask = own.daysMask ?: store.activeGoal()?.daysMask ?: ALL_DAYS,
             usualMinute = usual,
-            activeHours = own.activeHours.takeIf { current.screenTimeEstimate },
             snoozeUntilMs = own.snoozeUntilMs,
             postedAtMs = own.postedAtMs,
             lastShownMs = own.lastShownMs,
@@ -142,28 +138,6 @@ class ReminderEngine(
         return ((recent[recent.size / 2] * due + 59_999) / 60_000).toInt().coerceAtLeast(1)
     }
 
-    /**
-     * Refreshes the screen estimate at most once a day. Without the setting or the access it is removed, so
-     * nothing derived outlives the permission.
-     */
-    private suspend fun updateScreenEstimate(current: Settings) {
-        val own = prefs.current()
-        if (!current.screenTimeEstimate || !screen.granted()) {
-            if (own.activeHours != null || own.activeHoursDay != null) {
-                prefs.update { it.copy(activeHours = null, activeHoursDay = null) }
-            }
-            return
-        }
-        val now = clock.nowMs()
-        val day = StudyDay.of(now, clock.zone())
-        if (own.activeHoursDay == day) return
-        val quiet = schedule(current)
-        val mask = Routine.activeHours(screen.screenEvents(now - ESTIMATE_DAYS * DAY_MS, now), clock.zone()) {
-            ReminderPolicy.quiet(it, quiet)
-        }
-        prefs.update { it.copy(activeHours = mask, activeHoursDay = day) }
-    }
-
     private fun describe(decision: Decision, now: Long): String = when (decision) {
         is Decision.Post -> "posted at $now"
         is Decision.Skip -> "${decision.reason} at $now"
@@ -173,7 +147,6 @@ class ReminderEngine(
         const val ALL_DAYS = 0x7F
         const val SAMPLE = 50
         const val MIN_SAMPLE = 10
-        const val ESTIMATE_DAYS = 14
         const val ROUTINE_DAYS = 15
         const val DAY_MS = 24L * 60 * 60 * 1000
         val NOTHING = Situation(false, false, 0, null, false, false, false, false)

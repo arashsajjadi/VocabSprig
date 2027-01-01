@@ -2,17 +2,13 @@ package com.arashsajjadi.vocabsprig.ui
 
 import android.Manifest
 import android.os.Looper
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.arashsajjadi.vocabsprig.VocabSprigApp
@@ -31,9 +27,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** U23: every entry leads somewhere and every control changes what it says it changes. */
+/** Settings has six rows; each leads somewhere or changes what it says it changes. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h4000dp", shadows = [WorkingTextToSpeech::class])
+@Config(qualifiers = "w411dp-h2000dp")
 class SettingsScreenTest {
     @get:Rule
     val compose = createComposeRule()
@@ -45,7 +41,6 @@ class SettingsScreenTest {
     fun defaults() {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         runBlocking { graph.settings.update { Settings() } }
-        addOfflineVoice()
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
     }
 
@@ -64,45 +59,30 @@ class SettingsScreenTest {
         compose.waitForIdle()
     }
 
-    @Test
-    fun everyEntryLeadsSomewhereAndEveryControlIsKept() {
-        val opened = mutableListOf<String>()
-        compose.setContent {
-            VocabSprigTheme(ThemeMode.LIGHT) {
-                SettingsScreen(
-                    graph, { opened += "goal" }, { opened += "phone" }, { opened += "checker" }, { opened += "speech" },
-                    { opened += "about" }, { opened += "notices" }, { opened += "devices" }, { opened += "data" },
-                    { opened += it },
-                )
-            }
+    private val opened = mutableListOf<String>()
+
+    private fun show() = compose.setContent {
+        VocabSprigTheme(ThemeMode.LIGHT) {
+            SettingsScreen(graph, { opened += "goal" }, { opened += "feedback" }, { opened += "sync" }, { opened += "about" })
         }
-        val rows = listOf(
-            "Goal and plan", "Devices and sync", "Backup and erase", "Voices and speech", "Check your phone",
-            "Checker model", "About VocabSprig", "Privacy", "Accessibility", "Third-party notices",
-        )
-        rows.forEach { click(it) }
-        assertEquals(
-            listOf("goal", "devices", "data", "speech", "phone", "checker", "about", "privacy.md", "accessibility.md", "notices"),
-            opened,
-        )
+    }
 
-        click("Dark", isSelectable())
+    @Test
+    fun sixRowsLeadSomewhereOrSwitchSomething() {
+        show()
+        listOf("My learning goal", "Sentence feedback", "Sync & backup", "About").forEach { click(it) }
+        assertEquals(listOf("goal", "feedback", "sync", "about"), opened)
+
+        // Dark mode follows the phone until it is switched here.
+        assertEquals(ThemeMode.SYSTEM, settings().theme)
+        click("Dark mode", isToggleable())
         settle("the theme is kept") { settings().theme == ThemeMode.DARK }
-        compose.onNode(hasContentDescription("Speech speed")).performScrollTo()
-            .performSemanticsAction(SemanticsActions.SetProgress) { it(1.2f) }
-        settle("the speed is kept") { kotlin.math.abs(settings().speechRate - 1.2f) < 0.01f }
-        click("Play audio automatically", isToggleable())
-        settle("autoplay is off") { !settings().autoPlayAudio }
-        click("Keep checked sentences", isToggleable())
-        settle("sentences are not kept") { !settings().tutorHistory }
 
-        click("Remind me when study is waiting", isToggleable())
-        settle("reminders are on") { settings().remindersEnabled }
-        click("One a day", isSelectable())
-        settle("one reminder a day is kept") { settings().remindersPerDay == 1 }
-
-        click("English (Canada) · ca-test", isSelectable())
-        settle("the voice is chosen") { settings().voiceName == "en-ca-test" }
-        settle("it says how it sounds") { spokenAloud().lastOrNull() == "This is how I sound." }
+        compose.onNode(hasText("Time")).assertDoesNotExist()
+        click("Daily reminders", isToggleable())
+        settle("reminders are on, once a day") { settings().remindersEnabled && settings().remindersPerDay == 1 }
+        compose.waitUntil(30_000) { compose.onAllNodes(hasText("Time")).fetchSemanticsNodes().isNotEmpty() }
+        click("Daily reminders", isToggleable())
+        settle("reminders are off") { !settings().remindersEnabled }
     }
 }

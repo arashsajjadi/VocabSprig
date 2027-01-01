@@ -62,6 +62,7 @@ import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.common.rememberSpeak
 import com.arashsajjadi.vocabsprig.ui.common.screenMargin
+import com.arashsajjadi.vocabsprig.ui.common.windowWidth
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
@@ -165,8 +166,9 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                 Tab(selected = tab == index, onClick = { tab = index }, text = { Text(entry.label) })
             }
         }
-        // At large text, equal thirds would break the labels, so the tabs take their own width and scroll.
-        if (LocalDensity.current.fontScale > 1.15f) {
+        // At large text or on a narrow screen, equal thirds would break the labels, so the tabs take their own
+        // width and scroll.
+        if (LocalDensity.current.fontScale > 1.15f || windowWidth() < 360.dp) {
             SecondaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp, tabs = tabs)
         } else {
             SecondaryTabRow(selectedTabIndex = tab, tabs = tabs)

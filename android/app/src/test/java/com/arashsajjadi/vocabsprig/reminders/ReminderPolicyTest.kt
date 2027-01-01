@@ -121,11 +121,7 @@ class ReminderPolicyTest {
     }
 
     @Test
-    fun routineAndScreenEstimateMoveTimesButNotPastQuietHours() {
+    fun theUsualStudyTimeMovesRemindersWithIt() {
         assertEquals(listOf(12 * 60 + 30, 15 * 60), ReminderPolicy.times(schedule.copy(usualMinute = 12 * 60 + 30)))
-        // Usually on at 19:00 and not at 18:00.
-        assertEquals(listOf(19 * 60), ReminderPolicy.times(schedule.copy(perDay = 1, activeHours = 1 shl 19)))
-        assertEquals(listOf(18 * 60), ReminderPolicy.times(schedule.copy(perDay = 1, activeHours = 1 shl 3)))
-        assertEquals(listOf(20 * 60), ReminderPolicy.times(schedule.copy(perDay = 1, firstMinute = 20 * 60, activeHours = 1 shl 22)))
     }
 }

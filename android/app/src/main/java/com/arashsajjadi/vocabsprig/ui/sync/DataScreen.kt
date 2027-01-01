@@ -19,7 +19,6 @@ import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.sync.erase.OwnWord
 import com.arashsajjadi.vocabsprig.sync.erase.WordList
-import com.arashsajjadi.vocabsprig.sync.format.TransferKind
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Panel
@@ -27,12 +26,8 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.common.SectionTitle
-import com.arashsajjadi.vocabsprig.ui.common.SwitchRow
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
-import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private data class DataContents(
     val lists: List<WordList>,
@@ -44,9 +39,9 @@ private data class DataContents(
 /** A deletion waiting for the learner to confirm. */
 private class Deletion(val title: String, val message: String, val run: suspend () -> Unit)
 
-/** Back up, restore and delete. Every destructive step is confirmed first. */
+/** Deleting, kept apart from everything else. Every step is confirmed first. */
 @Composable
-fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
+fun DataScreen(graph: AppGraph) {
     var version by remember { mutableIntStateOf(0) }
     val loaded by loadOnResume(version) {
         DataContents(
@@ -56,10 +51,7 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
     }
     val scope = rememberCoroutineScope()
     var message by rememberSaveable { mutableStateOf<String?>(null) }
-    var keyCode by remember { mutableStateOf<String?>(null) }
-    var includeChats by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Deletion?>(null) }
-    var undoing by remember { mutableStateOf(false) }
     var erasing by remember { mutableStateOf(false) }
     val contents = loaded ?: return LoadingState()
 
@@ -72,27 +64,6 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
 
     ScreenColumn {
         message?.let { Panel { Text(it) } }
-
-        SectionTitle("Back up")
-        Secondary("Your learning history, your own words and your portable settings, encrypted with your recovery key.")
-        SecondaryButton("Show recovery key", {
-            act { keyCode = withContext(Dispatchers.IO) { graph.sync.keys.primaryOrCreate().code() } }
-        })
-        SwitchRow("Include checked sentences", includeChats, { includeChats = it })
-        ExportControls(
-            graph, TransferKind.BACKUP, suggestedTitle = "VocabSprig backup ${LocalDate.now()}",
-            shareLabel = "Share backup",
-            write = { output -> graph.sync.backups.create(output, graph.sync.keys.primaryOrCreate(), includeChats) },
-            onMessage = { message = it },
-        )
-
-        SectionTitle("Restore")
-        NavRow("Restore from a backup", onImport, "You'll see what changes before anything is replaced")
-        contents.safetyCopyAt?.let {
-            NavRow("Undo the last restore", { undoing = true }, "Safety copy from ${dateTime(it)}")
-        }
-
-        SectionTitle("Delete")
         Secondary("Deleting here also deletes on your other devices at their next exchange.")
         if (contents.safetyCopyAt != null) {
             Secondary("Deleting also removes the copy kept to undo your last restore.")
@@ -118,36 +89,15 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
                 }
             })
         }
-        if (contents.chats.isEmpty() && contents.lists.isEmpty() && contents.words.isEmpty()) {
-            Secondary("No lists, own words or checked sentences yet.")
-        }
-
-        SectionTitle("Erase")
+        SectionTitle("Everything")
         SecondaryButton("Erase all data", { erasing = true })
     }
 
-    keyCode?.let { RecoveryKeyDialog(it) { keyCode = null } }
     deleting?.let { deletion ->
         ConfirmDialog(
             deletion.title, deletion.message, confirm = "Delete",
             onConfirm = { deleting = null; act(deletion.run) },
             onDismiss = { deleting = null },
-        )
-    }
-    if (undoing) {
-        ConfirmDialog(
-            "Undo the last restore?",
-            "Your data and settings from before the restore come back. What you studied, chatted about or " +
-                "deleted since the restore is kept.",
-            confirm = "Undo restore",
-            onConfirm = {
-                undoing = false
-                act {
-                    graph.sync.backups.undoRestore()
-                    message = "The restore was undone."
-                }
-            },
-            onDismiss = { undoing = false },
         )
     }
     if (erasing) {
@@ -162,7 +112,6 @@ fun DataScreen(graph: AppGraph, onImport: () -> Unit) {
         }
     }
 }
-
 @Composable
 private fun EraseDialog(onDismiss: () -> Unit, onErase: () -> Unit) {
     var understood by remember { mutableStateOf(false) }

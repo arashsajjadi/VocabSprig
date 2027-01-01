@@ -37,28 +37,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** U22. This device, the others it has exchanged with, what's unconfirmed and anything that needs a choice. */
+/**
+ * Sync and backup: exchange with another device, encrypted backups and restoring them, and the devices this
+ * one has exchanged with. Deleting data is kept apart, under About.
+ */
 @Composable
-fun DevicesScreen(
-    graph: AppGraph,
-    onNearby: () -> Unit,
-    onImport: () -> Unit,
-    onBackup: () -> Unit,
-    onReminders: () -> Unit,
-) {
+fun DevicesScreen(graph: AppGraph, onNearby: () -> Unit, onImport: () -> Unit) {
     var version by remember { mutableIntStateOf(0) }
     val loaded by loadOnResume(version) {
         val found = graph.sync.engine.overview()
         val titles = found.goalChoices.associate { goal ->
             goal.profileId to runCatching { graph.content.profile(goal.profileId)?.title }.getOrNull().orEmpty()
         }
-        Devices(found, titles)
+        Devices(found, titles, graph.sync.backups.safetyCopyAt())
     }
     val scope = rememberCoroutineScope()
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var keyCode by remember { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<PeerOverview?>(null) }
     var sharing by rememberSaveable { mutableStateOf(false) }
+    var includeChats by rememberSaveable { mutableStateOf(false) }
+    var undoing by remember { mutableStateOf(false) }
     val devices = loaded ?: return LoadingState()
     val overview = devices.sync
 
@@ -73,49 +72,77 @@ fun DevicesScreen(
         message?.let { Panel { Text(it) } }
         Attention(graph, devices, ::act)
 
+        SectionTitle("Sync")
+        PrimaryButton("Connect a device nearby", onNearby)
+        SecondaryButton("Send progress as a file", { sharing = !sharing })
+        if (sharing) ShareProgress(graph) { message = it; version++ }
+        SecondaryButton("Import a file", onImport)
+
+        SectionTitle("Back up")
+        Secondary("Your history, your own words and settings, encrypted with your recovery key.")
+        SwitchRow("Include checked sentences", includeChats, { includeChats = it })
+        ExportControls(
+            graph, TransferKind.BACKUP, suggestedTitle = "VocabSprig backup ${LocalDate.now()}",
+            shareLabel = "Share backup",
+            write = { output -> graph.sync.backups.create(output, graph.sync.keys.primaryOrCreate(), includeChats) },
+            onMessage = { message = it },
+        )
+        NavRow("Show recovery key", {
+            act { keyCode = withContext(Dispatchers.IO) { graph.sync.keys.primaryOrCreate().code() } }
+        }, "Needed to open your files on another device")
+
+        SectionTitle("Restore")
+        NavRow("Restore from a backup", onImport, "You'll see what changes before anything is replaced")
+        devices.safetyCopyAt?.let {
+            NavRow("Undo the last restore", { undoing = true }, "Safety copy from ${dateTime(it)}")
+        }
+
         SectionTitle("This device")
         DeviceName(overview.deviceName) { name -> act { graph.sync.engine.rename(name) } }
         ValueRow("Learning records", overview.events.toString())
 
-        SectionTitle("Exchange")
-        PrimaryButton("Sync nearby", onNearby)
-        SecondaryButton("Pair device", onNearby)
-        SecondaryButton("Share learning progress", { sharing = !sharing })
-        if (sharing) ShareProgress(graph) { message = it; version++ }
-        SecondaryButton("Import progress", onImport)
-
-        SectionTitle("Other devices")
-        if (overview.peers.isEmpty()) Secondary("None yet. A device appears here after your first exchange with it.")
-        overview.peers.forEach { peer ->
-            PeerPanel(
-                peer,
-                onRemove = { removing = peer },
-                onForget = { act { graph.sync.engine.forget(peer.originId) } },
-            )
+        if (overview.peers.isNotEmpty()) {
+            SectionTitle("Other devices")
+            overview.peers.forEach { peer ->
+                PeerPanel(
+                    peer,
+                    onRemove = { removing = peer },
+                    onForget = { act { graph.sync.engine.forget(peer.originId) } },
+                )
+            }
         }
-
-        SectionTitle("Protection")
-        NavRow("Show recovery key", {
-            act { keyCode = withContext(Dispatchers.IO) { graph.sync.keys.primaryOrCreate().code() } }
-        }, "Needed to open your files on another device")
-        NavRow("Backup and erase", onBackup, "Back up, restore or delete your data")
-        NavRow("Reminders on this device", onReminders, "Each device keeps its own, under Settings")
     }
 
     keyCode?.let { RecoveryKeyDialog(it) { keyCode = null } }
+    if (undoing) {
+        ConfirmDialog(
+            "Undo the last restore?",
+            "Your data and settings from before the restore come back. What you studied, chatted about or " +
+                "deleted since the restore is kept.",
+            confirm = "Undo restore",
+            onConfirm = {
+                undoing = false
+                act {
+                    graph.sync.backups.undoRestore()
+                    message = "The restore was undone."
+                }
+            },
+            onDismiss = { undoing = false },
+        )
+    }
     removing?.let { peer ->
         RemoveDialog(peer, onDismiss = { removing = null }) { newKey ->
             removing = null
             act {
                 graph.sync.engine.revoke(peer.originId)
                 if (newKey) withContext(Dispatchers.IO) { graph.sync.keys.rotate() }
-                message = "Removed ${peer.alias}. Also remove this device there, under Devices and sync."
+                message = "Removed ${peer.alias}. Also remove this device there, under Sync & backup."
             }
         }
     }
 }
 
-private data class Devices(val sync: SyncOverview, val profileTitles: Map<String, String>)
+private data class Devices(val sync: SyncOverview, val profileTitles: Map<String, String>, val safetyCopyAt: Long?)
 
 /** Things only the learner can settle. */
 @Composable

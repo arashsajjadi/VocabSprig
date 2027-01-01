@@ -11,11 +11,12 @@ Everything is kept in the app's private storage on your device:
 - your learning history: what you practised, your answers and their results, and reviews due;
 - words and lists you add, and word packs or models you install;
 - sentences you had checked and the answers about them, which you can delete;
-- reports you make about questions or checker answers (kept on the device; nothing is sent to anyone);
-- if you turn on the screen-routine estimate, only the hours of the day you are usually active.
+- reports you make about questions or checker answers (kept on the device; nothing is sent to anyone).
 
-Android's cloud backup and device-to-device transfer are switched off for all of it. Uninstalling the app or
-choosing **Erase all data** removes it.
+Android's cloud backup and device-to-device transfer are switched off for all of it. Uninstalling the app, or
+**About → Delete data → Erase all data**, removes it. Version 0.1.0-alpha.1 could optionally keep an estimate
+of the hours your screen is usually on; that feature and its permission are gone, and any stored estimate is
+removed.
 
 ## Microphone
 
@@ -29,8 +30,7 @@ written to storage or shared.
 |---|---|---|
 | Microphone | speaking practice | the first time you tap to speak |
 | Notifications | study reminders | when you turn reminders on |
-| Usage access | optional estimate of when your screen is usually on, for reminder timing; only screen on and off times are read, never which apps you use | only if you turn it on, in Android's settings |
-| Nearby devices (Bluetooth) | exchanging progress with your other devices | when you use Devices |
+| Nearby devices (Bluetooth) | exchanging progress with your other devices | when you use Sync & backup |
 
 Android also lists *run at startup* and *prevent sleep*, which the reminder scheduler uses.
 

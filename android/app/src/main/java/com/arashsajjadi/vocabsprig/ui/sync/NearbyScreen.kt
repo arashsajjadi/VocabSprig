@@ -166,7 +166,7 @@ private fun Outcome(result: PeerResult, onDone: () -> Unit) {
         if (received.unknownWords > 0) {
             Secondary(ReportText.count(received.unknownWords, "word needs", "words need") + " a word pack this device doesn't have.")
         }
-        if (received.goalChoices > 1) Secondary("Your devices had different goals. Choose one under Devices and sync.")
+        if (received.goalChoices > 1) Secondary("Your devices had different goals. Choose one under Sync & backup.")
     }
     PrimaryButton("Done", onDone)
 }

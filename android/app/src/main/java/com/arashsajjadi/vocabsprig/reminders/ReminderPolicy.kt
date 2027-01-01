@@ -21,8 +21,6 @@ data class ReminderSchedule(
     val daysMask: Int,
     /** Usual start of study, only when the learner asked for reminders around it. */
     val usualMinute: Int? = null,
-    /** Hours the screen is usually on, only with the optional estimate. */
-    val activeHours: Int? = null,
     val snoozeUntilMs: Long? = null,
     /** Reminders that count toward the daily limit. */
     val postedAtMs: List<Long> = emptyList(),
@@ -91,7 +89,7 @@ object ReminderPolicy {
         val chosen = schedule.usualMinute?.let { listOf(it, (it + ROUTINE_GAP) % DAY_MINUTES) }
             ?: listOf(schedule.firstMinute, schedule.secondMinute)
         return chosen.take(schedule.perDay.coerceIn(0, 2))
-            .mapNotNull { nearestAllowed(towardScreenUse(it, schedule), schedule) }
+            .mapNotNull { nearestAllowed(it, schedule) }
             .fold(emptyList<Int>()) { kept, minute ->
                 if (kept.any { apart(it, minute) < MIN_SPACING }) kept else kept + minute
             }
@@ -99,16 +97,6 @@ object ReminderPolicy {
     }
 
     private fun apart(a: Int, b: Int): Int = minOf((a - b).mod(DAY_MINUTES), (b - a).mod(DAY_MINUTES))
-
-    /** Moves a time up to two hours toward an allowed hour when the screen is usually on. */
-    private fun towardScreenUse(minute: Int, schedule: ReminderSchedule): Int {
-        val active = schedule.activeHours ?: return minute
-        if (active and (1 shl minute / 60) != 0) return minute
-        return listOf(1, -1, 2, -2)
-            .map { (minute / 60 + it).mod(24) * 60 + minute % 60 }
-            .firstOrNull { active and (1 shl it / 60) != 0 && allowed(it, schedule) }
-            ?: minute
-    }
 
     private fun nearestAllowed(minute: Int, schedule: ReminderSchedule): Int? {
         if (allowed(minute, schedule)) return minute

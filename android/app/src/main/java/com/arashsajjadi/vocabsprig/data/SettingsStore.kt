@@ -32,10 +32,9 @@ data class Settings(
     val wakeMinute: Int = 7 * 60,
     val sleepMinute: Int = 23 * 60,
     val remindersEnabled: Boolean = false,
-    val remindersPerDay: Int = 2,
+    val remindersPerDay: Int = 1,
     val quietStartMinute: Int = 21 * 60,
     val quietEndMinute: Int = 8 * 60,
-    val screenTimeEstimate: Boolean = false,
     val rewardsEnabled: Boolean = true,
     /** Estimated band from placement, or null before it. */
     val estimatedBand: Int? = null,
@@ -76,7 +75,6 @@ class SettingsStore(private val context: Context) {
             remindersPerDay = p[PER_DAY] ?: d.remindersPerDay,
             quietStartMinute = p[QUIET_START] ?: d.quietStartMinute,
             quietEndMinute = p[QUIET_END] ?: d.quietEndMinute,
-            screenTimeEstimate = p[SCREEN_TIME] ?: d.screenTimeEstimate,
             rewardsEnabled = p[REWARDS] ?: d.rewardsEnabled,
             estimatedBand = p[BAND],
             placementCheckedAt = p[PLACED_AT],
@@ -98,7 +96,7 @@ class SettingsStore(private val context: Context) {
         p[PER_DAY] = s.remindersPerDay
         p[QUIET_START] = s.quietStartMinute
         p[QUIET_END] = s.quietEndMinute
-        p[SCREEN_TIME] = s.screenTimeEstimate
+        p.remove(SCREEN_TIME)
         p[REWARDS] = s.rewardsEnabled
         s.estimatedBand?.let { p[BAND] = it } ?: p.remove(BAND)
         s.placementCheckedAt?.let { p[PLACED_AT] = it } ?: p.remove(PLACED_AT)

@@ -3,7 +3,6 @@ package com.arashsajjadi.vocabsprig.ui
 import android.app.Application
 import android.graphics.drawable.AdaptiveIconDrawable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -34,21 +33,26 @@ class AboutScreenTest {
 
     private val graph = AppGraph(ApplicationProvider.getApplicationContext<Application>())
 
-    @Test
-    fun itShowsTheVersionAndWhatIsNotInstalledOnAFreshPhone() {
-        compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { AboutScreen(graph, onDocument = {}, onNotices = {}) } }
-        compose.waitUntil(20_000) { compose.onAllNodes(hasText("Speech recognition")).fetchSemanticsNodes().isNotEmpty() }
+    private fun show(
+        documents: MutableList<String> = mutableListOf(),
+        actions: MutableList<String> = mutableListOf(),
+    ) = compose.setContent {
+        VocabSprigTheme(ThemeMode.LIGHT) {
+            AboutScreen(
+                onDocument = { documents += it },
+                onNotices = { actions += "notices" },
+                onSpeechDownloads = { actions += "speech" },
+                onDeleteData = { actions += "delete" },
+            )
+        }
+    }
 
-        compose.onNodeWithText("Original concept, product direction and project ownership by Arash Sajjadi.")
-            .performScrollTo()
+    @Test
+    fun itCreditsTheOwnerNamesTheHelpOnceAndShowsTheVersion() {
+        show()
+        compose.onNodeWithText("Arash Sajjadi: creator, original concept owner and product lead.").performScrollTo()
         compose.onNodeWithText("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})").performScrollTo()
-        compose.onNodeWithText("not installed").performScrollTo()
-        assertEquals(0, compose.onAllNodesWithText("not included", substring = true).fetchSemanticsNodes().size)
-        assertEquals(
-            1,
-            compose.onAllNodesWithText("Developed with AI-assisted software engineering using ChatGPT and Claude.")
-                .fetchSemanticsNodes().size,
-        )
+        assertEquals(1, compose.onAllNodesWithText("ChatGPT and Claude", substring = true).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -62,7 +66,7 @@ class AboutScreenTest {
     fun theLinksOpenTheProjectPagesAndDocumentsOpenInTheApp() {
         val opened = mutableListOf<String>()
         val documents = mutableListOf<String>()
-        var notices = 0
+        val actions = mutableListOf<String>()
         val browser = object : UriHandler {
             override fun openUri(uri: String) {
                 opened += uri
@@ -70,25 +74,31 @@ class AboutScreenTest {
         }
         compose.setContent {
             CompositionLocalProvider(LocalUriHandler provides browser) {
-                VocabSprigTheme(ThemeMode.LIGHT) { AboutScreen(graph, onDocument = { documents += it }, onNotices = { notices++ }) }
+                VocabSprigTheme(ThemeMode.LIGHT) {
+                    AboutScreen(
+                        onDocument = { documents += it },
+                        onNotices = { actions += "notices" },
+                        onSpeechDownloads = { actions += "speech" },
+                        onDeleteData = { actions += "delete" },
+                    )
+                }
             }
         }
-        compose.waitUntil(20_000) { compose.onAllNodes(hasText("Speech recognition")).fetchSemanticsNodes().isNotEmpty() }
 
-        for (row in listOf("Developer", "Source code", "Report a problem", "Release notes", "Accessibility", "Privacy",
-            "Scientific references", "Third-party notices")) {
+        for (row in listOf("Source code", "Report a problem", "Developer", "Privacy", "Third-party notices",
+            "Accessibility", "Release notes", "How VocabSprig teaches", "Speech downloads", "Delete data")) {
             compose.onNodeWithText(row).performScrollTo().performClick()
         }
         assertEquals(
             listOf(
-                "https://github.com/arashsajjadi",
                 "https://github.com/arashsajjadi/VocabSprig",
                 "https://github.com/arashsajjadi/VocabSprig/issues",
+                "https://github.com/arashsajjadi",
             ),
             opened,
         )
-        assertEquals(listOf("CHANGELOG.md", "accessibility.md", "privacy.md", "learning.md"), documents)
-        assertEquals(1, notices)
+        assertEquals(listOf("privacy.md", "accessibility.md", "CHANGELOG.md", "learning.md"), documents)
+        assertEquals(listOf("notices", "speech", "delete"), actions)
         // Every document the page offers is bundled with the app.
         for (name in documents) assertTrue(name, graph.app.assets.list("docs").orEmpty().contains(name))
     }

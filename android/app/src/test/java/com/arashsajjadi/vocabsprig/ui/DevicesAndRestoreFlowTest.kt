@@ -151,7 +151,7 @@ class DevicesAndRestoreFlowTest {
             await("Today")
 
             openSettings()
-            click("Devices and sync")
+            click("Sync & backup")
             await("Exchanged by file")
             await("Phone other")
         }
@@ -173,8 +173,8 @@ class DevicesAndRestoreFlowTest {
         }
         ActivityScenario.launch(MainActivity::class.java).use {
             openSettings()
-            click("Devices and sync")
-            click("Share learning progress")
+            click("Sync & backup")
+            click("Send progress as a file")
             click("Share")
             await("Sending is one-way")
             assertEquals(0, rule.onAllNodesWithText("Synced", substring = true).fetchSemanticsNodes().size)
@@ -196,7 +196,8 @@ class DevicesAndRestoreFlowTest {
         runBlocking { app.graph.settings.update { it.copy(onboarded = true) } }
         ActivityScenario.launch(MainActivity::class.java).use {
             openSettings()
-            click("Backup and erase")
+            click("About")
+            click("Delete data")
             click("Erase all data")
             await("Erase all data?")
             rule.onNode(hasText("Erase") and hasClickAction()).assertIsNotEnabled()

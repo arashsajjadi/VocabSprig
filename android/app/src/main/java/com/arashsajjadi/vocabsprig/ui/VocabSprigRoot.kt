@@ -73,7 +73,6 @@ import com.arashsajjadi.vocabsprig.ui.common.windowWidth
 import com.arashsajjadi.vocabsprig.ui.learn.LearnScreen
 import com.arashsajjadi.vocabsprig.ui.library.LibraryScreen
 import com.arashsajjadi.vocabsprig.ui.library.SenseScreen
-import com.arashsajjadi.vocabsprig.ui.onboarding.DeviceSetupScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.FirstPlanScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.GoalScreen
 import com.arashsajjadi.vocabsprig.ui.onboarding.PlacementScreen
@@ -271,11 +270,6 @@ fun VocabSprigRoot(graph: AppGraph) {
                             })
                         }
                     }
-                    composable<DeviceSetupRoute> {
-                        DeviceSetupScreen(graph, onTutor = { nav.navigate(TutorModelRoute) }, onSpeech = { nav.navigate(SpeechPacksRoute) }) {
-                            nav.popBackStack()
-                        }
-                    }
                     composable<TodayRoute> {
                         TodayScreen(
                             graph,
@@ -442,19 +436,19 @@ fun VocabSprigRoot(graph: AppGraph) {
                                     nav.navigate(GoalRoute)
                                 }
                             },
-                            onDevice = { nav.navigate(DeviceSetupRoute) },
-                            onTutorModel = { nav.navigate(TutorModelRoute) },
-                            onSpeech = { nav.navigate(SpeechPacksRoute) },
+                            onSentenceFeedback = { nav.navigate(TutorModelRoute) },
+                            onSync = { nav.navigate(DevicesRoute) },
                             onAbout = { nav.navigate(AboutRoute) },
-                            onNotices = { nav.navigate(NoticesRoute) },
-                            onDocument = { nav.navigate(DocumentRoute(it)) },
-                            onDevices = { nav.navigate(DevicesRoute) },
-                            onData = { nav.navigate(DataRoute) },
-                            onDiagnostics = if (Diagnostics.AVAILABLE) ({ nav.navigate(DiagnosticsRoute) }) else null,
                         )
                     }
                     composable<AboutRoute> {
-                        AboutScreen(graph, onDocument = { nav.navigate(DocumentRoute(it)) }) { nav.navigate(NoticesRoute) }
+                        AboutScreen(
+                            onDocument = { nav.navigate(DocumentRoute(it)) },
+                            onNotices = { nav.navigate(NoticesRoute) },
+                            onSpeechDownloads = { nav.navigate(SpeechPacksRoute) },
+                            onDeleteData = { nav.navigate(DataRoute) },
+                            onDiagnostics = if (Diagnostics.AVAILABLE) ({ nav.navigate(DiagnosticsRoute) }) else null,
+                        )
                     }
                     composable<DocumentRoute> { DocumentScreen(it.toRoute<DocumentRoute>().file) }
                     composable<NoticesRoute> { NoticesScreen() }
@@ -495,7 +489,6 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
     val title = tab?.label ?: syncTitle(destination) ?: when {
         destination.hasRoute(GoalRoute::class) -> "Goal"
         destination.hasRoute(PlanRoute::class) -> "Plan"
-        destination.hasRoute(DeviceSetupRoute::class) -> "Device setup"
         destination.hasRoute(PlacementRoute::class) -> "Level check"
         destination.hasRoute(FirstPlanRoute::class) -> "Lesson plan"
         destination.hasRoute(SenseRoute::class) -> "Word"
@@ -504,15 +497,15 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(SettingsRoute::class) -> "Settings"
         destination.hasRoute(AboutRoute::class) -> "About"
         destination.hasRoute(NoticesRoute::class) -> "Third-party notices"
-        destination.hasRoute(DocumentRoute::class) -> "About VocabSprig"
+        destination.hasRoute(DocumentRoute::class) -> "VocabSprig"
         destination.hasRoute(DiagnosticsRoute::class) -> "Diagnostics"
         destination.hasRoute(SourcesRoute::class) -> "My sources"
         destination.hasRoute(AddSourceRoute::class) -> "Add a learning source"
         destination.hasRoute(CollectionRoute::class) -> "List"
         destination.hasRoute(EntryRoute::class) -> "Your entry"
         destination.hasRoute(SentenceRoute::class) -> "Sentence practice"
-        destination.hasRoute(TutorModelRoute::class) -> "Sentence checker"
-        destination.hasRoute(SpeechPacksRoute::class) -> "Voices and speech"
+        destination.hasRoute(TutorModelRoute::class) -> "Sentence feedback"
+        destination.hasRoute(SpeechPacksRoute::class) -> "Speech downloads"
         destination.hasRoute(PronunciationRoute::class) -> "Pronunciation practice"
         else -> ""
     }

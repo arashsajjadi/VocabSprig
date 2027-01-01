@@ -22,18 +22,4 @@ class RoutineTest {
         assertNull(Routine.usualStudyMinute(answers.take(3), zone, at(4, 9)))
         assertNull("old habits are forgotten", Routine.usualStudyMinute(answers, zone, at(25, 9)))
     }
-
-    private fun screen(day: Int, from: Int, to: Int) =
-        listOf(Routine.Screen(at(day, from, 10), on = true), Routine.Screen(at(day, to, 5), on = false))
-
-    @Test
-    fun onlyHoursUsedOnHalfTheDaysSurviveAndQuietHoursAreNeverKept() {
-        val quiet = { minute: Int -> minute >= 21 * 60 || minute < 8 * 60 }
-        val events = screen(1, 7, 9) + screen(1, 18, 19) + screen(1, 22, 23) + screen(2, 18, 19) + screen(2, 22, 23) +
-            screen(3, 12, 13)
-        val mask = Routine.activeHours(events, zone, quiet)!!
-        val hours = (0 until 24).filter { mask and (1 shl it) != 0 }
-        assertEquals(listOf(18, 19), hours)
-        assertNull("two days are not a routine", Routine.activeHours(screen(1, 18, 19) + screen(2, 18, 19), zone, quiet))
-    }
 }

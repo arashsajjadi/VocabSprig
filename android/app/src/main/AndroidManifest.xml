@@ -8,10 +8,6 @@
     <!-- Asked for only when the learner taps to speak; recordings never leave the phone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- Optional screen-routine estimate; the learner grants it in system settings from the Settings screen. -->
-    <uses-permission
-        android:name="android.permission.PACKAGE_USAGE_STATS"
-        tools:ignore="ProtectedPermissions" />
     <!-- Declared by WorkManager but unused: no work waits for a network or runs in the foreground. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
