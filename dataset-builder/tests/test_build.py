@@ -173,6 +173,17 @@ class BuiltContent(unittest.TestCase):
                    for task in json.loads(tasks) if profile != "custom" and (profile, task) not in found]
         self.assertEqual([], missing)
 
+    def test_every_task_picture_is_drawn_and_described(self):
+        drawables = ROOT.parent / "android/app/src/main/res/drawable"
+        pictures = 0
+        for identifier, payload in self.rows("SELECT id, payload FROM exercise"):
+            task = json.loads(payload)
+            for name in task.get("images", []):
+                pictures += 1
+                self.assertTrue((drawables / f"{name}.xml").is_file(), f"{identifier}: {name}")
+                self.assertTrue(task.get("sceneDescription"), identifier)
+        self.assertGreaterEqual(pictures, 15)
+
 
 if __name__ == "__main__":
     unittest.main()

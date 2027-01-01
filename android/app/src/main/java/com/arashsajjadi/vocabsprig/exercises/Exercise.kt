@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.exercises
 
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Skill
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** How the learner answers. Each interaction has one renderer and one grading rule. */
@@ -103,10 +104,31 @@ data class ExercisePayload(
     val partner: String? = null,
     val scene: String? = null,
     val sceneDescription: String? = null,
+    /** Pictures for a description task, by drawable name; [sceneDescription] says them in words. */
+    val images: List<String> = emptyList(),
+    val chart: ChartSpec? = null,
     val skill: String? = null,
     val questionType: String? = null,
     val task: String? = null,
 )
+
+/** A chart or process diagram shown with a task. A process has labels (its steps) and no values. */
+@Serializable
+data class ChartSpec(
+    val kind: ChartKind,
+    val title: String,
+    val labels: List<String>,
+    val values: List<Double> = emptyList(),
+    val unit: String = "",
+)
+
+@Serializable
+enum class ChartKind {
+    @SerialName("pie") PIE,
+    @SerialName("bar") BAR,
+    @SerialName("line") LINE,
+    @SerialName("process") PROCESS,
+}
 
 /** A playable exercise with a stable identity. */
 data class Exercise(

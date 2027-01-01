@@ -14,7 +14,11 @@ QUESTION_TYPES = {"main", "detail", "implied", "infer_word"}
 TASK_FIELDS = {
     "key", "type", "profile", "task", "title", "prompt", "points", "targets", "reference", "topic",
     "prepSeconds", "speakSeconds", "minutes", "turns", "opening", "scene", "sceneDescription", "audio",
+    "images", "chart",
 }
+CHART_FIELDS = {"kind", "title", "unit", "labels", "values"}
+CHART_KINDS = {"pie", "bar", "line", "process"}
+IMAGE_NAME = re.compile(r"scene_[a-z_]+")
 TASK_TYPES = {"E23", "E24", "E25", "E26"}
 EXAM_FIELDS = {
     "key", "profile", "task", "type", "prompt", "text", "options", "answer", "accepted", "audio", "word", "why",
@@ -138,7 +142,27 @@ def check_task(where: str, raw: dict, topic_ids: set[str], profile_ids: set[str]
     for key in raw.get("targets", []):
         if key not in sense_keys:
             problems.append(f"{where}: unknown target {key}")
+    for name in raw.get("images", []):
+        if not IMAGE_NAME.fullmatch(name):
+            problems.append(f"{where}: image names look like scene_market, not {name!r}")
+    if raw.get("images") and not raw.get("sceneDescription"):
+        problems.append(f"{where}: a picture needs a description in words")
+    if "chart" in raw:
+        problems += check_chart(where, raw["chart"])
     return problems
+
+
+def check_chart(where: str, chart: dict) -> list[str]:
+    kind, labels, values = chart.get("kind"), chart.get("labels", []), chart.get("values", [])
+    if set(chart) - CHART_FIELDS or kind not in CHART_KINDS or not chart.get("title") or len(labels) < 2:
+        return [f"{where}: a chart needs a kind from {sorted(CHART_KINDS)}, a title and at least two labels"]
+    if kind == "process":
+        return [f"{where}: a process has steps, not values"] if values else []
+    if len(values) != len(labels) or any(value < 0 for value in values):
+        return [f"{where}: a chart needs one value of zero or more for each label"]
+    if kind == "pie" and abs(sum(values) - 100) > 0.5:
+        return [f"{where}: pie shares must add up to 100"]
+    return []
 
 
 def partner_lines(reference: str) -> list[tuple[str, str]]:
@@ -157,7 +181,7 @@ def task_payload(raw: dict, targets: list[str]) -> dict:
         "task": raw.get("task"), "targets": targets,
     }
     for name in ("reference", "audio", "prepSeconds", "speakSeconds", "minutes", "turns", "opening", "scene",
-                 "sceneDescription"):
+                 "sceneDescription", "images", "chart"):
         if raw.get(name) is not None:
             payload[name] = raw[name]
     if raw["type"] == "E24":

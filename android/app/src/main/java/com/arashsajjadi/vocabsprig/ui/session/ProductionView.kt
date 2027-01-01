@@ -103,7 +103,12 @@ fun ProductionView(
                 item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", reviewing, canSpeak, model) }
                 Text(payload.prompt, style = MaterialTheme.typography.bodyLarge)
                 if (!dialogue) payload.opening?.let { Panel { Text(it) } }
-                payload.sceneDescription?.let { Secondary(it) }
+                payload.chart?.let { TaskChart(it) }
+                if (payload.images.isEmpty()) {
+                    payload.sceneDescription?.let { Secondary(it) }
+                } else {
+                    ScenePictures(payload.images, payload.sceneDescription)
+                }
                 if (item.targets.isNotEmpty()) Secondary("Words to use: ${item.targets.joinToString { it.lemma }}")
                 payload.text?.takeIf { exercise.type != ExerciseType.PARAPHRASE || it != payload.prompt }?.let {
                     Panel { Text(it, style = MaterialTheme.typography.bodyLarge) }
