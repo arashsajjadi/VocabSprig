@@ -2,7 +2,7 @@
  {"id":"celpip-general","title":"CELPIP General","provider":"Paragon Testing Enterprises","variant":"General","version":"2026","checked":"2026-12-31","url":"https://www.celpip.ca/test-format-scoring/","links":[{"title":"CELPIP score comparison chart","url":"https://www.celpip.ca/score-comparison-chart/"}],"dialect":"en-CA","family":"celpip",
   "description":"Everyday Canadian life and work: housing, public services, complaints, problem solving and recommendations.",
   "limitations":"Original practice only. CELPIP scores cannot be predicted from vocabulary practice.",
-  "tasks":["W1 email","W2 survey response","S1 giving advice","S2 personal experience","S3 describing a scene","S4 predictions","S5 comparing and persuading","S6 difficult situation","S7 opinions","S8 unusual situation"],
+  "tasks":["W1 email","W2 survey response","S1 giving advice","S2 personal experience","S3 describing a scene","S4 predictions","S5 comparing and persuading","S6 difficult situation","S7 opinions","S8 unusual situation","L1 problem solving","L2 daily life conversation","L3 listening for information","L4 news item","L5 discussion","L6 viewpoints","R1 correspondence","R2 apply a diagram","R3 information","R4 viewpoints"],
   "tags":["everyday","work","public"],"topics":["housing","services","government","employment","problems","transport","health","communication","society","finance","environment","relationships","travel","food"]},
  {"id":"ielts-academic","title":"IELTS Academic","provider":"IELTS Partners","variant":"Academic","version":"2026","checked":"2026-12-31","url":"https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail","dialect":"en-GB","family":"ielts",
   "description":"Describing data and processes, academic arguments, and spoken discussion.",

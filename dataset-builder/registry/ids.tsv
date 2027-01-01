@@ -6350,6 +6350,16 @@ passage	toefl-conversation-course	vs.p.000065	94a9cacbc84d7592	1
 passage	toefl-announcement-library	vs.p.000066	99e2eec3f3037a7b	1
 passage	toefl-talk-octopus	vs.p.000067	758f089f13e3a0f1	1
 passage	det-reading-gardens	vs.p.000068	ccae26f13471e598	1
+passage	celpip-l1-thermostat	vs.p.000069	3e4843d01d471304	1
+passage	celpip-l2-carpool	vs.p.000070	449cc2201eab9bf3	1
+passage	celpip-l3-swim	vs.p.000071	347e89bc50ce9309	1
+passage	celpip-l4-compost	vs.p.000072	fd293c17654f1940	1
+passage	celpip-l5-fourday	vs.p.000073	7b5046cf13f18c4b	1
+passage	celpip-l6-bikelane	vs.p.000074	68c8d6f1dca98771	1
+passage	celpip-r1-moving	vs.p.000075	673764a9a91590dd	1
+passage	celpip-r2-gyms	vs.p.000076	6cef9cb4b10998ff	1
+passage	celpip-r3-snow	vs.p.000077	f2781f268a15cf97	1
+passage	celpip-r4-downtown	vs.p.000078	4e9010d82fa4fba1	1
 sense	mitigate.verb.1	vs.s.000001	aacb094f5d6abdb3	2
 sense	drainage.noun.1	vs.s.000002	a99cf567a85c8b76	2
 sense	allocate.verb.1	vs.s.000003	05059de7b649074c	2
