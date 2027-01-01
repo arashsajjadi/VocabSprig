@@ -367,7 +367,8 @@ class SessionEngine(
                 }
             }
         }
-        return Opening(steps, theme, words, reviews = recovery.size, checks = checks)
+        // Counted in words, as Today counts what is due: a word due in both skills is one review.
+        return Opening(steps, theme, words, reviews = recovery.mapTo(mutableSetOf()) { it.senseId }.size, checks = checks)
     }
 
     /** Whether the weekly audit should be offered today. */
@@ -793,7 +794,8 @@ class SessionEngine(
             answered = scored.size,
             correct = scored.count { it.result == AnswerResult.CORRECT.name },
             introduced = introducedIds.mapNotNull(senses::get),
-            reviews = attempts.count { it.purpose == Purpose.SCHEDULED_REVIEW.name || it.purpose == Purpose.DELAYED_CHECK.name },
+            reviews = attempts.filter { it.purpose == Purpose.SCHEDULED_REVIEW.name || it.purpose == Purpose.DELAYED_CHECK.name }
+                .mapTo(mutableSetOf()) { it.senseId }.size,
             activeMs = latest.sumOf { decode(it.payload).activeMs },
             dueTomorrow = dao.dueCount(session.studyDay + 1),
             stoppedEarly = stoppedEarly,

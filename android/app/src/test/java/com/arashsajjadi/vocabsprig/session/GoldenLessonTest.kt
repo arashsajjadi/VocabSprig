@@ -809,6 +809,9 @@ class GoldenLessonTest {
         engine.finish(first)
 
         calendar.at(9)
+        // Previewed reviews are counted in words, the unit Today uses for what is due.
+        val waiting = db.dao().dueCount(StudyDay.of(calendar.now, zone))
+        assertEquals(waiting, engine.preview(SessionRequest(reviewOnly = true))!!.reviews)
         val second = (engine.start(SessionRequest(reviewOnly = true)) as StartResult.Started).sessionId
         val seen = play(engine, second)
         assertTrue(seen.count { it == "EXERCISE:${ExerciseType.DELAYED_RECALL.code}" } == 5)
