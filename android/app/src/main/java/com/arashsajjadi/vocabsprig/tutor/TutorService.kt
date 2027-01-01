@@ -43,8 +43,8 @@ class TutorService(
     private val state: TutorStateStore,
     private val osBuild: String,
     private val supported: () -> Boolean,
-    /** Whether a proposed correction is checked again, without the first answer, before it is shown. */
-    private val secondLook: Boolean = false,
+    /** Overrides the model's own [ModelSpec.secondLook], so measurements can compare. */
+    private val secondLook: Boolean? = null,
     /** Why no check should start now, such as a hot phone; see [DeviceConditions.checkDeferReason]. */
     private val deferReason: (loading: Boolean) -> String? = { null },
 ) {
@@ -119,7 +119,7 @@ class TutorService(
             when (val parsed = EvaluationParser.parse(raw, attempt, targets, expected)) {
                 is Parsed.Valid -> {
                     var evaluation = parsed.evaluation
-                    if (secondLook && evaluation.correctionRequired &&
+                    if ((secondLook ?: ready.model.spec.secondLook) && evaluation.correctionRequired &&
                         acceptableAsWritten(ready, request, attempt, constrained)
                     ) {
                         evaluation = evaluation.disputed()

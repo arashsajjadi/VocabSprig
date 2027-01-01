@@ -31,13 +31,14 @@ class TutorServiceTest {
 
     private fun TestScope.service(
         supported: Boolean = true,
-        secondLook: Boolean = false,
+        secondLook: Boolean? = null,
+        store: ModelStore = models,
         deferReason: (Boolean) -> String? = { null },
     ): TutorService {
         val prompts = PromptRegistry(File("src/main/assets/tutor/prompts.json").readText())
         val coordinator = ResourceCoordinator(backgroundScope, closing = StandardTestDispatcher(testScheduler))
         return TutorService(
-            models, loader, coordinator, prompts, ContextBuilder(prompts), state, "os-1", { supported }, secondLook, deferReason,
+            store, loader, coordinator, prompts, ContextBuilder(prompts), state, "os-1", { supported }, secondLook, deferReason,
         )
     }
 
@@ -144,6 +145,25 @@ class TutorServiceTest {
         loader.reply = { _, _, schema -> flow { if (schema != null) error("no constraint support") else emit(record()) } }
         assertTrue(service().assess(request("Trees mitigate heat."), target) is Assessment.Judged)
         assertNull(loader.prompts.last().second)
+    }
+
+    @Test
+    fun theModelsOwnSettingDecidesOnASecondLook() = runTest {
+        install()
+        loader.reply = { _, prompt, _ ->
+            flow {
+                val second = "acceptable exactly as written" in prompt.message
+                emit(if (second) """{"acceptable":true}""" else record(grammar = "incorrect", required = true, corrected = "Trees mitigate the heat."))
+            }
+        }
+        val attempt = request("Trees mitigates the heat.")
+        val once = (service().assess(attempt, emptyList()) as Assessment.Judged).evaluation
+        assertEquals(true, once.correctionRequired)
+
+        val checkingTwice = ModelStore(File(folder.root, "models"), FakeModelFiles.checkingTwice) { Long.MAX_VALUE / 2 }
+        val twice = (service(store = checkingTwice).assess(attempt, emptyList()) as Assessment.Judged).evaluation
+        assertEquals(false, twice.correctionRequired)
+        assertTrue(checkingTwice.catalog.models.single().secondLook)
     }
 
     @Test

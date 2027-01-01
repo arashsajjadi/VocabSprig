@@ -42,6 +42,7 @@ import java.security.MessageDigest
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
+private val FLAGS = setOf("--report-only", "--shared-gpu", "--second-look", "--no-second-look")
 private const val USAGE = """tutor-eval --model FILE --out DIR [options]
   --root DIR        repository root (default: current directory)
   --split NAME      full (default), smoke, screen, dev, v2, test or holdout
@@ -54,7 +55,8 @@ private const val USAGE = """tutor-eval --model FILE --out DIR [options]
   --shard I/N       only every N-th item from I, so N processes can split one run
   --shared-gpu      record that other work used the GPU, so times are not latency measurements
   --prompts FILE    instructions to try instead of the app's (for tuning on the dev split)
-  --second-look     check each proposed correction again, as TutorService can
+  --second-look, --no-second-look
+                    override whether the model checks each proposed correction again
   --report-only     rebuild the report from DIR/results.jsonl"""
 
 private fun parse(args: Array<String>): Map<String, String> {
@@ -63,7 +65,7 @@ private fun parse(args: Array<String>): Map<String, String> {
     while (i < args.size) {
         val name = args[i]
         require(name.startsWith("--")) { USAGE }
-        if (name == "--report-only" || name == "--shared-gpu" || name == "--second-look") {
+        if (name in FLAGS) {
             options[name] = "true"
             i++
         } else {
@@ -142,7 +144,11 @@ private suspend fun evaluate(options: Map<String, String>, root: File, set: Case
     val state = TutorStateStore(File(work, "state.json"))
     val context = ContextBuilder(prompts)
     val models = ModelStore(store, catalog)
-    val secondLook = "--second-look" in options
+    val secondLook = when {
+        "--second-look" in options -> true
+        "--no-second-look" in options -> false
+        else -> spec.secondLook
+    }
     val service = TutorService(
         models, recorder, coordinator, prompts, context, state, OS_BUILD, supported = { true }, secondLook = secondLook,
     )

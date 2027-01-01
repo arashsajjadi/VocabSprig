@@ -22,6 +22,8 @@ data class ModelSpec(
     val licence: String,
     val source: String,
     val minimumRamMb: Int,
+    /** Whether a proposed correction is checked again before it is shown; on where measurement showed it helps. */
+    val secondLook: Boolean = false,
 )
 
 @Serializable
