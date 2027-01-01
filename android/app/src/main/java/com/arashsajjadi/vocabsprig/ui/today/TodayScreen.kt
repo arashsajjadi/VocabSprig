@@ -163,7 +163,13 @@ private fun Progress(today: TodayData, goal: GoalSpec, onEditGoal: () -> Unit) {
     val daily = today.daily
     val number = ReportText::number
     if (daily.newWords > 0) {
-        Text("Today: ${number(daily.introduced)} of ${number(daily.newWords)} new words", style = MaterialTheme.typography.bodyLarge)
+        // Past the day's share, "5 of 2" would read as an error.
+        val line = if (daily.introduced < daily.newWords) {
+            "Today: ${number(daily.introduced)} of ${number(daily.newWords)} new words"
+        } else {
+            "Today: ${ReportText.count(daily.introduced, "new word")}, plan met"
+        }
+        Text(line, style = MaterialTheme.typography.bodyLarge)
         Bar(daily.introduced, daily.newWords)
         if (daily.newWords > daily.possible) {
             Secondary("${goal.minutesPerDay} minutes a day fit about ${number(daily.possible)}.")
