@@ -4,7 +4,7 @@
 
 - No human review: the definitions, examples and tasks were written for this project with AI assistance and
   checked by automated rules only. See [CONTENT.md](CONTENT.md).
-- 4,754 of the 6,324 meanings are machine-written and accepted by a second model and rules. In an
+- 4,754 of the 6,325 meanings are machine-written and accepted by a second model and rules. In an
   AI-assisted sample of 60, about 3% of definitions were loose or wrong, and a few collocations and topic
   labels were odd. See [VOCABULARY.md](VOCABULARY.md#writing-and-accepting-entries).
 - No psychometric calibration: difficulty bands follow word frequency, the starting check is an estimate,

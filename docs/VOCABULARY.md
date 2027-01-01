@@ -109,10 +109,10 @@ report and say nothing about an exam's own vocabulary.
 
 | Goal | Meanings | Goal | Meanings |
 |---|---:|---|---:|
-| General English, custom | 6,324 | Cambridge C1 Advanced, Advanced vocabulary | 5,048 |
-| IELTS General Training | 6,099 | IELTS Academic, PTE Academic | 4,953 |
-| Oxford Test of English Advanced | 5,362 | Cambridge C2 Proficiency | 4,587 |
-| TOEFL iBT, Duolingo English Test | 5,345 | Cambridge B2 First | 4,248 |
+| General English, custom | 6,325 | Cambridge C1 Advanced, Advanced vocabulary | 5,049 |
+| IELTS General Training | 6,100 | IELTS Academic, PTE Academic | 4,954 |
+| Oxford Test of English Advanced | 5,363 | Cambridge C2 Proficiency | 4,588 |
+| TOEFL iBT, Duolingo English Test | 5,346 | Cambridge B2 First | 4,249 |
 | Professional English | 5,339 | Oxford Test of English | 4,114 |
-| CELPIP General, PTE Core | 5,337 | Academic English | 3,954 |
-| | | Everyday English | 3,312 |
+| CELPIP General, PTE Core | 5,338 | Academic English | 3,955 |
+| | | Everyday English | 3,313 |

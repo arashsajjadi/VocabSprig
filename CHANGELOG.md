@@ -24,7 +24,7 @@ A pre-release on GitHub. It installs over 0.1.0-alpha.1 and keeps your progress.
 - Library can filter by level.
 - Content: an audit fixed meaning choices that gave themselves away by their style or offered two defensible
   answers, and gap options that stood out as rare or unlike words; words sharing a definition are accepted,
-  and one misleading entry is withheld (6,324 meanings, 128,106 exercises of 28 types).
+  and one misleading entry is withheld (6,325 meanings, 128,127 exercises of 28 types).
 
 ## 0.1.0-alpha.1 (2027-01-01)
 

@@ -6282,6 +6282,7 @@ lexeme	yoga|noun	vs.l.006280	e94ea6ec1a454438	1
 lexeme	yuan|noun	vs.l.006281	2e748f501e519965	1
 lexeme	zany|adjective	vs.l.006282	e0c0d121a2ba609d	1
 lexeme	zoology|noun	vs.l.006283	1136313674a0af90	1
+lexeme	impact|noun	vs.l.006284	d4790f685bee8653	1
 passage	flood-notice	vs.p.000001	cb09f3faf2914c55	1
 passage	flood-radio	vs.p.000002	43f9d7642c54adef	1
 passage	feedback-people-can-use	vs.p.000003	4dda5a2ef95cb395	1
@@ -12685,6 +12686,7 @@ sense	yoga.noun.1	vs.s.006322	9337382dfaee5a8a	1
 sense	yuan.noun.1	vs.s.006323	c6d42424611e7a3d	1
 sense	zany.adjective.1	vs.s.006324	271b431f97424ac3	1
 sense	zoology.noun.1	vs.s.006325	821cc51bb1148556	1
+sense	impact.noun.1	vs.s.006326	8f9650c5e697feb2	1
 task	flood-recommend	vs.t.000001	7c53eaa40d565997	1
 task	flood-transfer-safety	vs.t.000002	f66c2957a4fc4f73	1
 task	celpip-advice-first-apartment	vs.t.000003	c32a7be9af124f38	1

@@ -12,7 +12,7 @@ Created by Arash Sajjadi. Original concept, product direction and project owners
 
 ## What it does
 
-- 6,324 word meanings with 128,106 exercises of 28 types, with goals for CELPIP, IELTS, TOEFL, the Duolingo
+- 6,325 word meanings with 128,127 exercises of 28 types, with goals for CELPIP, IELTS, TOEFL, the Duolingo
   English Test, PTE, Cambridge B2–C2, the Oxford Test of English, general English or a custom goal with your
   own exam name and task kinds. 1,570 meanings were written for the app; 4,754 more are machine-written
   for Open English WordNet meanings and accepted by a second model and automated rules,

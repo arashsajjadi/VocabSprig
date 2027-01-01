@@ -7,9 +7,9 @@ The vocabulary, lessons and tasks in the app are built from `dataset-builder/con
 
 | Item | Count |
 |---|---|
-| Word meanings (senses) eligible for study | 6,324 |
-| Words and phrases | 6,282 |
-| Exercise items, of 28 types | 128,106 |
+| Word meanings (senses) eligible for study | 6,325 |
+| Words and phrases | 6,283 |
+| Exercise items, of 28 types | 128,127 |
 | Reading and listening passages | 78 |
 | Writing and speaking tasks | 174 |
 | Exam practice items (gaps, transformations, replies, dictation) | 84 |
@@ -17,13 +17,13 @@ The vocabulary, lessons and tasks in the app are built from `dataset-builder/con
 | Topics / goal profiles | 24 / 18 |
 
 Frequency evidence comes from Google Books (CC BY 3.0) and OpenSubtitles (CC BY-SA 4.0) counts and
-pronunciations from CMUdict (BSD-2); 959 senses have no frequency band (mostly phrases) and 157 have no
+pronunciations from CMUdict (BSD-2); 960 senses have no frequency band (mostly phrases) and 158 have no
 dictionary pronunciation. See
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 ## How it was made
 
-1,570 meanings, all passages and all tasks were written for this project with AI assistance, not copied from
+1,571 meanings, all passages and all tasks were written for this project with AI assistance, not copied from
 dictionaries, coursebooks or test materials. One further meaning is withheld as misleading (see
 [the audit](#audit)). The pictures of description tasks are original drawings made by
 [code written for this project](../tools/art/scenes.py); their charts are drawn from the task's own figures. The other 4,754 meanings were written by a local language model
@@ -50,7 +50,7 @@ offered as a wrong word; an invented non-word that is real; sentence parts that 
 correction that changes nothing; one sentence testing two words; and words that share a definition without
 accepting each other when typed recall asks for it.
 
-Run on 1 January 2027 over all 6,324 meanings and 128,106 items, these checks find nothing. What they had
+Run on 1 January 2027 over all 6,325 meanings and 128,127 items, these checks find nothing. What they had
 found, and what changed:
 
 | Found | Action |
@@ -66,7 +66,7 @@ from the sampling below and from learners' reports, not from a person's review.
 
 ## Review status
 
-- **Human review: none** (0 of 6,324 meanings).
+- **Human review: none** (0 of 6,325 meanings).
 - **Psychometric calibration: none.** Difficulty bands follow subtitle frequency; see
   [difficulty.md](difficulty.md).
 
