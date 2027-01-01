@@ -20,7 +20,8 @@ import org.junit.runner.RunWith
 
 /**
  * The whole app on a device or emulator: first-run setup, a lesson answered and paused, a word looked up,
- * and the progress report, against the packaged catalogue and a real database.
+ * and the progress report, against the packaged catalogue and a real database. It needs a fresh install, because
+ * it leaves a lesson paused; `connectedAndroidTest` uninstalls the app afterwards.
  */
 @RunWith(AndroidJUnit4::class)
 class SmokeTest {
