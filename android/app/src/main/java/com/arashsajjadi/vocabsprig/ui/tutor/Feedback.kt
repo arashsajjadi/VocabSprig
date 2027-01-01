@@ -32,7 +32,7 @@ object Feedback {
             word?.example?.let { "Compare with this example: $it" },
         ).joinToString("\n\n")
         Assessment.Unavailable -> listOfNotNull(
-            "No sentence checker is set up, so this sentence isn't judged.",
+            "No sentence checker is in use, so this sentence isn't judged.",
             word?.example?.let { "Compare with this example: $it" },
         ).joinToString("\n\n")
     }

@@ -121,7 +121,12 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
                     LinkButton("Stop", model::stop)
                 }
             } else {
-                PrimaryButton(if (ui.checked == null) "Check" else "Check again", check, enabled = draft.isNotBlank())
+                val label = when {
+                    ui.model != ModelState.READY -> "Compare with an example"
+                    ui.checked == null -> "Check"
+                    else -> "Check again"
+                }
+                PrimaryButton(label, check, enabled = draft.isNotBlank())
             }
             ui.notice?.let { notice ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -137,8 +142,8 @@ fun SentenceScreen(graph: AppGraph, senseId: String?, onSetUp: () -> Unit, onTod
             }
             when (ui.model) {
                 ModelState.MISSING -> Panel {
-                    Text("Sentence checking isn't set up", style = MaterialTheme.typography.titleMedium)
-                    Secondary("Lessons work fully without it. Add the optional model file to have sentences checked on this phone.")
+                    Text("Optional: have sentences checked", style = MaterialTheme.typography.titleMedium)
+                    Secondary("Lessons work fully without it. With an optional model, this phone can check your sentences.")
                     SecondaryButton("Set up the checker", onSetUp)
                 }
                 ModelState.STOPPED -> Panel {
