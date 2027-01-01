@@ -20,6 +20,14 @@ Not in any download yet.
   word card say what they do. Today reports a paused lesson that an update could not continue.
 - Time away from the app no longer counts as time spent answering.
 - Voice downloads say whether a size is the download or the space used on the phone.
+- With a lesson paused, asking for a list, a word or a kind of practice now says so and offers to resume it or
+  end it, instead of reopening it. Nothing typed is discarded without saying so first.
+- Fixed: a word of your own without letters closed the app, and "Save plan" did nothing after undoing a
+  restore.
+- Removing a device with a new recovery key shows the key, and stopping a sync says what may already be saved.
+- Editors and previews keep what you entered or ask before dropping it, search stays inside the chosen
+  collection, and a list is called a list everywhere.
+- Toggles are announced as on or off.
 - Content: 5,224 questions for the starting-point check (133,351 exercises of 29 types).
 - After updating, don't go back to an older version: it can't read the new history.
 
