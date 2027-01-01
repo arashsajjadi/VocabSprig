@@ -546,22 +546,30 @@ class GoldenLessonTest {
         )
 
         val done = mutableListOf<ExerciseType>()
+        var current = engine
         while (true) {
             calendar.tick()
-            when (val item = engine.view(session)!!.item ?: break) {
+            val shown = current.view(session)!!.item ?: break
+            // Each step is left and reopened, as after the app was closed, and comes back unchanged.
+            current = engine()
+            assertEquals(StartResult.Started(session), current.start(SessionRequest()))
+            when (val item = current.view(session)!!.item!!) {
                 is ItemView.Question -> {
+                    assertEquals((shown as ItemView.Question).exercise.id, item.exercise.id)
+                    assertEquals(item.exercise.id, shown.feedback?.result, item.feedback?.result)
                     val feedback = item.feedback
                     if (feedback == null) {
-                        engine.answer(session, correct(item.exercise), 5_000)
+                        current.answer(session, correct(item.exercise), 5_000)
                     } else {
                         assertEquals(item.exercise.id, AnswerResult.CORRECT, feedback.result)
                         done += item.exercise.type
-                        engine.proceed(session)
+                        current.proceed(session)
                     }
                 }
                 is ItemView.Production -> {
+                    assertEquals((shown as ItemView.Production).exercise.id, item.exercise.id)
                     done += item.exercise.type
-                    engine.productionDone(session, spoken = false, activeMs = 30_000)
+                    current.productionDone(session, spoken = false, activeMs = 30_000)
                 }
                 is ItemView.Study -> error("unexpected study card")
             }
