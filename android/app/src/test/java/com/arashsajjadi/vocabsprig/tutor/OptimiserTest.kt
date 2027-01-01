@@ -70,6 +70,15 @@ class OptimiserTest {
     }
 
     @Test
+    fun answersTooQuickToTimeStillLeadToAChoice() = runTest {
+        val optimiser = optimiser()
+        replyByProcessor(gpuMs = 0, cpuMs = 0)
+        val outcome = optimiser.run(model) {} as OptimiseOutcome.Done
+        assertEquals(0, outcome.tuning.medianMs)
+        assertEquals(Compute.CPU, outcome.tuning.compute)
+    }
+
+    @Test
     fun aFasterProcessorThatAnswersWronglyIsNotChosen() = runTest {
         val optimiser = optimiser()
         replyByProcessor(gpuMs = 100, cpuMs = 900, gpuCorrect = false)

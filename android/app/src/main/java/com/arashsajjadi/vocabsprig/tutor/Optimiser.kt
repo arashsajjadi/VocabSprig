@@ -151,7 +151,7 @@ class Optimiser(
     private fun chosen(measurements: List<Measurement>): Measurement? {
         val usable = measurements.filter { it.usable }
         val fastest = usable.minOfOrNull { it.medianMs!! } ?: return null
-        return usable.filter { it.medianMs!! * 10 < fastest * 11 }
+        return usable.filter { it.medianMs == fastest || it.medianMs!! * 10 < fastest * 11 }
             .minWith(compareBy({ it.compute != Compute.CPU }, { it.medianMs }))
     }
 
