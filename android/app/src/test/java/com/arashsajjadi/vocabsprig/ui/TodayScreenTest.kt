@@ -103,7 +103,8 @@ class TodayScreenTest {
         click("Check my level")
         assertEquals(listOf("lesson", "assessment"), calls)
         // No totals of nothing before anything has been studied.
-        compose.onNode(hasText("your goal needs", substring = true)).assertDoesNotExist()
+        compose.onNode(hasText("Today:", substring = true)).assertDoesNotExist()
+        compose.onNode(hasText("New today", substring = true)).assertDoesNotExist()
     }
 
     @Test
@@ -112,7 +113,7 @@ class TodayScreenTest {
         show()
         click("Start")
         assertEquals(listOf("lesson"), calls)
-        compose.onNode(hasText("New today: 0 · your goal needs", substring = true)).assertExists()
+        compose.onNode(hasText("Today: 0 of", substring = true)).assertExists()
 
         val session = runBlocking { graph.sessions.start(SessionRequest()) } as StartResult.Started
         reload++
