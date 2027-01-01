@@ -16,9 +16,26 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import build  # noqa: E402
+from vsbuild.content import parse_entry, validate_set  # noqa: E402
 from vsbuild.text import lookup_key  # noqa: E402
 
 SCHEMA = ROOT.parent / "android/app/schemas/com.arashsajjadi.vocabsprig.data.content.ContentDatabase/1.json"
+
+
+class CrossEntryRules(unittest.TestCase):
+    def test_a_repeated_meaning_is_refused_even_after_a_different_one(self):
+        def entry(key: str, definition: str):
+            sentences = [f"The {{bank}} in story {key} number {n}." for n in range(5)]
+            return parse_entry({"key": key, "w": "bank", "pos": "noun", "def": definition, "ex": sentences[:2],
+                                "prac": sentences[2], "check": sentences[3:], "topics": ["nature"]}, key)
+
+        entries = [
+            entry("bank.noun.1", "a place that keeps and lends money"),
+            entry("bank.noun.2", "the raised ground along the side of a river"),
+            entry("bank.noun.3", "the raised ground along the side of a river or lake"),
+        ]
+        self.assertEqual(validate_set(entries), [])
+        self.assertEqual([e.problems for e in entries], [[], [], ["same meaning as bank.noun.2"]])
 
 
 @unittest.skipUnless(build.has_fts4(), "needs an SQLite with FTS4 (use the system python3)")

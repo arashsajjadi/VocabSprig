@@ -242,7 +242,7 @@ def validate_set(entries: list[Entry]) -> list[str]:
     """Cross-entry rules: unique keys and senses. Returns hard errors."""
     errors: list[str] = []
     keys: dict[str, str] = {}
-    senses: dict[tuple[str, str], Entry] = {}
+    senses: dict[tuple[str, str], list[Entry]] = {}
     sentences: dict[str, str] = {}
     for entry in entries:
         if entry.key in keys:
@@ -252,10 +252,10 @@ def validate_set(entries: list[Entry]) -> list[str]:
             seen = sentences.setdefault(lookup_key(sentence.text), entry.key)
             if seen != entry.key:
                 entry.problems.append(f"sentence already used by {seen}: {sentence.text!r}")
-        meaning = (lookup_key(entry.lemma), entry.pos)
-        other = senses.get(meaning)
-        if other is not None and jaccard(other.definition, entry.definition) > 0.6:
-            entry.problems.append(f"same meaning as {other.key}")
+        meanings = senses.setdefault((lookup_key(entry.lemma), entry.pos), [])
+        same = next((other for other in meanings if jaccard(other.definition, entry.definition) > 0.6), None)
+        if same is None:
+            meanings.append(entry)
         else:
-            senses.setdefault(meaning, entry)
+            entry.problems.append(f"same meaning as {same.key}")
     return errors
