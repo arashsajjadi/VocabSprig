@@ -130,5 +130,7 @@ class LibraryScreenTest {
 
         select("More filters")
         await("All your words come from VocabSprig so far.")
+        select("Level 5")
+        await("More filters (1)")
     }
 }

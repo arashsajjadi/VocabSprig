@@ -102,6 +102,7 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     var profile by rememberSaveable { mutableStateOf<String?>(null) }
     var task by rememberSaveable { mutableStateOf<String?>(null) }
     var source by rememberSaveable { mutableStateOf<String?>(null) }
+    var level by rememberSaveable { mutableStateOf<Int?>(null) }
     var moreFilters by rememberSaveable { mutableStateOf(false) }
     var matches by remember { mutableStateOf<List<Sense>?>(null) }
     val focus = LocalFocusManager.current
@@ -148,14 +149,15 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
     }
     val activeTask = task?.takeIf { it in tasks }
 
-    val inScope = remember(data, matches, scopedWords, topic, collection, profile, activeTask, tasks, source) {
+    val inScope = remember(data, matches, scopedWords, topic, collection, profile, activeTask, tasks, source, level) {
         val base = matches ?: if (collection != null) scopedWords.orEmpty() else data?.senses.orEmpty()
         val topicIds = topic?.let { data?.members?.get(it).orEmpty() }
         val profileIds = profile?.let { id -> data?.profiles?.firstOrNull { it.first.id == id }?.second }
         val taskIds = activeTask?.let { tasks[it] }
         base.filter {
             (topicIds == null || it.id in topicIds) && (profileIds == null || it.id in profileIds) &&
-                (taskIds == null || it.id in taskIds) && (source == null || WordSource.of(it) == source)
+                (taskIds == null || it.id in taskIds) && (source == null || WordSource.of(it) == source) &&
+                (level == null || it.band == level)
         }
     }
     val shown = remember(inScope, status, progress) { inScope.filter { status.matches(progress?.get(it.id)) } }
@@ -214,12 +216,13 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                         }
                     }
                     item {
-                        val active = listOfNotNull(activeTask, source).size
+                        val active = listOfNotNull(activeTask, source, level).size
                         FilterChip(moreFilters || active > 0, { moreFilters = !moreFilters }, {
                             Text(if (active > 0) "More filters ($active)" else "More filters")
                         })
                     }
                     if (moreFilters) {
+                        item { LevelFilter(level) { level = it } }
                         item { TaskFilter(tasks.keys.toList(), activeTask) { task = it } }
                         item { SourceFilter(data, source) { source = it } }
                     }
@@ -235,12 +238,12 @@ fun LibraryScreen(graph: AppGraph, onAddSource: () -> Unit, onSources: () -> Uni
                     data.profiles.firstOrNull { it.first.id == profile }?.first?.let { chosen ->
                         item(key = "profile-source") { ProfileSource(graph, chosen) }
                     }
-                    val filtering = status != StatusFilter.ALL || topic != null || source != null || activeTask != null ||
-                        collection != null || profile != null
+                    val filtering = status != StatusFilter.ALL || topic != null || source != null || level != null ||
+                        activeTask != null || collection != null || profile != null
                     if (filtering) {
                         item {
                             LinkButton("Clear filters", {
-                                status = StatusFilter.ALL; topic = null; source = null; task = null
+                                status = StatusFilter.ALL; topic = null; source = null; level = null; task = null
                                 collection = null; profile = null
                             })
                         }
@@ -293,6 +296,19 @@ private fun ProfileSource(graph: AppGraph, profile: ProfileEntity) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 pages.forEach { page -> LinkButton(page.title, { runCatching { uri.openUri(page.url) } }) }
             }
+        }
+    }
+}
+
+/** Bands come from how often a word is used: 1 holds the most common words, 5 the rarest. */
+@Composable
+private fun LevelFilter(selected: Int?, onSelect: (Int?) -> Unit) {
+    SectionTitle("Difficulty")
+    Secondary("Level 1 holds the most common words, level 5 the rarest.")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        FilterChip(selected == null, { onSelect(null) }, { Text("Any level") })
+        (1..5).forEach { band ->
+            FilterChip(selected == band, { onSelect(if (selected == band) null else band) }, { Text("Level $band") })
         }
     }
 }
