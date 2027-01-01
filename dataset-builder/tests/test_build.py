@@ -165,6 +165,25 @@ class BuiltContent(unittest.TestCase):
                 self.assertEqual([], [w for w in wrong if (sense, defined.get(w)) in synonyms], payload)
         self.assertGreater(checked, 5000)
 
+    def test_a_word_question_offers_four_words_with_one_defensible_answer(self):
+        lemma = dict(self.rows("SELECT s.id, l.lemma FROM sense s JOIN lexeme l ON l.id = s.lexemeId"))
+        synonyms = collections.defaultdict(set)
+        for source, target in self.rows("SELECT fromSense, toSense FROM relation WHERE type = 'synonym'"):
+            synonyms[lookup_key(lemma[source])].add(lookup_key(lemma[target]))
+        items = self.rows("SELECT senseId, payload FROM exercise WHERE type = 'E28'")
+        self.assertGreater(len(items), 0.95 * len(lemma))
+        positions = collections.Counter()
+        for sense, raw in items:
+            payload = json.loads(raw)
+            options = [lookup_key(o) for o in payload["options"]]
+            answer = options[payload["correct"]]
+            self.assertEqual(4, len(set(options)), sense)
+            self.assertEqual(lookup_key(lemma[sense]), answer, sense)
+            self.assertFalse(synonyms[answer] & set(options), sense)
+            positions[payload["correct"]] += 1
+        # No fixed place for the answer.
+        self.assertGreater(min(positions.values()), 0.2 * len(items))
+
     def test_every_exam_task_has_practice(self):
         found = set()
         for profile, payload in self.db.execute("SELECT profileId, payload FROM exercise WHERE profileId IS NOT NULL"):

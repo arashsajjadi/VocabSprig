@@ -107,6 +107,7 @@ object PackTypes {
         "paragraph" to ExerciseType.PARAGRAPH,
         "presentation" to ExerciseType.PRESENTATION,
         "delayed_recall" to ExerciseType.DELAYED_RECALL,
+        "word_choice" to ExerciseType.WORD_CHOICE,
     )
 }
 

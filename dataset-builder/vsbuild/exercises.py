@@ -11,7 +11,7 @@ import re
 
 from .content import Entry, Sentence, collocation_gap
 from .spellings import Spellings
-from .text import blank, contains_word, lookup_key, spelling_key, tokens
+from .text import blank, contains_word, jaccard, lookup_key, spelling_key, tokens
 
 PAYLOAD_VERSION = 1
 CHOICES = 4
@@ -110,16 +110,32 @@ _NEIGHBOURS = {
 }
 
 
+# Words too common in definitions to show that two meanings are close.
+_STOPWORDS = {
+    "a", "an", "the", "to", "of", "or", "and", "in", "on", "for", "with", "by", "that", "is", "are", "be", "being",
+    "something", "someone", "somebody", "thing", "things", "person", "people", "very", "not", "no", "as", "at",
+    "from", "into", "than", "more", "less", "when", "which", "who", "it", "its", "so", "way", "make", "makes",
+    "do", "does", "have", "has", "usually", "especially", "often", "one", "your", "you",
+}
+
+
+def _content_words(text: str) -> set[str]:
+    return {word for word in tokens(lookup_key(text)) if len(word) > 2 and word not in _STOPWORDS}
+
+
 class Distractors:
     """Plausible but clearly wrong alternatives: same part of speech, another theme, no synonyms."""
 
     ENOUGH = 60  # Candidates from other themes to choose from; drawn at random, so any size of set stays fast.
 
-    def __init__(self, entries: list[Entry]):
+    def __init__(self, entries: list[Entry], band=lambda entry: None):
         self.by_pos: dict[str, list[Entry]] = {}
+        self.by_lemma: dict[str, list[Entry]] = {}
         for entry in entries:
             self.by_pos.setdefault(entry.pos, []).append(entry)
+            self.by_lemma.setdefault(lookup_key(entry.lemma), []).append(entry)
         self.words_of: dict[int, set[str]] = {}
+        self.band = band
 
     def _words(self, entry: Entry) -> set[str]:
         found = self.words_of.get(id(entry))
@@ -162,6 +178,57 @@ class Distractors:
                 if other.definition not in chosen and not any(contains_word(other.definition, s) for s in entry.surfaces):
                     chosen.append(other.definition)
         return chosen
+
+    def _meanings(self, entry: Entry) -> set[str]:
+        """Every listed word for any meaning of the entry's word."""
+        return set().union(*(self._words(e) for e in self.by_lemma.get(lookup_key(entry.lemma), [entry])))
+
+    def _too_close(self, entry: Entry, other: Entry) -> bool:
+        """Whether [other] could also answer a question about [entry]'s definition, across all its senses."""
+        if self.related(entry, other):
+            return True
+        ours = {lookup_key(entry.lemma), *(lookup_key(s) for s in entry.synonyms)}
+        theirs = self._meanings(other)
+        if ours & theirs or self._meanings(entry) & {lookup_key(other.lemma)}:
+            return True
+        target = _content_words(entry.definition)
+        return any(jaccard(entry.definition, e.definition) > 0.3 or len(target & _content_words(e.definition)) > 1
+                   for e in self.by_lemma.get(lookup_key(other.lemma), [other]))
+
+    def _clue(self, entry: Entry, option: str) -> bool:
+        """A definition sharing a stem with the answer, such as "mitigation" for "mitigate", gives it away."""
+        stem = lookup_key(option)[:6]
+        return len(stem) == 6 and any(word.startswith(stem) for word in tokens(lookup_key(entry.definition)))
+
+    def lemmas(self, entry: Entry, rng: random.Random) -> list[str]:
+        """Words to offer beside the entry's own for its definition: the same kind, similar length and level,
+        never a word for one of its meanings. Empty when fewer than three are safe."""
+        if self._clue(entry, entry.lemma):
+            return []
+        phrase = " " in entry.lemma
+        level = self.band(entry)
+        candidates = [c for c in self.candidates(entry, rng) if (" " in c.lemma) == phrase]
+        candidates.sort(key=lambda c: (
+            level is not None and (self.band(c) is None or abs(self.band(c) - level) > 1),
+            abs(len(c.lemma) - len(entry.lemma)) > 4,
+        ))
+        chosen: list[Entry] = []
+        same_theme = 0
+        for other in candidates:
+            key = lookup_key(other.lemma)
+            if self._too_close(entry, other) or self._clue(entry, other.lemma) or any(
+                key.startswith(lookup_key(c.lemma)[:5]) for c in [entry, *chosen]
+            ):
+                continue
+            # One word from the same theme at most, so the topic alone neither answers nor doubles the answer.
+            if other.topics[0] == entry.topics[0]:
+                if same_theme or _content_words(entry.definition) & _content_words(other.definition):
+                    continue
+                same_theme += 1
+            chosen.append(other)
+            if len(chosen) == CHOICES - 1:
+                return [c.lemma for c in chosen]
+        return []
 
     def words(self, entry: Entry, sentence: Sentence, rng: random.Random) -> list[str]:
         inflection = _inflection(entry, sentence.target, sentence.text[: sentence.start])
@@ -253,6 +320,16 @@ def generate(entry: Entry, sense_id: str, distractors: Distractors, spellings: S
             "prompt": "Listen. Which meaning fits the word you hear?", "audio": base,
             "options": options, "correct": correct, "explanation": f"{base}: {entry.definition}",
         }, modality="audio", skill="listening")
+
+    # Which word has this meaning (receptive). The only way a word not yet taught is ever asked about.
+    rng = _rng(sense_id, "e28")
+    others = distractors.lemmas(entry, rng)
+    if len(others) == CHOICES - 1:
+        options, correct = _choice(rng, base, others)
+        add("E28", "", "receptive", "word-choice", {
+            "prompt": "Which word means this?", "text": entry.definition,
+            "options": options, "correct": correct, "explanation": f"{base}: {entry.definition}",
+        })
 
     # Independent recall from the definition (productive).
     add("E03", "", "productive", "def", recall({

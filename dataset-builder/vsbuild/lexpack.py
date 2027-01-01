@@ -19,6 +19,7 @@ TYPE_NAMES = {
     "E01": "word_recognition", "E02": "meaning_in_context", "E03": "definition_recall", "E04": "matching",
     "E05": "word_formation", "E06": "cloze", "E07": "sentence_builder", "E08": "error_correction",
     "E09": "paraphrase", "E10": "collocation", "E11": "dictation", "E12": "listen_and_choose",
+    "E28": "word_choice",
     "E13": "listen_and_complete", "E14": "listen_and_summarise", "E15": "reading_comprehension",
     "E16": "infer_meaning", "E17": "read_aloud", "E18": "repeat_after_model", "E19": "shadowing",
     "E20": "minimal_pairs", "E21": "original_sentence", "E22": "spoken_sentence",

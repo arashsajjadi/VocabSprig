@@ -54,7 +54,8 @@
         "conversation",
         "paragraph",
         "presentation",
-        "delayed_recall"
+        "delayed_recall",
+        "word_choice"
       ]
     },
     "purpose": {
