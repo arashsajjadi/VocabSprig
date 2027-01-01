@@ -8,6 +8,8 @@ import com.arashsajjadi.vocabsprig.data.content.ContentRepository
 import com.arashsajjadi.vocabsprig.data.learner.AnswerInput
 import com.arashsajjadi.vocabsprig.data.learner.LearnerDatabase
 import com.arashsajjadi.vocabsprig.data.learner.LearnerStore
+import com.arashsajjadi.vocabsprig.data.learner.SessionEntity
+import com.arashsajjadi.vocabsprig.data.learner.SessionItemEntity
 import com.arashsajjadi.vocabsprig.data.sources.SourceRepository
 import com.arashsajjadi.vocabsprig.data.sources.TrustList
 import com.arashsajjadi.vocabsprig.exercises.Exercise
@@ -21,13 +23,16 @@ import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
 import com.arashsajjadi.vocabsprig.learning.Origin
+import com.arashsajjadi.vocabsprig.learning.PlannedStep
 import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.Skill
 import com.arashsajjadi.vocabsprig.learning.Reason
 import com.arashsajjadi.vocabsprig.learning.StepKind
 import com.arashsajjadi.vocabsprig.learning.StudyDay
+import com.arashsajjadi.vocabsprig.learning.TierProbe
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -504,6 +509,68 @@ class GoldenLessonTest {
         assertTrue("$quiet", quiet.isNotEmpty() && quiet.none { it.endsWith("E18") || it.endsWith("E19") || it.endsWith("E20") })
     }
 
+    /** One packaged item of every exercise type, and some exam variants, answered correctly or completed. */
+    @Test
+    fun everyExerciseTypeIsAnsweredThroughTheLessonEngine() = runBlocking {
+        goal()
+        val engine = engine()
+        val ids = (1..13).filter { it != 4 }.map { "vs.q.000001.e%02d".format(it) } + listOf(
+            "vs.q.p000001.s", "vs.q.000229.item", "vs.q.p000001.4", "vs.q.000001.e17", "vs.q.000001.e18",
+            "vs.q.000001.e19", "vs.q.pair.ankle-uncle", "vs.q.000001.e21", "vs.q.000001.e22", "vs.q.000001.task",
+            "vs.q.000020.task", "vs.q.000015.task", "vs.q.000004.task", "vs.q.000001.e27-1",
+            // Exam forms: letters missing from a word, a Cambridge cloze and word formation, and a dictation.
+            "vs.q.000223.item", "vs.q.000175.item", "vs.q.000183.item", "vs.q.000249.item",
+        )
+        val exercises = ids.map { checkNotNull(content.exercise(it)) { it } }
+        val matched = senseIds().take(4)
+        val steps = exercises.map { exercise ->
+            val produced = exercise.type.interaction in setOf(Interaction.WRITE, Interaction.SPEAK, Interaction.DIALOGUE)
+            PlannedStep(
+                if (produced) StepKind.PRODUCTION else StepKind.EXERCISE, Reason.PRACTISE_TASK, Purpose.PRACTICE,
+                senseId = exercise.senseId, type = exercise.type, exerciseId = exercise.id, targets = exercise.payload.targets,
+            )
+        } + PlannedStep(StepKind.EXERCISE, Reason.PRACTISE_TASK, Purpose.PRACTICE, type = ExerciseType.MATCHING, targets = matched)
+
+        val session = "every-type"
+        db.dao().saveSession(
+            SessionEntity(session, "practice", calendar.nowMs(), null, store.today(), "active", 1, "Every type", null, 0),
+        )
+        db.dao().saveItems(
+            steps.mapIndexed { position, step ->
+                SessionItemEntity(
+                    sessionId = session, position = position, kind = step.kind.name, exerciseId = step.exerciseId,
+                    senseId = step.senseId, purpose = step.purpose.name, attemptToken = "$session:$position",
+                    status = "pending", payload = Json.encodeToString(ItemState.serializer(), ItemState(step, step.exerciseId)),
+                )
+            },
+        )
+
+        val done = mutableListOf<ExerciseType>()
+        while (true) {
+            calendar.tick()
+            when (val item = engine.view(session)!!.item ?: break) {
+                is ItemView.Question -> {
+                    val feedback = item.feedback
+                    if (feedback == null) {
+                        engine.answer(session, correct(item.exercise), 5_000)
+                    } else {
+                        assertEquals(item.exercise.id, AnswerResult.CORRECT, feedback.result)
+                        done += item.exercise.type
+                        engine.proceed(session)
+                    }
+                }
+                is ItemView.Production -> {
+                    done += item.exercise.type
+                    engine.productionDone(session, spoken = false, activeMs = 30_000)
+                }
+                is ItemView.Study -> error("unexpected study card")
+            }
+        }
+        assertEquals(steps.size, done.size)
+        assertEquals(ExerciseType.entries.toSet(), done.toSet())
+        assertTrue("practice schedules nothing", store.allSenseStates().values.all { it.memory.isEmpty() })
+    }
+
     @Test
     fun everyExamTaskCanBePractisedToTheEnd() = runBlocking {
         goal()
@@ -647,6 +714,21 @@ class GoldenLessonTest {
         assertTrue("band ${result.estimatedBand()}", result.estimatedBand() >= 4)
         assertTrue(store.allSenseStates().values.any { it.origin == Origin.PREVIOUSLY_KNOWN })
         assertTrue(store.allSenseStates().values.all { it.memory.isEmpty() })
+    }
+
+    @Test
+    fun placementStopsAtItsTimeLimit() = runBlocking {
+        goal()
+        val engine = engine()
+        val id = (engine.startPlacement() as StartResult.Started).sessionId
+        var answered = 0
+        while (true) {
+            calendar.tick()
+            val item = engine.view(id)!!.item as ItemView.Question? ?: break
+            engine.answer(id, Response.DontKnow, TierProbe.MAX_ACTIVE_MS / 4)
+            if (item.feedback == null) answered++
+        }
+        assertEquals(4, answered)
     }
 
     @Test
