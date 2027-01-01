@@ -14,11 +14,11 @@ Created by Arash Sajjadi. Original concept, product direction and project owners
 
 - 6,325 word meanings with 128,127 exercises of 28 types, with goals for CELPIP, IELTS, TOEFL, the Duolingo
   English Test, PTE, Cambridge B2–C2, the Oxford Test of English, general English or a custom goal with your
-  own exam name and task kinds. 1,570 meanings were written for the app; 4,754 more are machine-written
+  own exam name and task kinds. 1,571 meanings were written for the app; 4,754 more are machine-written
   for Open English WordNet meanings and accepted by a second model and automated rules,
   [not reviewed by a person](docs/VOCABULARY.md#writing-and-accepting-entries).
-- A short adaptive check, FSRS-6 spaced review, a delayed check a week after first learning, and progress
-  reports that show only what was measured.
+- A short adaptive check, FSRS-6 spaced review, a delayed check a week after first learning, a plan that can
+  leave out days you will be away, and progress reports that show only what was measured.
 - Your own words from pasted text, TXT or CSV, and `.lexpack` word packages.
 - Speaking: record and compare, shadowing and minimal pairs, with the phone's offline voice or optional voice
   packs and recognisers. Pronunciation is not scored.

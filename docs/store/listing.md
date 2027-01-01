@@ -14,17 +14,18 @@ meaning, then get a fresh check days later to see whether it stayed.
 - Over 6,300 word meanings with sentences, plus reading and listening passages and writing and speaking tasks.
 - Goals for CELPIP, IELTS, TOEFL iBT, PTE, Cambridge, the Duolingo English Test and general English, as
   original practice only.
+- A new word is explained before you are asked about it.
 - Spaced reviews, progress you can check, gentle reminders.
 - Add your own words, or import word lists.
-- Works completely offline. No account, no ads, no tracking.
-- Optional packs you add yourself: natural voices, speech transcription and an on-device sentence checker.
-  They need more storage. Pick a checker model that suits your phone, or none; everything else works without it.
+- Lessons work offline from the first launch. No account, no ads, no tracking.
+- Optional downloads inside the app: natural voices, speech transcription and sentence feedback that runs on
+  your phone. They need more storage; everything else works without them.
 
 VocabSprig does not predict exam scores and does not score pronunciation. It is independent and not
 affiliated with or endorsed by any exam provider.
 
-**Release notes** (0.1.0-alpha.1, 297 of 500 characters):
+**Release notes** (0.1.0-alpha.2, 292 of 500 characters):
 
-First test release. Learn word meanings by recalling and using them, and check days later that they stayed. Goals for the main English exams, exam-style practice, reviews, reminders and your own word lists. Optional voice packs and an on-device sentence checker. Works offline; no account, no ads.
+New words are taught before you are asked about them. Sentence feedback and voices now download inside the app, on request. Six simple settings, clearer screens, and a plan that can leave out days away. Installs over the first alpha and keeps your progress. Works offline; no account, no ads.
 
 **Contact:** https://github.com/arashsajjadi/VocabSprig/issues

@@ -56,7 +56,8 @@ checked the same way.
 Due reviews come first, then the checks above (at most three), then new words. A word found missing is taught
 later if the lesson stops first. A topic is treated as weak only after enough unaided recalls show it, and
 every fifth theme choice checks a topic that has not been looked at lately. Today, the lesson plan and the
-Learn screen describe the same next lesson. How this compares with plainer strategies for simulated learners
+Learn screen describe the same next lesson. Days you mark as away in your plan are left out of the days that
+remain, send no reminders and never break a streak. How this compares with plainer strategies for simulated learners
 is in [planner-evaluation.md](planner-evaluation.md).
 
 ## After a miss

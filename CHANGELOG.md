@@ -17,14 +17,21 @@ A pre-release on GitHub. It installs over 0.1.0-alpha.1 and keeps your progress.
   and says when it is unsure. When your sentence is correct but uses the word as the wrong part of speech, it
   can show a rewrite that has been checked again. The follow-up chat is gone.
 - Models and voices download inside the app, with progress, cancel and resume; each file is checked byte for
-  byte and each model tested on the phone before use. The app now asks for the internet for this only.
-- Settings has six rows. Colours and text sizes are easier to read.
+  byte and each model tested on the phone before use. The app now asks for the internet for this only. A full
+  phone is reported as a lack of space.
+- Your plan can leave planned days away out of the remaining study days, the streak and reminders.
+- Today and Learn always show the same lesson, counts and "done for today". Reviews are counted in words
+  everywhere.
+- Settings has six rows. Colours and text sizes are easier to read, and system bar icons stay visible when
+  the app's theme differs from the phone's.
 - Progress invites a first lesson until there is something to show, counts words you used correctly in your
-  own sentences, and says when a week-later check has no unused question left.
+  own sentences, and says when a week-later check has no unused question left. Milestones are now awarded for
+  words learned without a pretest.
 - Library can filter by level.
 - Content: an audit fixed meaning choices that gave themselves away by their style or offered two defensible
   answers, and gap options that stood out as rare or unlike words; words sharing a definition are accepted,
-  and one misleading entry is withheld (6,325 meanings, 128,127 exercises of 28 types).
+  one misleading entry is withheld and "impact" is added as a noun (6,325 meanings, 128,127 exercises of 28
+  types).
 
 ## 0.1.0-alpha.1 (2027-01-01)
 

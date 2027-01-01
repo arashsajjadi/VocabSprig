@@ -26,6 +26,7 @@ Dependency versions are locked and their checksums verified (`gradle/verificatio
 | `session` | Runs a lesson and records what happened. |
 | `reports`, `reminders` | Progress, milestones and notification timing. |
 | `speech` | System voice, optional sherpa-onnx voices and recognisers, recording. |
+| `download` | Resumable, verified downloads of models and speech files as WorkManager work. |
 | `tutor` | Optional sentence checker on a Gemma model through LiteRT-LM: prompts, context, guards, tuning. |
 | `sync` | Encrypted files, Bluetooth exchange, merge rules, backup, restore and erase. |
 | `ui` | Screens; they read state and call the services above. |
@@ -48,7 +49,9 @@ time, nothing is loaded at start-up, and it is released when idle, in the backgr
 The app asks Android which features the device has and offers each optional pack only as far as it can run;
 lessons never depend on them.
 
-A checker model is downloaded in the browser and imported; only a file matching a pinned SHA-256 is kept. A test
+A checker model downloads inside the app from its publisher, as background work that resumes after an
+interruption; only a file matching a pinned SHA-256 is moved into place. Three tiers (Light, Balanced, High
+accuracy) are offered by what the phone can run, and one is recommended. A test
 on the phone picks the processor and whether speculative decoding helps, and a model already in use stays until
 its replacement passes that test. A model that fails to load is not tried again until it is tested, and the
 runtime's cache for a model is deleted with it, and after the app closes while loading it.

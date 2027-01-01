@@ -18,3 +18,10 @@ physical phone, or with disabled learners.
   without penalty.
 - No time limits, no hidden gestures, nothing that needs haptics.
 - One short fade between screens, which follows the system's animation setting.
+
+## Checked on an emulator for 0.1.0-alpha.2
+
+At 200% text on a 360 dp wide screen: Today, Learn, Library, Progress, Settings, Sentence feedback, a teaching
+card and a question stay readable and scroll; the teaching card now shows the meaning before the offer of a
+voice. On an 800×1280 dp tablet the app uses a side rail and keeps content in a readable column. A lesson keeps
+its question and selected answer through rotation.

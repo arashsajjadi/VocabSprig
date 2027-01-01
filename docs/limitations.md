@@ -9,6 +9,10 @@
   labels were odd. See [VOCABULARY.md](VOCABULARY.md#writing-and-accepting-entries).
 - No psychometric calibration: difficulty bands follow word frequency, the starting check is an estimate,
   and nothing predicts an exam score.
+- A plan can leave out one planned absence at a time. Days away are study days removed, not a pause in the
+  review dates.
+- The daily number of new words a plan allows is a simulated estimate, including the month of reviews that
+  follows, until the app has a week of your own pace.
 - Each word has only a few typed prompts. Once a learner has seen them all, no further week-later check
   can be given: the word is still reviewed, and the app says its evidence is pending, but it cannot be
   counted as retained until new prompts ship.
@@ -27,10 +31,10 @@
 
 ## Tutor
 
-- Provisional. On 527 held-out sentences, run on a desktop, E4B (the suggested model) judged word use correctly
+- Provisional. On 527 held-out sentences, run on a desktop, E4B (the Balanced tier) judged word use correctly
   88% of the time (aim 90%), passed 18% of faulty sentences as correct, and noticed only 11 of 25 uses of a word
-  in another meaning. E2B, for smaller phones, gave a wrong verdict on one sentence in six and noticed no other
-  meaning. Only 12B, not yet run on a phone, reached the usage aim (93%). No model reached 99% valid structured
+  in another meaning. E2B (the Light tier, for smaller phones) gave a wrong verdict on one sentence in six and noticed no other
+  meaning. Light often accepts a word used in another meaning. Only 12B, not yet run on a phone, reached the usage aim (93%). No model reached 99% valid structured
   answers on the first try ([evaluation](../tools/tutor-eval/results/README.md)). These figures predate a later
   rule that treats a sentence using the word as another part of speech as off-task, not wrong, when the
   model finds its English acceptable on its own; the rule was checked on the tuning sentences only.

@@ -64,6 +64,20 @@ found, and what changed:
 Machine checks cannot judge whether a definition, example or distractor is right. That judgement comes
 from the sampling below and from learners' reports, not from a person's review.
 
+## Checked for 0.1.0-alpha.2
+
+The counts reported before this release (6,325 meanings, 121,893 exercises of 27 types, 4,755 machine-written)
+were checked against the build: 6,325 meanings, 128,127 exercises of 28 types (the new type asks for a word with
+four choices) and 4,754 machine-written meanings, since one accepted entry is withheld.
+
+| What was checked | How | Coverage |
+|---|---|---|
+| The defects listed above, in every type | `audit_content.py`, automated | every meaning and item |
+| Items as a learner meets them: the first lesson and later lessons and reviews | read on an emulator, AI-assisted | a few dozen items, mostly the first words taught |
+| Quality of machine-written entries | AI-assisted sample, from the earlier release | 60 of 4,754 |
+
+No item was reviewed by a person.
+
 ## Review status
 
 - **Human review: none** (0 of 6,325 meanings).
