@@ -8,7 +8,8 @@ skills, so an easy multiple-choice answer never counts as being able to use a wo
 
 A word counts as **newly retained** only when all of this is true:
 
-- you did not already know it when you first met it (checked before teaching);
+- it was not already known: a word you typed before it was taught, or said you knew and then recalled, is
+  recorded as known before and never counts as newly learned;
 - you recalled it correctly, without help, on three different study days;
 - at least one of those was you producing the word yourself;
 - you also got a fresh question right at least 168 hours after first learning it;
@@ -25,13 +26,38 @@ its default parameters, no random fuzz (so two of your devices agree on dates) a
 retention of 0.90 that you can change. The port is checked against reference results from py-fsrs and
 [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs).
 
+## Meeting a new word
+
+A word you have not met is **taught first**. Nobody can type a word they have never seen, so the app no
+longer asks for one before showing it. Words arrive in groups of at most three:
+
+1. A card for each word: meaning, part of speech, an example, common combinations and audio. "I already know
+   this" leaves the word out and checks it on another day.
+2. Then you pick each one out: which of four words fits a meaning, what a word means in a sentence, or which
+   word you heard. The four words share a part of speech and level, and only one fits.
+3. With every word met, you fill gaps with the words offered, build a sentence and choose a common
+   combination.
+4. Where the packaged material has one, a short passage and a listening question use the words together.
+5. After that other work, you type each word into a sentence with no choices.
+6. The lesson ends with a sentence or short task of your own, which is practice and is not marked.
+
+A lesson normally introduces **five** words: three after more than three days away, four when recall over the
+last two weeks has been below 60%, up to seven above 90%, and never more than the time allows.
+
+## Checking rather than assuming
+
+Picking a word out of four is recognition, not knowledge. The optional level check asks only that kind of
+question. A word you pick correctly is neither mastered nor left out: on a later day you are asked to type
+it, with its meaning and first letter shown. If you cannot, it is taught at once. A word you say you know is
+checked the same way.
+
 ## Planning a lesson
 
-Due reviews come first. Then the app asks about words before teaching them, so words you already know are
-not taught again. New words arrive in small groups sized to the time left, and a word found missing is
-taught later if the lesson stops first. A topic is treated as weak only after enough unaided recalls show it,
-and every fifth theme choice checks a topic that has not been looked at lately. How this compares with
-plainer strategies for simulated learners is in [planner-evaluation.md](planner-evaluation.md).
+Due reviews come first, then the checks above (at most three), then new words. A word found missing is taught
+later if the lesson stops first. A topic is treated as weak only after enough unaided recalls show it, and
+every fifth theme choice checks a topic that has not been looked at lately. Today, the lesson plan and the
+Learn screen describe the same next lesson. How this compares with plainer strategies for simulated learners
+is in [planner-evaluation.md](planner-evaluation.md).
 
 ## After a miss
 
@@ -58,10 +84,10 @@ sentence you have not seen. The results are reported apart from reviews, never c
 show as counts until there are at least 20. A retained word you miss is treated as forgotten and comes back;
 a word you knew before and now miss is taught like a new one.
 
-The optional starting-level check steps through frequency bands, separately for recognising and producing:
-two successes in a row move up a band and a miss moves down. It asks 12 to 30 questions, stops after ten
-minutes of answering, and can read each question aloud. It is a quick estimate to choose where new words
-start; it is not a calibrated computerised adaptive test and not a test score.
+The optional starting-level check steps through frequency bands with "which word means this?" questions:
+two successes in a row move up a band and a miss moves down. It asks 12 to 24 questions, fewer if the level
+is clear early, and you can stop at any time. It is a quick estimate to choose where new words start; it is
+not a calibrated computerised adaptive test and not a test score.
 
 ## The research behind the design
 

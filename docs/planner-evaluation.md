@@ -1,109 +1,113 @@
 # Planner evaluation
 
-How well does the app choose what to learn? This compares its planner with plainer ways of choosing words
-and reviews, using **simulated learners**. The results describe the model below, not people: no study with
-real learners has been run.
+How well does the app choose what to learn? This compares it with plainer ways of choosing words and
+reviews, using **simulated learners**. The results describe the model below, not people: no study with real
+learners has been run.
 
 ## Method
 
 The simulation runs the app's own planner, lesson rules, FSRS-6 scheduler and evidence reducer on the
 packaged vocabulary. Only the answers come from the model. Every strategy gets the same learner, the same
 words, the same lesson format for new words and the same minutes a day; a day's time is never exceeded.
-Each learner studies for 30 days and is tested seven days later without further study. Code:
-`android/app/src/test/java/com/arashsajjadi/vocabsprig/learning/simulation/`.
+Each learner studies for 30 days and is tested seven days later without further study. Each figure is a mean
+of 10 runs. Code: `android/app/src/test/java/com/arashsajjadi/vocabsprig/learning/simulation/`.
 
 | Strategy | New words | Reviews |
 |---|---|---|
-| Fixed order | List order | On days 1, 3, 7, 14 and 30 |
-| Most frequent first | By frequency band | On set days |
-| Topic by topic | One topic after another | On set days |
-| Spaced repetition | List order | FSRS (as the app) |
-| Choice without checks | The app's theme and level choice | FSRS |
-| **The app** | Theme and level choice, each word checked first and taught only if unknown | FSRS |
+| Fixed | List order | On days 1, 3, 7, 14 and 30 |
+| Frequency | Most frequent first | On set days |
+| Topic | One topic after another | On set days |
+| Spaced | List order | FSRS (as the app) |
+| Typed check first | The app's choice of theme and level; each word asked as typed recall and taught if missed (version 0.1.0-alpha.1) | FSRS |
+| **The app** | The app's choice of theme and level; taught first. Words picked out in the level check, or claimed, are recalled later | FSRS |
 
 The learner model: each word has a difficulty (its frequency band plus noise); a learner knows it
 beforehand with a probability that falls with difficulty and rises with ability, separately for recognising
 and producing it, per topic. Learned words are forgotten exponentially with a half-life that grows with
 successful retrieval, more when the retrieval was harder, little when repeated at once; a miss followed by
-the answer counts as a short study; choice questions can be guessed (25%) and anything can be marked wrong
-by a slip (8%). Some words are unusually hard for a learner. This differs in form from FSRS on purpose, so
-the scheduler is not judged by its own assumptions. The parameters are chosen, not fitted to data.
+the answer counts as a short study; choice questions can be guessed and anything can be marked wrong by a
+slip. Learner types differ in ability, learning and forgetting rate, guessing, listening, schedule, time,
+interruptions and whether they use "I already know this". This differs in form from FSRS on purpose, so the
+scheduler is not judged by its own assumptions. The parameters are chosen, not fitted to data.
 
-Reported: the expected number of words the learner could newly **produce** at the delayed test, teaching
-spent on words already known, gains in weak topics, and how often a word the app credits as *retained* is
-really produced.
+## Results at 20 minutes a day
 
-## Results (30 runs per learner and strategy, 20 minutes a day)
+Words the learner could newly **produce** at the delayed test:
 
-Words newly producible at the delayed test:
-
-| Learner | Fixed | Frequency | Topic | Spaced | No checks | The app |
+| Learner | Fixed | Frequency | Topic | Spaced | Typed check first | The app |
 |---|---|---|---|---|---|---|
-| Beginner | 28 | 29 | 29 | 44 | 45 | 44 |
-| Intermediate | 28 | 24 | 28 | 44 | 43 | 45 |
-| Advanced | 25 | 11 | 23 | 41 | 40 | **44** |
-| Strong academic vocabulary | 28 | 22 | 28 | 44 | 42 | 45 |
-| Uneven topic knowledge | 28 | 21 | 27 | 44 | 44 | 45 |
-| Recognises well, produces little | 30 | 32 | 31 | 46 | 47 | 47 |
-| Forgets quickly | 8 | 7 | 8 | 10 | 10 | 10 |
-| Many stubborn words | 22 | 19 | 22 | 33 | 31 | 34 |
-| Irregular schedule | 10 | 8 | 10 | 14 | 14 | 15 |
-| Overlapping collections | 27 | 25 | 28 | 45 | 44 | 45 |
+| Beginner | 30 | 31 | 28 | 50 | 51 | 50 |
+| Intermediate | 30 | 20 | 28 | 50 | 50 | 50 |
+| Advanced | 26 | 6 | 22 | 47 | 51 | 50 |
+| Strong academic vocabulary | 30 | 18 | 28 | 50 | 52 | 52 |
+| Uneven topic knowledge | 30 | 18 | 26 | 50 | 52 | 48 |
+| Recognises well, produces little | 32 | 31 | 31 | 52 | 54 | 55 |
+| Forgets quickly | 7 | 5 | 7 | 11 | 11 | 11 |
+| Many stubborn words | 24 | 16 | 21 | 37 | 37 | 36 |
+| Irregular schedule | 12 | 5 | 9 | 17 | 16 | 17 |
+| Three overlapping collections | 30 | 20 | 28 | 50 | 52 | 51 |
+| Reads well, mishears | 30 | 20 | 28 | 45 | 48 | 46 |
+| Learns fast, forgets fast | 23 | 15 | 21 | 44 | 45 | 43 |
+| Learns slowly, remembers well | 30 | 20 | 28 | 50 | 52 | 51 |
+| Guesses rather than skips | 30 | 20 | 28 | 50 | 52 | 51 |
+| Away ten days | 16 | 11 | 16 | 29 | 31 | 29 |
+| Five minutes a day | 5 | 2 | 6 | 10 | 9 | 10 |
+| Knows most of the list | 21 | 1 | 16 | 41 | 50 | 48 |
+| Interrupted sessions | 5 | 6 | 5 | 53 | 54 | 54 |
+| Never says "I already know this" | 30 | 20 | 28 | 50 | 51 | 49 |
 
-Words taught although the learner could already produce them:
+Averaged over these learners:
 
-| Learner | Fixed | Frequency | Spaced | No checks | The app |
-|---|---|---|---|---|---|
-| Intermediate | 4 | 30 | 2 | 10 | 1 |
-| Advanced | 23 | 79 | 14 | 20 | 2 |
-| Uneven topic knowledge | 7 | 39 | 4 | 8 | 1 |
+| Measure | Spaced | Typed check first | The app |
+|---|---|---|---|
+| Words newly producible | 41.3 | 42.9 | 42.2 |
+| Words the app credits as retained | 54.5 | 52.7 | 54.4 |
+| Chance a credited word is produced at the test | 78% | 76% | 76% |
+| Credited words more likely than not forgotten | 10% | 12% | 13% |
+| Words taught that were already known | 5.4 | 1.2 | 3.6 |
+| Reviews still due at the end of a day | 1.6 | 1.8 | 1.3 |
+| Topics met | 4.6 | 9.7 | 14.1 |
 
-- Spaced, FSRS-scheduled reviews produce about 1.5 times as many words as reviews on set days.
-- Against spaced repetition in list order the app is within one word for most learners, not clearly
-  different from zero. It is ahead for the advanced learner (+2.7 ± 1.3), because it skips what is already
-  known, and slightly for the learner with many stubborn words (+1.9 ± 1.5). For a beginner, whose list
-  holds almost nothing known, the checks cost about what they save.
-- Weak topics of the uneven learner: 9.3 words with the app, 9.3 with list-order spacing, 17.8 with the
-  app's choice without checks. The app's level checks cost more here than they save, and its figure varies
-  widely between runs (± 2.6, against ± 0.3 for list order).
-- A word the app credits as retained is produced at the delayed test with probability about 0.77 (0.64 with
-  an irregular schedule).
-- Assessment errors matter little: slips between 2% and 20% change the gain by at most 4%, and a placement
-  two levels off by about 1%.
+What this says:
 
-## One month, and the 1,200-word goal
+- FSRS-scheduled reviews produce about twice as many words as reviews on set days, whatever chooses them.
+- **Teaching first costs a little against asking first**: 0.8 fewer words producible a month (± 0.2) and
+  2.4 more words taught that were already known (± 0.3). It credits 1.8 more words as retained (± 0.3),
+  leaves a smaller backlog and reaches more topics. The app teaches first anyway: a learner cannot type a
+  word they have never seen, and the simulation does not model how discouraging it is to be asked to.
+- Against spaced repetition in list order the app is about equal in words retained and slightly ahead in
+  words producible (+0.9 ± 0.3). It is better for learners who already know much of a list and clearly
+  broader in topics, including weak ones (uneven learner: 14 words gained in weak topics, against 9 for
+  list order and 6 for asking first).
+- The app's credit is somewhat less reliable than list order: 13% of credited words would more likely than
+  not be forgotten a week later, against 10%. This is highest for learners with many stubborn words (17%).
+  The retention rule is the same in all three; why the share differs has not been established.
 
-| Minutes a day | Words taught | Newly producible | Credited retained | Study seconds per word |
-|---|---|---|---|---|
-| 30 | 110 | 64 | 78 | 481 |
-| 60 | 221 | 131 | 160 | 481 |
-| 90 | 335 | 198 | 241 | 478 |
-| 120 | 451 | 269 | 331 | 474 |
+## One month at other daily times
 
-(The app's strategy, intermediate learner.) Under this model **1,200 new words in one month is not
-realistic**: two hours a day teaches about 450. A new word costs about 475 to 480 seconds over the month,
-checks and reviews included. The goal screen therefore assumes 480 seconds until the learner's own history
-can be measured (at least 30 words over 7 study days).
+Intermediate learner, the app's strategy:
 
-## What the simulation changed
+| Minutes a day | Words taught | Newly producible | Credited retained |
+|---|---|---|---|
+| 30 | 125 | 72 | 87 |
+| 60 | 246 | 146 | 179 |
+| 90 | 369 | 217 | 265 |
+| 120 | 490 | 287 | 351 |
 
-Running the app's code against these learners exposed four problems, now fixed with tests:
+Spaced list order retains somewhat more at these times (94, 184, 279 and 365). Under this model **1,200
+new words in one month is not realistic**: two hours a day teaches about 490. A new word costs about 440
+seconds over the month, reviews included. Until the learner's own pace can be measured (at least 30 words
+over 7 study days) the goal screen assumes 480 seconds, slightly on the careful side.
 
-1. A word missed in a check but not taught, for example because the lesson stopped, was never offered
-   again.
-2. A block always had at least five words. With little time left, words were studied but not practised;
-   the forgetful learner gained 8 words instead of 11. A short lesson or a collection lesson could also grow
-   beyond what the learner chose.
-3. Topic strength mixed choice questions, practice and just-taught answers and counted every repeat. It now
-   counts unaided recall once per word and day, compared with other answers of the same kind and difficulty.
-4. The goal check assumed 200 seconds per new word.
+## Sensitivity to assessment error
 
-Every lesson ends with a piece of the learner's own writing or speech, falling back to one sentence when a
-longer task does not fit. The model gives this no learning value, so at 30 minutes a day it costs about
-five words a month.
-
-The topic rule was chosen among variants partly by these results, so the weak-topic figures are not an
-independent test of it.
+| Setting | Already-known words taught | Newly producible | Credited retained |
+|---|---|---|---|
+| Slips 2% | 3.9 | 48.7 | 66.3 |
+| Slips 8% (default) | 3.7 | 50.2 | 64.0 |
+| Slips 20% | 4.7 | 46.1 | 53.2 |
+| Level check two bands too low | 10.7 | 47.9 | 68.2 |
+| Level check two bands too high | 0.1 | 50.8 | 61.7 |
 
 ## Limits
 
@@ -115,9 +119,10 @@ example with the delayed checks the app already records.
 ## Run it
 
 ```sh
-VOCABSPRIG_SIMULATION=/tmp/out VOCABSPRIG_SIMULATION_SEEDS=30 \
+VOCABSPRIG_SIMULATION=/tmp/out VOCABSPRIG_SIMULATION_SEEDS=10 \
   ./android/gradlew -p android :app:testDebugUnitTest --tests '*PlannerSimulationTest' --rerun
 ```
 
 This writes `planner-simulation.md` (every learner and measure) and a CSV of all runs. Without the variable,
-the test only checks that the planner wastes less on known words than a fixed list.
+the tests only check that the planner wastes less on known words than a fixed list and copes with
+interruptions.
