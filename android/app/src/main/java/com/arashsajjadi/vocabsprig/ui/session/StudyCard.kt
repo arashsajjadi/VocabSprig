@@ -2,7 +2,7 @@ package com.arashsajjadi.vocabsprig.ui.session
 
 import com.arashsajjadi.vocabsprig.data.content.Sense
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,7 +42,7 @@ fun StudyCard(
             Secondary(listOfNotNull(item.reason.label(), detail.topics.firstOrNull()?.title).joinToString(" · "))
             SenseHeader(sense)
             if (canSpeak) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     SecondaryButton("Play", onClick = { model.speak(sense.lemma, word = sense) }, modifier = Modifier.weight(1f))
                     SecondaryButton("Play slowly", onClick = { model.speak(sense.lemma, slow = true, word = sense) },
                         modifier = Modifier.weight(1f))
@@ -66,15 +66,11 @@ fun StudyCard(
                 // Authored synonym lists include loose neighbours, so the label does not promise equivalence.
                 if (detail.synonyms.isNotEmpty()) Secondary("Related: ${detail.synonyms.joinToString()}")
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                SecondaryButton(
-                    if (item.saved) "Saved ✓" else "Save",
-                    onClick = { model.save(sense.id, !item.saved) },
-                    modifier = Modifier.weight(1f),
-                )
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                SecondaryButton(if (item.saved) "Saved ✓" else "Save", onClick = { model.save(sense.id, !item.saved) })
                 val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 1 || sense.usageNote != null ||
                     detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
-                if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = Modifier.weight(1f))
+                if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true })
             }
             LinkButton("Practise saying it", onClick = { onPronounce(sense.id) })
             LinkButton("I already know this", onClick = { model.claimKnown() })

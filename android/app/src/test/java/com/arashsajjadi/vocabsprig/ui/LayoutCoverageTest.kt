@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
@@ -120,7 +121,8 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             back()
             await("Stop for today?")
             check("stop dialog")
-            click("Pause")
+            click("Keep going")
+            finishLesson()
 
             await("Library")
             click("Library")
@@ -155,6 +157,28 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
         }
         assertTrue("$name:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
+
+    /** Goes on through the lesson, checking every step: study cards, every kind of question, tasks and the summary. */
+    private fun finishLesson() {
+        val buttons = listOf("Finish session", "Continue", "Show the meaning", "Practise", "I don't know", "Done", "Skip")
+            .map { it to (hasText(it) and hasClickAction() and isEnabled()) }
+        repeat(MAX_STEPS) { step ->
+            rule.waitUntil("the next step of the lesson", TIMEOUT_MS) { buttons.any { exists(it.second) } }
+            val label = buttons.first { exists(it.second) }.first
+            check("lesson ${step + 1} $label")
+            val before = screenText()
+            click(label)
+            if (label == "Finish session") return
+            // The next step arrives after a database write, so the old buttons linger for a moment.
+            rule.waitUntil("the lesson moves on after “$label”", TIMEOUT_MS) { screenText() != before }
+        }
+        problems += "the lesson did not finish"
+    }
+
+    private fun screenText(): String =
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .joinToString("|") { node -> node.config[SemanticsProperties.Text].joinToString { it.text } }
 
     /** Opens a screen from a row or button, checks it, and comes back. */
     private fun open(row: String, title: String) {
@@ -257,6 +281,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
 
     companion object {
         private const val TIMEOUT_MS = 30_000L
+        private const val MAX_STEPS = 150
         private val FILE_OR_ADDRESS = Regex("://|\\.(tar\\.bz2|onnx|litertlm)\\b")
 
         private val SETTINGS_PAGES = listOf(
