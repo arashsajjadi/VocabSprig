@@ -202,7 +202,11 @@ private fun status(state: TierState, size: Long, online: Boolean): String? = whe
     TierState.NotDownloaded -> null
     is TierState.Partial -> "${formatSize(state.done)} of ${formatSize(size)} downloaded"
     // Queued work also shows as waiting, so the connection is only named when there is none.
-    is TierState.Waiting -> (if (online) "Starting the download" else "Waiting for a connection") +
+    is TierState.Waiting -> when {
+        !online -> "Waiting for a connection"
+        state.retrying -> "The download was interrupted. Trying again shortly"
+        else -> "Starting the download"
+    } +
         if (state.done > 0) ". ${formatSize(state.done)} of ${formatSize(size)} downloaded" else ""
     is TierState.Downloading ->
         "${formatSize(state.done)} of ${formatSize(size)} downloaded, ${formatSize((size - state.done).coerceAtLeast(0))} left"

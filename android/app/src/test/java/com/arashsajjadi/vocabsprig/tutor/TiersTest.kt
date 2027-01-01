@@ -79,6 +79,6 @@ class TiersTest {
         assertEquals(TierState.Downloading(40), rows[0].state)
         assertEquals(TierState.Failed(DownloadProblem.NETWORK, 10), rows[1].state)
         assertEquals(TierState.Partial(5), rows(memory = 11_500) { none.copy(done = 5) }[0].state)
-        assertEquals(TierState.Waiting(5), rows(memory = 11_500) { none.copy(done = 5, transfer = TransferState.Waiting) }[0].state)
+        assertEquals(TierState.Waiting(5), rows(memory = 11_500) { none.copy(done = 5, transfer = TransferState.Waiting()) }[0].state)
     }
 }

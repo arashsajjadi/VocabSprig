@@ -12,7 +12,7 @@ class FakeTransfers : Transfers {
 
     override fun start(id: String) {
         started += id
-        current.update { it + (id to TransferState.Waiting) }
+        current.update { it + (id to TransferState.Waiting()) }
     }
 
     override fun cancel(id: String) {

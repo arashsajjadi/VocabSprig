@@ -93,7 +93,8 @@ enum class DownloadProblem { NETWORK, UNAVAILABLE, CORRUPT, NO_SPACE, OTHER }
 
 sealed interface TransferState {
     /** Waiting for a connection, or to try again. */
-    data object Waiting : TransferState
+    /** Queued: for its first run, for a connection, or after a run that failed and will be repeated. */
+    data class Waiting(val retrying: Boolean = false) : TransferState
     data class Running(val done: Long) : TransferState
     data class Failed(val problem: DownloadProblem) : TransferState
 }
@@ -144,7 +145,7 @@ class WorkTransfers(private val context: Context) : Transfers {
     private fun state(info: WorkInfo): Pair<String, TransferState>? {
         val id = info.tags.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX) ?: return null
         val state = when (info.state) {
-            WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> TransferState.Waiting
+            WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> TransferState.Waiting(retrying = info.runAttemptCount > 0)
             WorkInfo.State.RUNNING -> TransferState.Running(info.progress.getLong(DownloadWorker.KEY_DONE, -1))
             WorkInfo.State.FAILED -> TransferState.Failed(
                 info.outputData.getString(DownloadWorker.KEY_PROBLEM)

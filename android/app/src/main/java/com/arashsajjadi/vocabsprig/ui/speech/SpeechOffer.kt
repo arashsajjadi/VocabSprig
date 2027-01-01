@@ -65,10 +65,13 @@ fun SpeechOffer(graph: AppGraph, kind: PackKind) {
             )
             LinkButton("Cancel download", { graph.downloads.transfers.cancel(id) })
         }
-        TransferState.Waiting -> {
+        is TransferState.Waiting -> {
             Secondary(
-                if (graph.downloads.online()) "Starting the download of $name."
-                else "The download of $name is waiting for a connection.",
+                when {
+                    !graph.downloads.online() -> "The download of $name is waiting for a connection."
+                    transfer.retrying -> "The download of $name was interrupted. Trying again shortly."
+                    else -> "Starting the download of $name."
+                },
             )
             LinkButton("Cancel download", { graph.downloads.transfers.cancel(id) })
         }

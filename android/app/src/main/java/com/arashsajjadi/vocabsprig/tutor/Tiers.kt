@@ -30,7 +30,7 @@ sealed interface TierState {
     data class NoSpace(val needed: Long) : TierState
     data object NotDownloaded : TierState
     data class Partial(val done: Long) : TierState
-    data class Waiting(val done: Long) : TierState
+    data class Waiting(val done: Long, val retrying: Boolean = false) : TierState
     data class Downloading(val done: Long) : TierState
     data class Failed(val problem: DownloadProblem, val done: Long) : TierState
 
@@ -93,7 +93,7 @@ private fun state(spec: ModelSpec, phone: PhoneFacts, freeBytes: Long, facts: Mo
     }
     return when (val transfer = facts.transfer) {
         is TransferState.Running -> TierState.Downloading(if (transfer.done >= 0) transfer.done else facts.done)
-        TransferState.Waiting -> TierState.Waiting(facts.done)
+        is TransferState.Waiting -> TierState.Waiting(facts.done, transfer.retrying)
         is TransferState.Failed -> TierState.Failed(transfer.problem, facts.done)
         null -> when {
             freeBytes < facts.needed -> TierState.NoSpace(facts.needed)
