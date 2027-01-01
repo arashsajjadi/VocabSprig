@@ -120,7 +120,7 @@ object Projector {
             val before = senses[senseId] ?: SenseState(senseId)
             val after = SenseReducer.apply(before, event, fsrs, invalidated, suspects, zone)
             senses[senseId] = after
-            if (after.isNewlyRetained && newlyRetained.add(senseId)) {
+            if (after.isRetainedHere && newlyRetained.add(senseId)) {
                 for (step in (MILESTONE_STEPS + listOfNotNull(goalTarget.takeIf { it > 0 }))) {
                     if (newlyRetained.size == step) milestones.putIfAbsent("retained.$step", event.occurredAtUtcMs)
                 }

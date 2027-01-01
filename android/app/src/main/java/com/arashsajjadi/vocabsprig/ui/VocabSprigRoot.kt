@@ -99,7 +99,7 @@ import com.arashsajjadi.vocabsprig.ui.sync.JoinRoute
 import com.arashsajjadi.vocabsprig.ui.sync.SyncEffects
 import com.arashsajjadi.vocabsprig.ui.sync.syncDestinations
 import com.arashsajjadi.vocabsprig.ui.sync.syncTitle
-import com.arashsajjadi.vocabsprig.ui.today.STARTER_COLLECTION
+import com.arashsajjadi.vocabsprig.session.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.ui.today.TodayScreen
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelScreen
 import com.arashsajjadi.vocabsprig.ui.tutor.SentenceScreen
@@ -521,7 +521,7 @@ private fun TopBar(nav: NavHostController, entry: NavBackStackEntry?, tab: Tab?)
         destination.hasRoute(SentenceRoute::class) -> "Sentence practice"
         destination.hasRoute(TutorModelRoute::class) -> "Sentence checker"
         destination.hasRoute(SpeechPacksRoute::class) -> "Voices and speech"
-        destination.hasRoute(PronunciationRoute::class) -> "Say it"
+        destination.hasRoute(PronunciationRoute::class) -> "Pronunciation practice"
         else -> ""
     }
     TopAppBar(

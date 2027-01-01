@@ -52,8 +52,8 @@ fun ColumnScope.ReportDetails(report: Report, actions: ProgressActions) {
     val words = report.words
     ValueRow("Retained now", ReportText.number(words.retained))
     ValueRow("Ever retained", ReportText.number(words.everRetained))
-    if (words.retainedWithoutBaseline > 0) {
-        ValueRow("Retained, not checked before teaching", ReportText.number(words.retainedWithoutBaseline))
+    if (words.retainedProvenNew > 0) {
+        ValueRow("Of these, shown to be new before teaching", ReportText.number(words.retainedProvenNew))
     }
     ValueRow("Introduced", ReportText.number(words.introduced))
     ValueRow("Being learned", ReportText.number(words.beingLearned))

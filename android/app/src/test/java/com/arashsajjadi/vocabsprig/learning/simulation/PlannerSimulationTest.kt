@@ -68,7 +68,7 @@ class PlannerSimulationTest {
     }
 
     @Test
-    fun checkingBeforeTeachingSpendsLessTimeOnKnownWordsThanTeachingAList() {
+    fun teachingFirstStillWastesLessOnKnownWordsThanTeachingAList() {
         val learner = LearnerProfile("Intermediate", ability = 2.4)
         val adaptive = (1L..2L).map { run(learner, Arm.ADAPTIVE, it, days = 10) }
         val fixed = (1L..2L).map { run(learner, Arm.FIXED, it, days = 10) }
@@ -78,17 +78,26 @@ class PlannerSimulationTest {
     }
 
     @Test
+    fun interruptedSessionsStillTeachAndCheck() {
+        val learner = LearnerProfile("Interrupted", ability = 2.4, sessionMinutes = 4)
+        val outcome = run(learner, Arm.ADAPTIVE, 1, days = 10)
+        assertTrue(outcome.introduced > 0)
+        assertTrue(outcome.productive > 0)
+    }
+
+    @Test
     fun writesTheFullComparisonWhenAskedTo() {
         val folder = System.getenv("VOCABSPRIG_SIMULATION")
         assumeTrue("set VOCABSPRIG_SIMULATION to a folder to write the comparison", folder != null)
         val report = StringBuilder()
         val rows = StringBuilder("section,learner,arm,seed,setting,hours,introduced,unnecessary,skippedKnown,")
-            .append("knownShare,reviewShare,productive,receptive,weakTopics,retained,retainedRecall\n")
+            .append("knownShare,reviewShare,productive,receptive,weakTopics,retained,retainedRecall,falseRetained,")
+            .append("recallSuccess,backlog,topics\n")
         fun record(section: String, learner: LearnerProfile, arm: Arm, seed: Long, setting: String, outcome: Outcome) {
             with(outcome) {
                 rows.append("$section,\"${learner.name}\",${arm.name},$seed,\"$setting\",$hours,$introduced,$unnecessary,")
                     .append("$skippedKnown,$knownShare,$reviewShare,$productive,$receptive,$weakTopics,$retained,")
-                    .append("$retainedRecall\n")
+                    .append("$retainedRecall,$falseRetained,$recallSuccess,$backlog,$topics\n")
             }
         }
 
@@ -157,7 +166,9 @@ class PlannerSimulationTest {
             "${mean(outcomes) { it.unnecessary.toDouble() }} | ${percent(outcomes) { it.knownShare }} | " +
             "${percent(outcomes) { it.reviewShare }} | ${mean(outcomes) { it.productive }} | " +
             "${f(outcomes.map { it.productive / it.hours }.average())} | $weak | " +
-            "${mean(outcomes) { it.retained.toDouble() }} | ${percent(outcomes) { it.retainedRecall }} |"
+            "${mean(outcomes) { it.retained.toDouble() }} | ${f(outcomes.map { it.retained / (it.hours * 60) }.average())} | " +
+            "${percent(outcomes) { it.retainedRecall }} | ${percent(outcomes) { it.falseRetained }} | " +
+            "${percent(outcomes) { it.recallSuccess }} | ${mean(outcomes) { it.backlog }} | ${mean(outcomes) { it.topics.toDouble() }} |"
     }
 
     private fun mean(outcomes: List<Outcome>, value: (Outcome) -> Double) = f(outcomes.map(value).average())
@@ -175,7 +186,8 @@ class PlannerSimulationTest {
 
         const val HEADER =
             "| Strategy | Hours | Taught | Already known | Time on known | Reviews | Newly producible | per hour | " +
-                "Weak topics | Credited retained | Recall of credited |\n|---|---|---|---|---|---|---|---|---|---|---|"
+                "Weak topics | Credited retained | Retained per minute | Recall of credited | False credit | " +
+                "First recall | Due left | Topics |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
 
         val LEARNERS = listOf(
             LearnerProfile("Beginner", ability = 1.2),
@@ -199,7 +211,16 @@ class PlannerSimulationTest {
                 "Irregular schedule", ability = 2.4,
                 studies = { day -> day !in 10..16 && day % 5 != 2 && day % 7 != 4 },
             ),
-            LearnerProfile("Overlapping collections", ability = 2.4, goals = listOf("ielts-academic", "academic")),
+            LearnerProfile("Three overlapping collections", ability = 2.4, goals = listOf("ielts-academic", "academic", "general")),
+            LearnerProfile("Reads well, mishears", ability = 2.4, missesByEar = 0.4),
+            LearnerProfile("Learns fast, forgets fast", ability = 2.4, learningRate = 2.0, retention = 0.4),
+            LearnerProfile("Learns slowly, remembers well", ability = 2.4, learningRate = 0.5, retention = 2.0),
+            LearnerProfile("Guesses rather than skips", ability = 2.4, guess = 0.5),
+            LearnerProfile("Away ten days", ability = 2.4, studies = { day -> day !in 8..17 }),
+            LearnerProfile("Five minutes a day", ability = 2.4, minutesPerDay = 5),
+            LearnerProfile("Knows most of the list", ability = 4.5),
+            LearnerProfile("Interrupted sessions", ability = 2.4, sessionMinutes = 4),
+            LearnerProfile("Never says \"I already know this\"", ability = 2.4, claims = 0.0),
         )
     }
 }

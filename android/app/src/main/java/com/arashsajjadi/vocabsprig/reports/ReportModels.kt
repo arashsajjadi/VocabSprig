@@ -134,8 +134,8 @@ data class Movement(
 /** Counts of words in their current state. */
 data class WordCounts(
     val retained: Int,
-    /** Retained by every condition, but taught without a baseline check, so not counted as new. */
-    val retainedWithoutBaseline: Int,
+    /** Of the retained words, those a check before teaching showed were new. */
+    val retainedProvenNew: Int,
     val everRetained: Int,
     val knownBefore: Int,
     val introduced: Int,

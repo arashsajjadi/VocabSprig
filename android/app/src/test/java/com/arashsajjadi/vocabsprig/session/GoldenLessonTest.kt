@@ -127,6 +127,34 @@ class GoldenLessonTest {
         error("session did not finish")
     }
 
+    /** Studies every card until a question waits for an answer. */
+    private suspend fun untilQuestion(engine: SessionEngine, sessionId: String): ItemView.Question {
+        repeat(100) {
+            calendar.tick()
+            when (val item = engine.view(sessionId)!!.item) {
+                is ItemView.Study -> engine.studied(sessionId)
+                is ItemView.Question -> if (item.feedback != null) engine.proceed(sessionId) else return item
+                is ItemView.Production -> engine.productionDone(sessionId, spoken = false, activeMs = 60_000)
+                null -> error("the session ended without another question")
+            }
+        }
+        error("no question")
+    }
+
+    /** Unaided recall before any teaching, as a later check of a recognised word records it. */
+    private suspend fun recallBeforeTeaching(senseId: String) {
+        val exercise = content.exercisesFor(senseId).first { it.type == ExerciseType.CLOZE }
+        store.recordAnswer(
+            AnswerInput(
+                senseId = senseId, senseRevision = content.sense(senseId)!!.revision, questionId = exercise.id,
+                questionRevision = exercise.revision, exercise = exercise.type.code, channel = Channel.PRODUCTIVE,
+                skill = null, purpose = Purpose.DIAGNOSTIC, result = AnswerResult.CORRECT, hintUsed = false,
+                attemptIndex = 1, independent = true, activeMs = 5_000, stemId = exercise.family, responseMode = "typed",
+                attemptToken = "check-$senseId",
+            ),
+        )
+    }
+
     private suspend fun goal() = store.setGoal(
         GoalSpec(
             "g", 0, "celpip-general", GoalMetric.RETAINED, 1200, 60, 127,
@@ -148,8 +176,8 @@ class GoldenLessonTest {
         val engine = engine()
         val id = (engine.start(SessionRequest()) as StartResult.Started).sessionId
         calendar.tick()
-        val first = engine.view(id)!!.item as ItemView.Question
-        assertEquals(last, first.exercise.senseId)
+        val first = engine.view(id)!!.item as ItemView.Study
+        assertEquals(last, first.detail.sense.id)
     }
 
     @Test
@@ -157,18 +185,19 @@ class GoldenLessonTest {
         goal()
         val engine = engine()
         val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        calendar.tick()
-        val first = engine.view(id)!!.item as ItemView.Question
+        val first = untilQuestion(engine, id)
         engine.answer(id, Response.DontKnow, 5_000, true)
         engine.retry(id)
         calendar.tick()
         engine.answer(id, correct(first.exercise), 5_000, true)
         engine.proceed(id)
-        assertEquals(Origin.NEW, store.senseState(first.exercise.senseId!!).origin)
-        calendar.tick()
-        val second = (engine.view(id)!!.item as ItemView.Question).exercise.senseId!!
+        val tries = db.dao().allAttempts().filter { it.questionId == first.exercise.id }
+        assertEquals(listOf("DONT_KNOW", "CORRECT"), tries.map { it.result })
+        assertEquals(listOf(Purpose.LEARNING.name, Purpose.PRACTICE.name), tries.map { it.purpose })
+        val second = untilQuestion(engine, id).exercise.senseId!!
+        val before = store.senseState(second).memory
         engine.skip(id)
-        assertEquals(Origin.UNKNOWN, store.senseState(second).origin)
+        assertEquals(before, store.senseState(second).memory)
         assertTrue(db.dao().allAttempts().any { it.senseId == second && it.result == "SKIPPED" })
     }
 
@@ -178,7 +207,7 @@ class GoldenLessonTest {
         val engine = engine()
         val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
         calendar.tick()
-        val first = engine.view(id)!!.item as ItemView.Question
+        val first = untilQuestion(engine, id)
         val once = engine.answer(id, Response.DontKnow, 5_000, true)!!
         engine.retry(id)
         calendar.tick()
@@ -223,25 +252,30 @@ class GoldenLessonTest {
     private suspend fun senseIds() = content.collectionSenseIds("starter-flood").take(5)
 
     @Test
-    fun wordsMissedBeforeALessonStoppedAreTaughtNextTimeWithoutAnotherCheck() = runBlocking {
+    fun wordsALevelCheckFoundUnknownAreTaughtFirstWithoutAnotherCheck() = runBlocking {
         goal()
         val engine = engine()
-        val first = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        repeat(5) {
-            calendar.tick()
-            engine.view(first)
-            engine.answer(first, Response.DontKnow, 5_000, true)
-            engine.proceed(first)
-        }
-        engine.finish(first)
-        assertTrue(senseIds().all { store.senseState(it).instructedAtMs == null })
-
+        place(engine, knows = false)
+        val missed = store.allSenseStates().values.filter { it.origin == Origin.NEW }.map { it.senseId }.toSet()
+        assertTrue(missed.size >= 5)
         calendar.at(2)
-        val second = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        val seen = play(engine, second)
-        assertTrue(golden.all { "study:$it" in seen })
-        val checks = db.dao().allAttempts().filter { it.senseId in senseIds() && it.purpose == "DIAGNOSTIC" }
-        assertEquals("each word checked once", 5, checks.size)
+        val lesson = (engine.start(SessionRequest()) as StartResult.Started).sessionId
+        val since = calendar.now
+        val taught = mutableListOf<String>()
+        while (true) {
+            calendar.tick()
+            when (val item = engine.view(lesson)!!.item ?: break) {
+                is ItemView.Study -> {
+                    taught += item.detail.sense.id
+                    engine.studied(lesson)
+                }
+                is ItemView.Question -> if (item.feedback != null) engine.proceed(lesson)
+                else engine.answer(lesson, correct(item.exercise), 5_000, true)
+                is ItemView.Production -> engine.productionDone(lesson, spoken = false, activeMs = 60_000)
+            }
+        }
+        assertTrue("$taught", taught.isNotEmpty() && missed.containsAll(taught))
+        assertTrue(db.dao().attemptsBetween(since, Long.MAX_VALUE).none { it.purpose == "DIAGNOSTIC" })
     }
 
     @Test
@@ -328,9 +362,10 @@ class GoldenLessonTest {
     fun aCheckOffersNoHint() = runBlocking {
         goal()
         val engine = engine()
-        val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
+        val id = (engine.startPlacement() as StartResult.Started).sessionId
         val probe = engine.view(id)!!.item as ItemView.Question
         assertEquals(StepKind.PROBE, probe.state.step.kind)
+        assertEquals(ExerciseType.WORD_CHOICE, probe.exercise.type)
         engine.hint(id)
         assertFalse((engine.view(id)!!.item as ItemView.Question).state.hintUsed)
     }
@@ -370,44 +405,32 @@ class GoldenLessonTest {
     }
 
     @Test
-    fun aFiveMinuteLessonChecksAndTeachesOnlyWhatFits() = runBlocking {
+    fun aFiveMinuteLessonTeachesOnlyWhatFits() = runBlocking {
         goal()
         val engine = engine()
         val short = engine.start(SessionRequest(collectionId = "starter-flood", minutes = 5)) as StartResult.Started
         val seen = play(engine, short.sessionId)
-        assertEquals(2, seen.count { it.startsWith("PROBE") })
-        assertEquals(2, seen.count { it.startsWith("study:") })
+        assertEquals(3, seen.count { it.startsWith("study:") })
+        assertTrue("$seen", seen.none { it.startsWith("PROBE") })
     }
 
     @Test
-    fun extraChecksStayWithinTheChosenCollection() = runBlocking {
+    fun aLessonFromAListTeachesOnlyItsWords() = runBlocking {
         goal()
         val engine = engine()
         val id = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        repeat(5) {
-            calendar.tick()
-            val item = engine.view(id)!!.item as ItemView.Question
-            engine.answer(id, correct(item.exercise), 5_000, true)
-            engine.proceed(id)
-        }
         play(engine, id)
         val words = content.collectionSenseIds("starter-flood").toSet()
-        val checked = db.dao().allAttempts().filter { it.purpose == "DIAGNOSTIC" }.map { it.senseId }
-        assertEquals(10, checked.size)
-        assertTrue(words.containsAll(checked))
+        val asked = db.dao().allAttempts().map { it.senseId }.filter { it.isNotEmpty() }
+        assertTrue(asked.isNotEmpty() && words.containsAll(asked))
     }
 
     @Test
     fun aWeekLaterTheAuditAsksKnownWordsWithUnseenPromptsAndSchedulesNothing() = runBlocking {
         goal()
         val engine = engine()
+        senseIds().forEach { recallBeforeTeaching(it) }
         val lesson = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        repeat(5) {
-            calendar.tick()
-            val item = engine.view(lesson)!!.item as ItemView.Question
-            engine.answer(lesson, correct(item.exercise), 5_000, true)
-            engine.proceed(lesson)
-        }
         play(engine, lesson)
         engine.finish(lesson)
         assertEquals(false, engine.auditDue())
@@ -520,6 +543,8 @@ class GoldenLessonTest {
             "vs.q.000020.task", "vs.q.000015.task", "vs.q.000004.task", "vs.q.000001.e27-1",
             // Exam forms: letters missing from a word, a Cambridge cloze and word formation, and a dictation.
             "vs.q.000223.item", "vs.q.000175.item", "vs.q.000183.item", "vs.q.000249.item",
+            // One definition and four words.
+            "vs.q.000001.e28",
         )
         val exercises = ids.map { checkNotNull(content.exercise(it)) { it } }
         val matched = senseIds().take(4)
@@ -638,20 +663,21 @@ class GoldenLessonTest {
     }
 
     @Test
-    fun theFirstLessonChecksTeachesPractisesAndSchedules() = runBlocking {
+    fun theFirstLessonTeachesPractisesAndSchedules() = runBlocking {
         goal()
         val engine = engine()
         val start = engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started
         val seen = play(engine, start.sessionId)
 
-        assertEquals(List(5) { "PROBE:E03" }, seen.take(5))
-        assertEquals(golden.map { "study:$it" }, seen.subList(5, 10))
+        // The first card comes first: nothing is asked about a word before it is taught.
+        assertEquals(golden.take(3).map { "study:$it" }, seen.take(3))
+        assertEquals(golden.map { "study:$it" }, seen.filter { it.startsWith("study:") })
+        assertTrue("$seen", seen.none { it.startsWith("PROBE") })
+        assertTrue("picking a word out", "EXERCISE:E28" in seen)
         assertTrue("reading passage", "EXERCISE:E16" in seen)
         assertTrue("word order bridge", "EXERCISE:E07" in seen)
-        assertTrue("recommendation", "production:E23" in seen)
-        val matched = db.dao().allAttempts().filter { it.exercise == "E04" }
-        assertEquals("one matching result per word", 5, matched.map { it.senseId }.distinct().size)
-        assertTrue(matched.all { it.result == "CORRECT" && it.purpose == "PRACTICE" })
+        assertTrue("a sentence of one's own", seen.any { it == "production:E21" })
+        assertTrue(db.dao().allAttempts().none { it.purpose == "DIAGNOSTIC" })
 
         val summary = engine.finish(start.sessionId)!!
         assertEquals(1, ReportService(store, content, db.dao(), calendar).completedSessionDays().size)
@@ -659,7 +685,8 @@ class GoldenLessonTest {
         assertTrue(!summary.stoppedEarly)
         for (id in senseIds()) {
             val state = store.senseState(id)
-            assertEquals(Origin.NEW, state.origin)
+            // Taught without a test first, so nothing says the word was new.
+            assertEquals(Origin.PREVIOUSLY_EXPOSED, state.origin)
             assertEquals(Lifecycle.CONSOLIDATING, state.lifecycle)
             assertTrue(Channel.PRODUCTIVE in state.memory && Channel.RECEPTIVE in state.memory)
         }
@@ -688,7 +715,7 @@ class GoldenLessonTest {
         goal()
         val first = engine()
         val id = (first.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        val before = first.view(id)!!.item as ItemView.Question
+        val before = untilQuestion(first, id)
         first.answer(id, Response.DontKnow, 3_000)
         first.answer(id, Response.DontKnow, 3_000)
 
@@ -713,15 +740,17 @@ class GoldenLessonTest {
     }
 
     @Test
-    fun placementClimbsWhenAnswersAreRightAndCountsKnownWords() = runBlocking {
+    fun placementClimbsWhenAnswersAreRightAndNotesWhatWasRecognised() = runBlocking {
         goal()
         val engine = engine()
         val id = place(engine, knows = true)
         val result = engine.placementResult(id)!!
-        assertTrue("prompts ${result.answered}", result.answered in 12..30)
+        assertTrue("prompts ${result.answered}", result.answered in TierProbe.MIN_PROMPTS..TierProbe.MAX_PROMPTS)
         assertTrue("band ${result.estimatedBand()}", result.estimatedBand() >= 4)
-        assertTrue(store.allSenseStates().values.any { it.origin == Origin.PREVIOUSLY_KNOWN })
-        assertTrue(store.allSenseStates().values.all { it.memory.isEmpty() })
+        // Picking a word out of four proves recognition only.
+        val states = store.allSenseStates().values
+        assertTrue(states.any { it.recognisedAtMs != null })
+        assertTrue(states.all { it.origin == Origin.UNKNOWN && it.memory.isEmpty() })
     }
 
     @Test
@@ -772,7 +801,7 @@ class GoldenLessonTest {
         for (id in senseIds()) {
             val state = store.senseState(id)
             assertEquals(state.senseId, Lifecycle.RETAINED, state.lifecycle)
-            assertTrue(state.isNewlyRetained)
+            assertTrue(state.origin != Origin.PREVIOUSLY_KNOWN)
         }
     }
 
@@ -939,8 +968,7 @@ class GoldenLessonTest {
         goal()
         val engine = engine()
         val session = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        calendar.tick()
-        val probe = engine.view(session)!!.item as ItemView.Question
+        val probe = untilQuestion(engine, session)
         engine.answer(session, correct(probe.exercise), 5_000)
         val answered = calendar.now
         calendar.now += 60 * 60 * 1000
@@ -954,8 +982,7 @@ class GoldenLessonTest {
         goal()
         val engine = engine()
         val first = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        calendar.tick()
-        val probe = engine.view(first)!!.item as ItemView.Question
+        val probe = untilQuestion(engine, first)
         engine.answer(first, correct(probe.exercise), 5_000)
         val answered = calendar.now
         calendar.at(2)
@@ -971,8 +998,7 @@ class GoldenLessonTest {
         goal()
         val engine = engine()
         val first = (engine.start(SessionRequest(collectionId = "starter-flood")) as StartResult.Started).sessionId
-        calendar.tick()
-        val probe = engine.view(first)!!.item as ItemView.Question
+        val probe = untilQuestion(engine, first)
         engine.answer(first, Response.DontKnow, 5_000)
         engine.report(first, "wrong answer", null)
         play(engine, first)

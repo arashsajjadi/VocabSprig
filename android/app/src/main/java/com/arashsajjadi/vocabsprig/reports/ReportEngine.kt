@@ -133,7 +133,7 @@ object ReportEngine {
     }
 
     private fun movement(history: History, changes: List<Change>, start: Set<String>, end: Set<String>): Movement {
-        val new = changes.filter { history.isNew(it.senseId) }
+        val new = changes.filter { history.isGain(it.senseId) }
         val first = new.filter { it.kind == ChangeKind.FIRST_RETAINED }.mapTo(mutableSetOf()) { it.senseId }
         val lost = new.filter { it.kind == ChangeKind.LOST }.mapTo(mutableSetOf()) { it.senseId }
         val earlierMissed = lost.filter { it in start }
@@ -256,8 +256,8 @@ object ReportEngine {
             .mapTo(mutableSetOf()) { it.senseId }
         return WordCounts(
             retained = retained.size,
-            retainedWithoutBaseline = states.count { it.lifecycle == Lifecycle.RETAINED && it.origin == Origin.PREVIOUSLY_EXPOSED },
-            everRetained = states.count { it.origin == Origin.NEW && it.firstRetainedAtMs != null },
+            retainedProvenNew = states.count { it.lifecycle == Lifecycle.RETAINED && it.origin == Origin.NEW },
+            everRetained = states.count { it.origin != Origin.PREVIOUSLY_KNOWN && it.firstRetainedAtMs != null },
             knownBefore = states.count { it.origin == Origin.PREVIOUSLY_KNOWN },
             introduced = states.count { it.instructedAtMs != null },
             beingLearned = states.count { it.lifecycle == Lifecycle.LEARNING || it.lifecycle == Lifecycle.CONSOLIDATING },
@@ -296,7 +296,7 @@ object ReportEngine {
         if (target <= 0) return null
         val from = today - Forecast.WINDOW_DAYS + 1
         val matured = history.states.values.filter { state ->
-            state.origin == Origin.NEW && scope(state.senseId) && state.instructedAtMs != null &&
+            state.origin != Origin.PREVIOUSLY_KNOWN && scope(state.senseId) && state.instructedAtMs != null &&
                 StudyDay.of(state.instructedAtMs, history.zone) <= today - Forecast.MATURE_AFTER_DAYS
         }
         val evidence = PaceEvidence(
@@ -308,7 +308,7 @@ object ReportEngine {
                 .map { it.day },
             matured = matured.size,
             maturedRetained = matured.count { it.lifecycle == Lifecycle.RETAINED },
-            pipeline = introduced.count { it.origin == Origin.NEW && it.lifecycle != Lifecycle.RETAINED },
+            pipeline = introduced.count { it.origin != Origin.PREVIOUSLY_KNOWN && it.lifecycle != Lifecycle.RETAINED },
             remaining = context.goalCandidates.count { history.states[it]?.instructedAtMs == null },
             secondsPerDay = (
                 history.studyMillis(StudyDay.startMillis(from, history.zone), context.nowMs + 1) / 1000 /
@@ -321,7 +321,7 @@ object ReportEngine {
     /** Retained words at the end of each day with activity; unobserved days are left out. */
     private fun trend(history: History, view: View, window: Window): List<TrendPoint> {
         val observed = history.activeDays.filter { it in window.fromDay..window.toDay }.sorted()
-        val changes = history.changes.filter { view.has(it.senseId) && history.isNew(it.senseId) }
+        val changes = history.changes.filter { view.has(it.senseId) && history.isGain(it.senseId) }
             .filter { it.kind == ChangeKind.RETAINED || it.kind == ChangeKind.LOST }
             .filter { it.atMs < window.toMs }
             .sortedBy { it.day }
@@ -399,7 +399,7 @@ object ReportEngine {
         val start = StudyDay.startMillis(goal.startDay, history.zone)
         val states = history.states.values.filter { view.has(it.senseId) }
         val newDurable = history.changes.filter {
-            it.kind == ChangeKind.FIRST_RETAINED && it.atMs >= start && view.has(it.senseId) && history.isNew(it.senseId)
+            it.kind == ChangeKind.FIRST_RETAINED && it.atMs >= start && view.has(it.senseId) && history.isGain(it.senseId)
         }.distinctBy { it.senseId }.size
         return PlanEnd(
             netSinceStart = history.retainedBefore(context.nowMs + 1).count(view::has) -

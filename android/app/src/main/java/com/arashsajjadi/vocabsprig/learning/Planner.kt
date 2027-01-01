@@ -43,6 +43,10 @@ data class PlannedStep(
     /** For a checkpoint: the length of the lesson and the list it draws from, as the learner chose them. */
     val lessonSeconds: Int? = null,
     val collectionId: String? = null,
+    /** Supported recall: the words to choose from are shown. It is practice, never evidence. */
+    val guided: Boolean = false,
+    /** A check of a word not yet taught: the meaning and first letters are shown, so one answer fits. */
+    val cue: Boolean = false,
 )
 
 data class TopicStat(
@@ -61,7 +65,7 @@ data class Material(val exerciseIds: List<String>, val targets: Set<String>, val
     enum class Kind { READING, LISTENING, TASK }
 }
 
-/** Median active seconds per exercise type, falling back to cold-start estimates. */
+/** Median active seconds per exercise type, and per study card as null, falling back to cold-start estimates. */
 class Durations(samples: Map<ExerciseType, List<Long>> = emptyMap()) {
     private val medians: Map<ExerciseType, Int> = samples
         .filterValues { it.size >= MIN_SAMPLES }
@@ -69,8 +73,15 @@ class Durations(samples: Map<ExerciseType, List<Long>> = emptyMap()) {
 
     fun of(type: ExerciseType?): Int = if (type == null) STUDY_SECONDS else medians[type] ?: type.seconds
 
+    /** Recall with the choices shown is a tap, like picking a word out. */
+    fun ofStep(step: PlannedStep): Int = when {
+        step.kind == StepKind.STUDY -> of(null)
+        step.guided -> of(ExerciseType.WORD_CHOICE)
+        else -> of(step.type)
+    }
+
     companion object {
-        const val STUDY_SECONDS = 45
+        const val STUDY_SECONDS = 30
         private const val MIN_SAMPLES = 3
     }
 }
@@ -92,13 +103,18 @@ data class PlanInput(
 )
 
 /**
- * Deterministic session planning (section 07): due recovery first, then checks of possible new words,
- * instruction for the gaps found, interleaved retrieval, guided use, independent production and a final
- * check. Every choice is explainable through [Reason].
+ * Deterministic session planning: due recovery first, then recall of words recognised or claimed earlier,
+ * then new words taught from introduction to independent recall. Nothing is asked about before it has been
+ * introduced, unless one of four words can answer it. Every choice is explainable through [Reason].
  */
 object Planner {
-    const val MIN_NEW = 5
-    const val MAX_NEW = 10
+    /** New words in one lesson: five by default, three to seven as time and results allow. */
+    const val DEFAULT_NEW = 5
+    const val MIN_NEW = 3
+    const val MAX_NEW = 7
+    /** Words introduced before the first of them is asked about. */
+    private const val GROUP = 3
+    private const val READING_QUESTIONS = 2
     const val MIN_MATCH = 3
     const val MAX_MATCH = 5
     private const val EXPOSURE_WAIT_MS = 24L * 60 * 60 * 1000
@@ -176,14 +192,13 @@ object Planner {
         return interleave(steps)
     }
 
-    /** New candidates whose knowledge is unknown, best first, with at most one stretch word. */
-    fun probeCandidates(input: PlanInput, count: Int, exclude: Set<String> = emptySet()): List<SenseCandidate> {
+    /** Words never checked, claimed or taught, best first, with at most one stretch word. */
+    fun newCandidates(input: PlanInput, count: Int, exclude: Set<String> = emptySet()): List<SenseCandidate> {
         val eligible = input.candidates.filter { candidate ->
             if (candidate.senseId in exclude) return@filter false
             val state = input.states[candidate.senseId] ?: return@filter true
-            state.instructedAtMs == null && state.memory.isEmpty() &&
-                (state.blindCheckPending || state.origin == Origin.UNKNOWN) &&
-                !seenWithin(state, input.nowMs)
+            state.instructedAtMs == null && state.memory.isEmpty() && state.origin == Origin.UNKNOWN &&
+                !state.blindCheckPending && state.recognisedAtMs == null && !seenWithin(state, input.nowMs)
         }
         val chosen = mutableListOf<SenseCandidate>()
         var stretch = 0
@@ -198,8 +213,32 @@ object Planner {
     }
 
     /**
+     * Words picked out on an earlier day, or claimed as known, that still have to be recalled. Recognising a
+     * word is not knowing it well enough to use it, so it is asked for again with its meaning and first letters.
+     */
+    fun verifications(input: PlanInput, count: Int): List<PlannedStep> {
+        val waiting = input.candidates.filter { candidate ->
+            val state = input.states[candidate.senseId] ?: return@filter false
+            state.instructedAtMs == null && state.memory.isEmpty() && !seenWithin(state, input.nowMs) &&
+                (state.blindCheckPending ||
+                    state.origin == Origin.UNKNOWN && (state.recognisedAtMs ?: Long.MAX_VALUE) < input.todayStartMs)
+        }
+        return ranked(input, waiting).take(count).map { candidate ->
+            val claimed = input.states.getValue(candidate.senseId).blindCheckPending
+            PlannedStep(
+                StepKind.EXERCISE,
+                if (claimed) Reason.CHECK_YOUR_CLAIM else Reason.CHECK_WHAT_YOU_KNOW,
+                Purpose.DIAGNOSTIC,
+                senseId = candidate.senseId,
+                type = ExerciseType.CLOZE,
+                cue = true,
+            )
+        }
+    }
+
+    /**
      * Words a check has shown the learner does not know but no lesson has taught yet, for example because
-     * the session ended first. They are taught before anything new is checked.
+     * the session ended first. They are taught before anything new is introduced.
      */
     fun untaughtGaps(input: PlanInput, count: Int): List<SenseCandidate> {
         val gaps = input.candidates.filter { candidate ->
@@ -226,10 +265,9 @@ object Planner {
     ): Boolean = !input.originalOrder &&
         candidate.related.any { other -> other in taken || chosen.any { it.senseId == other } }
 
-    /** Claims to check first, then the theme, then fit with the goal and level (or the collection's order). */
+    /** The theme first, then fit with the goal and level (or the collection's order). */
     private fun ranked(input: PlanInput, candidates: List<SenseCandidate>): List<SenseCandidate> {
-        val ranking = compareByDescending<SenseCandidate> { input.states[it.senseId]?.blindCheckPending == true }
-            .thenByDescending { input.theme != null && it.topic == input.theme }
+        val ranking = compareByDescending<SenseCandidate> { input.theme != null && it.topic == input.theme }
         val order = if (input.originalOrder) {
             ranking.thenBy { it.order }
         } else {
@@ -240,106 +278,112 @@ object Planner {
         return candidates.sortedWith(order)
     }
 
-    fun probes(candidates: List<SenseCandidate>, states: Map<String, SenseState>): List<PlannedStep> =
-        candidates.map {
-            PlannedStep(
-                kind = StepKind.PROBE,
-                reason = if (states[it.senseId]?.blindCheckPending == true) Reason.CHECK_YOUR_CLAIM else Reason.CHECK_WHAT_YOU_KNOW,
-                purpose = Purpose.DIAGNOSTIC,
-                senseId = it.senseId,
-                type = ExerciseType.DEFINITION_RECALL,
-            )
-        }
-
     /**
-     * Teaching for the confirmed gaps: study cards, a passage and an audio question that use them,
-     * interleaved recognition and recall, guided use, one independent production and a final check.
+     * One lesson for [words], from support to independence: each word is introduced, picked out, recalled
+     * with the choices shown, used, and at last typed without them; a passage and a sentence of the learner's own
+     * join while there is time. Words are introduced in two small groups so that every answer has other words
+     * between it and its card.
      */
     fun instruction(
         input: PlanInput,
-        gaps: List<String>,
+        words: List<String>,
         materials: List<Material>,
         budgetSeconds: Int,
     ): List<PlannedStep> {
-        if (gaps.isEmpty()) return emptyList()
+        if (words.isEmpty()) return emptyList()
         val random = Random(input.seed)
         val steps = mutableListOf<PlannedStep>()
-        var seconds = 0
-        fun add(step: PlannedStep) {
-            steps += step
-            seconds += if (step.kind == StepKind.STUDY) Durations.STUDY_SECONDS else input.durations.of(step.type)
-        }
-        gaps.forEach { add(PlannedStep(StepKind.STUDY, Reason.NEW_TO_YOU, Purpose.PRACTICE, senseId = it)) }
+        fun add(step: PlannedStep) { steps += step }
+        fun exercise(senseId: String, type: ExerciseType, purpose: Purpose, reason: Reason, guided: Boolean = false) =
+            PlannedStep(StepKind.EXERCISE, reason, purpose, senseId = senseId, type = type, guided = guided)
 
-        val targetSet = gaps.toSet()
+        // Recognised words need no meaning practice, only recall.
+        val recognised = words.filterTo(mutableSetOf()) { input.states[it]?.recognisedAtMs != null }
+        val core = words.size * LessonRules.teachSeconds(input.durations)
+        val spare = (minOf(budgetSeconds, LessonRules.LESSON_SECONDS) - core).coerceAtLeast(0)
+        var used = 0
+        fun affords(cost: Int) = cost <= spare - used
+
+        val groups = if (words.size <= GROUP) listOf(words) else words.chunked((words.size + 1) / 2)
+        var listening = input.durations.of(ExerciseType.LISTEN_AND_CHOOSE).takeIf(::affords)
+        var picks = 0
+        for (group in groups) {
+            group.forEach { add(PlannedStep(StepKind.STUDY, Reason.NEW_TO_YOU, Purpose.PRACTICE, senseId = it)) }
+            val order = group.filterNot { it in recognised }.shuffled(random).toMutableList()
+            // The card just read is not asked about first.
+            if (order.size > 1 && order.first() == group.last()) order.add(order.removeAt(0))
+            order.forEachIndexed { index, senseId ->
+                val type = when {
+                    listening != null && index == order.lastIndex && group === groups.last() -> {
+                        used += listening!!
+                        listening = null
+                        ExerciseType.LISTEN_AND_CHOOSE
+                    }
+                    picks++ % 2 == 0 -> ExerciseType.WORD_CHOICE
+                    else -> ExerciseType.MEANING_IN_CONTEXT
+                }
+                add(exercise(senseId, type, Purpose.LEARNING, Reason.PRACTISE_NEW_WORD))
+            }
+        }
+
+        val targetSet = words.toSet()
         fun best(kind: Material.Kind) = materials.filter { it.kind == kind && it.targets.count(targetSet::contains) >= 2 }
             .maxByOrNull { material -> material.targets.count(targetSet::contains) }
 
-        // Core retrieval always fits; enrichment is added while time remains.
-        val core = gaps.size * (input.durations.of(ExerciseType.MEANING_IN_CONTEXT) +
-            input.durations.of(ExerciseType.CLOZE) + input.durations.of(ExerciseType.DEFINITION_RECALL))
-        val spare = budgetSeconds - seconds - core
-
-        var used = 0
-        best(Material.Kind.READING)?.let { reading ->
-            val cost = reading.types.sumOf { input.durations.of(it) }
-            if (cost <= spare - used) {
-                used += cost
-                reading.exerciseIds.zip(reading.types).forEach { (id, type) ->
-                    add(PlannedStep(StepKind.EXERCISE, Reason.READ_IN_CONTEXT, Purpose.LEARNING, type = type, exerciseId = id))
-                }
-            }
+        // A passage that uses the words together, then one sentence of the learner's own, are kept room for first.
+        // At most two of its questions: the one that infers a word's meaning, and one about the text.
+        val reading = best(Material.Kind.READING)?.let { passage ->
+            val questions = passage.exerciseIds.zip(passage.types)
+            val kept = questions.sortedBy { if (it.second == ExerciseType.INFER_MEANING) 0 else 1 }
+                .take(READING_QUESTIONS).toSet()
+            val chosen = questions.filter { it in kept }
+            val cost = chosen.sumOf { input.durations.of(it.second) }
+            chosen.takeIf { affords(cost) }?.also { used += cost }
         }
-        best(Material.Kind.LISTENING)?.let { listening ->
-            val question = listening.exerciseIds.zip(listening.types).firstOrNull { it.second == ExerciseType.READING_COMPREHENSION }
-            if (question != null && input.durations.of(question.second) <= spare - used) {
-                used += input.durations.of(question.second)
-                add(PlannedStep(StepKind.EXERCISE, Reason.LISTEN_IN_CONTEXT, Purpose.LEARNING, type = question.second, exerciseId = question.first))
-            }
-        }
-
-        // One light first pass that links the new words to meanings, before they are tested one by one.
-        if (gaps.size >= MIN_MATCH && input.durations.of(ExerciseType.MATCHING) <= spare - used) {
-            used += input.durations.of(ExerciseType.MATCHING)
-            add(PlannedStep(StepKind.EXERCISE, Reason.PRACTISE_NEW_WORD, Purpose.PRACTICE, type = ExerciseType.MATCHING,
-                targets = gaps.take(MAX_MATCH)))
-        }
-
-        fun round(type: ExerciseType) = gaps.shuffled(random).map {
-            PlannedStep(StepKind.EXERCISE, Reason.PRACTISE_NEW_WORD, Purpose.LEARNING, senseId = it, type = type)
-        }
-        interleave(round(ExerciseType.MEANING_IN_CONTEXT) + round(ExerciseType.CLOZE)).forEach(::add)
-
-        val guided = listOf(
-            ExerciseType.SENTENCE_BUILDING, ExerciseType.COLLOCATION,
-            ExerciseType.ERROR_CORRECTION, ExerciseType.WORD_FORMATION,
-        )
-        // The starting format rotates from lesson to lesson, so each one gets its turn.
-        val first = random.nextInt(guided.size)
-        for ((index, senseId) in gaps.take(3).withIndex()) {
-            val type = guided[(first + index) % guided.size]
-            if (input.durations.of(type) > spare - used) break
-            used += input.durations.of(type)
-            add(PlannedStep(StepKind.EXERCISE, Reason.USE_IT, Purpose.PRACTICE, senseId = senseId, type = type))
-        }
-
         val task = materials.filter { it.kind == Material.Kind.TASK && it.targets.any(targetSet::contains) }
             .maxByOrNull { it.targets.count(targetSet::contains) }
         val longTask = task?.let {
             PlannedStep(StepKind.PRODUCTION, Reason.PRODUCE, Purpose.PRACTICE, type = it.types.first(),
                 exerciseId = it.exerciseIds.first(), targets = it.targets.filter(targetSet::contains))
         }
-        val sentence = PlannedStep(StepKind.PRODUCTION, Reason.PRODUCE, Purpose.PRACTICE, senseId = gaps.first(),
-            type = ExerciseType.ORIGINAL_SENTENCE, targets = listOf(gaps.first()))
-        // A task too long for the time left gives way to one sentence of the learner's own.
-        listOfNotNull(longTask, sentence).firstOrNull { input.durations.of(it.type) <= spare - used }?.let {
-            used += input.durations.of(it.type)
-            add(it)
+        val sentence = PlannedStep(StepKind.PRODUCTION, Reason.PRODUCE, Purpose.PRACTICE, senseId = words.first(),
+            type = ExerciseType.ORIGINAL_SENTENCE, targets = listOf(words.first()))
+        // A task too long for the time left gives way to that sentence.
+        val own = listOfNotNull(longTask, sentence).firstOrNull { affords(input.durations.of(it.type)) }
+        own?.let { used += input.durations.of(it.type) }
+
+        // Guided recall of every word, with a sentence to build and a common combination among them.
+        val guided = words.shuffled(random).map {
+            exercise(it, ExerciseType.CLOZE, Purpose.PRACTICE, Reason.PRACTISE_NEW_WORD, guided = true)
+        }.toMutableList()
+        val uses = listOf(ExerciseType.SENTENCE_BUILDING, ExerciseType.COLLOCATION)
+        val first = random.nextInt(words.size)
+        for ((index, type) in uses.withIndex()) {
+            if (!affords(input.durations.of(type))) continue
+            used += input.durations.of(type)
+            guided += exercise(words[(first + index) % words.size], type, Purpose.PRACTICE, Reason.USE_IT)
+        }
+        interleave(guided).forEach(::add)
+
+        reading?.forEach { (id, type) ->
+            add(PlannedStep(StepKind.EXERCISE, Reason.READ_IN_CONTEXT, Purpose.LEARNING, type = type, exerciseId = id))
+        }
+        best(Material.Kind.LISTENING)?.let { audio ->
+            val question = audio.exerciseIds.zip(audio.types).firstOrNull { it.second == ExerciseType.READING_COMPREHENSION }
+            if (question != null && affords(input.durations.of(question.second))) {
+                used += input.durations.of(question.second)
+                add(PlannedStep(StepKind.EXERCISE, Reason.LISTEN_IN_CONTEXT, Purpose.LEARNING, type = question.second, exerciseId = question.first))
+            }
         }
 
-        gaps.shuffled(random).forEach {
-            add(PlannedStep(StepKind.EXERCISE, Reason.VERIFY, Purpose.LEARNING, senseId = it, type = ExerciseType.DEFINITION_RECALL))
+        // Then each word typed without the choices, after everything that came between.
+        interleave(words.shuffled(random).map { exercise(it, ExerciseType.CLOZE, Purpose.LEARNING, Reason.VERIFY) }).forEach(::add)
+
+        if (affords(input.durations.of(ExerciseType.DICTATION))) {
+            used += input.durations.of(ExerciseType.DICTATION)
+            add(exercise(words[(first + uses.size) % words.size], ExerciseType.DICTATION, Purpose.PRACTICE, Reason.USE_IT))
         }
+        own?.let(::add)
         return steps
     }
 
@@ -353,7 +397,10 @@ object Planner {
         stats: Map<String, TopicStat>,
         selection: Int,
     ): String? {
-        val open = candidates.filter { states[it.senseId]?.instructedAtMs == null && (states[it.senseId]?.origin ?: Origin.UNKNOWN) == Origin.UNKNOWN }
+        val open = candidates.filter {
+            val state = states[it.senseId] ?: return@filter true
+            state.instructedAtMs == null && state.origin == Origin.UNKNOWN && state.recognisedAtMs == null
+        }
         val byTopic = open.groupBy { it.topic }.filterValues { it.size >= MIN_NEW }
         if (byTopic.isEmpty()) return open.firstOrNull()?.topic
         if (selection % 5 == 4) {

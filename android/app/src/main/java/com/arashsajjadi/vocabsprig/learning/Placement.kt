@@ -80,8 +80,9 @@ object Rasch {
 data class Tier(val band: Int = TierProbe.START_BAND, val streak: Int = 0, val recent: List<Int> = emptyList())
 
 /**
- * The uncalibrated probe: recognition and recall each start in the middle band, move up after two consecutive
- * independent successes and down after a clear failure. Assisted or skipped answers count as missing data.
+ * The uncalibrated probe. It asks only for recognition, one definition and four words, starting in the middle
+ * band, moving up after two consecutive independent successes and down after a clear failure. Assisted or
+ * skipped answers count as missing data. The productive track remains for histories recorded before.
  */
 @Serializable
 data class TierProbe(
@@ -100,9 +101,11 @@ data class TierProbe(
 ) {
     val finished: Boolean get() = answered >= MAX_PROMPTS || (answered >= MIN_PROMPTS && domains.size >= Rasch.MIN_DOMAINS && settled)
 
-    /** The level is settled when each channel's last three bands are the same or neighbours. */
+    /** The level is settled when each channel asked has had its last three bands the same or neighbours. */
     private val settled: Boolean
-        get() = listOf(receptive, productive).all { it.recent.size == RECENT && it.recent.max() - it.recent.min() <= 1 }
+        get() = listOf(receptive, productive).filter { it.recent.isNotEmpty() }.let { asked ->
+            asked.isNotEmpty() && asked.all { it.recent.size == RECENT && it.recent.max() - it.recent.min() <= 1 }
+        }
 
     fun tier(channel: Channel): Tier = if (channel == Channel.PRODUCTIVE) productive else receptive
 
@@ -149,7 +152,7 @@ data class TierProbe(
         const val MAX_BAND = 5
         const val START_BAND = 3
         const val MIN_PROMPTS = 12
-        const val MAX_PROMPTS = 30
+        const val MAX_PROMPTS = 24
         /** Placement also stops after this much answering time (section 07). */
         const val MAX_ACTIVE_MS = 10 * 60 * 1000L
         private const val RECENT = 3

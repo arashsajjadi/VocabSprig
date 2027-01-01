@@ -150,8 +150,8 @@ class ListImportTest {
         )
         val engine = SessionEngine(store, content, db.dao(), clock)
         val id = (engine.start(SessionRequest(collectionId = result.collectionId)) as StartResult.Started).sessionId
-        val first = engine.view(id)!!.item as ItemView.Question
-        assertEquals(content.collectionSenseIds(result.collectionId).first(), first.sense!!.id)
+        val first = engine.view(id)!!.item as ItemView.Study
+        assertEquals(content.collectionSenseIds(result.collectionId).first(), first.detail.sense.id)
     }
 
     @Test

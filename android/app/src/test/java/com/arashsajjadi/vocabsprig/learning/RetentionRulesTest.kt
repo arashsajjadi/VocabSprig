@@ -37,7 +37,7 @@ class RetentionRulesTest {
     fun threeDaysProductiveRecallAndFreshWeekLaterCheckRetains() {
         val state = qualifyingHistory().project().sense(s)
         assertEquals(Lifecycle.RETAINED, state.lifecycle)
-        assertTrue(state.isNewlyRetained)
+        assertTrue(state.isRetainedHere)
         assertNotNull(state.firstRetainedAtMs)
     }
 
@@ -61,7 +61,7 @@ class RetentionRulesTest {
         h.answer(s, h.at(9), stem = "A", purpose = Purpose.DELAYED_CHECK)
         assertFalse(h.project().sense(s).delayedFreshSuccess)
         h.answer(s, h.at(10), stem = "C", purpose = Purpose.DELAYED_CHECK)
-        assertTrue(h.project().sense(s).isNewlyRetained)
+        assertTrue(h.project().sense(s).isRetainedHere)
     }
 
     @Test

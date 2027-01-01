@@ -89,7 +89,7 @@ class StudyCardTest {
     }
 
     @Test
-    fun theMeaningIsRevealedSavedAndPractisedOrClaimedBlind() {
+    fun theMeaningIsShownSavedAndPractisedOrClaimed() {
         val senses = twoCards()
         val first = runBlocking { graph.content.detail(senses[0])!! }
         val spoken = mutableListOf<String>()
@@ -104,20 +104,17 @@ class StudyCardTest {
             }
         }
 
-        await("Show the meaning")
-        assertTrue(!exists(first.sense.definition!!))
-        click("Show the meaning")
+        // The card teaches at once: no guess is asked for first.
         await(first.sense.definition!!)
         click("Save")
         await("Saved ✓")
         click("More examples")
-        click("Practise saying it")
+        click("Pronunciation practice")
         assertEquals(listOf(senses[0]), spoken)
         click("Practise")
 
         val second = runBlocking { graph.content.detail(senses[1])!! }
         await(second.sense.lemma)
-        await("If you say you already know it, a check in a later session confirms it.")
         click("I already know this")
         settle("the session ends") { finished }
 
@@ -144,7 +141,6 @@ class StudyCardTest {
         click("Play")
         settle("the word is said") { spokenAloud().lastOrNull() == first.sense.lemma }
         click("Play slowly")
-        click("Show the meaning")
         click(first.studyExamples.first())
         settle("the example is said") { spokenAloud().lastOrNull() == first.studyExamples.first() }
         click("Use it in a sentence")

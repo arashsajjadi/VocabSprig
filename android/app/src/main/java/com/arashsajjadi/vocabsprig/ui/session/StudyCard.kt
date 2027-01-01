@@ -25,8 +25,8 @@ import com.arashsajjadi.vocabsprig.ui.common.SenseHeader
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
 /**
- * U10: the word first, so it can be claimed blind; then one definition, one example and one collocation, with
- * the rest on request.
+ * A word being taught: its meaning, one example and up to two common combinations, with the rest on request and a
+ * shortcut for a word the learner already knows.
  */
 @Composable
 fun StudyCard(
@@ -59,17 +59,12 @@ fun StudyCard(
             }
         },
         answer = {
-            if (!item.revealed) {
-                Text("Do you know what it means? Think before you look.")
-                Secondary("If you say you already know it, a check in a later session confirms it.")
-                return@SessionLayout
-            }
             Text(sense.definition ?: "No definition yet", style = MaterialTheme.typography.titleMedium)
             detail.studyExamples.firstOrNull()?.let { Example(it, sense, canSpeak, model) }
-            detail.collocations.firstOrNull()?.let { Text("Goes with: $it") }
+            if (detail.collocations.isNotEmpty()) Text("Goes with: ${detail.collocations.take(2).joinToString()}")
             if (more) {
                 detail.studyExamples.drop(1).forEach { Example(it, sense, canSpeak, model) }
-                if (detail.collocations.size > 1) Secondary("Also: ${detail.collocations.drop(1).joinToString()}")
+                if (detail.collocations.size > 2) Secondary("Also: ${detail.collocations.drop(2).joinToString()}")
                 sense.usageNote?.let { Secondary(it) }
                 if (sense.forms.isNotEmpty()) Secondary("Forms: ${sense.forms.joinToString()}")
                 // Authored synonym lists include loose neighbours, so the label does not promise equivalence.
@@ -87,25 +82,18 @@ fun StudyCard(
                     onClick = { model.save(sense.id, !item.saved) },
                     modifier = half,
                 )
-                val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 1 || sense.usageNote != null ||
+                val hasMore = detail.studyExamples.size > 1 || detail.collocations.size > 2 || sense.usageNote != null ||
                     detail.synonyms.isNotEmpty() || sense.forms.isNotEmpty()
                 if (hasMore && !more) SecondaryButton("More examples", onClick = { more = true }, modifier = half)
             }
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                LinkButton("Practise saying it", onClick = { onPronounce(sense.id) })
+                LinkButton("Pronunciation practice", onClick = { onPronounce(sense.id) })
                 onAskTutor?.let { ask -> LinkButton("Use it in a sentence", onClick = { ask(sense.id) }) }
             }
             LinkButton("I already know this", onClick = { model.claimKnown() })
-            Secondary("A check in a later session confirms it, because you have now seen the meaning.")
+            Secondary("It is left out for now and checked on another day.")
         },
-        primary = {
-            if (item.revealed) {
-                PrimaryButton("Practise", onClick = { model.studied() })
-            } else {
-                PrimaryButton("Show the meaning", onClick = { model.reveal() })
-                SecondaryButton("I already know this", onClick = { model.claimKnown() })
-            }
-        },
+        primary = { PrimaryButton("Practise", onClick = { model.studied() }) },
     )
 }
 

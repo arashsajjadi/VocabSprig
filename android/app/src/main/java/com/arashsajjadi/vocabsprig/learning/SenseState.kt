@@ -53,6 +53,11 @@ data class SenseState(
     val needsNewApproach: Boolean = false,
     val needsFreshCheck: Boolean = false,
     val blindCheckPending: Boolean = false,
+    /**
+     * Picked out among four words before any teaching: recognised, but not yet shown to be recalled. It is
+     * checked by recall later and is neither mastered nor left out until then.
+     */
+    val recognisedAtMs: Long? = null,
     /** A held-out audit missed a word known before teaching: it is taught like any gap, its origin unchanged. */
     val missedSinceKnown: Boolean = false,
     val seenStems: Set<String> = emptySet(),
@@ -66,8 +71,11 @@ data class SenseState(
         get() = needsNewApproach || lifecycle == Lifecycle.LAPSED || lifecycle == Lifecycle.RELEARNING ||
             recentResults.takeLast(5).count { !it } >= 2
 
-    /** A documented initial gap that has since met every retention condition and not lapsed. */
-    val isNewlyRetained: Boolean get() = origin == Origin.NEW && lifecycle == Lifecycle.RETAINED
+    /**
+     * A word taught here, not known before, that has since met every retention condition and not lapsed. Whether
+     * it was certainly new is a separate question, answered by [origin].
+     */
+    val isRetainedHere: Boolean get() = origin != Origin.PREVIOUSLY_KNOWN && lifecycle == Lifecycle.RETAINED
 
     /** Identifier two devices share while the same review is outstanding. */
     fun opportunityId(channel: Channel): String =

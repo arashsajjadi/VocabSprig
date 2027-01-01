@@ -93,7 +93,7 @@ class SenseScreenTest {
         assertTrue(checkSentences.isNotEmpty())
         checkSentences.forEach { assertTrue(compose.onAllNodes(hasText(it.text, substring = true)).fetchSemanticsNodes().isEmpty()) }
         click("Practise this word")
-        click("Practise saying it")
+        click("Pronunciation practice")
         assertEquals(sense, practised)
         assertEquals(sense, spoken)
         click("Save word")

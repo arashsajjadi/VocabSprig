@@ -66,8 +66,8 @@ class History(
     /** Installations that contributed events. */
     val origins: Set<String>,
 ) {
-    /** Words introduced while the learner did not know them, which is what "retained" counts. */
-    fun isNew(senseId: String): Boolean = states[senseId]?.origin == Origin.NEW
+    /** Words not known before teaching, which is what "retained" counts. */
+    fun isGain(senseId: String): Boolean = states[senseId]?.origin != Origin.PREVIOUSLY_KNOWN
 
     /** Days with any answer or study time. */
     val activeDays: Set<Long> by lazy {
@@ -83,7 +83,7 @@ class History(
         for (change in changes) {
             if (change.atMs >= atMs) continue
             when (change.kind) {
-                ChangeKind.RETAINED -> if (isNew(change.senseId)) retained += change.senseId
+                ChangeKind.RETAINED -> if (isGain(change.senseId)) retained += change.senseId
                 ChangeKind.LOST -> retained -= change.senseId
                 else -> Unit
             }

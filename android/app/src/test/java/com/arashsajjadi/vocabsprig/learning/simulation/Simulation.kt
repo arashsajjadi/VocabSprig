@@ -7,6 +7,7 @@ import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.Durations
 import com.arashsajjadi.vocabsprig.learning.Fsrs6
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
+import com.arashsajjadi.vocabsprig.learning.KnowledgeClaimed
 import com.arashsajjadi.vocabsprig.learning.LearningEvent
 import com.arashsajjadi.vocabsprig.learning.LessonRules
 import com.arashsajjadi.vocabsprig.learning.Lifecycle
@@ -18,6 +19,7 @@ import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.Reason
 import com.arashsajjadi.vocabsprig.learning.SchedulerConfig
 import com.arashsajjadi.vocabsprig.learning.SenseCandidate
+import com.arashsajjadi.vocabsprig.learning.SenseExposed
 import com.arashsajjadi.vocabsprig.learning.SenseIntroduced
 import com.arashsajjadi.vocabsprig.learning.SenseReducer
 import com.arashsajjadi.vocabsprig.learning.SenseState
@@ -37,8 +39,8 @@ internal enum class Arm(val label: String) {
     FREQUENCY("Most frequent first, reviews on set days"),
     TOPIC("Topic by topic, reviews on set days"),
     SPACED("Spaced repetition, words in list order"),
-    UNCHECKED("Adaptive choice of words, no checks"),
-    ADAPTIVE("Adaptive with checks (the app)"),
+    ASK_FIRST("Typed check before teaching (version 0.1.0-alpha.1)"),
+    ADAPTIVE("Teach first, check recognised words later (the app)"),
 }
 
 internal data class Outcome(
@@ -59,6 +61,14 @@ internal data class Outcome(
     /** Words the app credits as retained, and how likely each really is to be produced at the test. */
     val retained: Int,
     val retainedRecall: Double,
+    /** Share of credited words that would more likely than not fail to be produced. */
+    val falseRetained: Double,
+    /** Share of typed answers that counted and were right. */
+    val recallSuccess: Double,
+    /** Mean number of reviews still due when a study day ended. */
+    val backlog: Double,
+    /** Topics with at least one word taught. */
+    val topics: Int,
 )
 
 /**
@@ -88,6 +98,8 @@ internal class Simulation(
     private var day = 0
     private var used = 0
     private var budget = 0
+    /** Where the current session is cut off, at or before the day's budget. */
+    private var cutoff = 0
     private var seconds = 0
     private var knownSeconds = 0
     private var reviewSeconds = 0
@@ -95,6 +107,11 @@ internal class Simulation(
     private var introduced = 0
     private var unnecessary = 0
     private val skippedKnown = HashSet<String>()
+    /** Claimed on their card in the current lesson, so nothing more is asked about them. */
+    private val claimedNow = HashSet<String>()
+    private val backlogs = mutableListOf<Int>()
+    private var recalls = 0
+    private var recalled = 0
 
     private data class Attempt(val day: Long, val senseId: String, val correct: Boolean, val atMs: Long, val channel: Channel?)
 
@@ -103,22 +120,25 @@ internal class Simulation(
 
     fun run(days: Int): Outcome {
         budget = learner.profile.minutesPerDay * 60
-        var placed = arm != Arm.ADAPTIVE && arm != Arm.UNCHECKED
+        var placed = arm != Arm.ADAPTIVE && arm != Arm.ASK_FIRST
         for (index in 0 until days) {
             if (!learner.profile.studies(index)) continue
             day = index
             used = 0
             if (!placed) {
+                cutoff = budget
                 placement()
                 placed = true
             }
             while (used < budget) {
                 val before = used
+                cutoff = minOf(budget, used + (learner.profile.sessionMinutes ?: learner.profile.minutesPerDay) * 60)
                 lesson()
                 if (used == before) break
                 sessions++
                 lastStudyDay = start + day
             }
+            backlogs += Planner.recovery(input(), Int.MAX_VALUE).size
         }
         return measure(days - 1 + TEST_DELAY)
     }
@@ -138,61 +158,84 @@ internal class Simulation(
         seed = sessions.toLong(),
     )
 
+    /** The opening of a session as the app plans it: reviews, recall checks, then new words. */
     private fun lesson() {
-        val remaining = budget - used
+        claimedNow.clear()
         val reviews = when (arm) {
-            Arm.FIXED, Arm.FREQUENCY, Arm.TOPIC -> setDayReviews(remaining)
-            else -> Planner.recovery(input(), remaining)
+            Arm.FIXED, Arm.FREQUENCY, Arm.TOPIC -> setDayReviews(budget - used)
+            else -> Planner.recovery(input(), budget - used)
         }
         inReview = true
         reviews.forEach { execute(it) }
         inReview = false
+        if (arm == Arm.ADAPTIVE) verify()
         if (budget - used < LessonRules.MIN_BLOCK_SECONDS) return
 
-        val input = input()
         val daysSinceLast = lastStudyDay?.let { start + day - it }
-        val limit = LessonRules.newLimit(goal.metric, budget - used, daysSinceLast, Durations())
-        val words = when (arm) {
+        val limit = LessonRules.newWords(budget - used, Durations(), daysSinceLast, recentAccuracy())
+        val selected = when (arm) {
             Arm.FIXED, Arm.SPACED -> inOrder(compareBy { it.order }, limit)
             Arm.FREQUENCY -> inOrder(compareBy<SenseCandidate> { it.band ?: TierProbe.START_BAND }.thenBy { it.order }, limit)
             Arm.TOPIC -> inOrder(compareBy<SenseCandidate> { topicOrder.indexOf(it.topic) }.thenBy { it.order }, limit)
-            Arm.UNCHECKED, Arm.ADAPTIVE -> {
-                val theme = Planner.chooseTheme(candidates, states, topicStats(), themed++)
-                val gaps = if (arm == Arm.UNCHECKED) {
-                    emptyList()
-                } else {
-                    Planner.untaughtGaps(input.copy(theme = theme), limit).map { it.senseId }
-                }
-                val chosen = Planner.probeCandidates(input.copy(theme = theme), limit - gaps.size, gaps.toSet()).map { it.senseId }
-                if (arm == Arm.UNCHECKED) chosen else checked(gaps, chosen, theme)
+            Arm.ASK_FIRST -> askedFirst(limit)
+            Arm.ADAPTIVE -> {
+                val input = input().copy(theme = Planner.chooseTheme(candidates, states, topicStats(), themed++))
+                val gaps = Planner.untaughtGaps(input, limit).map { it.senseId }
+                gaps + Planner.newCandidates(input, limit - gaps.size, gaps.toSet()).map { it.senseId }
             }
         }
-        val selected = words.take(LessonRules.teachNow(words.size, budget - used, Durations()))
         if (selected.isEmpty()) return
         val wanted = selected.toSet()
         val lessonMaterials = materials.filter { material -> material.targets.any(wanted::contains) }
         Planner.instruction(input(), selected, lessonMaterials, (budget - used).coerceAtLeast(0)).forEach { execute(it) }
     }
 
-    private fun inOrder(order: Comparator<SenseCandidate>, limit: Int): List<String> =
-        candidates.filter { states[it.senseId]?.instructedAtMs == null }.sortedWith(order).take(limit).map { it.senseId }
-
-    /** Checks the chosen words, checks more if too few turn out to be gaps, and returns the gaps. */
-    private fun checked(untaught: List<String>, chosen: List<String>, theme: String?): List<String> {
-        var probed = untaught + chosen
-        var rounds = 1
-        Planner.probes(candidates.filter { it.senseId in chosen.toSet() }, states).forEach { execute(it) }
-        while (true) {
-            val gaps = probed.filter { LessonRules.isGap(states[it] ?: SenseState(it)) }
-            val extra = LessonRules.moreChecks(gaps.size, rounds, used, budget, Durations())
-            if (extra == 0) return gaps
-            val more = Planner.probeCandidates(input().copy(theme = theme), extra, probed.toSet())
-            if (more.isEmpty()) return gaps
-            Planner.probes(more, states).forEach { execute(it) }
-            probed = probed + more.map { it.senseId }
-            rounds++
+    /** Recall of words recognised or claimed earlier; a miss is taught at once. */
+    private fun verify() {
+        val affordable = (budget - used) / Durations().of(ExerciseType.CLOZE)
+        Planner.verifications(input(), minOf(LessonRules.VERIFICATIONS, affordable)).forEach { check ->
+            val id = checkNotNull(check.senseId)
+            val result = execute(check) ?: return@forEach
+            if (result == AnswerResult.CORRECT) {
+                if (id in learner.knownProductive) skippedKnown += id
+            } else {
+                execute(PlannedStep(StepKind.STUDY, Reason.NEW_TO_YOU, Purpose.PRACTICE, id))
+                execute(
+                    PlannedStep(StepKind.EXERCISE, Reason.PRACTISE_NEW_WORD, Purpose.PRACTICE, id, ExerciseType.CLOZE, guided = true),
+                )
+            }
         }
     }
+
+    /** The earlier design: every new word is first asked for as typed recall, and only the misses are taught. */
+    private fun askedFirst(limit: Int): List<String> {
+        val theme = Planner.chooseTheme(candidates, states, topicStats(), themed++)
+        var gaps = Planner.untaughtGaps(input().copy(theme = theme), limit).map { it.senseId }
+        val asked = gaps.toMutableSet()
+        var rounds = 0
+        while (gaps.size < limit && rounds < 2) {
+            val more = Planner.newCandidates(input().copy(theme = theme), limit - gaps.size, asked)
+            if (more.isEmpty()) break
+            for (candidate in more) {
+                val id = candidate.senseId
+                asked += id
+                val check = PlannedStep(StepKind.PROBE, Reason.CHECK_WHAT_YOU_KNOW, Purpose.DIAGNOSTIC, id, ExerciseType.DEFINITION_RECALL)
+                if (execute(check) == AnswerResult.CORRECT && id in learner.knownProductive) skippedKnown += id
+            }
+            gaps = asked.filter { LessonRules.isGap(states[it] ?: SenseState(it)) }
+            rounds++
+        }
+        return gaps.take(limit)
+    }
+
+    private fun recentAccuracy(): Double? {
+        val since = start + day - 14
+        val recent = attempts.filter { it.day >= since && it.channel == Channel.PRODUCTIVE }
+        return recent.takeIf { it.size >= 10 }?.let { list -> list.count { it.correct }.toDouble() / list.size }
+    }
+
+    private fun inOrder(order: Comparator<SenseCandidate>, limit: Int): List<String> =
+        candidates.filter { states[it.senseId]?.instructedAtMs == null }.sortedWith(order).take(limit).map { it.senseId }
 
     private fun setDayReviews(limit: Int): List<PlannedStep> {
         val today = start + day
@@ -210,41 +253,46 @@ internal class Simulation(
         return Planner.interleave(steps)
     }
 
-    /** The app's quick start: a short staircase over the bands, its answers kept as diagnostic evidence. */
+    /** The app's optional level check: one definition and four words, its answers kept as diagnostic evidence. */
     private fun placement() {
         var probe = TierProbe()
         val asked = HashSet<String>()
         val random = Random(learner.profile.name.hashCode())
         while (!probe.finished && used < budget) {
-            val type = if (probe.answered % 2 == 0) ExerciseType.MEANING_IN_CONTEXT else ExerciseType.DEFINITION_RECALL
-            val band = probe.tier(checkNotNull(type.channel)).band
+            val band = probe.receptive.band
             val pool = candidates.filter { (it.band ?: TierProbe.START_BAND) == band && it.senseId !in asked }
             if (pool.isEmpty()) break
             val candidate = pool[random.nextInt(pool.size)]
             asked += candidate.senseId
-            val step = PlannedStep(StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, candidate.senseId, type)
+            val step = PlannedStep(StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, candidate.senseId, ExerciseType.WORD_CHOICE)
             val result = execute(step) ?: break
-            probe = probe.record(type.channel ?: Channel.PRODUCTIVE, result, candidate.topic)
+            probe = probe.record(Channel.RECEPTIVE, result, candidate.topic)
         }
         estimatedBand = (probe.estimatedBand() + bandError).coerceIn(TierProbe.MIN_BAND, TierProbe.MAX_BAND)
     }
 
-    /** Carries out one step if the day's time allows; returns the result of a graded answer. */
+    /** Carries out one step if the session's time allows; returns the result of a graded answer. */
     private fun execute(step: PlannedStep): AnswerResult? {
-        val cost = when (step.kind) {
-            StepKind.STUDY -> Durations.STUDY_SECONDS
-            StepKind.CHECKPOINT -> 0
-            else -> Durations().of(step.type)
-        }
-        if (cost == 0 || used + cost > budget) return null
         val id = step.senseId
+        if (id != null && id in claimedNow) return null
+        // A card answered with "I already know this" takes a glance, not a study.
+        val claimed = arm == Arm.ADAPTIVE && step.kind == StepKind.STUDY && id != null &&
+            states[id]?.blindCheckPending != true && learner.claims(id)
+        val cost = when {
+            claimed -> CLAIM_SECONDS
+            step.kind == StepKind.CHECKPOINT -> 0
+            else -> Durations().ofStep(step)
+        }
+        if (cost == 0 || used + cost > cutoff) return null
         val touched = listOfNotNull(id) + step.targets
         seconds += cost
         if (touched.isNotEmpty() && touched.all { it in learner.knownProductive }) knownSeconds += cost
         if (inReview) reviewSeconds += cost
         used += cost
-        val type = step.type
+        // Recall with the choices shown is closer to picking than to producing.
+        val type = if (step.guided) ExerciseType.WORD_CHOICE else step.type
         when {
+            claimed -> claim(checkNotNull(id))
             step.kind == StepKind.STUDY && id != null -> introduce(id)
             step.kind == StepKind.PRODUCTION -> step.targets.forEach { learner.meet(it, productive = true, now()) }
             type == ExerciseType.MATCHING -> step.targets.forEach { learner.meet(it, productive = false, now()) }
@@ -252,6 +300,12 @@ internal class Simulation(
             else -> targetsOf[step.exerciseId].orEmpty().forEach { learner.meet(it, productive = false, now()) }
         }
         return null
+    }
+
+    private fun claim(id: String) {
+        claimedNow += id
+        apply(id) { eventId, at -> SenseExposed(1, eventId, "sim", "sim", events, at, zone, 0, id) }
+        apply(id) { eventId, at -> KnowledgeClaimed(1, eventId, "sim", "sim", events, at, zone, 0, id) }
     }
 
     private fun introduce(id: String) {
@@ -269,10 +323,9 @@ internal class Simulation(
 
     private fun answer(step: PlannedStep, id: String, type: ExerciseType): AnswerResult {
         val result = if (learner.answer(id, type, now())) AnswerResult.CORRECT else AnswerResult.INCORRECT
-        if (step.purpose == Purpose.DIAGNOSTIC && result == AnswerResult.CORRECT && id in learner.knownProductive &&
-            type.channel == Channel.PRODUCTIVE
-        ) {
-            skippedKnown += id
+        if (type.channel == Channel.PRODUCTIVE && step.purpose != Purpose.PRACTICE && step.purpose != Purpose.DIAGNOSTIC) {
+            recalls++
+            if (result == AnswerResult.CORRECT) recalled++
         }
         val counts = step.purpose != Purpose.PRACTICE
         val before = states[id] ?: SenseState(id)
@@ -340,11 +393,18 @@ internal class Simulation(
             retainedRecall = if (retained.isEmpty()) Double.NaN else {
                 retained.sumOf { learner.recall(it.senseId, Channel.PRODUCTIVE, at) } / retained.size
             },
+            falseRetained = if (retained.isEmpty()) Double.NaN else {
+                retained.count { learner.recall(it.senseId, Channel.PRODUCTIVE, at) < 0.5 }.toDouble() / retained.size
+            },
+            recallSuccess = if (recalls == 0) Double.NaN else recalled.toDouble() / recalls,
+            backlog = if (backlogs.isEmpty()) 0.0 else backlogs.average(),
+            topics = states.values.filter { it.instructedAtMs != null }.mapTo(mutableSetOf()) { topicOfSense[it.senseId] }.size,
         )
     }
 
     companion object {
         const val TEST_DELAY = 7
+        private const val CLAIM_SECONDS = 10
         private val SET_DAYS = listOf(1L, 3L, 7L, 14L, 30L)
     }
 }

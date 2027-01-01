@@ -30,6 +30,7 @@ import com.arashsajjadi.vocabsprig.learning.GoalMetric
 import com.arashsajjadi.vocabsprig.learning.GoalSpec
 import com.arashsajjadi.vocabsprig.learning.LessonRules
 import com.arashsajjadi.vocabsprig.learning.Material
+import com.arashsajjadi.vocabsprig.learning.Origin
 import com.arashsajjadi.vocabsprig.learning.PlanInput
 import com.arashsajjadi.vocabsprig.learning.PlannedStep
 import com.arashsajjadi.vocabsprig.learning.Planner
@@ -53,6 +54,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+
+/** The curated first lesson, used until the learner has been taught anything and the goal names no list. */
+const val STARTER_COLLECTION = "starter-flood"
 
 /** The kinds of a weekly audit session and of extra practice the learner chose. */
 const val AUDIT_SESSION = "audit"
@@ -137,7 +141,7 @@ data class Feedback(
 )
 
 sealed interface ItemView {
-    data class Study(val detail: SenseDetail, val reason: Reason, val revealed: Boolean, val saved: Boolean) : ItemView
+    data class Study(val detail: SenseDetail, val reason: Reason, val saved: Boolean) : ItemView
     data class Question(
         val exercise: Exercise,
         val state: ItemState,
@@ -219,14 +223,42 @@ class SessionEngine(
 
     suspend fun openSession(): SessionEntity? = lock.withLock { resumable() }
 
+    /**
+     * The next lesson as every screen describes and starts it, so Today, Learn and the lesson itself always
+     * agree on its words and its length.
+     */
+    suspend fun nextRequest(): SessionRequest {
+        val goal = store.activeGoal() ?: return SessionRequest()
+        val untaught = store.allSenseStates().values.none { it.instructedAtMs != null }
+        val starter = untaught && goal.collectionIds.isEmpty() &&
+            content.collections().any { it.id == STARTER_COLLECTION }
+        return SessionRequest(collectionId = STARTER_COLLECTION.takeIf { starter })
+    }
+
     /** The unfinished session to continue. One left over from an earlier day is closed first. */
     private suspend fun resumable(): SessionEntity? {
         val open = dao.openSession() ?: return null
+        if (retired(open.id)) return null
         val now = clock.nowMs()
         if (StudyDay.of(now, store.learner().zone) <= open.studyDay || now - open.startedAt < STALE_SESSION_MS) return open
         val answered = dao.items(open.id).mapNotNull { decode(it.payload).answeredAtMs }
         close(open.id, maxOf(open.startedAt, answered.maxOrNull() ?: open.startedAt))
         return null
+    }
+
+    /**
+     * Closes a session planned by an earlier version that still asks an untaught word to be typed; its answers
+     * are kept.
+     */
+    private suspend fun retired(sessionId: String): Boolean {
+        val items = dao.items(sessionId)
+        val blind = items.any {
+            it.status == PENDING && it.kind == StepKind.PROBE.name && decode(it.payload).step.type != ExerciseType.WORD_CHOICE
+        }
+        if (!blind) return false
+        val answered = items.mapNotNull { decode(it.payload).answeredAtMs }
+        close(sessionId, answered.maxOrNull() ?: clock.nowMs())
+        return true
     }
 
     suspend fun start(request: SessionRequest): StartResult = lock.withLock {
@@ -242,7 +274,7 @@ class SessionEngine(
             kind = when {
                 request.audit -> AUDIT_SESSION
                 request.practice != null -> PRACTICE_SESSION
-                opening.probed.isNotEmpty() -> "lesson"
+                opening.words.isNotEmpty() || opening.checks > 0 -> "lesson"
                 else -> "review"
             },
             startedAt = now,
@@ -259,22 +291,13 @@ class SessionEngine(
         StartResult.Started(session.id)
     }
 
-    /** Describes a lesson before it starts. Nothing is saved. */
+    /** Describes a lesson before it starts. Nothing is saved, and starting it gives exactly this plan. */
     suspend fun preview(request: SessionRequest): LessonPreview? = lock.withLock {
         val goal = store.activeGoal() ?: return null
         val input = planInput(goal, request)
         val opening = opening(goal, input, request)
         if (opening.steps.isEmpty()) return null
-        val budget = (request.minutes ?: goal.minutesPerDay) * 60
-        val planned = opening.steps.sumOf { seconds(it, input) }
-        val words = opening.probed.take(LessonRules.teachNow(opening.probed.size, budget - planned, input.durations))
-        val teaching = if (words.isEmpty()) {
-            emptyList()
-        } else {
-            val materials = usableMaterials(words.toSet(), goal.profileId)
-            Planner.instruction(input, words, materials, (budget - planned).coerceAtLeast(0))
-        }
-        val production = teaching.firstOrNull { it.kind == StepKind.PRODUCTION }
+        val production = opening.steps.firstOrNull { it.kind == StepKind.PRODUCTION }
         val task = production?.exerciseId?.let { content.exercise(it) }
         val collection = request.collectionId?.let { id -> content.collections().firstOrNull { it.id == id } }
         LessonPreview(
@@ -282,24 +305,29 @@ class SessionEngine(
             scenario = collection?.description,
             task = task?.payload?.title,
             speaking = task != null && (task.type.interaction == Interaction.SPEAK || task.payload.speakSeconds != null),
-            newWords = words.size,
-            reviews = opening.steps.count { it.kind == StepKind.EXERCISE },
-            minutes = ((planned + teaching.sumOf { seconds(it, input) } + 30) / 60).coerceAtLeast(1),
+            newWords = opening.words.size,
+            reviews = opening.reviews,
+            minutes = ((opening.steps.sumOf { seconds(it, input) } + 30) / 60).coerceAtLeast(1),
         )
     }
 
     private data class Opening(
         val steps: List<PlannedStep>,
         val theme: String?,
-        val probed: List<String>,
+        /** The words this lesson teaches. */
+        val words: List<String> = emptyList(),
+        /** Due reviews, before any check. */
+        val reviews: Int = 0,
+        /** Recall checks of words recognised or claimed earlier. */
+        val checks: Int = 0,
         val audit: AuditRecord? = null,
     )
 
-    /** Due work first, then checks on the words the lesson may teach. */
+    /** Due work first, then recall checks of words seen in passing, then new words. */
     private suspend fun opening(goal: GoalSpec, input: PlanInput, request: SessionRequest): Opening {
         val budget = (request.minutes ?: goal.minutesPerDay) * 60
         if (request.audit) return auditOpening(input)
-        request.practice?.let { return Opening(practiceSteps(input, it), theme = null, probed = emptyList()) }
+        request.practice?.let { return Opening(practiceSteps(input, it), theme = null) }
         val targeted = request.senses
         val recovery = if (targeted == null) {
             Planner.recovery(input, budget)
@@ -307,26 +335,35 @@ class SessionEngine(
             Planner.recovery(input.copy(states = input.states.filterKeys(targeted::contains)), Int.MAX_VALUE)
                 .filter { request.channel == null || it.type?.channel == request.channel }
         }
-        val spent = recovery.sumOf { input.durations.of(it.type) }
+        var spent = recovery.sumOf { input.durations.of(it.type) }
         val steps = recovery.toMutableList()
         var theme = request.theme
-        var probed = emptyList<String>()
-        if (!request.reviewOnly && targeted == null && budget - spent >= LessonRules.MIN_BLOCK_SECONDS) {
-            if (theme == null && request.collectionId == null) {
-                // The rotation counts lessons that chose a theme, not reviews, checks or placement.
-                val themed = dao.recentSessions(1000).count { it.kind == "lesson" && it.topicId != null }
-                theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), themed)
-            }
-            val limit = newLimit(goal, budget - spent, input.durations)
-            val gaps = Planner.untaughtGaps(input.copy(theme = theme), limit)
-            val candidates = Planner.probeCandidates(input.copy(theme = theme), limit - gaps.size, gaps.map { it.senseId }.toSet())
-            probed = (gaps + candidates).map { it.senseId }
-            if (probed.isNotEmpty()) {
-                steps += Planner.probes(candidates, input.states)
-                steps += checkpoint(probed, budget, request.collectionId)
+        var words = emptyList<String>()
+        var checks = 0
+        if (!request.reviewOnly && targeted == null) {
+            val affordable = (budget - spent) / input.durations.of(ExerciseType.CLOZE)
+            val verify = Planner.verifications(input, minOf(LessonRules.VERIFICATIONS, affordable.coerceAtLeast(0)))
+            checks = verify.size
+            steps += verify
+            spent += verify.sumOf { input.durations.of(it.type) }
+            val remaining = budget - spent
+            if (remaining >= LessonRules.MIN_BLOCK_SECONDS) {
+                if (theme == null && request.collectionId == null) {
+                    // The rotation counts lessons that chose a theme, not reviews, checks or placement.
+                    val themed = dao.recentSessions(1000).count { it.kind == "lesson" && it.topicId != null }
+                    theme = Planner.chooseTheme(input.candidates, input.states, topicStats(), themed)
+                }
+                val limit = newWordLimit(remaining, input.durations)
+                val themed = input.copy(theme = theme)
+                val gaps = Planner.untaughtGaps(themed, limit)
+                val fresh = Planner.newCandidates(themed, limit - gaps.size, gaps.map { it.senseId }.toSet())
+                words = (gaps + fresh).map { it.senseId }
+                if (words.isNotEmpty()) {
+                    steps += Planner.instruction(input, words, usableMaterials(words.toSet(), goal.profileId), remaining)
+                }
             }
         }
-        return Opening(steps, theme, probed)
+        return Opening(steps, theme, words, reviews = recovery.size, checks = checks)
     }
 
     /** Whether the weekly audit should be offered today. */
@@ -349,13 +386,13 @@ class SessionEngine(
     private suspend fun auditOpening(input: PlanInput): Opening {
         val candidates = auditCandidates(input)
         val sample = Audit.sample(candidates, input.seed)
-        if (sample.size < Audit.MIN_ELIGIBLE) return Opening(emptyList(), theme = null, probed = emptyList())
+        if (sample.size < Audit.MIN_ELIGIBLE) return Opening(emptyList(), theme = null)
         val steps = sample.mapNotNull { (candidate, channel) ->
             val exercise = content.exercise(candidate.prompts.getValue(channel)) ?: return@mapNotNull null
             PlannedStep(StepKind.EXERCISE, Reason.WEEKLY_CHECK, Purpose.AUDIT, candidate.senseId, exercise.type, exercise.id)
         }
         val record = AuditRecord(input.seed, Audit.eligible(candidates), steps.size)
-        return Opening(steps, theme = null, probed = emptyList(), audit = record)
+        return Opening(steps, theme = null, reviews = steps.size, audit = record)
     }
 
     /** Words that may be audited, each with its held-out prompts that have not been seen. */
@@ -449,11 +486,8 @@ class SessionEngine(
             targets = task.payload.targets.filter(words::contains))
     }
 
-    private fun seconds(step: PlannedStep, input: PlanInput): Int = when (step.kind) {
-        StepKind.STUDY -> Durations.STUDY_SECONDS
-        StepKind.CHECKPOINT -> 0
-        else -> input.durations.of(step.type)
-    }
+    private fun seconds(step: PlannedStep, input: PlanInput): Int =
+        if (step.kind == StepKind.CHECKPOINT) 0 else input.durations.ofStep(step)
 
     /** A short adaptive check that finds a sensible starting level. It can be stopped at any point. */
     suspend fun startPlacement(): StartResult = lock.withLock {
@@ -478,8 +512,9 @@ class SessionEngine(
 
     /** The current item, with any pending plan step resolved. Null item means the session is finished. */
     suspend fun view(sessionId: String): SessionView? = lock.withLock {
-        val session = dao.session(sessionId) ?: return null
+        var session = dao.session(sessionId) ?: return null
         if (session.status == "interrupted") dao.saveSession(session.copy(status = "active"))
+        if (session.endedAt == null && retired(sessionId)) session = dao.session(sessionId) ?: return null
         while (true) {
             val items = dao.items(sessionId)
             val current = items.firstOrNull { it.status != DONE && it.status != SKIPPED }
@@ -487,12 +522,20 @@ class SessionEngine(
             val state = decode(current.payload)
             val view = when (state.step.kind) {
                 StepKind.CHECKPOINT -> {
-                    if (state.step.reason == Reason.PLACEMENT) afterPlacementProbe(session, current, state, items)
-                    else afterChecks(session, current, state, items)
+                    if (state.step.reason == Reason.PLACEMENT) {
+                        afterPlacementProbe(session, current, state, items)
+                    } else {
+                        dao.saveItems(listOf(current.copy(status = DONE)))
+                    }
                     continue
                 }
                 StepKind.STUDY -> content.detail(state.step.senseId!!)?.let {
-                    ItemView.Study(it, state.step.reason, state.revealed, store.senseState(it.sense.id).saved)
+                    // The meaning is on screen with the card, so a check of this word must wait.
+                    if (!state.revealed) {
+                        store.expose(it.sense.id)
+                        save(current, state.copy(revealed = true))
+                    }
+                    ItemView.Study(it, state.step.reason, store.senseState(it.sense.id).saved)
                 }
                 StepKind.PRODUCTION -> production(current, state)
                 StepKind.PROBE, StepKind.EXERCISE -> question(current, state)
@@ -526,15 +569,6 @@ class SessionEngine(
         save(item, state.copy(activeMs = state.activeMs), DONE)
     }
 
-    /** The meaning is now on screen, so a check of this word must wait. */
-    suspend fun reveal(sessionId: String): Unit = lock.withLock {
-        val (item, state) = current(sessionId) ?: return
-        val senseId = state.step.senseId ?: return
-        if (state.step.kind != StepKind.STUDY || state.revealed) return
-        store.expose(senseId)
-        save(item, state.copy(revealed = true))
-    }
-
     /**
      * The learner says they know a word on its study card. The word is on screen, so asking now would prove
      * nothing: it leaves this lesson and a later one checks it blind.
@@ -543,7 +577,7 @@ class SessionEngine(
         val (item, state) = current(sessionId) ?: return
         val senseId = state.step.senseId ?: return
         if (state.step.kind != StepKind.STUDY) return
-        store.expose(senseId)
+        if (!state.revealed) store.expose(senseId)
         store.claimKnown(senseId)
         dao.saveItems(listOf(item.copy(status = SKIPPED)))
         skipRest(sessionId, senseId)
@@ -580,8 +614,9 @@ class SessionEngine(
         if (state.result != null) return feedback(exercise, state)
         val grade = Grader.grade(exercise, response)
         if (grade.closeness == Closeness.SYNONYM) {
-            // Valid English for another word: neither a miss nor evidence.
-            save(item, state.copy(synonymTried = (response as Response.Typed).text.trim()))
+            // Valid English for another word: neither a miss nor evidence. The first letters are now shown,
+            // and what follows is practice.
+            save(item, state.copy(synonymTried = (response as Response.Typed).text.trim(), hintUsed = true))
             return null
         }
         var next = state.copy(
@@ -605,7 +640,23 @@ class SessionEngine(
         if (grade.result != AnswerResult.CORRECT) next = record(item, next, exercise, null)
         save(item, next, ANSWERED)
         requeue(item, next, exercise)
+        if (next.step.cue && grade.result != AnswerResult.CORRECT) teachAfterCheck(item, exercise)
         feedback(exercise, next)
+    }
+
+    /** A word that could not be recalled is taught later in the same lesson, unless it already is. */
+    private suspend fun teachAfterCheck(item: SessionItemEntity, exercise: Exercise) {
+        val senseId = exercise.senseId ?: return
+        val items = dao.items(item.sessionId)
+        if (items.any { it.senseId == senseId && it.kind == StepKind.STUDY.name }) return
+        append(
+            item.sessionId, items.size,
+            listOf(
+                PlannedStep(StepKind.STUDY, Reason.NEW_TO_YOU, Purpose.PRACTICE, senseId = senseId),
+                PlannedStep(StepKind.EXERCISE, Reason.PRACTISE_NEW_WORD, Purpose.PRACTICE, senseId = senseId,
+                    type = ExerciseType.CLOZE, guided = true),
+            ),
+        )
     }
 
     /**
@@ -730,7 +781,7 @@ class SessionEngine(
             .groupingBy { it.senseId }.eachCount().maxByOrNull { it.value }?.key
         val senses = content.senses(introducedIds + listOfNotNull(missed))
         val newlyRetained = store.allSenseStates().values.count {
-            it.isNewlyRetained && (it.firstRetainedAtMs ?: 0) >= session.startedAt
+            it.isRetainedHere && (it.firstRetainedAtMs ?: 0) >= session.startedAt
         }
         return SessionSummary(
             answered = scored.size,
@@ -764,7 +815,8 @@ class SessionEngine(
             durations = durations(),
             estimatedBand = capability.estimatedBand,
             originalOrder = content.inOwnOrder(goal, request.collectionId),
-            seed = now,
+            // The same until a session is added, so a previewed lesson starts as it was shown.
+            seed = today * 1_000 + dao.recentSessions(1_000).size,
             delayedExhausted = delayedExhausted(now),
         )
     }
@@ -819,65 +871,44 @@ class SessionEngine(
         )
     }
 
-    private suspend fun newLimit(goal: GoalSpec, seconds: Int, durations: Durations): Int {
+    private suspend fun newWordLimit(seconds: Int, durations: Durations): Int {
+        val now = clock.nowMs()
         val last = dao.recentSessions(1).firstOrNull()
-        val daysSinceLast = last?.let { StudyDay.of(clock.nowMs(), store.learner().zone) - it.studyDay }
-        return LessonRules.newLimit(goal.metric, seconds, daysSinceLast, durations)
-    }
-
-    private fun checkpoint(probed: List<String>, lessonSeconds: Int, collectionId: String?) = PlannedStep(
-        StepKind.CHECKPOINT, Reason.CHECK_WHAT_YOU_KNOW, Purpose.PRACTICE, targets = probed,
-        lessonSeconds = lessonSeconds, collectionId = collectionId,
-    )
-
-    /** After the checks: check a few more if too few gaps appeared, then teach the gaps. */
-    private suspend fun afterChecks(session: SessionEntity, item: SessionItemEntity, state: ItemState, items: List<SessionItemEntity>) {
-        val goal = store.activeGoal()
-        val probed = state.step.targets
-        val states = probed.associateWith { store.senseState(it) }
-        val gaps = probed.filter { LessonRules.isGap(states.getValue(it)) }
-        dao.saveItems(listOf(item.copy(status = DONE)))
-        if (goal == null) return
-
-        val budget = state.step.lessonSeconds ?: (goal.minutesPerDay * 60)
-        val spent = items.sumOf { decode(it.payload).activeMs }.toInt() / 1000
-        val input = planInput(goal, SessionRequest(collectionId = state.step.collectionId)).copy(seed = session.seed)
-        val rounds = items.count { decode(it.payload).step.kind == StepKind.CHECKPOINT }
-        val extra = LessonRules.moreChecks(gaps.size, rounds, spent, budget, input.durations)
-        if (extra > 0) {
-            val more = Planner.probeCandidates(input.copy(theme = session.topicId), extra, probed.toSet())
-            if (more.isNotEmpty()) {
-                val checked = probed + more.map { it.senseId }
-                append(session.id, items.size, Planner.probes(more, input.states) + checkpoint(checked, budget, state.step.collectionId))
-                return
-            }
+        val daysSinceLast = last?.let { StudyDay.of(now, store.learner().zone) - it.studyDay }
+        val recalls = dao.attemptsBetween(now - RECENT_MS, now + 1).filter {
+            it.channel == Channel.PRODUCTIVE.name && it.independent && it.attemptIndex == 1 &&
+                Purpose.valueOf(it.purpose) in SCHEDULING && AnswerResult.valueOf(it.result).isScored
         }
-        val selected = gaps.take(LessonRules.teachNow(gaps.size, budget - spent, input.durations))
-        val materials = usableMaterials(selected.toSet(), goal.profileId)
-        val steps = Planner.instruction(input, selected, materials, (budget - spent).coerceAtLeast(0))
-        append(session.id, items.size, steps)
+        val accuracy = recalls.takeIf { it.size >= ENOUGH_RECALLS }
+            ?.let { list -> list.count { it.result == AnswerResult.CORRECT.name }.toDouble() / list.size }
+        return LessonRules.newWords(seconds, durations, daysSinceLast, accuracy)
     }
 
     private fun placementCheckpoint() = PlannedStep(StepKind.CHECKPOINT, Reason.PLACEMENT, Purpose.DIAGNOSTIC)
 
-    /** A question at the current band, alternating recognition and typed recall, from a new topic if possible. */
+    /** One definition and four words at the current band, from a new topic if possible. */
     private suspend fun placementProbe(goal: GoalSpec, tier: TierProbe, seed: Long, used: Set<String>): PlannedStep? {
         val states = store.allSenseStates()
         val byBand = content.candidates(goal)
-            .filter { it.senseId !in used && states[it.senseId]?.instructedAtMs == null }
+            .filter {
+                val state = states[it.senseId]
+                it.senseId !in used && (state == null ||
+                    state.instructedAtMs == null && state.origin == Origin.UNKNOWN && state.recognisedAtMs == null)
+            }
             .groupBy { it.band ?: TierProbe.START_BAND }
-        val type = if (tier.answered % 2 == 0) ExerciseType.MEANING_IN_CONTEXT else ExerciseType.DEFINITION_RECALL
-        val wanted = tier.tier(checkNotNull(type.channel)).band
-        val band = (0 until TierProbe.MAX_BAND).asSequence()
-            .flatMap { sequenceOf(wanted - it, wanted + it) }
-            .firstOrNull { !byBand[it].isNullOrEmpty() } ?: return null
-        val pool = byBand.getValue(band)
-        val ordered = pool.filter { it.topic !in tier.domains }.ifEmpty { pool }
-            .shuffled(kotlin.random.Random(seed + tier.answered))
-        for (candidate in ordered.take(8)) {
-            val exercise = content.exercisesFor(candidate.senseId)
-                .firstOrNull { it.type == type && it.partition != "assessment" } ?: continue
-            return PlannedStep(StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, candidate.senseId, type, exercise.id)
+        val wanted = tier.receptive.band
+        val bands = (0 until TierProbe.MAX_BAND).asSequence()
+            .flatMap { sequenceOf(wanted - it, wanted + it) }.distinct()
+            .filter { !byBand[it].isNullOrEmpty() }
+        for (band in bands) {
+            val pool = byBand.getValue(band)
+            val ordered = pool.filter { it.topic !in tier.domains }.ifEmpty { pool }
+                .shuffled(kotlin.random.Random(seed + tier.answered))
+            for (candidate in ordered.take(8)) {
+                val exercise = content.exercisesFor(candidate.senseId)
+                    .firstOrNull { it.type == ExerciseType.WORD_CHOICE } ?: continue
+                return PlannedStep(StepKind.PROBE, Reason.PLACEMENT, Purpose.DIAGNOSTIC, candidate.senseId, exercise.type, exercise.id)
+            }
         }
         return null
     }
@@ -966,7 +997,9 @@ class SessionEngine(
             exercise = choose(item, current) ?: return null
             current = current.copy(exerciseId = exercise.id, order = displayOrder(exercise, item))
             save(item, current)
-        } else if (current.exerciseId == null || current.order.isEmpty() && exercise.payload.parts.isNotEmpty()) {
+        } else if (current.exerciseId == null ||
+            current.order.isEmpty() && (exercise.payload.parts.isNotEmpty() || exercise.payload.options.isNotEmpty())
+        ) {
             current = current.copy(exerciseId = exercise.id, order = displayOrder(exercise, item))
             save(item, current)
         }
@@ -1002,16 +1035,22 @@ class SessionEngine(
 
     private fun draftKey(item: SessionItemEntity) = "writing:${item.sessionId}:${item.attemptToken}"
 
+    /** The order parts or options are shown in: fixed for this item, different from one meeting to the next. */
     private fun displayOrder(exercise: Exercise, item: SessionItemEntity): List<Int> {
-        val indices = exercise.payload.parts.indices.toList()
+        val parts = exercise.payload.parts
+        val indices = if (parts.isNotEmpty()) parts.indices.toList() else exercise.payload.options.indices.toList()
         if (indices.size < 2) return indices
         val random = kotlin.random.Random(item.attemptToken.hashCode().toLong())
         var order = indices.shuffled(random)
-        while (order == indices) order = indices.shuffled(random)
+        // Parts already in order would show the answer.
+        while (parts.isNotEmpty() && order == indices) order = indices.shuffled(random)
         return order
     }
 
-    /** A fresh item of the planned type, else a suitable substitute; delayed checks use held-out stems. */
+    /**
+     * A fresh item of the planned type, else a suitable substitute. Delayed checks use only sentences not yet
+     * seen, and guided recall only items that offer words to choose from.
+     */
     private suspend fun choose(item: SessionItemEntity, state: ItemState): Exercise? {
         val senseId = state.step.senseId ?: return null
         val wanted = state.step.type ?: return null
@@ -1022,25 +1061,33 @@ class SessionEngine(
         val all = content.exercisesFor(senseId).filter {
             (canSpeak || it.type !in AUDIO_REQUIRED) && QuestionKey(it.id, it.revision) !in disputed
         }
-        for (type in listOf(wanted) + substitutes(wanted)) {
+        val delayed = wanted == ExerciseType.DELAYED_RECALL
+        val pools = (listOf(wanted) + substitutes(wanted, state.step.guided)).map { type ->
             var options = all.filter { it.type == type }
-            options = if (type == ExerciseType.DELAYED_RECALL) {
+            options = if (delayed) {
                 options.sortedBy { if (it.partition == "verification") 0 else 1 }
             } else {
                 options.filter { it.partition != "assessment" }
             }
-            val choice = options.firstOrNull { it.family !in seen && it.id !in used }
-                ?: options.firstOrNull { it.id !in used }.takeIf { type != ExerciseType.DELAYED_RECALL }
-                ?: options.firstOrNull().takeIf { type != ExerciseType.DELAYED_RECALL }
-            if (choice != null) return choice
+            if (type != ExerciseType.CLOZE) options
+            else if (state.step.guided) options.filter { it.payload.options.isNotEmpty() }
+            else options.sortedBy { if (it.payload.options.isEmpty()) 0 else 1 }
         }
-        return null
+        fun first(wanted: (Exercise) -> Boolean) = pools.firstNotNullOfOrNull { pool -> pool.firstOrNull(wanted) }
+        val fresh = first { it.family !in seen && it.id !in used }
+        if (fresh != null || delayed) return fresh
+        return first { it.id !in used } ?: first { true }
     }
 
-    private fun substitutes(type: ExerciseType): List<ExerciseType> = when (type) {
-        ExerciseType.LISTEN_AND_CHOOSE -> listOf(ExerciseType.MEANING_IN_CONTEXT)
-        ExerciseType.MEANING_IN_CONTEXT -> listOf(ExerciseType.LISTEN_AND_CHOOSE)
-        ExerciseType.CLOZE -> listOf(ExerciseType.DEFINITION_RECALL)
+    private fun substitutes(type: ExerciseType, guided: Boolean): List<ExerciseType> = when (type) {
+        ExerciseType.LISTEN_AND_CHOOSE -> listOf(ExerciseType.MEANING_IN_CONTEXT, ExerciseType.WORD_CHOICE)
+        ExerciseType.MEANING_IN_CONTEXT -> listOf(ExerciseType.WORD_CHOICE, ExerciseType.LISTEN_AND_CHOOSE)
+        ExerciseType.WORD_CHOICE -> listOf(ExerciseType.MEANING_IN_CONTEXT)
+        ExerciseType.CLOZE -> if (guided) {
+            listOf(ExerciseType.MEANING_IN_CONTEXT, ExerciseType.WORD_CHOICE)
+        } else {
+            listOf(ExerciseType.DEFINITION_RECALL)
+        }
         ExerciseType.DEFINITION_RECALL -> listOf(ExerciseType.CLOZE)
         ExerciseType.DELAYED_RECALL -> listOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
         ExerciseType.SENTENCE_BUILDING, ExerciseType.COLLOCATION, ExerciseType.ERROR_CORRECTION, ExerciseType.WORD_FORMATION ->
@@ -1068,11 +1115,15 @@ class SessionEngine(
                     LISTENING_PASSAGE -> if (state.readAsText) Skill.READING else Skill.LISTENING
                     else -> exercise.type.skill
                 },
-                purpose = if (state.attemptIndex > 1 || restudy) Purpose.PRACTICE else state.step.purpose,
+                purpose = if (state.attemptIndex > 1 || restudy || state.synonymTried != null) {
+                    Purpose.PRACTICE
+                } else {
+                    state.step.purpose
+                },
                 result = state.result ?: AnswerResult.SKIPPED,
                 hintUsed = state.hintUsed,
                 attemptIndex = state.attemptIndex,
-                independent = !state.hintUsed && state.attemptIndex == 1 && !restudy,
+                independent = !state.hintUsed && state.attemptIndex == 1 && !restudy && state.synonymTried == null,
                 activeMs = state.activeMs,
                 answeredAtMs = state.answeredAtMs,
                 stemId = exercise.family,
@@ -1140,9 +1191,10 @@ class SessionEngine(
                 .joinToString("\n") { "${payload.options[it]}: ${payload.parts[it]}" }.ifEmpty { null }
             else -> payload.accepted.firstOrNull()
         }
+        // Only a review's rating is worth asking for; right after teaching it would say little.
         val evidence = state.attemptIndex == 1 && !state.hintUsed &&
-            (state.step.purpose == Purpose.LEARNING || state.step.purpose == Purpose.SCHEDULED_REVIEW ||
-                state.step.purpose == Purpose.DELAYED_CHECK) && exercise.channel != null
+            (state.step.purpose == Purpose.SCHEDULED_REVIEW || state.step.purpose == Purpose.DELAYED_CHECK) &&
+            exercise.channel != null
         val typedLike = exercise.type.interaction != Interaction.CHOICE && exercise.type.interaction != Interaction.MATCH
         val missedWord = (exercise.senseId ?: state.step.senseId)
             ?.takeIf { result != AnswerResult.CORRECT && result != AnswerResult.SKIPPED }
@@ -1219,6 +1271,8 @@ class SessionEngine(
         const val SOUND_PAIRS = 3
         const val EXAM_ITEMS = 10
         const val IDLE_FACTOR = 4
+        const val RECENT_MS = 14L * 24 * 60 * 60 * 1000
+        const val ENOUGH_RECALLS = 10
         val SCHEDULING = setOf(Purpose.LEARNING, Purpose.SCHEDULED_REVIEW, Purpose.DELAYED_CHECK)
         val DELAYED_SUBSTITUTES = setOf(ExerciseType.CLOZE, ExerciseType.DEFINITION_RECALL)
         const val PENDING = "pending"

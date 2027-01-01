@@ -13,38 +13,38 @@ data class TopicAnswer(
 )
 
 /**
- * How a lesson is put together around the [Planner]: whether to open a new block, how many words to check
- * and teach in the time there is, and when to stop checking. The session engine and the planner simulation
- * share these decisions.
+ * How a lesson is sized around the [Planner]: whether there is time for new words, how many, and what one
+ * costs. The session engine and the planner simulation share these decisions.
  */
 object LessonRules {
-    /** A new block needs at least this much time after the due reviews. */
-    const val MIN_BLOCK_SECONDS = 5 * 60
-    const val MAX_PROBE_ROUNDS = 2
+    /** New words are added only when at least this much time is left after the due reviews. */
+    const val MIN_BLOCK_SECONDS = 3 * 60
+    /** A lesson aims to end within this; passages and writing join only while it does. */
+    const val LESSON_SECONDS = 10 * 60
+    /** Recognised or claimed words recalled at the start of one lesson. */
+    const val VERIFICATIONS = 3
     private const val RETURN_GAP_DAYS = 3
-    /** Time per word that a lesson of ten asks for; with less, blocks are smaller. */
-    private const val BLOCK_PACE_SECONDS = 200
+    private const val STRONG_ACCURACY = 0.9
+    private const val WEAK_ACCURACY = 0.6
+    private const val WEAK_WORDS = 4
 
-    /** What teaching one word takes within its lesson: a card and three retrievals. */
-    fun teachSeconds(durations: Durations): Int = Durations.STUDY_SECONDS +
-        durations.of(ExerciseType.MEANING_IN_CONTEXT) + durations.of(ExerciseType.CLOZE) +
-        durations.of(ExerciseType.DEFINITION_RECALL)
-
-    /** What one new word takes, its check included. */
-    fun newWordSeconds(durations: Durations): Int = durations.of(ExerciseType.DEFINITION_RECALL) + teachSeconds(durations)
-
-    fun wordsThatFit(seconds: Int, each: Int): Int = seconds.coerceAtLeast(0) / each
+    /** What teaching one word takes within its lesson: a card, picking it out, and two recalls. */
+    fun teachSeconds(durations: Durations): Int =
+        durations.of(null) + 2 * durations.of(ExerciseType.WORD_CHOICE) + durations.of(ExerciseType.CLOZE)
 
     /**
-     * Words to check for one block: five to ten where time permits, fewer or none when it does not. A cold
-     * start begins with five, and so does the first day back after a break. [daysSinceLast] is null before
-     * the first session.
+     * New words for one lesson: five where time permits, seven for a learner who has been recalling nearly
+     * everything, fewer after a break or repeated misses, and only as many as fit. [daysSinceLast] is null
+     * before the first session, and [recentAccuracy] until enough answers measure it.
      */
-    fun newLimit(metric: GoalMetric, seconds: Int, daysSinceLast: Long?, durations: Durations): Int {
-        val byTime = (seconds / BLOCK_PACE_SECONDS).coerceIn(Planner.MIN_NEW, Planner.MAX_NEW)
-        val returning = daysSinceLast != null && daysSinceLast > RETURN_GAP_DAYS
-        val wanted = if (daysSinceLast == null || returning || metric == GoalMetric.OPEN_PRACTICE) Planner.MIN_NEW else byTime
-        return minOf(wanted, wordsThatFit(seconds, newWordSeconds(durations)))
+    fun newWords(seconds: Int, durations: Durations, daysSinceLast: Long?, recentAccuracy: Double?): Int {
+        val wanted = when {
+            daysSinceLast != null && daysSinceLast > RETURN_GAP_DAYS -> Planner.MIN_NEW
+            recentAccuracy != null && recentAccuracy < WEAK_ACCURACY -> WEAK_WORDS
+            recentAccuracy != null && recentAccuracy >= STRONG_ACCURACY -> Planner.MAX_NEW
+            else -> Planner.DEFAULT_NEW
+        }
+        return minOf(wanted, seconds.coerceAtLeast(0) / teachSeconds(durations))
     }
 
     /**
@@ -81,15 +81,4 @@ object LessonRules {
     /** A checked word the learner does not know yet, so it is taught. */
     fun isGap(state: SenseState): Boolean = state.instructedAtMs == null &&
         (state.origin == Origin.NEW || state.origin == Origin.PREVIOUSLY_EXPOSED || state.missedSinceKnown)
-
-    /** Further words to check after a round that found too few gaps; zero when it is time to teach. */
-    fun moreChecks(gaps: Int, rounds: Int, spentSeconds: Int, lessonSeconds: Int, durations: Durations): Int {
-        if (gaps >= Planner.MIN_NEW || rounds >= MAX_PROBE_ROUNDS || spentSeconds >= lessonSeconds / 2) return 0
-        val room = lessonSeconds - spentSeconds - gaps * teachSeconds(durations)
-        return wordsThatFit(room, newWordSeconds(durations)).coerceAtMost(Planner.MIN_NEW)
-    }
-
-    /** How many of the gaps this lesson teaches; the rest wait for the next block. */
-    fun teachNow(gaps: Int, remainingSeconds: Int, durations: Durations): Int =
-        wordsThatFit(remainingSeconds, teachSeconds(durations)).coerceIn(1, Planner.MAX_NEW).coerceAtMost(gaps)
 }

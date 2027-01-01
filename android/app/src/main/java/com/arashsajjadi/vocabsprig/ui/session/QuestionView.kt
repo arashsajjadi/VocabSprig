@@ -3,6 +3,7 @@ package com.arashsajjadi.vocabsprig.ui.session
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -16,9 +17,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,6 +38,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +54,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.exercises.Closeness
 import com.arashsajjadi.vocabsprig.exercises.ExerciseType
@@ -67,6 +74,7 @@ import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
 import com.arashsajjadi.vocabsprig.ui.theme.LocalStatusColors
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
+import kotlinx.coroutines.launch
 
 @Composable
 fun QuestionView(
@@ -101,8 +109,13 @@ fun QuestionView(
         }
         val matches = matched.split(',').filter { ':' in it }
             .associate { pair -> pair.substringBefore(':').toInt() to pair.substringAfter(':').toInt() }
-        // A retry of a missed gap offers choices. Retries are practice and never count as evidence.
-        val scaffold = interaction == Interaction.TYPED && item.state.attemptIndex > 1 && exercise.payload.options.isNotEmpty()
+        // Guided recall and a retry of a missed gap offer the words to choose from. Both are practice only.
+        val scaffold = interaction == Interaction.TYPED && exercise.payload.options.isNotEmpty() &&
+            (item.state.step.guided || item.state.attemptIndex > 1)
+        val options = exercise.payload.options
+        // Shown in this item's own order, so the place of an answer gives nothing away.
+        val optionOrder = item.state.order.takeIf { it.size == options.size && it.toSet() == options.indices.toSet() }
+            ?: options.indices.toList()
 
         fun response(): Response? = if (scaffold) choice.takeIf { it >= 0 }?.let(Response::Choice) else when (interaction) {
             Interaction.CHOICE -> if (choice >= 0) Response.Choice(choice) else null
@@ -121,19 +134,19 @@ fun QuestionView(
             modifier = modifier,
             cue = {
                 if (!typingOnShortWindow()) {
-                    // Wraps at large text rather than squeezing the label into a narrow column.
-                    FlowRow(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Secondary(item.state.step.reason.label())
-                        TextButton(onClick = { explainOpen = !explainOpen }) { Text("Why this item?") }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Secondary(item.state.step.reason.label(), Modifier.weight(1f))
+                        QuestionMenu(
+                            graph, canSpeak,
+                            onExplain = { explainOpen = !explainOpen },
+                            onReport = { reportOpen = true },
+                        )
                     }
                     if (explainOpen) Secondary(item.state.step.reason.explain())
                 }
                 item.passage?.let { PassageBlock(it.title, it.text, it.kind == "listening", answered, canSpeak, model) }
-                Text(exercise.payload.prompt, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                val prompt = if (item.state.step.guided && scaffold) "Which word fits the gap?" else exercise.payload.prompt
+                Text(prompt, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 val shownText = exercise.payload.text?.takeIf {
                     interaction != Interaction.CORRECTION && exercise.type != ExerciseType.DICTATION
                 }
@@ -152,15 +165,21 @@ fun QuestionView(
                     AudioButtons(onPlay = { model.speak(spoken) }, onSlow = { model.speak(spoken, slow = true) })
                 }
                 shownText?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                // A word not yet taught is asked for with its meaning and first letter, so that one answer fits.
+                if (item.state.step.cue) {
+                    val definition = item.sense?.definition.takeIf { exercise.type != ExerciseType.DEFINITION_RECALL }
+                    definition?.let { Secondary("Meaning: $it") }
+                    exercise.payload.accepted.firstOrNull()?.take(1)?.let { Secondary("Starts with “$it”.") }
+                }
             },
             answer = {
                 if (unheard) {
                     Unit
                 } else if (scaffold) {
-                    Choices(exercise.payload.options, choice, answered, exercise.payload.correct, onSelect = { choice = it })
+                    Choices(options, optionOrder, choice, answered, exercise.payload.correct, onSelect = { choice = it })
                 } else when (interaction) {
                     Interaction.CHOICE -> Choices(
-                        exercise.payload.options, choice, answered, exercise.payload.correct,
+                        options, optionOrder, choice, answered, exercise.payload.correct,
                         onSelect = { choice = it },
                     )
                     Interaction.TYPED, Interaction.DICTATION -> AnswerField(
@@ -194,13 +213,15 @@ fun QuestionView(
                 }
                 val synonym = item.state.synonymTried
                 if (!answered && synonym != null) {
-                    Secondary("“$synonym” has a similar meaning, but this question is about another word. Try again.",
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    val first = exercise.payload.accepted.firstOrNull()?.take(1).orEmpty()
+                    Secondary(
+                        "“$synonym” fits the meaning, but this question is about a word starting with “$first”. Try again.",
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
                 val hint = exercise.payload.hint
-                if (item.state.hintUsed && hint != null) Secondary("Hint: $hint")
+                if (item.state.hintUsed && synonym == null && hint != null) Secondary("Hint: $hint")
                 item.feedback?.let { Revealed { FeedbackSummary(it) } }
-                LinkButton("Report question", { reportOpen = true })
             },
             primary = {
                 val feedback = item.feedback
@@ -217,7 +238,9 @@ fun QuestionView(
             },
             extra = {
                 if (item.feedback == null && !unheard) {
-                    if (exercise.payload.hint != null && !item.state.hintUsed && item.state.hintAllowed) {
+                    if (exercise.payload.hint != null && !item.state.hintUsed && !item.state.step.cue &&
+                        !scaffold && item.state.hintAllowed
+                    ) {
                         LinkButton("Hint", { model.hint() })
                     }
                     LinkButton("I don't know", { model.answer(Response.DontKnow) })
@@ -264,11 +287,45 @@ internal fun PassageBlock(
     }
 }
 
+/** What is wanted now and then, kept out of the way of the question. */
 @Composable
-private fun Choices(options: List<String>, selected: Int, answered: Boolean, correct: Int?, onSelect: (Int) -> Unit) {
+private fun QuestionMenu(graph: AppGraph, canSpeak: Boolean, onExplain: () -> Unit, onReport: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val settings by graph.settings.flow.collectAsStateWithLifecycle(null)
+    val scope = rememberCoroutineScope()
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, "Question options") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text("Why this question?") }, onClick = { open = false; onExplain() })
+            val autoPlay = settings?.autoPlayAudio
+            if (canSpeak && autoPlay != null) {
+                DropdownMenuItem(
+                    text = { Text("Play audio automatically") },
+                    trailingIcon = { if (autoPlay) Icon(Icons.Default.Check, "On") },
+                    onClick = {
+                        open = false
+                        scope.launch { graph.settings.update { it.copy(autoPlayAudio = !autoPlay) } }
+                    },
+                )
+            }
+            DropdownMenuItem(text = { Text("Report a problem") }, onClick = { open = false; onReport() })
+        }
+    }
+}
+
+@Composable
+private fun Choices(
+    options: List<String>,
+    order: List<Int>,
+    selected: Int,
+    answered: Boolean,
+    correct: Int?,
+    onSelect: (Int) -> Unit,
+) {
     val status = LocalStatusColors.current
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        options.forEachIndexed { index, option ->
+        order.forEach { index ->
+            val option = options[index]
             val isCorrect = answered && index == correct
             val isWrong = answered && index == selected && index != correct
             val border = when {

@@ -24,6 +24,7 @@ import com.arashsajjadi.vocabsprig.learning.SenseState
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.LessonPreview
+import com.arashsajjadi.vocabsprig.session.STARTER_COLLECTION
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
@@ -33,8 +34,6 @@ import com.arashsajjadi.vocabsprig.ui.common.ScreenColumn
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.loadOnResume
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
-
-const val STARTER_COLLECTION = "starter-flood"
 
 private data class OpenWork(val sessionId: String, val title: String, val placement: Boolean)
 

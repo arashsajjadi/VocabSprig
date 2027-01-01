@@ -56,7 +56,7 @@ enum class ExerciseType(
     REPEAT_AFTER_MODEL("E18", "Listen and repeat", Interaction.SPEAK, null, Skill.PRONUNCIATION, 30),
     SHADOWING("E19", "Shadowing", Interaction.SPEAK, null, Skill.PRONUNCIATION, 30),
     MINIMAL_PAIRS("E20", "Which sound?", Interaction.CHOICE, null, Skill.PRONUNCIATION, 15),
-    ORIGINAL_SENTENCE("E21", "Your own sentence", Interaction.WRITE, null, Skill.USAGE, 90),
+    ORIGINAL_SENTENCE("E21", "Your own sentence", Interaction.WRITE, null, Skill.USAGE, 60),
     SPOKEN_SENTENCE("E22", "Say your own sentence", Interaction.SPEAK, null, Skill.USAGE, 60),
     SITUATIONAL_RESPONSE("E23", "Respond to a situation", Interaction.WRITE, null, Skill.REGISTER, 300),
     CONVERSATION("E24", "Conversation", Interaction.DIALOGUE, null, Skill.REGISTER, 240),

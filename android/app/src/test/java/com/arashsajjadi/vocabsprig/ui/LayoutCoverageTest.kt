@@ -109,10 +109,20 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             await("Start the first lesson")
             check("today")
             click("Start the first lesson")
-            rule.waitUntil("the lesson", TIMEOUT_MS) { exists(hasText("Start lesson")) || exists(hasText("I don't know")) }
+            rule.waitUntil("the lesson", TIMEOUT_MS) { exists(hasText("Start lesson")) || exists(hasText("Practise")) }
             if (exists(hasText("Start lesson") and hasClickAction())) {
                 check("first lesson")
                 click("Start lesson")
+            }
+            // The lesson opens on a card; the first questions follow the first cards.
+            rule.waitUntil("a card", TIMEOUT_MS) { exists(hasText("Practise")) }
+            check("card")
+            repeat(3) {
+                if (!exists(hasText("I don't know"))) {
+                    val shown = screenText()
+                    click("Practise")
+                    rule.waitUntil("the next card or question", TIMEOUT_MS) { screenText() != shown }
+                }
             }
             rule.waitUntil("a question", TIMEOUT_MS) { exists(hasText("I don't know")) }
             check("question")
@@ -140,7 +150,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
             rule.onAllNodes(result).onFirst().performClick()
             await("Practise this word")
             check("word")
-            open("Practise saying it", title = "Say it")
+            open("Pronunciation practice", title = "Pronunciation practice")
             // Wide windows show the word beside the list, so there is nothing to go back from.
             if (!exists(hasText("Goals"))) back()
             await("Goals")
@@ -176,7 +186,7 @@ class LayoutCoverageTest(private val name: String, private val qualifiers: Strin
 
     /** Goes on through the lesson, checking every step: study cards, every kind of question, tasks and the summary. */
     private fun finishLesson() {
-        val buttons = listOf("Finish session", "Continue", "Show the meaning", "Practise", "I don't know", "Done", "Skip")
+        val buttons = listOf("Finish session", "Continue", "Practise", "I don't know", "Done", "Skip")
             .map { it to (hasText(it) and hasClickAction() and isEnabled()) }
         repeat(MAX_STEPS) { step ->
             rule.waitUntil("the next step of the lesson", TIMEOUT_MS) { buttons.any { exists(it.second) } }

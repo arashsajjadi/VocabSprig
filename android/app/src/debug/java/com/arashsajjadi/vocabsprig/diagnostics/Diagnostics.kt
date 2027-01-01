@@ -102,7 +102,7 @@ object Diagnostics {
     private suspend fun plan(graph: AppGraph): Section {
         val goal = graph.store.activeGoal() ?: return Section("Goal feasibility", listOf("No goal."))
         val projection = Projector.project(graph.store.events())
-        val retained = projection.senses.values.count { it.isNewlyRetained }
+        val retained = projection.senses.values.count { it.isRetainedHere }
         val result = Feasibility.assess(goal, (goal.target - retained).coerceAtLeast(0), StudyDay.of(graph.clock.nowMs(), graph.clock.zone()))
         return Section(
             "Goal feasibility",

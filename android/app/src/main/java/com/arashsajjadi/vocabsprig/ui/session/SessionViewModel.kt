@@ -108,7 +108,6 @@ class SessionViewModel(private val graph: AppGraph, private val sessionId: Strin
     }
     fun report(category: String, note: String?) = act { graph.sessions.report(sessionId, category, note) }
     fun studied() = act { graph.sessions.studied(sessionId) }
-    fun reveal() = act { graph.sessions.reveal(sessionId) }
     fun claimKnown() = act { graph.sessions.claimKnown(sessionId) }
     fun save(senseId: String, saved: Boolean) = act { graph.store.setSaved(senseId, saved) }
     fun productionDone(spoken: Boolean) = act { graph.sessions.productionDone(sessionId, spoken, elapsed()) }

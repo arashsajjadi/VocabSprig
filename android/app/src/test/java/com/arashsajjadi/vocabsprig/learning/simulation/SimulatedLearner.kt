@@ -4,6 +4,7 @@ import com.arashsajjadi.vocabsprig.exercises.ExerciseType
 import com.arashsajjadi.vocabsprig.exercises.Interaction
 import com.arashsajjadi.vocabsprig.learning.Channel
 import com.arashsajjadi.vocabsprig.learning.SenseCandidate
+import com.arashsajjadi.vocabsprig.learning.Skill
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
@@ -29,6 +30,16 @@ internal data class LearnerProfile(
     val studies: (Int) -> Boolean = { true },
     /** Goal profiles whose words are merged, as when several collections overlap. */
     val goals: List<String> = listOf("general"),
+    /** Multiplies how long a newly studied word is first held. */
+    val learningRate: Double = 1.0,
+    /** Chance of picking the right option without knowing it. */
+    val guess: Double = 0.25,
+    /** Chance of missing a heard item that is otherwise known. */
+    val missesByEar: Double = 0.0,
+    /** Sessions are cut off after this many minutes; null when they run to the end. */
+    val sessionMinutes: Int? = null,
+    /** Chance of using "I already know this" on a card for a word that can be produced. */
+    val claims: Double = 0.7,
 )
 
 /**
@@ -89,11 +100,15 @@ internal class SimulatedLearner(
         attempts[id] = n
         val channel = type.channel ?: Channel.PRODUCTIVE
         val recalled = uniform(seed, "recall", id, n) < recall(id, channel, now)
-        val guessed = type.interaction == Interaction.CHOICE && uniform(seed, "guess", id, n) < CHOICE_GUESS
+        val guessed = type.interaction == Interaction.CHOICE && uniform(seed, "guess", id, n) < profile.guess
         val slipped = uniform(seed, "slip", id, n) < slip
+        val unheard = type.skill == Skill.LISTENING && uniform(seed, "ear", id, n) < profile.missesByEar
         retrieve(id, channel, recalled, now)
-        return (recalled || guessed) && !slipped
+        return (recalled || guessed) && !slipped && !unheard
     }
+
+    /** Whether the card of a word is answered with "I already know this". */
+    fun claims(id: String): Boolean = id in knownProductive && uniform(seed, "claim", id) < profile.claims
 
     /** A study card: the word is now held, briefly at first. */
     fun study(id: String, now: Double) {
@@ -155,7 +170,7 @@ internal class SimulatedLearner(
 
     private fun isLeech(id: String) = uniform(seed, "leech", id) < profile.leeches
 
-    private fun initial(id: String) = INITIAL_HALF_LIFE * if (isLeech(id)) 0.5 else 1.0
+    private fun initial(id: String) = INITIAL_HALF_LIFE * profile.learningRate * if (isLeech(id)) 0.5 else 1.0
 
     private companion object {
         const val SLOPE = 2.0
@@ -167,7 +182,6 @@ internal class SimulatedLearner(
         const val SPACING_GAIN = 4.0
         const val TRANSFER = 0.25
         const val MEETING_GAIN = 0.5
-        const val CHOICE_GUESS = 0.25
 
         /** How common each band is in the content, for words without one. */
         val BAND_SHARES = listOf(23.0, 97.0, 347.0, 491.0, 166.0)

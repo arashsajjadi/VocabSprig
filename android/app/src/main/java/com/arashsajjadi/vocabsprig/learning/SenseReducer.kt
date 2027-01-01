@@ -6,7 +6,8 @@ package com.arashsajjadi.vocabsprig.learning
  *
  * Rules (master specification section 08):
  * - Only an unaided first response outside practice counts.
- * - A baseline check before instruction decides origin; a single receptive success proves nothing.
+ * - A baseline check before instruction decides origin. Picking a word out of four is provisional recognition:
+ *   only a later recall shows it was known before, and a miss then is not proof it was new.
  * - Retained needs three successful days, one productive recall, and a fresh item at least 168 hours
  *   after first instruction.
  * - A later verified failure removes current credit until the failed channel is revalidated.
@@ -125,14 +126,26 @@ object SenseReducer {
         if (exposed != null && event.evidenceAtMs - exposed in 0 until EXPOSURE_DEFERRAL_MS) return state
         // A claim confirmed blind before any teaching outweighs an earlier miss; it can only lower the count of new words.
         val confirmedClaim = state.blindCheckPending && state.origin == Origin.NEW
+        val recognised = state.recognisedAtMs != null
         val origin = when {
+            // Recognised but not recalled: partly known, so neither new nor known.
+            !correct && channel == Channel.PRODUCTIVE && state.origin == Origin.UNKNOWN && recognised ->
+                Origin.PREVIOUSLY_EXPOSED
             !correct && state.origin == Origin.UNKNOWN -> Origin.NEW
             correct && channel == Channel.PRODUCTIVE && (state.origin == Origin.UNKNOWN || confirmedClaim) ->
                 Origin.PREVIOUSLY_KNOWN
             else -> state.origin
         }
         val resolved = channel == Channel.PRODUCTIVE || !correct
-        return state.copy(origin = origin, blindCheckPending = state.blindCheckPending && !resolved)
+        return state.copy(
+            origin = origin,
+            blindCheckPending = state.blindCheckPending && !resolved,
+            recognisedAtMs = if (correct && channel == Channel.RECEPTIVE && state.origin == Origin.UNKNOWN) {
+                event.evidenceAtMs
+            } else {
+                state.recognisedAtMs
+            },
+        )
     }
 
     private fun schedule(

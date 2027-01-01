@@ -140,9 +140,10 @@ class ReportEngineTest {
         log.answer("c", log.at(10), purpose = Purpose.DELAYED_CHECK)
 
         val report = report(context(11))
-        assertEquals("1 retained · up 1 since you started on 1 Mar", ReportText.changeLine(report))
+        // Both words taught here count; only one was shown to be new before it was taught.
+        assertEquals("2 retained · up 2 since you started on 1 Mar", ReportText.changeLine(report))
         assertEquals(1, report.words.knownBefore)
-        assertEquals(1, report.words.retainedWithoutBaseline)
+        assertEquals(1, report.words.retainedProvenNew)
         assertEquals(2, report.words.introduced)
     }
 

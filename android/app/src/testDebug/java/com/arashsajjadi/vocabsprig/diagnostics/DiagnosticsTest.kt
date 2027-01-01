@@ -39,14 +39,19 @@ class DiagnosticsTest {
         assertTrue(before.getValue("Current lesson: why each item").single() == "No lesson is open.")
 
         val started = graph.sessions.start(SessionRequest()) as StartResult.Started
-        // The first item is a check of a new word; "I don't know" is an answer with a result.
-        val item = graph.sessions.view(started.sessionId)!!.item as ItemView.Question
+        // Cards come first; "I don't know" to the first question is an answer with a result.
+        var shown = graph.sessions.view(started.sessionId)!!.item
+        while (shown is ItemView.Study) {
+            graph.sessions.studied(started.sessionId)
+            shown = graph.sessions.view(started.sessionId)!!.item
+        }
+        val item = shown as ItemView.Question
         clock.now += 20_000
         graph.sessions.answer(started.sessionId, Response.DontKnow, 4_000)
 
         val report = Diagnostics.report(graph).associate { it.title to it.lines }
         val lesson = report.getValue("Current lesson: why each item")
-        assertTrue(lesson.first(), lesson.first().startsWith("1. PROBE "))
+        assertTrue(lesson.first(), lesson.first().startsWith("1. STUDY "))
         val answers = report.getValue("Recent answers: evidence and schedule")
         assertTrue(answers.first(), answers.first().contains(item.exercise.type.code))
         assertTrue(answers[1], answers[1].trim() == "before: none")

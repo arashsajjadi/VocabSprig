@@ -468,7 +468,7 @@ class LearnerStore(
 
     private suspend fun recordMilestones(before: SenseState, after: SenseState, atMs: Long) {
         val reached = mutableListOf<MilestoneEntity>()
-        if (after.isNewlyRetained && !before.isNewlyRetained) {
+        if (after.isRetainedHere && !before.isRetainedHere) {
             val count = dao.everNewlyRetained()
             val target = activeGoal()?.takeIf { it.metric == GoalMetric.RETAINED }?.target
             if (count in Projector.MILESTONE_STEPS || count == target) {

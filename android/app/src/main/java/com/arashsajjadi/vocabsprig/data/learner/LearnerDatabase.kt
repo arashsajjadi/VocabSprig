@@ -114,12 +114,16 @@ interface LearnerDao {
     @Query("SELECT * FROM attempt WHERE senseId = :senseId ORDER BY occurredAt DESC LIMIT :limit")
     suspend fun recentAttempts(senseId: String, limit: Int): List<AttemptEntity>
 
-    /** Recent unhinted answer times on this device; another device may be faster or slower. */
+    /**
+     * Recent unhinted answer times on this device; another device may be faster or slower. A gap filled in practice
+     * may have offered the words, which is much quicker than typing, so it does not time typed recall.
+     */
     @Query(
         "SELECT attempt.exercise, attempt.activeMs FROM attempt " +
             "JOIN event ON event.eventId = attempt.eventId " +
             "JOIN device ON device.originId = event.originId AND device.isCurrent = 1 " +
-            "WHERE attempt.activeMs > 0 AND attempt.hintUsed = 0 ORDER BY attempt.occurredAt DESC LIMIT :limit",
+            "WHERE attempt.activeMs > 0 AND attempt.hintUsed = 0 " +
+            "AND NOT (attempt.exercise = 'E06' AND attempt.purpose = 'PRACTICE') ORDER BY attempt.occurredAt DESC LIMIT :limit",
     )
     suspend fun recentDurations(limit: Int): List<ExerciseDuration>
 
