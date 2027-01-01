@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** One file of a download: where it comes from and exactly what it must be. */
@@ -64,8 +65,8 @@ class DownloadJob(
             val staging = part(file)
             try {
                 http.fetch(file.url, file.bytes, file.sha256, staging) { progress(before + it) }
-            } catch (failure: DownloadFailure.Network) {
-                // A write that failed for lack of space looks like a broken connection.
+            } catch (failure: IOException) {
+                // Storage that fills up shows as a failed write, or as a connection that seems to break.
                 if (freeBytes() < MINIMUM_FREE) throw DownloadFailure.NoSpace(needed(download))
                 throw failure
             }

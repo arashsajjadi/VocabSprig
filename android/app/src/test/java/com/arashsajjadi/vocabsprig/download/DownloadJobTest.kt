@@ -63,6 +63,22 @@ class DownloadJobTest {
     }
 
     @Test
+    fun aWriteThatFailsOnAFullPhoneIsReportedAsNoRoom() {
+        val staging = File(folder.root, "downloads").apply { mkdirs() }
+        var checks = 0
+        val job = DownloadJob(staging, http) { if (checks++ == 0) 1L shl 30 else 0L }
+        staging.setWritable(false)
+        try {
+            runBlocking { job.run(download()) {} }
+            fail("expected no space")
+        } catch (noSpace: DownloadFailure.NoSpace) {
+            assertEquals(spec.bytes + 100, noSpace.needed)
+        } finally {
+            staging.setWritable(true)
+        }
+    }
+
+    @Test
     fun aPartlyFetchedFileCountsAndCanBeDiscarded() {
         val job = job()
         val download = download()
