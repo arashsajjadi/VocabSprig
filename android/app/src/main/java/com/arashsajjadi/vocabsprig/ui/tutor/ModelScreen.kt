@@ -5,7 +5,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.tutor.Compute
 import com.arashsajjadi.vocabsprig.tutor.ModelSpec
 import com.arashsajjadi.vocabsprig.tutor.Tuning
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
@@ -142,7 +142,7 @@ fun ModelScreen(graph: AppGraph) {
 
     removing?.let { id ->
         val spec = ui.models.firstOrNull { it.id == id } ?: return@let
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { removing = null },
             title = { Text("Remove ${spec.name}?") },
             text = { Text("Sentences aren't checked until a model is added again. Your progress is not affected.") },

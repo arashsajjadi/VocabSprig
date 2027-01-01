@@ -6,7 +6,6 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.sync.nearby.PairingRequest
 import com.arashsajjadi.vocabsprig.sync.nearby.PeerResult
 import com.arashsajjadi.vocabsprig.sync.nearby.PeerStep
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -113,7 +113,7 @@ private fun describe(step: PeerStep) = when (step) {
 
 @Composable
 private fun ConfirmPairing(request: PairingRequest, onAnswer: (Boolean) -> Unit) {
-    AlertDialog(
+    AppDialog(
         onDismissRequest = { onAnswer(false) },
         title = { Text("Connect with ${request.peerName}?") },
         text = {

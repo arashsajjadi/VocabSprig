@@ -14,8 +14,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -29,6 +27,7 @@ import com.arashsajjadi.vocabsprig.reports.ReportChoice
 import com.arashsajjadi.vocabsprig.reports.ReportRange
 import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.SessionRequest
+import com.arashsajjadi.vocabsprig.ui.common.windowWidth
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
 import com.arashsajjadi.vocabsprig.ui.common.Panel
@@ -76,7 +75,7 @@ fun ProgressScreen(
     val state = loaded ?: return LoadingState()
     val report = state.report
     // The window the app actually has, which may be half the screen.
-    val wide = LocalWindowInfo.current.containerSize.width >= with(LocalDensity.current) { WIDE_DP.dp.roundToPx() }
+    val wide = windowWidth() >= WIDE_DP.dp
 
     /** The count is checked again at the moment of the tap, so it never launches something else. */
     fun act(shown: ReportAction) {

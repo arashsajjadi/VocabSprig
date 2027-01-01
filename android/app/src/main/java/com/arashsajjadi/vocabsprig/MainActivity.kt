@@ -7,11 +7,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.reminders.ReminderNotifier
 import com.arashsajjadi.vocabsprig.ui.VocabSprigRoot
+import com.arashsajjadi.vocabsprig.ui.common.LocalHinge
+import com.arashsajjadi.vocabsprig.ui.common.separatingHinge
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
 import kotlinx.coroutines.launch
 
@@ -27,7 +30,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by graph.settings.flow.collectAsStateWithLifecycle(Settings())
             VocabSprigTheme(settings.theme) {
-                Surface { VocabSprigRoot(graph) }
+                CompositionLocalProvider(LocalHinge provides separatingHinge()) {
+                    Surface { VocabSprigRoot(graph) }
+                }
             }
         }
     }

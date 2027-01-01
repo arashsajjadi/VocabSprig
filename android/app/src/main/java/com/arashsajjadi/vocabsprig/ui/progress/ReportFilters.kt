@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DropdownMenu
@@ -38,6 +37,7 @@ import com.arashsajjadi.vocabsprig.reports.Option
 import com.arashsajjadi.vocabsprig.reports.ReportChoice
 import com.arashsajjadi.vocabsprig.reports.ReportRange
 import com.arashsajjadi.vocabsprig.reports.ReportText
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.theme.Spacing
 
@@ -133,7 +133,7 @@ private fun Menu(label: String, name: String, options: List<Pair<String, () -> U
 @Composable
 private fun FilterDialog(choice: ReportChoice, onChoice: (ReportChoice) -> Unit, options: FilterOptions, onDone: () -> Unit) {
     fun named(all: String, list: List<Option>, id: String?) = list.firstOrNull { it.id == id }?.title ?: all
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDone,
         title = { Text("Filters") },
         text = {

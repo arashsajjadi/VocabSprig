@@ -1,7 +1,6 @@
 package com.arashsajjadi.vocabsprig.ui.sources
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,6 +15,7 @@ import androidx.compose.ui.Modifier
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.sources.EntryDraft
 import com.arashsajjadi.vocabsprig.learning.PersonalEntrySaved
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NoticeState
@@ -79,7 +79,7 @@ fun EntryScreen(graph: AppGraph, entryId: String, onDone: () -> Unit) {
     }
 
     if (confirmDelete) {
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete “${entry.lemma}”?") },
             text = { Text("It leaves all your lists. Your past answers stay in your history.") },

@@ -1,6 +1,5 @@
 package com.arashsajjadi.vocabsprig.ui.sources
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.compose.runtime.setValue
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.learner.InstalledPackageEntity
 import com.arashsajjadi.vocabsprig.data.sources.SourceCollection
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
 import com.arashsajjadi.vocabsprig.ui.common.NavRow
@@ -65,7 +65,7 @@ fun SourcesScreen(graph: AppGraph, onAdd: () -> Unit, onOpen: (String) -> Unit) 
     }
 
     removing?.let { pack ->
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { removing = null },
             title = { Text("Remove “${pack.title}”?") },
             text = { Text("Its words leave your library. Words you have already studied stay, so their reviews keep working.") },

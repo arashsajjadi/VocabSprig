@@ -33,8 +33,8 @@ scheduler in [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs) 6.3.5.
 
 ### Android and Kotlin libraries
 
-AndroidX libraries, including Jetpack Compose, Material 3, Material icons, Room, DataStore, Navigation,
-Lifecycle, Activity and Core (© The Android Open Source Project), and the Kotlin standard library,
+AndroidX libraries, including Jetpack Compose, Material 3 and its adaptive library, Material icons, Room,
+DataStore, Navigation, Lifecycle, Activity, WindowManager and Core (© The Android Open Source Project), and the Kotlin standard library,
 kotlinx.coroutines and kotlinx.serialization (© JetBrains s.r.o. and contributors), are used under the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 

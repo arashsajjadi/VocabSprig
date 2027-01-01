@@ -58,6 +58,8 @@ import androidx.navigation.toRoute
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.data.Settings
 import com.arashsajjadi.vocabsprig.diagnostics.Diagnostics
+import com.arashsajjadi.vocabsprig.ui.common.LocalHinge
+import com.arashsajjadi.vocabsprig.ui.common.awayFromHinge
 import com.arashsajjadi.vocabsprig.learning.Practice
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.session.StartResult
@@ -136,7 +138,8 @@ fun VocabSprigRoot(graph: AppGraph) {
     val entry by nav.currentBackStackEntryAsState()
     SyncEffects(graph, nav, entry)
     val tab = entry?.let { current -> Tab.entries.firstOrNull { current.destination.hasRoute(it.type) } }
-    val wide = windowWidth() >= 600.dp
+    val hinge = LocalHinge.current
+    val wide = hinge == null && windowWidth() >= 600.dp
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var profile by rememberSaveable { mutableStateOf<String?>(null) }
@@ -190,7 +193,9 @@ fun VocabSprigRoot(graph: AppGraph) {
         if (!destination.hasRoute(SessionRoute::class)) startSession(SessionRequest(reviewOnly = true, minutes = 5))
     }
 
-    Row(Modifier.fillMaxSize()) {
+    // A lesson arranges itself around a hinge; every other screen keeps to one side of it.
+    val inSession = entry?.destination?.hasRoute(SessionRoute::class) == true
+    Row(Modifier.fillMaxSize().awayFromHinge(hinge.takeUnless { inSession })) {
         if (wide && tab != null) {
             CappedFontScale {
                 NavigationRail {
@@ -224,10 +229,9 @@ fun VocabSprigRoot(graph: AppGraph) {
                     }
                 }
             },
-            snackbarHost = { SnackbarHost(snackbar) },
+            snackbarHost = { SnackbarHost(snackbar, if (inSession) Modifier.awayFromHinge(hinge) else Modifier) },
         ) { padding ->
             // The session screen draws its own bar and insets.
-            val inSession = entry?.destination?.hasRoute(SessionRoute::class) == true
             Box(if (inSession) Modifier.fillMaxSize() else Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
                 // One short fade between screens; Compose follows the system's animator scale, so "off" means none.
                 NavHost(

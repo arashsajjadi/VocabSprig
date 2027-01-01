@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -33,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.tutor.InputGuard
 import com.arashsajjadi.vocabsprig.tutor.SavedMessage
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.LoadingState
@@ -231,7 +231,7 @@ private fun Earlier(messages: List<SavedMessage>, onDelete: () -> Unit) {
         }
     }
     if (confirming) {
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { confirming = false },
             title = { Text("Delete these sentences?") },
             text = { Text("They are removed from this phone, and from your other devices at their next exchange.") },
@@ -249,7 +249,7 @@ private fun Earlier(messages: List<SavedMessage>, onDelete: () -> Unit) {
 @Composable
 private fun FlagDialog(text: String, onDismiss: () -> Unit, onFlag: (String) -> Unit) {
     var category by rememberSaveable { mutableStateOf(FLAG_CATEGORIES.first()) }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text("Flag this response") },
         text = {

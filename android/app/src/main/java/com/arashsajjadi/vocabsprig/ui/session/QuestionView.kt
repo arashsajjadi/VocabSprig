@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
@@ -60,6 +59,7 @@ import com.arashsajjadi.vocabsprig.learning.Reason
 import com.arashsajjadi.vocabsprig.session.Feedback
 import com.arashsajjadi.vocabsprig.session.ItemView
 import com.arashsajjadi.vocabsprig.tutor.TutorHandoff
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
@@ -400,7 +400,7 @@ private fun FeedbackActions(feedback: Feedback, onProceed: (Rating?) -> Unit, on
 internal fun ReportDialog(onDismiss: () -> Unit, onSubmit: (String, String?) -> Unit) {
     var note by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("wrong_answer") }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text("Report this question") },
         text = {

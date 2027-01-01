@@ -1,6 +1,5 @@
 package com.arashsajjadi.vocabsprig.ui.common
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,7 +25,7 @@ fun TimeField(label: String, minute: Int, onChange: (Int) -> Unit) {
     NavRow(label, { open = true }, detail = formatMinute(minute, is24))
     if (open) {
         val state = rememberTimePickerState(time.hour, time.minute, is24)
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { open = false },
             title = { Text(label) },
             text = { TimeInput(state) },

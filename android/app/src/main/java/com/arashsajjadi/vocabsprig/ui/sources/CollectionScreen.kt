@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +39,7 @@ import com.arashsajjadi.vocabsprig.data.sources.Candidate
 import com.arashsajjadi.vocabsprig.data.sources.Choice
 import com.arashsajjadi.vocabsprig.data.sources.SourceCollection
 import com.arashsajjadi.vocabsprig.data.sources.SourceIds
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
@@ -177,7 +177,7 @@ fun CollectionScreen(
 
     if (confirmRemove) {
         var deleteOwn by rememberSaveable { mutableStateOf(false) }
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { confirmRemove = false },
             title = { Text("Remove “${list.title}”?") },
             text = {
@@ -240,7 +240,7 @@ private fun AddWordDialog(graph: AppGraph, onDismiss: () -> Unit, onSense: (Stri
             results = graph.content.search(query).take(MAX_RESULTS)
         }
     }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add a word") },
         text = {
@@ -269,7 +269,7 @@ private fun DecideDialog(graph: AppGraph, row: DeferredRowEntity, onDismiss: () 
         value = graph.content.matches(row.term).map(Candidate::of)
     }
     var chosen by remember { mutableStateOf(emptyList<String>()) }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text(row.term) },
         text = {

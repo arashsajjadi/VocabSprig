@@ -63,9 +63,14 @@ fun screenMargin(): Dp {
     }
 }
 
-/** The width this window actually has, which differs from the screen in split-screen and on foldables. */
+/** The width one screen has: the window's (split-screen included), or the larger side of a separating hinge. */
 @Composable
-fun windowWidth(): Dp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+fun windowWidth(): Dp {
+    val window = LocalWindowInfo.current.containerSize.width
+    val hinge = LocalHinge.current
+    val side = if (hinge != null && hinge.vertical) maxOf(hinge.bounds.left, window - hinge.bounds.right) else window.toFloat()
+    return with(LocalDensity.current) { side.toDp() }
+}
 
 /** Wide enough to read comfortably, on tablets too. */
 val READING_WIDTH = 640.dp

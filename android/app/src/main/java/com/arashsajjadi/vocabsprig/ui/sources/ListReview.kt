@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,6 +32,7 @@ import com.arashsajjadi.vocabsprig.data.sources.Choice
 import com.arashsajjadi.vocabsprig.data.sources.PreviewRow
 import com.arashsajjadi.vocabsprig.data.sources.RowEdit
 import com.arashsajjadi.vocabsprig.data.sources.RowStatus
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
 import com.arashsajjadi.vocabsprig.ui.common.Panel
@@ -146,7 +146,7 @@ fun ListReview(review: AddStep.ReviewList, model: AddSourceViewModel) {
         }
     }
     changing?.let { row ->
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { changing = null },
             title = { Text(row.term) },
             text = {
@@ -259,7 +259,7 @@ private fun MatchedRow(row: PreviewRow, choice: Choice, onChange: () -> Unit) {
 private fun EditRowDialog(row: PreviewRow, onDismiss: () -> Unit, onSave: (RowEdit) -> Unit) {
     var term by remember { mutableStateOf(row.term) }
     var hint by remember { mutableStateOf(row.hint.orEmpty()) }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text("Line ${row.line}") },
         text = {

@@ -8,7 +8,6 @@ import android.os.Build
 import android.os.PersistableBundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -29,6 +28,7 @@ import com.arashsajjadi.vocabsprig.AppGraph
 import com.arashsajjadi.vocabsprig.sync.format.TransferException
 import com.arashsajjadi.vocabsprig.sync.format.TransferKind
 import com.arashsajjadi.vocabsprig.sync.nearby.PeerDeclinedException
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.PrimaryButton
 import com.arashsajjadi.vocabsprig.ui.common.Secondary
 import com.arashsajjadi.vocabsprig.ui.common.SecondaryButton
@@ -79,7 +79,7 @@ internal fun ConfirmDialog(
     confirmEnabled: Boolean = true,
     extra: @Composable () -> Unit = {},
 ) {
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -97,7 +97,7 @@ internal fun ConfirmDialog(
 @Composable
 internal fun RecoveryKeyDialog(code: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         title = { Text("Your recovery key") },
         text = {

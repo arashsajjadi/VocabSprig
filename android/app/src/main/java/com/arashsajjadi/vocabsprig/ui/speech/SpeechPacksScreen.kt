@@ -3,7 +3,6 @@ package com.arashsajjadi.vocabsprig.ui.speech
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import com.arashsajjadi.vocabsprig.speech.PackKind
 import com.arashsajjadi.vocabsprig.speech.SpeechCheck
 import com.arashsajjadi.vocabsprig.speech.SpeechPack
 import com.arashsajjadi.vocabsprig.speech.VoiceStatus
+import com.arashsajjadi.vocabsprig.ui.common.AppDialog
 import com.arashsajjadi.vocabsprig.ui.common.ChoiceRow
 import com.arashsajjadi.vocabsprig.ui.common.Heading
 import com.arashsajjadi.vocabsprig.ui.common.LinkButton
@@ -109,7 +109,7 @@ fun SpeechPacksScreen(graph: AppGraph) {
 
     removing?.let { id ->
         val pack: SpeechPack = ui.rows.firstOrNull { it.pack.id == id }?.pack ?: return@let
-        AlertDialog(
+        AppDialog(
             onDismissRequest = { removing = null },
             title = { Text("Remove ${pack.name}?") },
             text = { Text("Lessons keep working. You can add the files again later.") },
