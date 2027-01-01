@@ -264,9 +264,8 @@ private fun Choice(spec: ModelSpec, ui: ModelUi, onDownload: () -> Unit) {
         if (installed) {
             Secondary("Installed")
         } else if (spec.fits(ui.totalMemoryMb)) {
-            // The browser keeps its copy while the app copies it in, so both need room at once.
-            if (ui.freeBytes < 2 * spec.bytes) {
-                Secondary("Downloading and adding it needs about ${ModelViewModel.gigabytes(2 * spec.bytes)} free.")
+            if (ui.freeBytes < spec.bytesToAdd) {
+                Secondary("Downloading and adding it needs about ${ModelViewModel.gigabytes(spec.bytesToAdd)} free.")
             }
             if (spec.id == ui.recommended && ui.installed.isEmpty()) {
                 PrimaryButton("Download ${spec.name}", onDownload, enabled = !ui.busy)

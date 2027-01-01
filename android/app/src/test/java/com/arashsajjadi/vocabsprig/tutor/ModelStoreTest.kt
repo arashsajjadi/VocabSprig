@@ -68,6 +68,8 @@ class ModelStoreTest {
         assertEquals("small", store.recommended(6_000).id)
         assertEquals("small", store.recommended(3_000).id)
         assertEquals("large", store.recommended(0).id) // Unknown memory.
+        // Room to download and add only the smaller one.
+        assertEquals("small", ModelStore(File(folder.root, "tight"), two) { 25 }.recommended(12_000).id)
     }
 
     @Test

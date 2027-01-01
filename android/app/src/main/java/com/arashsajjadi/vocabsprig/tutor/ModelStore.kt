@@ -46,6 +46,9 @@ data class ModelSpec(
     /** The memory of the smallest phones it can be added on. */
     val minimumGb: Int get() = soldAs(minimumRamMb)
 
+    /** Free space needed to add it: the downloaded file stays until the app has copied it. */
+    val bytesToAdd: Long get() = 2 * bytes
+
     private fun soldAs(memoryMb: Int) = (memoryMb + 2047) / 2048 * 2
 }
 
@@ -103,12 +106,17 @@ class ModelStore(
     fun freeSpace(): Long = freeBytes()
 
     /**
-     * The most accurate model suggested for this much memory, else the smallest. A high-end model, not yet run on
-     * a physical phone, is offered but never suggested.
+     * The most accurate model suggested for this much memory that is installed or that storage has room to add,
+     * else the smallest. A high-end model, not yet run on a physical phone, is offered but never suggested.
      */
-    fun recommended(totalMemoryMb: Long): ModelSpec =
-        catalog.models.firstOrNull { !it.highEnd && (totalMemoryMb <= 0 || totalMemoryMb >= it.recommendedRamMb) }
-            ?: catalog.models.minBy { it.bytes }
+    fun recommended(totalMemoryMb: Long): ModelSpec {
+        val installed = installed().map { it.spec }
+        val free = freeBytes()
+        return catalog.models.firstOrNull {
+            !it.highEnd && (totalMemoryMb <= 0 || totalMemoryMb >= it.recommendedRamMb) &&
+                (it in installed || free >= it.bytesToAdd)
+        } ?: catalog.models.minBy { it.bytes }
+    }
 
     fun installed(): List<InstalledModel> = catalog.models.mapNotNull { spec ->
         file(spec).takeIf { it.isFile && it.length() == spec.bytes }?.let { InstalledModel(spec, it) }
