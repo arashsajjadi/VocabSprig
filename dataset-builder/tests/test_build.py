@@ -96,6 +96,26 @@ class BuiltContent(unittest.TestCase):
         indexed = {s for (s,) in self.rows("SELECT senseId FROM search")}
         self.assertEqual(indexed, {s for (s,) in self.rows("SELECT id FROM sense")})
 
+    def test_no_wrong_choice_means_the_same_as_the_right_one(self):
+        """Hand-written collocation choices (E10) offer near-synonyms on purpose: only one of them collocates."""
+        synonyms = set(self.db.execute("SELECT fromSense, toSense FROM relation WHERE type = 'synonym'"))
+        synonyms |= {(b, a) for a, b in synonyms}
+        defined = dict(self.db.execute("SELECT definition, id FROM sense"))
+        checked = 0
+        for kind, sense, payload in self.db.execute("SELECT type, senseId, payload FROM exercise"):
+            payload = json.loads(payload)
+            options = payload.get("options") or []
+            if kind not in ("E01", "E02", "E06", "E12") or not options:
+                continue
+            checked += 1
+            wrong = [o for i, o in enumerate(options) if i != payload["correct"]]
+            if kind == "E06":
+                same = {lookup_key(w) for w in [*payload.get("synonyms", []), *payload["accepted"]]}
+                self.assertEqual([], [w for w in wrong if lookup_key(w) in same], payload)
+            else:
+                self.assertEqual([], [w for w in wrong if (sense, defined.get(w)) in synonyms], payload)
+        self.assertGreater(checked, 5000)
+
 
 if __name__ == "__main__":
     unittest.main()
