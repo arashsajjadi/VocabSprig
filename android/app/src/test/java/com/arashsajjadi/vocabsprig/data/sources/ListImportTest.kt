@@ -102,6 +102,35 @@ class ListImportTest {
     }
 
     @Test
+    fun threeOverlappingSourcesKeepEveryMembershipAndCountEachMeaningOnce() = runBlocking {
+        val starter = content.collectionSenseIds("starter-flood")
+        val words = content.catalogueWords().associateBy { it.id }
+        val shared = starter.first { content.matches(words.getValue(it).lemma).size == 1 }
+        val lemma = words.getValue(shared).lemma
+        val twoMeanings = content.catalogueWords().groupBy { it.lemma }.entries
+            .first { (word, senses) -> senses.size > 1 && content.matches(word).size > 1 }
+        suspend fun import(title: String, rows: String, choose: Boolean = false): String {
+            val csv = "word,meaning\r\n$rows".toByteArray()
+            var preview = repository.preview(csv, ListFormat.CSV)
+            if (choose) {
+                val row = preview.rows.single { it.status == RowStatus.AMBIGUOUS }
+                val both = Choice.Use(row.candidates.take(2).map { it.senseId })
+                preview = repository.preview(csv, ListFormat.CSV, choices = mapOf(row.line to both))
+            }
+            return repository.commit(preview, title, originalOrder = true).collectionId
+        }
+        val first = import("First", "$lemma,\r\n")
+        val second = import("Second", "$lemma,\r\n${twoMeanings.key},\r\n", choose = true)
+
+        val lists = listOf("starter-flood", first, second).associateWith { content.collectionSenseIds(it) }
+        assertEquals("each source lists the shared meaning", 3, lists.values.count { shared in it })
+        assertEquals("two meanings of one word stay two entries", 3, lists.getValue(second).distinct().size)
+        val union = lists.values.flatten()
+        assertEquals("counted once however many sources name it", union.size - 2, union.distinct().size)
+        assertTrue("no copies are made", db.dao().allOverlaySenses().isEmpty())
+    }
+
+    @Test
     fun the504RowFixtureReconcilesAndOnlyConfirmingChangesTheLibrary() = runBlocking {
         val fixture = fixture()
         val preview = repository.preview(fixture.csv, ListFormat.CSV)
