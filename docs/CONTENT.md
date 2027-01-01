@@ -7,9 +7,9 @@ The vocabulary, lessons and tasks in the app are built from `dataset-builder/con
 
 | Item | Count |
 |---|---|
-| Word meanings (senses) eligible for study | 6,325 |
-| Words and phrases | 6,283 |
-| Exercise items | 121,893 |
+| Word meanings (senses) eligible for study | 6,324 |
+| Words and phrases | 6,282 |
+| Exercise items, of 28 types | 128,053 |
 | Reading and listening passages | 78 |
 | Writing and speaking tasks | 174 |
 | Exam practice items (gaps, transformations, replies, dictation) | 84 |
@@ -24,8 +24,9 @@ dictionary pronunciation. See
 ## How it was made
 
 1,570 meanings, all passages and all tasks were written for this project with AI assistance, not copied from
-dictionaries, coursebooks or test materials. The pictures of description tasks are original drawings made by
-[code written for this project](../tools/art/scenes.py); their charts are drawn from the task's own figures. The other 4,755 meanings were written by a local language model
+dictionaries, coursebooks or test materials. One further meaning is withheld as misleading (see
+[the audit](#audit)). The pictures of description tasks are original drawings made by
+[code written for this project](../tools/art/scenes.py); their charts are drawn from the task's own figures. The other 4,754 meanings were written by a local language model
 for meanings in Open English WordNet and accepted by a second model and rules; see
 [VOCABULARY.md](VOCABULARY.md#writing-and-accepting-entries). Originality has not been checked with a
 plagiarism tool.
@@ -40,9 +41,30 @@ distractors that are not synonyms or forms of the answer; unique meanings; and, 
 target words that really appear and answer keys that are consistent. Wrong options are never duplicates of
 the right definition or forms.
 
+## Audit
+
+`dataset-builder/audit_content.py` checks every exercise in a built database for defects a learner would
+meet: a definition missing, using its word or over 160 characters; repeated or missing correct options; a
+marked meaning that is not the word's; an answer visible beside its blank or in its question; a synonym
+offered as a wrong word; an invented non-word that is real; sentence parts that cannot be arranged; a
+correction that changes nothing; one sentence testing two words; and words that share a definition without
+accepting each other when typed recall asks for it.
+
+Run on 1 January 2027 over all 6,324 meanings and 128,053 items, these checks find nothing. What they had
+found, and what changed:
+
+| Found | Action |
+|---|---|
+| A quarter of meaning choices had the right definition styled unlike the others (capital first letter) | every definition now starts in lower case |
+| 12 pairs of words shared a definition; typing the other word of some pairs was marked wrong | each now accepts the other and asks for the target; British and American spellings of one word accept each other |
+| "bomber" was defined as a rare regional sandwich | withheld (`content/quarantine.json`) |
+
+Machine checks cannot judge whether a definition, example or distractor is right. That judgement comes
+from the sampling below and from learners' reports, not from a person's review.
+
 ## Review status
 
-- **Human review: none** (0 of 6,325 meanings).
+- **Human review: none** (0 of 6,324 meanings).
 - **Psychometric calibration: none.** Difficulty bands follow subtitle frequency; see
   [difficulty.md](difficulty.md).
 
@@ -64,6 +86,7 @@ the right definition or forms.
 
 ```bash
 python3 dataset-builder/check_content.py      # every rule, per entry
+python3 dataset-builder/audit_content.py android/app/build/generated/assets/buildDebugContent/content/content.db
 python3 dataset-builder/assign_ids.py         # stable ids for new items
 python3 -m unittest discover -s dataset-builder/tests
 ```

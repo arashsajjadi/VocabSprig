@@ -12,7 +12,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from build import Content, entry_hash  # noqa: E402
+from build import Content  # noqa: E402
 from vsbuild.registry import Registry, content_hash  # noqa: E402
 from vsbuild.text import lookup_key  # noqa: E402
 
@@ -28,7 +28,7 @@ def main() -> int:
     for entry in data.entries:
         if entry.problems:
             continue
-        registry.upsert("sense", entry.key, entry_hash(entry))
+        registry.upsert("sense", entry.key, data.digests[entry.key])
         lexeme = f"{lookup_key(entry.lemma)}|{entry.pos}"
         registry.upsert("lexeme", lexeme, content_hash(lexeme))
     for _, raw in data.passages:

@@ -99,6 +99,17 @@ class Content:
         for entry in self.entries:
             content.validate(entry, topic_ids)
         self.errors += content.validate_set(self.entries)
+        # Entries found misleading by the audit are withheld with their reason, like any other defective entry.
+        withheld = json.loads((content_dir / "quarantine.json").read_text(encoding="utf-8"))
+        unknown = set(withheld) - {e.key for e in self.entries}
+        self.errors += [f"quarantine.json: unknown entry {key}" for key in sorted(unknown)]
+        for entry in self.entries:
+            if entry.key in withheld:
+                entry.problems.append(f"withheld: {withheld[entry.key]}")
+        # Identifiers follow the authored text, so the digests are taken before it is normalised.
+        self.digests = {e.key: entry_hash(e) for e in self.entries}
+        for entry in self.entries:
+            entry.definition = lower_first(entry.definition)
         keys = {e.key for e in self.entries}
         surfaces = {e.key: e.surfaces for e in self.entries}
         profile_ids = {p["id"] for p in self.profiles}
@@ -124,6 +135,13 @@ class Content:
     @property
     def clean_entries(self) -> list[content.Entry]:
         return [e for e in self.entries if not e.problems]
+
+
+def lower_first(definition: str) -> str:
+    """Definitions start in lower case, so that no choice stands out by its style; acronyms keep theirs."""
+    if len(definition) > 1 and definition[0].isupper() and not definition[1].isupper():
+        return definition[0].lower() + definition[1:]
+    return definition
 
 
 def profile_relevance(profile: dict, entry: content.Entry, band: int | None) -> int | None:
@@ -177,7 +195,7 @@ def build(schema: pathlib.Path, assets: pathlib.Path, report_path: pathlib.Path 
         if entry.problems:
             quarantined.append({"key": entry.key, "where": entry.origin, "problems": entry.problems})
             continue
-        sense = registry.require("sense", entry.key, entry_hash(entry))
+        sense = registry.require("sense", entry.key, data.digests[entry.key])
         lexeme_key = f"{lookup_key(entry.lemma)}|{entry.pos}"
         lexeme = registry.require("lexeme", lexeme_key, content_hash(lexeme_key))
         sense_ids[entry.key] = sense.id

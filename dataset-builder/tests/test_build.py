@@ -89,8 +89,13 @@ class BuiltContent(unittest.TestCase):
         identity = self.rows("SELECT identity_hash FROM room_master_table WHERE id = 42")[0][0]
         self.assertEqual(identity, schema["identityHash"])
 
-    def test_nothing_is_quarantined(self):
-        self.assertEqual(self.report["quarantined"], [])
+    def test_only_withheld_entries_are_quarantined(self):
+        withheld = json.loads((ROOT / "content/quarantine.json").read_text())
+        self.assertEqual({q["key"] for q in self.report["quarantined"]}, set(withheld))
+
+    def test_definitions_start_alike_so_no_choice_stands_out(self):
+        capitalised = [d for (d,) in self.rows("SELECT definition FROM sense") if d[0].isupper() and not d[1].isupper()]
+        self.assertEqual(capitalised, [])
 
     def test_every_eligible_sense_has_receptive_productive_and_delayed_items(self):
         for (sense,) in self.rows("SELECT id FROM sense WHERE quality = 'eligible'"):

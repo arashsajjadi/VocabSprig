@@ -4,13 +4,14 @@
 
 - No human review: the definitions, examples and tasks were written for this project with AI assistance and
   checked by automated rules only. See [CONTENT.md](CONTENT.md).
-- 4,755 of the 6,325 meanings are machine-written and accepted by a second model and rules. In an
+- 4,754 of the 6,324 meanings are machine-written and accepted by a second model and rules. In an
   AI-assisted sample of 60, about 3% of definitions were loose or wrong, and a few collocations and topic
   labels were odd. See [VOCABULARY.md](VOCABULARY.md#writing-and-accepting-entries).
 - No psychometric calibration: difficulty bands follow word frequency, the starting check is an estimate,
   and nothing predicts an exam score.
 - Each word has only a few typed prompts. Once a learner has seen them all, no further week-later check
-  can be given: the word is still reviewed, but cannot be counted as retained until new prompts ship.
+  can be given: the word is still reviewed, and the app says its evidence is pending, but it cannot be
+  counted as retained until new prompts ship.
 - No tasks yet practise register (formal or informal choice) or telling near-synonyms apart.
 - Lessons choose words by level, topic balance and list order, not by how useful each word is to the
   learner, and a paused lesson is not planned again.
