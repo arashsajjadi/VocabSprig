@@ -3,6 +3,7 @@ package com.arashsajjadi.vocabsprig.ui
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -22,12 +23,15 @@ import com.arashsajjadi.vocabsprig.learning.Purpose
 import com.arashsajjadi.vocabsprig.learning.StudyDay
 import com.arashsajjadi.vocabsprig.reports.ReportChoice
 import com.arashsajjadi.vocabsprig.reports.ReportRange
+import com.arashsajjadi.vocabsprig.reports.ReportText
 import com.arashsajjadi.vocabsprig.session.SessionRequest
 import com.arashsajjadi.vocabsprig.ui.progress.MotivationScreen
 import com.arashsajjadi.vocabsprig.ui.progress.ProgressActions
 import com.arashsajjadi.vocabsprig.ui.progress.ProgressScreen
 import com.arashsajjadi.vocabsprig.ui.progress.ReportDetailsScreen
 import com.arashsajjadi.vocabsprig.ui.theme.VocabSprigTheme
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -37,8 +41,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 /** U20 and U21 on a phone-sized screen, against the packaged catalogue. */
 @RunWith(RobolectricTestRunner::class)
@@ -172,5 +174,67 @@ class ProgressScreenTest {
         compose.onNodeWithText("Welcome back").assertExists()
         compose.onNodeWithText("Show habits and achievements").performScrollTo().performClick()
         await("Habits and achievements are hidden. Your learning history is unchanged.")
+    }
+
+    @Test
+    fun aProfileNarrowsTheReportAndTheTrendIsPutInWords() {
+        teachThenWait()
+        progress()
+        await("3 reviews due")
+        val trend = runBlocking { graph.reports.report(graph.reports.load(), ReportRange.DEFAULT, ReportChoice()).trend }
+        compose.onNodeWithText(ReportText.trendSummary(trend)).assertExists()
+        val profile = runBlocking { graph.content.profiles().first() }
+        compose.onNodeWithContentDescription("Profile: All profiles").performClick()
+        compose.onNodeWithText(profile.title).performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithContentDescription("Profile: ${profile.title}").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun detailsBreakTheEvidenceDownByTopicSkillTimeAndGoal() {
+        teachThenWait()
+        compose.setContent {
+            VocabSprigTheme(ThemeMode.LIGHT) { ReportDetailsScreen(graph, ReportRange.AllTime, ReportChoice(), actions) }
+        }
+        await("By topic")
+        listOf("Delayed recall", "Study time", "By skill", "Goal outlook").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onNodeWithText("Environment").assertExists()
+        compose.onNodeWithText("3 retained of", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("0 retained of 3 introduced", substring = true).assertExists()
+    }
+
+    @Test
+    fun earnedMilestonesTheNextOneAndAChallengeAreShown() {
+        runBlocking {
+            graph.store.setGoal(
+                GoalSpec("g", 0, "celpip-general", GoalMetric.RETAINED, 1200, 30, 127, StudyDay.of(calendar.now, zone)),
+            )
+            val primary = graph.content.database().dao().allSenseTopics().filter { it.isPrimary }
+            fun words(topic: String, count: Int) = primary.filter { it.topicId == topic }.map { it.senseId }.sorted().take(count)
+            val kept = words("environment", 12)
+            val missed = words("housing", 6)
+            (kept + missed).forEach { answer(it, false, Purpose.DIAGNOSTIC) }
+            (kept + missed).forEach { graph.store.introduce(it, 1) }
+            (kept + missed).forEach { answer(it, true, Purpose.LEARNING) }
+            calendar.at(2)
+            kept.forEach { answer(it, true, Purpose.SCHEDULED_REVIEW) }
+            calendar.at(9)
+            kept.forEach { answer(it, true, Purpose.SCHEDULED_REVIEW) }
+            missed.forEach { answer(it, false, Purpose.SCHEDULED_REVIEW) }
+            calendar.at(12)
+            missed.forEach { answer(it, false, Purpose.SCHEDULED_REVIEW) }
+        }
+        calendar.at(16)
+        compose.setContent { VocabSprigTheme(ThemeMode.LIGHT) { MotivationScreen(graph, actions) } }
+        await("This week")
+        compose.onNodeWithText("Milestones").assertExists()
+        compose.onNodeWithText("10 words retained · New").assertExists()
+        compose.onNodeWithText("Next: ", substring = true).assertExists()
+        compose.onNodeWithText("This week's challenge").assertExists()
+        compose.onNodeWithText("Housing: get", substring = true).assertExists()
+        compose.onNodeWithText("Start a lesson on Housing").performScrollTo().performClick()
+        compose.waitUntil(10_000) { request != null }
+        assertEquals("housing", request!!.theme)
     }
 }
