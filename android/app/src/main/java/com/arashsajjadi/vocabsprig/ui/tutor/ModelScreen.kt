@@ -186,7 +186,11 @@ private fun TierPanel(
 
 @Composable
 private fun Bar(done: Long, total: Long) {
-    LinearProgressIndicator(progress = { (done.toFloat() / total).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+    LinearProgressIndicator(
+        progress = { (done.toFloat() / total).coerceIn(0f, 1f) },
+        modifier = Modifier.fillMaxWidth(),
+        drawStopIndicator = {},
+    )
 }
 
 private fun status(state: TierState, size: Long): String? = when (state) {

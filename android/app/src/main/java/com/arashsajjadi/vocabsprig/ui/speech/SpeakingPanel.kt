@@ -94,6 +94,7 @@ fun SpeakingPanel(
                 LinearProgressIndicator(
                     progress = { current.level },
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Microphone level" },
+                    drawStopIndicator = {},
                 )
                 SecondaryButton("Stop", recorder::stop)
                 LinkButton("Delete", recorder::discard)

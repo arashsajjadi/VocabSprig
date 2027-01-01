@@ -58,7 +58,11 @@ fun SpeechOffer(graph: AppGraph, kind: PackKind) {
         is TransferState.Running -> {
             val bytes = if (transfer.done >= 0) transfer.done else done
             Text("Downloading $name: ${formatSize(bytes)} of $size", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            LinearProgressIndicator(progress = { bytes.toFloat() / download.totalBytes }, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(
+                progress = { bytes.toFloat() / download.totalBytes },
+                modifier = Modifier.fillMaxWidth(),
+                drawStopIndicator = {},
+            )
             LinkButton("Cancel download", { graph.downloads.transfers.cancel(id) })
         }
         TransferState.Waiting -> {

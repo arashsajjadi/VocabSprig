@@ -70,7 +70,7 @@ fun AddSourceScreen(graph: AppGraph, onOpenCollection: (String) -> Unit, onDone:
             if (progress == null) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             } else {
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
             }
             SecondaryButton("Cancel", onClick = model::discard)
             Secondary("Cancelling leaves your library as it was.")
