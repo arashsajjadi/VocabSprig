@@ -50,7 +50,7 @@ object Feedback {
             Outcome.OTHER_CLASS -> listOfNotNull(
                 "Your sentence is correct, but you used $name as ${named(e.usedAs)}. " +
                     "Try using it as ${named(checkNotNull(expected))}.",
-                example,
+                e.optionalImprovement?.let { "For example: $it" } ?: example,
             )
             Outcome.OTHER_MEANING -> listOfNotNull(
                 "Your sentence is correct, but $name has another meaning here." +

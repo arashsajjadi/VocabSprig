@@ -170,10 +170,23 @@ class TutorService(
             when (val parsed = EvaluationParser.parse(raw, attempt, targets, expected)) {
                 is Parsed.Valid -> {
                     var evaluation = parsed.evaluation
-                    if ((secondLook ?: ready.model.spec.secondLook) && evaluation.correctionRequired &&
+                    // A "correction" of a sentence that only used another word class: judge the English alone,
+                    // without the word or task that made it look wrong.
+                    val wrongClass = request.word != null && evaluation.correctionRequired &&
+                        Verdict.otherClass(evaluation.usedAs, expected)
+                    if (wrongClass && acceptableAsWritten(ready, request.copy(word = null, exercise = null), attempt, constrained)) {
+                        evaluation = evaluation.onlyOffTask()
+                    } else if ((secondLook ?: ready.model.spec.secondLook) && evaluation.correctionRequired &&
                         acceptableAsWritten(ready, request, attempt, constrained)
                     ) {
                         evaluation = evaluation.disputed()
+                    }
+                    if (request.word != null && Verdict.of(evaluation, expected, targeted = true) == Outcome.OTHER_CLASS) {
+                        // The learner is shown a rewrite with the word as asked only when it holds up.
+                        val rewrite = evaluation.optionalImprovement?.takeIf {
+                            couldBeRewrite(it, attempt, targets) && rewriteHolds(ready, request, attempt, it, constrained)
+                        }
+                        evaluation = evaluation.copy(optionalImprovement = rewrite)
                     }
                     return Assessment.Judged(evaluation, ready.model.spec.id, prompts.version)
                 }
@@ -183,16 +196,37 @@ class TutorService(
         return Assessment.Unresolved(reason)
     }
 
+    /** One new sentence with the word, rather than a remark about it. */
+    private fun couldBeRewrite(rewrite: String, attempt: String, targets: List<TargetWord>): Boolean =
+        TutorRouting.sentences(rewrite).size == 1 && TutorRouting.sentences(attempt).size == 1 &&
+            !rewrite.trim().equals(attempt.trim(), ignoreCase = true) &&
+            REMARK_MARKS.none { it in rewrite && it !in attempt } &&
+            InputGuard.missingTarget(rewrite, targets) == null
+
+    /** A second, narrow judgement of a suggested rewrite; anything unreadable drops it. */
+    private suspend fun rewriteHolds(
+        ready: TutorStatus.Ready,
+        request: TutorRequest,
+        attempt: String,
+        rewrite: String,
+        constrained: Boolean,
+    ): Boolean = judge(
+        ready, request.copy(task = TutorTask.VERIFY_REWRITE, attempt = attempt, message = "Rewrite: \"$rewrite\""), constrained,
+    ) == true
+
     /** A fresh judgement of the learner's text alone; anything unreadable keeps the correction. */
     private suspend fun acceptableAsWritten(
         ready: TutorStatus.Ready,
         request: TutorRequest,
         attempt: String,
         constrained: Boolean,
-    ): Boolean {
-        val prompt = context.build(
-            request.copy(task = TutorTask.VERIFY_CORRECTION, attempt = attempt, message = SECOND_LOOK),
-        )
+    ): Boolean = judge(
+        ready, request.copy(task = TutorTask.VERIFY_CORRECTION, attempt = attempt, message = SECOND_LOOK), constrained,
+    ) == true
+
+    /** A yes-or-no judgement, or null when the model's answer can't be used. */
+    private suspend fun judge(ready: TutorStatus.Ready, request: TutorRequest, constrained: Boolean): Boolean? {
+        val prompt = context.build(request)
         val raw = try {
             use(ready) { model ->
                 model.generate(prompt, EvaluationParser.verdictSchema.takeIf { constrained }, CHECK_TEMPERATURE)
@@ -203,9 +237,9 @@ class TutorService(
         } catch (interrupted: TutorInterrupted) {
             throw interrupted
         } catch (failure: Exception) {
-            return false
+            return null
         }
-        return EvaluationParser.acceptable(raw) == true
+        return EvaluationParser.acceptable(raw)
     }
 
     private suspend fun <T> use(ready: TutorStatus.Ready, work: suspend (LoadedModel) -> T): T {
@@ -232,6 +266,7 @@ class TutorService(
         const val CHECK_TEMPERATURE = 0.0
         const val CHECK = "Check the learner's text. Reply with the JSON record only."
         const val SECOND_LOOK = "Is the learner's text acceptable exactly as written? Reply with the JSON record only."
+        val REMARK_MARKS = listOf(":", "\"", "\u201C")
         const val NOT_STARTING = "Sentence feedback couldn't start. Check it again under Settings, Sentence feedback."
     }
 }

@@ -280,4 +280,65 @@ class TutorServiceTest {
             assertEquals(true, kept.correctionRequired)
         }
     }
+
+    @Test
+    fun aRewriteInTheAskedWordClassIsShownOnlyWhenItHoldsUp() = runTest {
+        install()
+        val sentence = "The policy impacted local businesses."
+        val noun = "The policy had an impact on local businesses."
+        var rewrite = noun
+        var verdict = """{"acceptable":true}"""
+        loader.reply = { _, prompt, _ ->
+            flow {
+                emit(if ("Rewrite:" in prompt.message) verdict else record(usedAs = "verb", improvement = rewrite))
+            }
+        }
+        val word = WordFacts("s-impact", "impact", pos = "noun", meaning = "a strong effect", forms = listOf("impacted"))
+        val request = request(sentence).copy(word = word)
+        suspend fun shown() =
+            (service().assess(request, listOf(word.target)) as Assessment.Judged).evaluation.optionalImprovement
+        assertEquals(noun, shown())
+        assertTrue("Rewrite: \"$noun\"" in loader.prompts.last().first.message)
+
+        verdict = """{"acceptable":false}"""
+        assertNull(shown())
+        verdict = """{"acceptable":true}"""
+        for (notARewrite in listOf(sentence, "Use it as a noun: an effect.", "It had an effect on shops.")) {
+            rewrite = notARewrite
+            assertNull(notARewrite, shown())
+        }
+    }
+
+    @Test
+    fun anotherWordClassIsNotAnErrorWhenTheEnglishAloneIsAcceptable() = runTest {
+        install()
+        val sentence = "The policy impacted local businesses."
+        val noun = "The policy had an impact on local businesses."
+        var alone = """{"acceptable":true}"""
+        loader.reply = { _, prompt, _ ->
+            flow {
+                emit(
+                    when {
+                        "Rewrite:" in prompt.message -> """{"acceptable":true}"""
+                        "acceptable exactly as written" in prompt.message -> alone
+                        else -> record(usedAs = "verb", grammar = "incorrect", required = true, corrected = noun)
+                    },
+                )
+            }
+        }
+        val word = WordFacts("s-impact", "impact", pos = "noun", meaning = "a strong effect", forms = listOf("impacted"))
+        val request = request(sentence).copy(word = word, exercise = "Use impact as a noun.")
+        suspend fun judged() = (service().assess(request, listOf(word.target)) as Assessment.Judged).evaluation
+
+        val offTask = judged()
+        assertEquals(Outcome.OTHER_CLASS, Verdict.of(offTask, WordClass.NOUN, targeted = true))
+        assertEquals(noun, offTask.optionalImprovement)
+        assertEquals(false, offTask.correctionRequired)
+        // The English was judged without the task that asked for a noun.
+        val asked = loader.prompts.map { it.first.message }.first { "acceptable exactly as written" in it }
+        assertTrue(asked, "Selected word" !in asked && "Use impact" !in asked)
+
+        alone = """{"acceptable":false}"""
+        assertEquals(true, judged().correctionRequired)
+    }
 }

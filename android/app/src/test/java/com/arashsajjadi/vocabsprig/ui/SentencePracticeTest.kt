@@ -12,6 +12,7 @@ import com.arashsajjadi.vocabsprig.tutor.TutorModule
 import com.arashsajjadi.vocabsprig.tutor.record
 import com.arashsajjadi.vocabsprig.ui.tutor.ModelState
 import com.arashsajjadi.vocabsprig.ui.tutor.SentenceViewModel
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -103,12 +104,20 @@ class SentencePracticeTest {
     @Test
     fun theRightSentenceWithTheWrongWordClassIsNotCalledWrong() {
         val vm = open(senseId("appeal", "noun"))
-        loader.answer(
-            record(
-                usedAs = "verb", wording = "unnatural", required = true,
-                corrected = "We filed an appeal against the decision.",
-            ),
-        )
+        loader.reply = { _, prompt, _ ->
+            flow {
+                emit(
+                    if ("Rewrite:" in prompt.message) {
+                        """{"acceptable":true}"""
+                    } else {
+                        record(
+                            usedAs = "verb", wording = "unnatural", required = true,
+                            corrected = "We filed an appeal against the decision.",
+                        )
+                    },
+                )
+            }
+        }
         vm.submit("We appealed the decision.")
         val feedback = vm.ui.value.checked!!.feedback
         assertTrue(
@@ -118,6 +127,7 @@ class SentencePracticeTest {
             ),
         )
         assertFalse(feedback, "Corrected:" in feedback)
+        assertTrue(feedback, "For example: We filed an appeal against the decision." in feedback)
         // It still shows the noun was not produced.
         assertEquals(0 to 1, usage(senseId("appeal", "noun"))!!.let { it.successes to it.attempts })
     }

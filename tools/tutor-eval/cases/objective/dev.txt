@@ -168,3 +168,4 @@ volume ~ noun ~ how loud a sound is ~ The second volume of her memoirs comes out
 record ~ noun ~ the best performance ever achieved ~ Yesterday I have recorded a podcast about vintage bikes. ~ fix+pos:verb:Yesterday I recorded a podcast about vintage bikes. ~ wrongpos,tense
 deteriorate ~ verb ~ to become steadily worse ~ Were the patient's condition to deteriorate overnight, the nurse would call the surgeon. ~ ok ~ advanced
 exhausted ~ adjective ~ extremely tired ~ After the night shift I was completely worn out and went straight to bed. ~ missing ~ missing
+impact ~ noun ~ a strong effect on someone or something ~ The policy impacted local businesses. ~ pos:verb ~ wrongpos

@@ -59,6 +59,19 @@ data class Evaluation(
     val explanation: String,
     @SerialName("optional_improvement") val optionalImprovement: String?,
 ) {
+    /**
+     * The record once the text alone is found acceptable English: the word was only used as another word
+     * class, which is off the task and not an error. The dropped correction may show how to use it as asked.
+     */
+    fun onlyOffTask(): Evaluation = copy(
+        grammar = Judgement.CORRECT,
+        wordChoice = Wording.NATURAL,
+        correctionRequired = false,
+        correctedSentence = null,
+        meaningPreserved = true,
+        optionalImprovement = correctedSentence,
+    )
+
     /** The record when a second look finds the text acceptable after all: unsure, never "wrong". */
     fun disputed(): Evaluation = copy(
         grammar = Judgement.UNCERTAIN,
@@ -160,9 +173,14 @@ object EvaluationParser {
             (Verdict.otherClass(e.usedAs, expected) || e.meaning == SenseMatch.DIFFERENT && e.wordChoice != Wording.UNNATURAL) ||
             offTask(e, expected) && spaced(correction) == spaced(corrected(attempt, correction))
         if (correctButOffTask) {
+            // A "correction" to the class asked for is no fix, but may show how to use the word that way.
+            val rewrite = correction.takeIf {
+                Verdict.otherClass(e.usedAs, expected) && spaced(it) != spaced(corrected(attempt, it))
+            }
             return e.copy(
                 grammar = e.grammar.takeUnless { it == Judgement.INCORRECT } ?: Judgement.CORRECT,
                 wordChoice = Wording.NATURAL, correctionRequired = false, correctedSentence = null, meaningPreserved = true,
+                optionalImprovement = rewrite ?: e.optionalImprovement,
             )
         }
         // The practised word is wrong, or confused with another, and the fix offered says something else: keep

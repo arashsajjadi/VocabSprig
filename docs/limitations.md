@@ -31,7 +31,9 @@
   88% of the time (aim 90%), passed 18% of faulty sentences as correct, and noticed only 11 of 25 uses of a word
   in another meaning. E2B, for smaller phones, gave a wrong verdict on one sentence in six and noticed no other
   meaning. Only 12B, not yet run on a phone, reached the usage aim (93%). No model reached 99% valid structured
-  answers on the first try ([evaluation](../tools/tutor-eval/results/README.md)).
+  answers on the first try ([evaluation](../tools/tutor-eval/results/README.md)). These figures predate a later
+  rule that treats a sentence using the word as another part of speech as off-task, not wrong, when the
+  model finds its English acceptable on its own; the rule was checked on the tuning sentences only.
 - Feedback can be wrong, and so can its explanation (in a device test one called a pronoun a preposition). A
   correction can be flagged and hidden in the app.
 - Optional, and needs a phone with enough memory and storage. Without a model, everything else works;

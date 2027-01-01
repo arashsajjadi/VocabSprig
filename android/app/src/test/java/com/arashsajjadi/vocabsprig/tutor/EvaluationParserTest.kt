@@ -95,6 +95,7 @@ class EvaluationParserTest {
         )
         assertEquals(false, e.correctionRequired)
         assertNull(e.correctedSentence)
+        assertEquals("We filed an appeal against the decision.", e.optionalImprovement)
         assertEquals(Outcome.OTHER_CLASS, Verdict.of(e, WordClass.NOUN, targeted = true))
     }
 
