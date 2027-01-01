@@ -286,7 +286,10 @@ fun VocabSprigRoot(graph: AppGraph) {
                     composable<PlacementRoute> {
                         PlacementScreen(
                             onBegin = ::startPlacement,
-                            onSkip = { nav.navigate(FirstPlanRoute()) { popUpTo<PlacementRoute> { inclusive = true } } },
+                            onSkip = {
+                                nav.popBackStack<PlacementRoute>(inclusive = true)
+                                startSession(SessionRequest())
+                            },
                         )
                     }
                     composable<FirstPlanRoute> { backStack ->
@@ -429,7 +432,7 @@ fun VocabSprigRoot(graph: AppGraph) {
                             },
                             onStartWith = { theme ->
                                 backToToday()
-                                nav.navigate(FirstPlanRoute(theme))
+                                startSession(SessionRequest(theme = theme))
                             },
                         )
                     }

@@ -504,7 +504,7 @@ class SessionEngine(
         val session = SessionEntity(
             id = ids.next(), kind = PLACEMENT, startedAt = now, endedAt = null,
             studyDay = StudyDay.of(now, store.learner().zone), status = "active", seed = now,
-            title = "Quick start", topicId = null, cursor = 0,
+            title = "Level check", topicId = null, cursor = 0,
         )
         dao.saveSession(session)
         append(session.id, 0, listOf(first, placementCheckpoint()), TierProbe())

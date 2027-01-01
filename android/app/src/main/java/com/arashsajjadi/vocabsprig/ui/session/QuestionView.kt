@@ -2,6 +2,7 @@ package com.arashsajjadi.vocabsprig.ui.session
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -135,7 +136,9 @@ fun QuestionView(
             cue = {
                 if (!typingOnShortWindow()) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Secondary(item.state.step.reason.label(), Modifier.weight(1f))
+                        // The level check's title says why each word is here.
+                        if (item.state.step.reason == Reason.PLACEMENT) Spacer(Modifier.weight(1f))
+                        else Secondary(item.state.step.reason.label(), Modifier.weight(1f))
                         QuestionMenu(
                             graph, canSpeak,
                             onExplain = { explainOpen = !explainOpen },
