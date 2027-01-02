@@ -2,9 +2,9 @@
 
 Versions follow [SemVer](https://semver.org/). Dates are ISO 8601.
 
-## Unreleased
+## 0.1.0-alpha.3 (2027-01-01)
 
-Not in any download yet.
+A pre-release on GitHub. It installs over 0.1.0-alpha.2 and keeps your progress.
 
 - **Find my starting point** is always in Learn, even with a lesson paused, and never ends that lesson
   without asking. Each question gives a meaning and four single words of a similar kind, from a set that

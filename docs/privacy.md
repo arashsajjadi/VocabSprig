@@ -1,7 +1,7 @@
 # Privacy
 
 VocabSprig runs on your device. It has no account, server, ads, analytics or subscriptions. It uses the internet
-for one thing only: downloading the sentence feedback and speech files you choose. Nothing you write, say or
+for one thing only: downloading the AI sentence checker and speech files you choose. Nothing you write, say or
 learn is ever sent anywhere.
 
 ## What is stored, and where
@@ -10,8 +10,8 @@ Everything is kept in the app's private storage on your device:
 
 - your goals and settings;
 - your learning history: what you practised, your answers and their results, and reviews due;
-- words and lists you add, and word packs, sentence feedback and speech files you download or add;
-- sentences you had checked and the answers about them, which you can delete;
+- words and lists you add, and word packs, sentence checker models and speech files you download or add;
+- sentences you wrote in sentence practice and the answers about them, which you can delete;
 - reports you make about questions or checker answers (kept on the device; nothing is sent to anyone).
 
 Android's cloud backup and device-to-device transfer are switched off for all of it. Uninstalling the app, or
@@ -39,7 +39,7 @@ Android also lists *run at startup* and *prevent sleep*, which the reminder and 
 
 ## Downloads
 
-Sentence feedback models are downloaded from Hugging Face and speech files from GitHub, over HTTPS, from those
+Sentence checker models are downloaded from Hugging Face and speech files from GitHub, over HTTPS, from those
 sites and their own file hosts only. The request names the file and the app ("VocabSprig"); like any web
 request, it shows your network address to the publisher, whose terms apply. No account, identifier or learning
 data is sent. Every file is checked against a pinned checksum before it is used, and you can remove it in the app.

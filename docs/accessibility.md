@@ -19,6 +19,11 @@ physical phone, or with disabled learners.
 - No time limits, no hidden gestures, nothing that needs haptics.
 - One short fade between screens, which follows the system's animation setting.
 
+## Checked on an emulator for 0.1.0-alpha.3
+
+At 200% text on a phone-sized screen: Today, Learn, the AI sentence checker, and the starting-point check from
+its introduction through a question and the stop dialog to the result stayed readable and scrolled.
+
 ## Checked on an emulator for 0.1.0-alpha.2
 
 At 200% text on a 360 dp wide screen: Today, Learn, Library, Progress, Settings, Sentence feedback, a teaching

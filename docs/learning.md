@@ -31,8 +31,8 @@ retention of 0.90 that you can change. The port is checked against reference res
 A word you have not met is **taught first**. Nobody can type a word they have never seen, so the app no
 longer asks for one before showing it. Words arrive in groups of at most three:
 
-1. A card for each word: meaning, part of speech, an example, common combinations and audio. "I already know
-   this" leaves the word out and checks it on another day.
+1. A card for each word: meaning, part of speech, an example, common combinations and audio. "I know this
+   word: check me later" leaves the word out and checks it on another day.
 2. Then you pick each one out: which of four words fits a meaning, what a word means in a sentence, or which
    word you heard. The four words share a part of speech and level, and only one fits.
 3. With every word met, you fill gaps with the words offered, build a sentence and choose a common
@@ -74,7 +74,7 @@ A lesson ends with a short, unmarked writing task, as the lesson structure asks.
 sentence practice only for words you have already recalled, because writing sentences while first learning
 a word can get in the way of learning its form. With the optional sentence checker installed, a first
 sentence with a clear verdict counts toward the word's usage skill only, never toward recall or review dates.
-A correction elsewhere in the sentence says nothing about the word, and flagging a verdict withdraws it.
+A correction elsewhere in the sentence says nothing about the word, and hiding a verdict withdraws it.
 
 ## The weekly check
 
@@ -90,8 +90,9 @@ a word you knew before and now miss is taught like a new one.
 The optional check asks "which word means this?" about single words you have not met, and steps through
 frequency bands: two correct answers in a row move up a band and a miss moves down. It asks 12 to 24
 questions, and you can stop at any time. Skips and answers you mark as guesses count neither way, and with
-fewer than six answers that do count, nothing changes. It chooses where new words start. It is not a
-calibrated test, a test score or a level of English.
+fewer than six answers that do count, the level of new words stays as it was. It chooses which new words come
+first, and words you miss are taught before others when your goal includes them. It is not a calibrated test,
+a test score or a level of English.
 
 ## The research behind the design
 
