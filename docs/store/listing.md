@@ -18,14 +18,14 @@ meaning, then get a fresh check days later to see whether it stayed.
 - Spaced reviews, progress you can check, gentle reminders.
 - Add your own words, or import word lists.
 - Lessons work offline from the first launch. No account, no ads, no tracking.
-- Optional downloads inside the app: natural voices, speech transcription and sentence feedback that runs on
-  your phone. They need more storage; everything else works without them.
+- Optional downloads inside the app: natural voices, speech transcription and an AI sentence checker that runs
+  on your phone. They need more storage; everything else works without them.
 
 VocabSprig does not predict exam scores and does not score pronunciation. It is independent and not
 affiliated with or endorsed by any exam provider.
 
-**Release notes** (0.1.0-alpha.2, 292 of 500 characters):
+**Release notes** (0.1.0-alpha.3, 335 of 500 characters):
 
-New words are taught before you are asked about them. Sentence feedback and voices now download inside the app, on request. Six simple settings, clearer screens, and a plan that can leave out days away. Installs over the first alpha and keeps your progress. Works offline; no account, no ads.
+The starting-point check asks single words and says what it could not tell. The AI sentence checker shows its status and is one tap from your writing. Plainer wording, a warning before typed text is lost, and a clear message when you are offline. Installs over earlier alphas and keeps your progress. Works offline; no account, no ads.
 
 **Contact:** https://github.com/arashsajjadi/VocabSprig/issues

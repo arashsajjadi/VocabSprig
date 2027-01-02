@@ -65,6 +65,12 @@ found, and what changed:
 Machine checks cannot judge whether a definition, example or distractor is right. That judgement comes
 from the sampling below and from learners' reports, not from a person's review.
 
+## Checked for 0.1.0-alpha.3
+
+The build has 6,325 meanings and 133,351 exercises of 29 types. The new type is the starting-point check's
+question, 5,224 of them, made by rules from the existing entries (see [assessment.md](assessment.md#items)).
+`audit_content.py` found no defects in any type. No item was reviewed by a person.
+
 ## Checked for 0.1.0-alpha.2
 
 The counts reported before this release (6,325 meanings, 121,893 exercises of 27 types, 4,755 machine-written)

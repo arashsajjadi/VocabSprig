@@ -7,31 +7,32 @@ need, produce language of your own, find out exactly what to improve, and check 
 
 Created by Arash Sajjadi. Original concept, product direction and project ownership by Arash Sajjadi.
 
-> Status: `0.1.0-alpha.2`. An alpha: not on any app store and not yet tested on a physical phone. What passed
-> and what did not is in the [acceptance ledger](docs/ACCEPTANCE.md) and [known limitations](docs/limitations.md).
-> Changes on `main` since that release are listed under **Unreleased** in the [changelog](CHANGELOG.md).
+> Status: `0.1.0-alpha.3`. An alpha: not on any app store and not yet tested on a physical phone. What passed
+> and what did not is in the [test results](docs/test-results.md) and [known limitations](docs/limitations.md);
+> what changed is in the [changelog](CHANGELOG.md).
 
 ## What it does
 
-- 6,325 word meanings with 128,127 exercises of 28 types, with goals for CELPIP, IELTS, TOEFL, the Duolingo
+- 6,325 word meanings with 133,351 exercises of 29 types, with goals for CELPIP, IELTS, TOEFL, the Duolingo
   English Test, PTE, Cambridge B2–C2, the Oxford Test of English, general English or a custom goal with your
   own exam name and task kinds. 1,571 meanings were written for the app; 4,754 more are machine-written
   for Open English WordNet meanings and accepted by a second model and automated rules,
   [not reviewed by a person](docs/VOCABULARY.md#writing-and-accepting-entries).
-- A short adaptive check, FSRS-6 spaced review, a delayed check a week after first learning, a plan that can
-  leave out days you will be away, and progress reports that show only what was measured.
+- An optional [starting-point check](docs/assessment.md) that decides which new words come first, FSRS-6
+  spaced review, a delayed check a week after first learning, a plan that can leave out days you will be away,
+  and progress reports that show only what was measured.
 - Your own words from pasted text, TXT or CSV, and `.lexpack` word packages.
 - Speaking: record and compare, shadowing and minimal pairs, with the phone's offline voice or optional voice
   packs and recognisers. Pronunciation is not scored.
-- Optional sentence feedback: Gemma 4 running on the phone through LiteRT-LM checks your sentence against what
-  you are practising, and says when it isn't sure. One tap downloads Light or Balanced (High accuracy is not yet
+- An optional AI sentence checker: Gemma 4 running on the phone through LiteRT-LM checks your sentence against
+  what you are practising, and says when it isn't sure. One tap downloads Light or Balanced (High accuracy is not yet
   offered: it has not been tried on a physical phone); the phone checks it and then you can try it. Without it,
   everything else works and no sentence is marked right or wrong. Its quality is still provisional.
 - Progress moves between your devices over Bluetooth or in encrypted files; backup, restore and erase.
 
 ## Privacy
 
-The internet is used only to download the sentence feedback and speech files you choose, over HTTPS from their
+The internet is used only to download the AI sentence checker and speech files you choose, over HTTPS from their
 publishers. There are no accounts, ads, analytics, subscriptions or cloud services, and nothing you write, say or
 learn is sent anywhere. Moving your history between devices is something you start yourself. See
 [privacy](docs/privacy.md).
@@ -39,16 +40,16 @@ learn is sent anywhere. Moving your history between devices is something you sta
 ## Install
 
 1. On an Android 8 or newer phone, download
-   [VocabSprig-0.1.0-alpha.2.apk](https://github.com/arashsajjadi/VocabSprig/releases/download/v0.1.0-alpha.2/VocabSprig-0.1.0-alpha.2.apk)
-   (a pre-release; the [release page](https://github.com/arashsajjadi/VocabSprig/releases/tag/v0.1.0-alpha.2)
+   [VocabSprig-0.1.0-alpha.3.apk](https://github.com/arashsajjadi/VocabSprig/releases/download/v0.1.0-alpha.3/VocabSprig-0.1.0-alpha.3.apk)
+   (a pre-release; the [release page](https://github.com/arashsajjadi/VocabSprig/releases/tag/v0.1.0-alpha.3)
    gives its checksum and known limits), open it and allow your browser or file manager to install it.
 2. Choose a goal and press **Start learning**. Everything needed to study is inside the app and works in
    airplane mode.
-3. Optional: Settings → Sentence feedback downloads Light (2.5 GB) or Balanced (3.5 GB); voices and speech
+3. Optional: Settings → AI sentence checker downloads Light (2.5 GB) or Balanced (3.5 GB); voices and speech
    recognisers (about 20 to 110 MB each) are offered where you first need them. Use Wi-Fi for large files.
 
-**Upgrading from 0.1.0-alpha.1:** install the new APK over the old app; don't uninstall, which would erase your
-progress. Model files added by hand before stay in use.
+**Upgrading from an earlier alpha:** install the new APK over the old app; don't uninstall, which would erase
+your progress. Don't go back to an older version afterwards: it can't read the new history.
 
 The APK is signed with certificate SHA-256
 `1785080d63fc91e0dc6fcb1d2f425c7098103440862960d7d1dd2966a8f0c0a6`.

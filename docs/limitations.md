@@ -9,7 +9,9 @@
   labels were odd. See [VOCABULARY.md](VOCABULARY.md#writing-and-accepting-entries).
 - No psychometric calibration: difficulty bands follow word frequency, and nothing predicts an exam score or
   a CEFR level. The starting-point check was written for this app and has not been validated with learners;
-  see [assessment.md](assessment.md).
+  see [assessment.md](assessment.md). Someone who rules out choices and picks, without marking it as a guess,
+  is often placed too high. There is no way to cross choices out.
+- The smallest daily study time a plan offers is 10 minutes.
 - A plan can leave out one planned absence at a time. Days away are study days removed, not a pause in the
   review dates.
 - The daily number of new words a plan allows is a simulated estimate, including the month of reviews that
@@ -39,8 +41,9 @@
   answers on the first try ([evaluation](../tools/tutor-eval/results/README.md)). These figures predate a later
   rule that treats a sentence using the word as another part of speech as off-task, not wrong, when the
   model finds its English acceptable on its own; the rule was checked on the tuning sentences only.
-- Feedback can be wrong, and so can its explanation (in a device test one called a pronoun a preposition). A
-  correction can be flagged and hidden in the app.
+- Feedback can be wrong, and so can its explanation (in a device test one called a pronoun a preposition, and
+  in a walkthrough Light said a word was used instead of itself; that one kind is now replaced, others are
+  not). An answer can be hidden in the app.
 - Optional, and needs a phone with enough memory and storage. Without a model, everything else works;
   only the learner's own sentences are left unchecked.
 - Gemma 4 12B is not listed for Android by its publisher (desktop and web only), and it has not run on a phone.
@@ -68,7 +71,7 @@
 - No physical Android device was used: results come from emulators and a desktop.
 - TalkBack and other screen readers have not been tried by a person.
 - No learner has been observed using the app. Walkthroughs were carried out by AI on an emulator, which is
-  not usability research.
+  not usability research. No fresh walkthrough followed the last round of fixes.
 - GitHub releases are signed with the owner's key. No Google Play upload key or Play App Signing exists yet.
 - A public Google Play release with the tutor is blocked by the
   [AI flagging rule](store/checklist.md#open-decision-ai-flagging).
