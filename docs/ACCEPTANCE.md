@@ -11,6 +11,8 @@ Evidence basis (details in [test results](test-results.md)):
 - Emulator runs. Devices: emulators and a desktop only; no physical Android device. GitHub releases are signed
   with the owner's key.
 
+This ledger records the 0.1.0-alpha.2 brief. Checks for later releases are in [test results](test-results.md).
+
 The language model only checks sentences, so chat-tutor features are not required (A10, U08, U09, U10, U13,
 U15, E24). The interface and reports are English only.
 
